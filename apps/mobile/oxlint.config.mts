@@ -131,7 +131,14 @@ const roleOverrides = [
           { from: "react", typeOnly: true },
           {
             from: "react-native",
-            names: ["Pressable", "ScrollView", "StyleSheet", "Text", "View"],
+            names: [
+              "Pressable",
+              "ScrollView",
+              "StyleSheet",
+              "Text",
+              "TextInput",
+              "View",
+            ],
           },
           { from: "./*" },
         ],

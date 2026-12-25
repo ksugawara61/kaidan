@@ -106,12 +106,17 @@ const VERBS: Readonly<Record<ItemCategory, string>> = {
   shield: "装備する",
 };
 
-/** 持ち物の画面に出す 1 行。verb は「使う」の代わりに出す動詞 */
+/**
+ * 持ち物の画面に出す 1 行。verb は「使う」の代わりに出す動詞。
+ * nameable は名前を付けられる（種類がまだ分からない）か、note は付けている名前
+ */
 export type ItemSummary = {
   readonly id: number;
   readonly name: string;
   readonly verb: string;
   readonly equipped: boolean;
+  readonly nameable: boolean;
+  readonly note: string;
 };
 
 /** 持ち物の 1 つを、見える名前・使うときの動詞・装備しているかにまとめる */
@@ -119,13 +124,15 @@ export const summarizeItem = (
   item: Item,
   state: { equipment: Equipment; knowledge: Knowledge },
 ): ItemSummary => {
-  const { equipment } = state;
+  const { equipment, knowledge } = state;
   const equipped = equipment.weapon === item.id || equipment.shield === item.id;
   const verb = equipped ? "外す" : VERBS[ITEM_DEFS[item.kind].category];
   return {
     id: item.id,
-    name: displayName(state.knowledge, item),
+    name: displayName(knowledge, item),
     verb,
     equipped,
+    nameable: !isIdentified(knowledge, item.kind),
+    note: knowledge.notes[item.kind] ?? "",
   };
 };

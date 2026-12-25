@@ -115,6 +115,8 @@ describe("knowledge", () => {
             name: "剣",
             verb: "外す",
             equipped: true,
+            nameable: false,
+            note: "",
           }),
       },
       {

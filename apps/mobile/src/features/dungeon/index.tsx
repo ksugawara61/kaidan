@@ -27,10 +27,8 @@ export const Dungeon: FC = () => {
     handleRestart,
     inventory,
     inventoryOpen,
-    handleOpenInventory,
-    handleCloseInventory,
     handleSelectItem,
-    handleItemAction,
+    handleInventory,
   } = useService();
 
   if (!hud || !controls || !inventory)
@@ -50,7 +48,7 @@ export const Dungeon: FC = () => {
         {...controls}
         onDescend={handleDescend}
         onRestart={handleRestart}
-        onInventory={handleOpenInventory}
+        onInventory={handleSelectItem}
       />
       <DPad
         disabled={over ?? false}
@@ -63,8 +61,7 @@ export const Dungeon: FC = () => {
         <Inventory
           {...inventory}
           onSelect={handleSelectItem}
-          onAction={handleItemAction}
-          onClose={handleCloseInventory}
+          onAction={handleInventory}
         />
       )}
     </View>

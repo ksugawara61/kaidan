@@ -72,13 +72,20 @@ export type HudView = Pick<
   | "log"
 >;
 
-/** 持ち物の画面。selected・verb は選んでいる持ち物の位置と、使うときの動詞 */
+/**
+ * 持ち物の画面。selected・verb は選んでいる持ち物の位置と、使うときの動詞。
+ * nameable は選んでいる持ち物に名前を付けられるか、labeling は名前を入力しているところか、
+ * note は今付けている名前
+ */
 export type InventoryView = {
   title: string;
   names: string[];
   equipped: boolean[];
   selected: number | undefined;
   verb: string | undefined;
+  nameable: boolean;
+  labeling: boolean;
+  note: string;
 };
 
 /** HUD・ボタンの出し分け・パッドの向き・持ち物の画面 */
@@ -92,15 +99,34 @@ export type DungeonView = {
   inventory: InventoryView;
 };
 
+/** 持ち物を、持ち物の画面に出す形にする。選んでいる位置に持ち物がなければ何も選んでいない */
+export const transformInventory = (
+  summary: GameSummary,
+  options: { selected?: number; labeling?: boolean },
+): InventoryView => {
+  const { inventory, inventoryLimit } = summary;
+  const chosen =
+    options.selected === undefined ? undefined : inventory[options.selected];
+  const nameable = chosen?.nameable ?? false;
+  return {
+    title: `持ち物 ${inventory.length} / ${inventoryLimit}`,
+    names: inventory.map((i) => i.name),
+    equipped: inventory.map((i) => i.equipped),
+    selected: chosen ? options.selected : undefined,
+    verb: chosen?.verb,
+    nameable,
+    labeling: nameable && (options.labeling ?? false),
+    note: chosen?.note ?? "",
+  };
+};
+
 /** core がまとめた値（summarizeGame）を、HUD・ボタン・持ち物の画面に出す形に分ける */
 export const transformDungeon = (
   summary: GameSummary,
-  options: { selected: number | undefined },
+  options: { selected?: number; labeling?: boolean },
 ): DungeonView => {
-  const { inventory, inventoryLimit, status, onStairs, facing, ...hud } =
-    summary;
-  const chosen =
-    options.selected === undefined ? undefined : inventory[options.selected];
+  const { inventory: _items, inventoryLimit: _limit, ...rest } = summary;
+  const { status, onStairs, facing, ...hud } = rest;
   return {
     hud,
     controls: {
@@ -110,13 +136,7 @@ export const transformDungeon = (
     },
     over: status !== "playing",
     facing,
-    inventory: {
-      title: `持ち物 ${inventory.length} / ${inventoryLimit}`,
-      names: inventory.map((i) => i.name),
-      equipped: inventory.map((i) => i.equipped),
-      selected: chosen ? options.selected : undefined,
-      verb: chosen?.verb,
-    },
+    inventory: transformInventory(summary, options),
   };
 };
 

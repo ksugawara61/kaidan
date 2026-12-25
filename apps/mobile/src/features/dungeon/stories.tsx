@@ -118,6 +118,19 @@ export const Inventory: Story = {
   },
 };
 
+/** 分からない薬に「回復？」と名前を付けてあり、もう一度付け直そうと入力欄を開いたところ */
+export const Label: Story = {
+  ...withSave({
+    ...withGear(start),
+    knowledge: { ...start.knowledge, notes: { "potion-heal": "回復？" } },
+  }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText("持ち物"));
+    await userEvent.click(await canvas.findByText(/（回復？）/));
+    await userEvent.click(await canvas.findByText("名前"));
+  },
+};
+
 /** 階段の上。「階段を降りる」が出る */
 export const OnStairs: Story = withSave(onStairs(start));
 
