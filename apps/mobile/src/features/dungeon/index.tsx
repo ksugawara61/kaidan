@@ -8,8 +8,16 @@ import { useService } from "./service";
 
 /** ダンジョンの画面。スワイプで 1 マス移動（敵がいれば攻撃）、タップで 1 ターン待つ */
 export const Dungeon: FC = () => {
-  const { board, gesture, hud, onStairs, dead, handleDescend, handleRestart } =
-    useService();
+  const {
+    board,
+    sprites,
+    gesture,
+    hud,
+    onStairs,
+    dead,
+    handleDescend,
+    handleRestart,
+  } = useService();
 
   if (!board || !hud) return <ActivityIndicator style={styles.loading} />;
 
@@ -18,7 +26,7 @@ export const Dungeon: FC = () => {
       <Hud {...hud} />
       <GestureDetector gesture={gesture}>
         <View style={styles.board}>
-          <Board view={board} />
+          <Board view={board} sprites={sprites} />
         </View>
       </GestureDetector>
       <Controls

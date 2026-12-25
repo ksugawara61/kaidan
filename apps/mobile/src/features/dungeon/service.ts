@@ -6,11 +6,15 @@ import {
   step,
   tileAt,
 } from "@kaidan/core";
+import { useImage } from "@shopify/react-native-skia";
 import { useCallback, useEffect, useState } from "react";
 import { useWindowDimensions } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { getSaveData, setSaveData } from "./datasources/save-data";
 import { transformBoard, transformSwipe } from "./transform";
+
+/** キャラクターの絵（Kenney「Tiny Dungeon」、CC0） */
+const SPRITE_SHEET = require("../../../assets/sprites/tiny-dungeon.png");
 
 export type Params = Record<string, never>;
 
@@ -31,6 +35,7 @@ export const useService = (_params: Params = {}) => {
     if (state) void setSaveData(state);
   }, [state]);
   const { width } = useWindowDimensions();
+  const sprites = useImage(SPRITE_SHEET);
 
   const handleAction = useCallback(
     (action: Action) =>
@@ -61,6 +66,7 @@ export const useService = (_params: Params = {}) => {
 
   return {
     board: state ? transformBoard(state, { width }) : undefined,
+    sprites,
     gesture: Gesture.Exclusive(pan, tap),
     hud: state && {
       depth: state.depth,

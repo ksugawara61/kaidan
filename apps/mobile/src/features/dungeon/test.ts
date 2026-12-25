@@ -6,6 +6,7 @@ import {
   type BoardView,
   transformBoard,
   transformCamera,
+  transformSprite,
   transformSwipe,
   transformTileColor,
 } from "./transform";
@@ -157,6 +158,28 @@ describe("dungeon", () => {
       {
         desc: "未探索のマスは描かない",
         run: ({ unknown }) => expect(unknown).toBeUndefined(),
+      },
+    ],
+  });
+
+  specIt(spec, "sprite.clip", {
+    when: {
+      desc: "キャラクターの絵を盤面のマスに置く",
+      // 13 番は 2 行目（row 1）の 2 列目（col 1）。マスは 32px なので絵は 2 倍に拡大される
+      // 表示範囲の (2, 3) のマスは左上が (64, 96) px
+      run: () => transformSprite({ x: 2, y: 3 }, { sprite: 13, size: 32 }),
+    },
+    yields: [
+      {
+        desc: "見える範囲がちょうどそのマスになる",
+        run: ({ clip }) =>
+          expect(clip).toEqual({ x: 64, y: 96, width: 32, height: 32 }),
+      },
+      {
+        desc: "画像の中のその絵が、マスにぴったり重なる",
+        run: ({ image }) => {
+          expect(image).toEqual({ x: 32, y: 64, width: 384, height: 352 });
+        },
       },
     ],
   });
