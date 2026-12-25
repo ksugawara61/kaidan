@@ -112,7 +112,11 @@ describe("dungeon", () => {
     },
     when: {
       desc: "描くマスを並べる",
-      run: (game) => transformBoard(game, { width: VIEW.cols * 20 }),
+      run: (game) =>
+        transformBoard(game, {
+          width: VIEW.cols * 20,
+          height: VIEW.rows * 20,
+        }),
     },
     yields: [
       {
@@ -129,6 +133,42 @@ describe("dungeon", () => {
         run: (board: BoardView) => expect(board.cells).toHaveLength(9),
       },
     ],
+  });
+
+  specIt(spec, "view.fit", {
+    given: {
+      desc: "盤面に使える領域が、表示範囲の比率より横長",
+      run: () => ({ width: 800, height: VIEW.rows * 20 }),
+    },
+    when: {
+      desc: "描くマスを並べる",
+      run: (area) =>
+        transformBoard(
+          {
+            map: { ...map, tiles: [] },
+            visible: [],
+            explored: [],
+            player: {
+              id: 0,
+              pos: { x: 0, y: 0 },
+              hp: 1,
+              maxHp: 1,
+              atk: 1,
+              def: 0,
+            },
+            enemies: [],
+          },
+          area,
+        ),
+    },
+    yields: {
+      desc: "盤面が領域の高さに収まる",
+      run: (board: BoardView) =>
+        expect(board).toMatchObject({
+          width: VIEW.cols * 20,
+          height: VIEW.rows * 20,
+        }),
+    },
   });
 
   specIt(spec, "tile.memory", {

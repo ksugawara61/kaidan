@@ -3,10 +3,11 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { Board } from "./components/board";
 import { Controls } from "./components/controls";
+import { DPad } from "./components/dpad";
 import { Hud } from "./components/hud";
 import { useService } from "./service";
 
-/** ダンジョンの画面。スワイプで 1 マス移動（敵がいれば攻撃）、タップで 1 ターン待つ */
+/** ダンジョンの画面。十字キーかスワイプで 1 マス移動（敵がいれば攻撃）、十字キーの中央で 1 ターン待つ */
 export const Dungeon: FC = () => {
   const {
     board,
@@ -15,18 +16,24 @@ export const Dungeon: FC = () => {
     hud,
     onStairs,
     dead,
+    handleBoardLayout,
+    handleUp,
+    handleDown,
+    handleLeft,
+    handleRight,
+    handleWait,
     handleDescend,
     handleRestart,
   } = useService();
 
-  if (!board || !hud) return <ActivityIndicator style={styles.loading} />;
+  if (!hud) return <ActivityIndicator style={styles.loading} />;
 
   return (
     <View style={styles.root}>
       <Hud {...hud} />
       <GestureDetector gesture={gesture}>
-        <View style={styles.board}>
-          <Board view={board} sprites={sprites} />
+        <View style={styles.board} onLayout={handleBoardLayout}>
+          {board && <Board view={board} sprites={sprites} />}
         </View>
       </GestureDetector>
       <Controls
@@ -34,6 +41,14 @@ export const Dungeon: FC = () => {
         dead={dead}
         onDescend={handleDescend}
         onRestart={handleRestart}
+      />
+      <DPad
+        disabled={dead}
+        onUp={handleUp}
+        onDown={handleDown}
+        onLeft={handleLeft}
+        onRight={handleRight}
+        onWait={handleWait}
       />
     </View>
   );

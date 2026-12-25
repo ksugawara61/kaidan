@@ -8,7 +8,7 @@ import {
 } from "@kaidan/core";
 import { useImage } from "@shopify/react-native-skia";
 import { useCallback, useEffect, useState } from "react";
-import { useWindowDimensions } from "react-native";
+import type { LayoutChangeEvent } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { getSaveData, setSaveData } from "./datasources/save-data";
 import { transformBoard, transformSwipe } from "./transform";
@@ -34,7 +34,12 @@ export const useService = (_params: Params = {}) => {
   useEffect(() => {
     if (state) void setSaveData(state);
   }, [state]);
-  const { width } = useWindowDimensions();
+  // 盤面に使える領域。測れるまでは盤面を描かない
+  const [area, setArea] = useState<{ width: number; height: number }>();
+  const handleBoardLayout = useCallback(
+    (e: LayoutChangeEvent) => setArea(e.nativeEvent.layout),
+    [],
+  );
   const sprites = useImage(SPRITE_SHEET);
 
   const handleAction = useCallback(
@@ -42,32 +47,20 @@ export const useService = (_params: Params = {}) => {
       setState((current) => (current ? step(current, action) : current)),
     [],
   );
-  const handleMove = useCallback(
-    (dir: Dir) => handleAction({ type: "move", dir }),
-    [handleAction],
-  );
-  const handleWait = useCallback(
-    () => handleAction({ type: "wait" }),
-    [handleAction],
-  );
-  const handleDescend = useCallback(
-    () => handleAction({ type: "descend" }),
-    [handleAction],
-  );
+  const move = (dir: Dir) => () => handleAction({ type: "move", dir });
   const handleRestart = useCallback(() => setState(newGame(Date.now())), []);
 
   const pan = Gesture.Pan()
     .runOnJS(true)
     .onEnd((e) => {
       const dir = transformSwipe(e);
-      if (dir) handleMove(dir);
+      if (dir) handleAction({ type: "move", dir });
     });
-  const tap = Gesture.Tap().runOnJS(true).onEnd(handleWait);
 
   return {
-    board: state ? transformBoard(state, { width }) : undefined,
+    board: state && area ? transformBoard(state, area) : undefined,
     sprites,
-    gesture: Gesture.Exclusive(pan, tap),
+    gesture: pan,
     hud: state && {
       depth: state.depth,
       turn: state.turn,
@@ -77,7 +70,13 @@ export const useService = (_params: Params = {}) => {
     },
     onStairs: state ? tileAt(state.map, state.player.pos) === "stairs" : false,
     dead: state?.status === "dead",
-    handleDescend,
+    handleBoardLayout,
+    handleUp: move("up"),
+    handleDown: move("down"),
+    handleLeft: move("left"),
+    handleRight: move("right"),
+    handleWait: () => handleAction({ type: "wait" }),
+    handleDescend: () => handleAction({ type: "descend" }),
     handleRestart,
   };
 };
