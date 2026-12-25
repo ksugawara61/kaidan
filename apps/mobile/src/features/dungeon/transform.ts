@@ -173,3 +173,7 @@ export const transformBoard = (
     actors: [...enemies, player],
   };
 };
+
+/** キャラクターの絵が Tiny Dungeon の何番目のマスか。敵の種類で引き、undefined ならプレイヤー */
+export const transformActorSprite = (kind: EnemyKind | undefined): number =>
+  kind ? ENEMY_SPRITES[kind] : PLAYER_SPRITE;
