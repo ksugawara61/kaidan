@@ -32,7 +32,7 @@ export const spec = defineSpec("bot", {
     yields: ["石板があれば読む", "なければ持ち替えようとしない"],
   },
   "item.try": {
-    given: "まだ分からない薬を持ち、敵が見えない",
+    given: "まだ分からない薬を持ち、敵が見えない階段の上にいる",
     when: "ボットが手を選ぶ",
     yields: "薬を試しに飲む",
   },

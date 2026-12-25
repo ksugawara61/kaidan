@@ -114,12 +114,17 @@ describe("bot", () => {
 
   specIt(spec, "item.try", {
     given: {
-      desc: "まだ分からない薬を持ち、敵が見えない",
+      desc: "まだ分からない薬を持ち、敵が見えない階段の上にいる",
       run: () => {
         const s = fixture(["####", "#@.#", "####"], {
           inventory: [item(1, "potion-heal")],
         });
-        return { ...s, knowledge: { ...s.knowledge, identified: [] } };
+        const tiles = s.map.tiles.map((t, i) => (i === 5 ? "stairs" : t));
+        return {
+          ...s,
+          map: { ...s.map, tiles },
+          knowledge: { ...s.knowledge, identified: [] },
+        };
       },
     },
     when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },

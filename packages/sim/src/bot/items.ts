@@ -6,6 +6,7 @@ import {
   type Item,
   type ItemKind,
   isIdentified,
+  tileAt,
 } from "@kaidan/core";
 import { canStep, occupied, STEPS } from "./grid.ts";
 
@@ -15,7 +16,10 @@ const HEAL_BELOW = 0.4;
 const EAT_BELOW = 15;
 /** 矢・投げるものが届くマス数（core の THROW_RANGE と同じ） */
 const RANGE = 10;
-/** 分からない薬・石板は、体力がこの割合以上で敵が見えないときに試す */
+/**
+ * 分からない薬・石板は、階段の上で体力がこの割合以上・敵が見えないときに試す
+ * （地図の石板で階を見終えたことになり、見て回るのをやめてしまわないよう、降りる直前に試す）
+ */
 const TRY_ABOVE = 0.7;
 
 /** 種類が分かっている持ち物から探す（分からない薬・石板は中身を知らない扱い） */
@@ -87,9 +91,10 @@ const visibleEnemies = (state: GameState): number =>
     (e) => state.visible[e.pos.y * state.map.width + e.pos.x],
   ).length;
 
-/** 安全なときに、分からない薬・石板を 1 つ試して種類を知る */
+/** 降りる前の安全なときに、分からない薬・石板を 1 つ試して種類を知る */
 const tryUnknown = (state: GameState): Action | undefined => {
   const { hp, maxHp } = state.player;
+  if (tileAt(state.map, state.player.pos) !== "stairs") return undefined;
   if (hp < maxHp * TRY_ABOVE || visibleEnemies(state) > 0) return undefined;
   return use(
     state.inventory.find((i) => !isIdentified(state.knowledge, i.kind)),
