@@ -1,4 +1,10 @@
-import { type GameState, newGame, replay, step } from "@kaidan/core";
+import {
+  GOAL_DEPTH,
+  type GameState,
+  newGame,
+  replay,
+  step,
+} from "@kaidan/core";
 import type { Meta, StoryObj } from "@storybook/react";
 import { Dungeon } from ".";
 import { setSaveData } from "./datasources/save-data";
@@ -59,6 +65,14 @@ export const Deeper: Story = withSave({
   ...step(onStairs(start), { type: "descend" }),
   level: 4,
   xp: 17,
+});
+
+/** 目標の階の階段を降りたあと。「踏破！」が出て、8 方向パッドは押せない */
+export const Cleared: Story = withSave({
+  ...start,
+  depth: GOAL_DEPTH,
+  status: "cleared",
+  log: [`地下 ${GOAL_DEPTH} 階の奥にたどり着いた！`],
 });
 
 /** 力尽きたあと。「はじめから」が出て、8 方向パッドは押せない */

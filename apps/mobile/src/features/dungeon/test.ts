@@ -28,7 +28,7 @@ describe("dungeon", () => {
     },
     when: {
       desc: "HUD に出す数値を取り出す",
-      run: (game) => transformHud(game, { nextXp: 30 }),
+      run: (game) => transformHud(game, { nextXp: 30, goalDepth: 10 }),
     },
     yields: [
       {
@@ -45,6 +45,10 @@ describe("dungeon", () => {
       {
         desc: "攻撃力と防御力が並ぶ",
         run: (hud) => expect(hud).toMatchObject({ atk: 6, def: 2 }),
+      },
+      {
+        desc: "今の階と目標の階が並ぶ",
+        run: (hud) => expect(hud).toMatchObject({ depth: 4, goalDepth: 10 }),
       },
     ],
   });

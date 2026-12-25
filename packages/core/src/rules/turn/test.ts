@@ -2,7 +2,7 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { Action, GameState } from "../../domain/state/types.ts";
 import { fixture } from "./fixture.ts";
-import { newGame, replay, step } from "./game.ts";
+import { GOAL_DEPTH, newGame, replay, step } from "./game.ts";
 import { spec } from "./spec.ts";
 
 const wait: Action = { type: "wait" };
@@ -196,6 +196,35 @@ describe("turn", () => {
       {
         desc: "レベルと経験値はそのまま",
         run: (next) => expect(next).toMatchObject({ level: 3, xp: 7 }),
+      },
+    ],
+  });
+
+  specIt(spec, "descend.goal", {
+    given: {
+      desc: "目標の階で階段の上にいる",
+      run: () => ({ ...fixture(["####", "#@>#", "####"]), depth: GOAL_DEPTH }),
+    },
+    when: {
+      desc: "階段を降りる",
+      run: (s) =>
+        step(step(s, { type: "move", dir: "right" }), { type: "descend" }),
+    },
+    yields: [
+      {
+        desc: "冒険をやり遂げる",
+        run: (next) => expect(next.status).toBe("cleared"),
+      },
+      {
+        desc: "やり遂げたことがログに出る",
+        run: (next) =>
+          expect(next.log).toContain(
+            `地下 ${GOAL_DEPTH} 階の奥にたどり着いた！`,
+          ),
+      },
+      {
+        desc: "それ以降の行動を受け付けない",
+        run: (next) => expect(step(next, wait)).toBe(next),
       },
     ],
   });

@@ -1,6 +1,7 @@
 import {
   type Action,
   type Dir,
+  GOAL_DEPTH,
   type GameState,
   newGame,
   step,
@@ -13,7 +14,7 @@ import type { LayoutChangeEvent } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { getSaveData, setSaveData } from "./datasources/save-data";
 import { transformEffects, transformScene } from "./scene/transform";
-import { transformHud, transformSwipe } from "./transform";
+import { type HudView, transformHud, transformSwipe } from "./transform";
 
 /** キャラクターの絵（Kenney「Tiny Dungeon」、CC0） */
 const SPRITE_SHEET = require("../../../assets/sprites/tiny-dungeon.png");
@@ -29,6 +30,15 @@ export type Params = Record<string, never>;
 
 /** 今の状態と 1 手前の状態。演出（踏み込み・被弾の数字）は前後の差から組み立てる */
 type Game = { state: GameState; previous?: GameState };
+
+/** セーブを読み終えるまでの HUD・ボタンの出し分け・パッドの向き */
+const LOADING = {
+  hud: undefined as HudView | undefined,
+  onStairs: false,
+  dead: false,
+  cleared: false,
+  facing: "down" as Dir,
+};
 
 /** ゲームの状態を持ち、行動を 1 手ずつ core の step に渡す。画面に出す形にして返す */
 export const useService = (_params: Params = {}) => {
@@ -59,6 +69,20 @@ export const useService = (_params: Params = {}) => {
     [],
   );
 
+  const state = game?.state;
+  const view: typeof LOADING = state
+    ? {
+        hud: transformHud(state, {
+          nextXp: xpToNext(state.level),
+          goalDepth: GOAL_DEPTH,
+        }),
+        onStairs: tileAt(state.map, state.player.pos) === "stairs",
+        dead: state.status === "dead",
+        cleared: state.status === "cleared",
+        facing: state.facing,
+      }
+    : LOADING;
+
   return {
     scene: game && area && transformScene(game.state, area),
     effects: game && transformEffects(game.state, game.previous),
@@ -69,13 +93,7 @@ export const useService = (_params: Params = {}) => {
         const dir = transformSwipe(e);
         if (dir) handleAction({ type: "move", dir });
       }),
-    hud:
-      game && transformHud(game.state, { nextXp: xpToNext(game.state.level) }),
-    onStairs: game
-      ? tileAt(game.state.map, game.state.player.pos) === "stairs"
-      : false,
-    dead: game?.state.status === "dead",
-    facing: game?.state.facing ?? "down",
+    ...view,
     handleBoardLayout,
     handleMove: (dir: Dir) => handleAction({ type: "move", dir }),
     handleFace: (dir: Dir) => handleAction({ type: "face", dir }),

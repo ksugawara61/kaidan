@@ -19,6 +19,8 @@ const PLAYER_SPRITE = 96;
 /** HUD に出す数値とログ */
 export type HudView = {
   depth: number;
+  /** この階の階段を降りると冒険をやり遂げる */
+  goalDepth: number;
   turn: number;
   hp: number;
   maxHp: number;
@@ -30,12 +32,16 @@ export type HudView = {
   log: readonly string[];
 };
 
-/** 状態から HUD の数値を取り出す。次のレベルに要る経験値（nextXp）は core の xpToNext で求めて渡す */
+/**
+ * 状態から HUD の数値を取り出す。次のレベルに要る経験値（nextXp）は core の xpToNext で、
+ * 目標の階（goalDepth）は core の GOAL_DEPTH を渡す
+ */
 export const transformHud = (
   game: Pick<GameState, "depth" | "turn" | "player" | "level" | "xp" | "log">,
-  options: { nextXp: number },
+  options: { nextXp: number; goalDepth: number },
 ): HudView => ({
   depth: game.depth,
+  goalDepth: options.goalDepth,
   turn: game.turn,
   hp: game.player.hp,
   maxHp: game.player.maxHp,

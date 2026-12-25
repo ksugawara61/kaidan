@@ -37,7 +37,8 @@ export type Enemy = Actor & {
   readonly energy: number;
 };
 
-export type Status = "playing" | "dead";
+/** cleared は目標の階の階段を降りて冒険をやり遂げた */
+export type Status = "playing" | "dead" | "cleared";
 
 export type GameState = {
   /** 4 で敵の速さ（energy）が入った。開発中は古い版のセーブを読まない（domain/save） */

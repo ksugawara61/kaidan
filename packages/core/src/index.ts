@@ -12,6 +12,7 @@ import {
 } from "./domain/save/save.ts";
 import {
   FOV_RADIUS as FOV_RADIUS_OF,
+  GOAL_DEPTH as GOAL_DEPTH_OF,
   newGame as newGameOf,
   replay as replayOf,
   step as stepOf,
@@ -41,6 +42,9 @@ export const ENEMY_STATS = ENEMY_STATS_OF;
 export const xpToNext = xpToNextOf;
 
 export const FOV_RADIUS = FOV_RADIUS_OF;
+
+/** この階の階段を降りると冒険をやり遂げる */
+export const GOAL_DEPTH = GOAL_DEPTH_OF;
 
 export type {
   Action,
