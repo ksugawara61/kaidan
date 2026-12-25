@@ -1,5 +1,6 @@
 import {
   type Action,
+  armedPlayer,
   type Dir,
   GOAL_DEPTH,
   type GameState,
@@ -72,10 +73,15 @@ export const useService = (_params: Params = {}) => {
   const state = game?.state;
   const view: typeof LOADING = state
     ? {
-        hud: transformHud(state, {
-          nextXp: xpToNext(state.level),
-          goalDepth: GOAL_DEPTH,
-        }),
+        hud: {
+          ...transformHud(state, {
+            nextXp: xpToNext(state.level),
+            goalDepth: GOAL_DEPTH,
+          }),
+          // 装備の上乗せを足した攻撃力・防御力
+          atk: armedPlayer(state).atk,
+          def: armedPlayer(state).def,
+        },
         onStairs: tileAt(state.map, state.player.pos) === "stairs",
         dead: state.status === "dead",
         cleared: state.status === "cleared",

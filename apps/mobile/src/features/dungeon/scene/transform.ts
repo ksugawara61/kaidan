@@ -1,5 +1,12 @@
-import type { Actor, EnemyKind, GameState, Pos, Tile } from "@kaidan/core";
-import { transformActorSprite } from "../transform";
+import type {
+  Actor,
+  EnemyKind,
+  GameState,
+  ItemKind,
+  Pos,
+  Tile,
+} from "@kaidan/core";
+import { transformSprite } from "../transform";
 
 /** Tiny Dungeon の画像（16px のマスが 12 列×11 行） */
 const SPRITE_SHEET = { cols: 12, rows: 11 } as const;
@@ -8,6 +15,9 @@ const SPRITE_SHEET = { cols: 12, rows: 11 } as const;
 const DIGIT_COLS = 10;
 
 /** 斜め上から見下ろすカメラ。HD-2D 風に、やや浅めの角度で奥行きを見せる */
+/** 床の箱の上面の高さ。キャラクター・道具はこの上に立てる */
+const FLOOR_HEIGHT = 0.08;
+
 const CAMERA = { pitch: (65 * Math.PI) / 180, distance: 16 } as const;
 
 /** 絵の並んだ画像の、どの絵を貼るかを UV のずらしと倍率にする（three の Texture の offset・repeat） */
@@ -27,12 +37,16 @@ export type SceneView = {
   capacity: number;
   /** 探索済みのマス。lit は今見えているか */
   tiles: { x: number; y: number; tile: Tile; lit: boolean }[];
+  /** 探索済みのマスに落ちている道具 */
+  items: { key: string; x: number; y: number; uv: UvView }[];
   /** 見えている敵とプレイヤー。uv は Tiny Dungeon の画像のどの絵を貼るか */
   actors: { key: string; x: number; y: number; uv: UvView }[];
   /** カメラが追うマス（プレイヤーの位置） */
   focus: Pos;
   /** カメラの見下ろす角度（ラジアン）と注視点からの距離（マス）。キャラクターの板もこの角度でカメラに向ける */
   camera: { pitch: number; distance: number };
+  /** 床の上面の高さ */
+  floor: number;
 };
 
 /** 攻撃した側（actor）が相手のほうへ踏み込む向き */
@@ -68,9 +82,14 @@ export type EffectsView = AttacksView & { nonce: number; shake: boolean };
 /** 1 マス分の向き（-1・0・1） */
 export type DirectionView = { dx: number; dy: number };
 
-/** 敵の種類（undefined ならプレイヤー）の絵の UV。three の UV は左下が原点なので、行は下から数え直す */
-export const transformSpriteUv = (kind: EnemyKind | undefined): UvView => {
-  const index = transformActorSprite(kind);
+/**
+ * 敵・道具の種類（undefined ならプレイヤー）の絵の UV。
+ * three の UV は左下が原点なので、行は下から数え直す
+ */
+export const transformSpriteUv = (
+  kind: EnemyKind | ItemKind | undefined,
+): UvView => {
+  const index = transformSprite(kind);
   return {
     offsetX: (index % SPRITE_SHEET.cols) / SPRITE_SHEET.cols,
     offsetY:
@@ -82,7 +101,10 @@ export const transformSpriteUv = (kind: EnemyKind | undefined): UvView => {
 
 /** 状態から、探索済みのマスと見えているキャラクターを 3D に並べる形にする */
 export const transformScene = (
-  game: Pick<GameState, "map" | "visible" | "explored" | "player" | "enemies">,
+  game: Pick<
+    GameState,
+    "map" | "visible" | "explored" | "player" | "enemies" | "items"
+  >,
   area: { width: number; height: number },
 ): SceneView => {
   const { map, visible, explored } = game;
@@ -112,9 +134,17 @@ export const transformScene = (
     ...area,
     capacity: map.width * map.height,
     tiles,
+    items: game.items
+      .filter((f) => explored[f.pos.y * map.width + f.pos.x])
+      .map((f) => ({
+        key: `item-${f.item.id}`,
+        ...f.pos,
+        uv: transformSpriteUv(f.item.kind),
+      })),
     actors: [...enemies, player],
     focus: game.player.pos,
     camera: CAMERA,
+    floor: FLOOR_HEIGHT,
   };
 };
 

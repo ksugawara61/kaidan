@@ -1,0 +1,68 @@
+import { add, canStep, DIRS, samePos } from "../../domain/grid/grid.ts";
+import { ITEM_DEFS, itemName } from "../../domain/item/items.ts";
+import type { Rng } from "../../domain/rng/rng.ts";
+import type {
+  Dir,
+  Enemy,
+  GameState,
+  Item,
+  Pos,
+} from "../../domain/state/types.ts";
+import { damage, hurtEnemy, withLog } from "../combat/combat.ts";
+import { placeItem, takeOne } from "../item/inventory.ts";
+
+/** 投げた・撃ったものが飛ぶ最大のマス数 */
+export const THROW_RANGE = 10;
+/** 矢でない道具が当たったときのダメージ */
+const THROWN_DAMAGE = 2;
+
+export type Flight = {
+  /** 当たった敵 */
+  readonly enemy?: Enemy;
+  /** 外れたときに落ちる場所（壁の手前か、飛びきった場所） */
+  readonly land: Pos;
+};
+
+/** from から dir へまっすぐ飛ばす。最初に当たった敵か、止まった場所を返す */
+export const flight = (state: GameState, from: Pos, dir: Dir): Flight => {
+  let pos = from;
+  for (let n = 0; n < THROW_RANGE; n++) {
+    if (!canStep(state.map, pos, DIRS[dir])) return { land: pos };
+    pos = add(pos, DIRS[dir]);
+    const enemy = state.enemies.find((e) => samePos(e.pos, pos));
+    if (enemy) return { enemy, land: pos };
+  }
+  return { land: pos };
+};
+
+/** 飛ばした 1 つが敵に当たったときのダメージ。矢は矢の強さ、ほかは小さな固定値 */
+const impact = (rng: Rng, one: Item, enemy: Enemy): number => {
+  const def = ITEM_DEFS[one.kind];
+  if (def.category !== "arrow") return THROWN_DAMAGE;
+  return damage(rng, { ...enemy, atk: def.power }, enemy);
+};
+
+/**
+ * 持ち物の 1 つ（束なら 1 本）を向いている方向へ飛ばす。敵に当たればダメージ、
+ * 外れれば落ちる。矢を撃つのも同じ。持っていなければ undefined
+ */
+export const throwItem = (
+  state: GameState,
+  rng: Rng,
+  id: number,
+): GameState | undefined => {
+  const item = state.inventory.find((i) => i.id === id);
+  if (!item) return undefined;
+  const { state: taken, one } = takeOne(state, item);
+  const name = itemName(one);
+  const verb = ITEM_DEFS[one.kind].category === "arrow" ? "撃った" : "投げた";
+  const thrown = { ...taken, log: withLog(taken.log, `${name}を${verb}。`) };
+  const { enemy, land } = flight(thrown, state.player.pos, state.facing);
+  if (enemy) return hurtEnemy(thrown, enemy, impact(rng, one, enemy));
+  const placed = placeItem(thrown, land, one);
+  if (placed.at) return placed.state;
+  return {
+    ...placed.state,
+    log: withLog(placed.state.log, `${name}は消えた。`),
+  };
+};

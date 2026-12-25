@@ -1,9 +1,14 @@
 import { tileAt } from "../../domain/grid/grid.ts";
+import { digest, HUNGER } from "../../domain/hunger/hunger.ts";
+import { createItem, equipmentBonus } from "../../domain/item/items.ts";
 import { createRng, type Rng, seedToState } from "../../domain/rng/rng.ts";
 import type { Action, GameState } from "../../domain/state/types.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
+import { withLog } from "../combat/combat.ts";
+import { dropItem } from "../item/inventory.ts";
+import { useItem } from "../item/use.ts";
 import { playerMove } from "../move/move.ts";
-import { withLog } from "./combat.ts";
+import { throwItem } from "../throw/throw.ts";
 import { enemiesAct } from "./enemy-turn.ts";
 import { buildFloor } from "./floor.ts";
 
@@ -28,7 +33,7 @@ export const newGame = (seed: number): GameState => {
   const rng = createRng(seedToState(seed));
   const floor = buildFloor(rng, 1, PLAYER_BASE, 1);
   return updateVision({
-    version: 4,
+    version: 5,
     seed,
     rngState: rng.state(),
     depth: 1,
@@ -39,9 +44,15 @@ export const newGame = (seed: number): GameState => {
     level: 1,
     xp: 0,
     enemies: floor.enemies,
+    items: floor.items,
+    // パンを 1 つ持って始める
+    inventory: [createItem(rng, floor.nextId, "bread")],
+    equipment: {},
+    fullness: HUNGER.max,
+    maxFullness: HUNGER.max,
     log: ["地下 1 階に降り立った。"],
     status: "playing",
-    nextId: floor.nextId,
+    nextId: floor.nextId + 1,
   });
 };
 
@@ -67,33 +78,54 @@ const descend = (state: GameState, rng: Rng): GameState | undefined => {
     map: floor.map,
     player: floor.player,
     enemies: floor.enemies,
+    items: floor.items,
+    // 前の階の探索済みを持ち越さない
+    explored: undefined,
     nextId: floor.nextId,
     log: withLog(state.log, `地下 ${depth} 階に降りた。`),
   });
 };
 
-/** 敵の手番、自然回復、死亡判定 */
+/** 自然回復（満腹度があるときだけ）か、空腹で体力が減る */
+const nextHp = (
+  player: { hp: number; maxHp: number },
+  turn: number,
+  starving: boolean,
+): number => {
+  if (player.hp <= 0) return player.hp;
+  if (starving) return player.hp - 1;
+  const regen = turn % REGEN_INTERVAL === 0;
+  return regen ? Math.min(player.maxHp, player.hp + 1) : player.hp;
+};
+
+/** 敵の手番、満腹度、自然回復、死亡判定 */
 const endTurn = (state: GameState, rng: Rng): GameState => {
   const visible = computeFov(state.map, state.player.pos, FOV_RADIUS);
-  const acted = enemiesAct({ ...state, rng, visible });
+  const armor = equipmentBonus(state.inventory, state.equipment).def;
+  const acted = enemiesAct({ ...state, rng, visible, armor });
   const turn = state.turn + 1;
-  const regen = acted.player.hp > 0 && turn % REGEN_INTERVAL === 0;
-  const hp = regen
-    ? Math.min(acted.player.maxHp, acted.player.hp + 1)
-    : acted.player.hp;
-  const dead = hp <= 0;
+  const hunger = digest(state.fullness, turn);
+  const hp = nextHp(acted.player, turn, hunger.starving);
+  const lines = hunger.message ? [hunger.message] : [];
+  if (hp <= 0) lines.push(`地下 ${state.depth} 階で力尽きた……`);
   return updateVision({
     ...state,
     rngState: rng.state(),
     turn,
     player: { ...acted.player, hp },
     enemies: acted.enemies,
-    log: dead
-      ? withLog(acted.log, `地下 ${state.depth} 階で力尽きた……`)
-      : acted.log,
-    status: dead ? "dead" : "playing",
+    fullness: hunger.fullness,
+    log: withLog(acted.log, ...lines),
+    status: hp <= 0 ? "dead" : "playing",
   });
 };
+
+/** 持ち物を使う行動。手番を使わなかった（持っていない・置けない）ときは undefined */
+const ITEM_ACTIONS = {
+  use: useItem,
+  throw: throwItem,
+  drop: (state: GameState, _rng: Rng, id: number) => dropItem(state, id),
+} as const;
 
 /**
  * 1 手進める。向きを変える・壁に向かって歩くといった手番を使わない行動は、
@@ -112,6 +144,10 @@ export const step = (state: GameState, action: Action): GameState => {
     case "move": {
       const moved = playerMove(state, rng, action.dir);
       return moved.acted ? endTurn(moved.state, rng) : moved.state;
+    }
+    default: {
+      const acted = ITEM_ACTIONS[action.type](state, rng, action.item);
+      return acted ? endTurn(acted, rng) : state;
     }
   }
 };

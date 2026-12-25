@@ -57,6 +57,35 @@ export const Explored: Story = withSave(
   ]),
 );
 
+/** 周りに道具が落ちている。パン・薬・剣・盾・矢を、プレイヤーの近くの床に置く */
+const withItems = (state: GameState): GameState => {
+  const kinds = [
+    "bread",
+    "potion-heal",
+    "sword",
+    "wood-shield",
+    "arrow",
+  ] as const;
+  const { x, y } = state.player.pos;
+  const floors = [
+    { x: x + 1, y },
+    { x: x - 1, y: y + 1 },
+    { x, y: y - 1 },
+    { x: x + 1, y: y + 1 },
+    { x: x - 1, y: y - 1 },
+  ].filter((p) => state.map.tiles[p.y * state.map.width + p.x] !== "wall");
+  return {
+    ...state,
+    items: floors.map((pos, i) => ({
+      pos,
+      item: { id: 900 + i, kind: kinds[i] ?? "bread", count: 1, plus: 0 },
+    })),
+  };
+};
+
+/** 足元の周りに道具が落ちている */
+export const Items: Story = withSave(withItems(start));
+
 /** 階段の上。「階段を降りる」が出る */
 export const OnStairs: Story = withSave(onStairs(start));
 

@@ -3,7 +3,7 @@ import { index, reaches, samePos } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { Actor, Enemy, FloorMap, Pos } from "../../domain/state/types.ts";
 import { nextStepToward } from "../../systems/path/path.ts";
-import { damage, withLog } from "./combat.ts";
+import { damage, withLog } from "../combat/combat.ts";
 
 export type EnemyTurnInput = {
   readonly rng: Rng;
@@ -11,6 +11,8 @@ export type EnemyTurnInput = {
   /** プレイヤーから今見えているマス。見えている敵だけが動く（視線は対称とみなす） */
   readonly visible: readonly boolean[];
   readonly player: Actor;
+  /** 盾による防御の上乗せ */
+  readonly armor: number;
   readonly enemies: readonly Enemy[];
   readonly log: readonly string[];
 };
@@ -36,7 +38,10 @@ const actOnce = (
   const { rng, map } = input;
   const { player } = board;
   if (reaches(map, enemy.pos, player.pos)) {
-    const dmg = damage(rng, enemy, player);
+    const dmg = damage(rng, enemy, {
+      ...player,
+      def: player.def + input.armor,
+    });
     board.player = { ...player, hp: player.hp - dmg };
     board.log = withLog(
       board.log,

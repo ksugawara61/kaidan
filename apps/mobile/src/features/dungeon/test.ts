@@ -24,6 +24,8 @@ describe("dungeon", () => {
         level: 3,
         xp: 12,
         log: ["レベル 3 に上がった！"],
+        fullness: 40,
+        maxFullness: 100,
       }),
     },
     when: {

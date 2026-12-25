@@ -4,11 +4,17 @@ import {
   enemyStatsAt,
 } from "../../domain/enemy/enemies.ts";
 import { samePos } from "../../domain/grid/grid.ts";
+import {
+  createItem,
+  ITEMS_PER_FLOOR,
+  pickItemKind,
+} from "../../domain/item/items.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type {
   Actor,
   Enemy,
   EnemyKind,
+  FloorItem,
   FloorMap,
   Pos,
 } from "../../domain/state/types.ts";
@@ -23,7 +29,35 @@ export type BuiltFloor = {
   readonly map: FloorMap;
   readonly player: Actor;
   readonly enemies: Enemy[];
+  readonly items: FloorItem[];
   readonly nextId: number;
+};
+
+/** 部屋のどれかのランダムなマス */
+const randomCell = (rng: Rng, rooms: readonly Room[]): Pos => {
+  const room = rng.pick(rooms);
+  return {
+    x: rng.int(room.x, room.x + room.w - 1),
+    y: rng.int(room.y, room.y + room.h - 1),
+  };
+};
+
+/** 部屋のどこかに道具を置く。階段・ほかの道具とは重ねない */
+const scatterItems = (
+  rng: Rng,
+  rooms: readonly Room[],
+  options: { depth: number; stairs: Pos; firstId: number },
+): FloorItem[] => {
+  const items: FloorItem[] = [];
+  const count = rng.int(ITEMS_PER_FLOOR.min, ITEMS_PER_FLOOR.max);
+  for (let i = 0; i < count; i++) {
+    const pos = randomCell(rng, rooms);
+    const taken = [options.stairs, ...items.map((f) => f.pos)];
+    if (taken.some((p) => samePos(p, pos))) continue;
+    const kind = pickItemKind(rng, options.depth);
+    items.push({ pos, item: createItem(rng, options.firstId + i, kind) });
+  }
+  return items;
 };
 
 /** 深い階ほど強い敵を作る */
@@ -68,7 +102,7 @@ const spawnInRoom = (
   return spawned;
 };
 
-/** 深さ depth のフロアを作り、プレイヤーを開始地点に置く。開始の部屋には敵を置かない */
+/** 深さ depth のフロアを作り、プレイヤーを開始地点に置く。開始の部屋には敵を置かない。道具はどの部屋にも落ちている */
 export const buildFloor = (
   rng: Rng,
   depth: number,
@@ -84,10 +118,16 @@ export const buildFloor = (
       enemies.push(createEnemy(nextId++, spawn, depth));
     }
   }
+  const items = scatterItems(rng, floor.rooms, {
+    depth,
+    stairs: floor.stairs,
+    firstId: nextId,
+  });
   return {
     map: floor.map,
     player: { ...player, pos: floor.start },
     enemies,
-    nextId,
+    items,
+    nextId: nextId + ITEMS_PER_FLOOR.max,
   };
 };

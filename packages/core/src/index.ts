@@ -5,11 +5,18 @@
  */
 import { ENEMY_STATS as ENEMY_STATS_OF } from "./domain/enemy/enemies.ts";
 import { index as indexOf, tileAt as tileAtOf } from "./domain/grid/grid.ts";
+import { HUNGER as HUNGER_OF } from "./domain/hunger/hunger.ts";
+import {
+  INVENTORY_LIMIT as INVENTORY_LIMIT_OF,
+  ITEM_DEFS as ITEM_DEFS_OF,
+  itemName as itemNameOf,
+} from "./domain/item/items.ts";
 import { xpToNext as xpToNextOf } from "./domain/level/level.ts";
 import {
   deserialize as deserializeOf,
   serialize as serializeOf,
 } from "./domain/save/save.ts";
+import { armed as armedOf } from "./rules/combat/combat.ts";
 import {
   FOV_RADIUS as FOV_RADIUS_OF,
   GOAL_DEPTH as GOAL_DEPTH_OF,
@@ -43,6 +50,20 @@ export const xpToNext = xpToNextOf;
 
 export const FOV_RADIUS = FOV_RADIUS_OF;
 
+/** 道具の名前・分類・強さの表 */
+export const ITEM_DEFS = ITEM_DEFS_OF;
+
+/** 道具の名前（矢は本数、武器・盾は +値付き） */
+export const itemName = itemNameOf;
+
+export const INVENTORY_LIMIT = INVENTORY_LIMIT_OF;
+
+/** 装備の上乗せを足したプレイヤー（攻撃力・防御力） */
+export const armedPlayer = armedOf;
+
+/** 満腹度の最大・減る間隔・警告のしきい値 */
+export const HUNGER = HUNGER_OF;
+
 /** この階の階段を降りると冒険をやり遂げる */
 export const GOAL_DEPTH = GOAL_DEPTH_OF;
 
@@ -52,8 +73,12 @@ export type {
   Dir,
   Enemy,
   EnemyKind,
+  Equipment,
+  FloorItem,
   FloorMap,
   GameState,
+  Item,
+  ItemKind,
   Pos,
   Status,
   Tile,
