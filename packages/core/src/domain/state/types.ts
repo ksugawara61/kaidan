@@ -27,7 +27,8 @@ export type Enemy = Actor & { readonly kind: EnemyKind };
 export type Status = "playing" | "dead";
 
 export type GameState = {
-  readonly version: 1;
+  /** 2 でレベルと経験値が入った。1 のセーブは読むときに 2 に直す（domain/save） */
+  readonly version: 2;
   readonly seed: number;
   /** 乱数の内部状態。step のたびに進む */
   readonly rngState: number;
@@ -35,6 +36,10 @@ export type GameState = {
   readonly turn: number;
   readonly map: FloorMap;
   readonly player: Actor;
+  /** プレイヤーのレベル。1 から始まる */
+  readonly level: number;
+  /** 今のレベルになってからためた経験値 */
+  readonly xp: number;
   readonly enemies: readonly Enemy[];
   /** 一度でも見えたマス（1 次元、map.tiles と同じ並び） */
   readonly explored: readonly boolean[];

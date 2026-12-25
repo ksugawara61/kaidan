@@ -147,7 +147,10 @@ const roleOverrides = [
           { from: "react-native", typeOnly: true },
           { from: "react-native-gesture-handler", names: ["Gesture"] },
           { from: "@shopify/react-native-skia", names: ["useImage"] },
-          { from: "@kaidan/core", names: ["newGame", "step", "tileAt"] },
+          {
+            from: "@kaidan/core",
+            names: ["newGame", "step", "tileAt", "xpToNext"],
+          },
           { from: "@kaidan/core", typeOnly: true },
           { from: "./datasources/*" },
           { from: "./transform", names: ["transform*"] },

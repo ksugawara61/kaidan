@@ -5,6 +5,7 @@
  */
 import { ENEMY_STATS as ENEMY_STATS_OF } from "./domain/enemy/enemies.ts";
 import { index as indexOf, tileAt as tileAtOf } from "./domain/grid/grid.ts";
+import { xpToNext as xpToNextOf } from "./domain/level/level.ts";
 import {
   deserialize as deserializeOf,
   serialize as serializeOf,
@@ -35,6 +36,9 @@ export const tileAt = tileAtOf;
 export const tileIndex = indexOf;
 
 export const ENEMY_STATS = ENEMY_STATS_OF;
+
+/** そのレベルから次のレベルに上がるのに要る経験値 */
+export const xpToNext = xpToNextOf;
 
 export const FOV_RADIUS = FOV_RADIUS_OF;
 

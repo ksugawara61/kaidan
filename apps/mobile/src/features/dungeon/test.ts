@@ -6,6 +6,7 @@ import {
   type BoardView,
   transformBoard,
   transformCamera,
+  transformHud,
   transformSprite,
   transformSwipe,
   transformTileColor,
@@ -19,6 +20,48 @@ const swipe = (translationX: number, translationY: number) =>
   transformSwipe({ translationX, translationY });
 
 describe("dungeon", () => {
+  specIt(spec, "hud.level", {
+    given: {
+      desc: "レベルが上がって経験値がたまっている",
+      run: () => ({
+        depth: 4,
+        turn: 120,
+        player: {
+          id: 0,
+          pos: { x: 1, y: 1 },
+          hp: 18,
+          maxHp: 28,
+          atk: 6,
+          def: 2,
+        },
+        level: 3,
+        xp: 12,
+        log: ["レベル 3 に上がった！"],
+      }),
+    },
+    when: {
+      desc: "HUD に出す数値を取り出す",
+      run: (game) => transformHud(game, { nextXp: 30 }),
+    },
+    yields: [
+      {
+        desc: "レベルと、今の経験値・次のレベルに要る経験値が並ぶ",
+        run: (hud) =>
+          expect(hud).toMatchObject({
+            level: 3,
+            xp: 12,
+            nextXp: 30,
+            hp: 18,
+            maxHp: 28,
+          }),
+      },
+      {
+        desc: "攻撃力と防御力が並ぶ",
+        run: (hud) => expect(hud).toMatchObject({ atk: 6, def: 2 }),
+      },
+    ],
+  });
+
   specIt(spec, "swipe.direction", {
     when: {
       desc: "縦か横にスワイプする",

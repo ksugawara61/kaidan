@@ -62,7 +62,58 @@ describe("turn", () => {
       { desc: "敵を倒す", run: (next) => expect(next.enemies).toHaveLength(0) },
       {
         desc: "倒したことがログに出る",
-        run: (next) => expect(next.log).toContain("ネズミを倒した。"),
+        run: (next) => expect(next.log).toContain("ネズミを倒した。経験値 2。"),
+      },
+    ],
+  });
+
+  specIt(spec, "attack.xp", {
+    given: {
+      desc: "深い階で、隣に体力の少ない敵がいる",
+      run: () => ({
+        ...fixture(["#####", "#@r.#", "#####"], { enemyHp: 1 }),
+        depth: 3,
+      }),
+    },
+    when: {
+      desc: "敵を倒す",
+      run: (s) => step(s, { type: "move", dir: "right" }),
+    },
+    yields: [
+      {
+        desc: "その階に応じた経験値が入る",
+        // ネズミは 1 階で 2、1 階降りるごとに 25% 増える: 2 + ⌊2 × 50%⌋ = 3
+        run: (next) => expect(next.xp).toBe(3),
+      },
+      {
+        desc: "得た経験値がログに出る",
+        run: (next) => expect(next.log).toContain("ネズミを倒した。経験値 3。"),
+      },
+    ],
+  });
+
+  specIt(spec, "attack.level-up", {
+    given: {
+      desc: "次のレベルまであと少しで、隣に体力の少ない敵がいる",
+      run: () => fixture(["#####", "#@r.#", "#####"], { enemyHp: 1, xp: 9 }),
+    },
+    when: {
+      desc: "敵を倒す",
+      run: (s) => step(s, { type: "move", dir: "right" }),
+    },
+    yields: [
+      {
+        desc: "レベルが上がって強くなる",
+        run: (next: GameState, s: GameState) => {
+          expect(next).toMatchObject({ level: 2, xp: 1 });
+          expect(next.player.maxHp).toBeGreaterThan(s.player.maxHp);
+          expect(next.player.atk).toBeGreaterThan(s.player.atk);
+        },
+      },
+      {
+        desc: "レベルが上がったことがログに出る",
+        run: (next: GameState) =>
+          expect(next.log).toContain("レベル 2 に上がった！"),
       },
     ],
   });
@@ -123,7 +174,7 @@ describe("turn", () => {
             ),
           },
         };
-        return step(onStairs, { type: "descend" });
+        return step({ ...onStairs, level: 3, xp: 7 }, { type: "descend" });
       },
     },
     yields: [
@@ -141,6 +192,10 @@ describe("turn", () => {
             ],
           ).toBe(true);
         },
+      },
+      {
+        desc: "レベルと経験値はそのまま",
+        run: (next) => expect(next).toMatchObject({ level: 3, xp: 7 }),
       },
     ],
   });

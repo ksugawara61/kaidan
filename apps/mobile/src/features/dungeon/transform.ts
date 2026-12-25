@@ -46,6 +46,37 @@ export type BoardView = {
 /** clip のマスに、絵の並んだ画像全体を image の位置と大きさで描くと、1 体分だけが見える */
 export type SpriteView = { clip: Rect; image: Rect };
 
+/** HUD に出す数値とログ */
+export type HudView = {
+  depth: number;
+  turn: number;
+  hp: number;
+  maxHp: number;
+  level: number;
+  xp: number;
+  nextXp: number;
+  atk: number;
+  def: number;
+  log: readonly string[];
+};
+
+/** 状態から HUD の数値を取り出す。次のレベルに要る経験値（nextXp）は core の xpToNext で求めて渡す */
+export const transformHud = (
+  game: Pick<GameState, "depth" | "turn" | "player" | "level" | "xp" | "log">,
+  options: { nextXp: number },
+): HudView => ({
+  depth: game.depth,
+  turn: game.turn,
+  hp: game.player.hp,
+  maxHp: game.player.maxHp,
+  level: game.level,
+  xp: game.xp,
+  nextXp: options.nextXp,
+  atk: game.player.atk,
+  def: game.player.def,
+  log: game.log,
+});
+
 /** スワイプの移動量を 4 方向に丸める。短すぎるときは undefined */
 export const transformSwipe = (
   event: Pick<PanGestureHandlerEventPayload, "translationX" | "translationY">,

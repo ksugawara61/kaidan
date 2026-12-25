@@ -1,4 +1,8 @@
-import { ENEMY_STATS, enemyKindsAt } from "../../domain/enemy/enemies.ts";
+import {
+  enemiesPerRoomAt,
+  enemyKindsAt,
+  enemyStatsAt,
+} from "../../domain/enemy/enemies.ts";
 import { samePos } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type {
@@ -22,8 +26,14 @@ export type BuiltFloor = {
   readonly nextId: number;
 };
 
-const createEnemy = (id: number, kind: EnemyKind, pos: Pos): Enemy => {
-  const stats = ENEMY_STATS[kind];
+/** 深い階ほど強い敵を作る */
+const createEnemy = (
+  id: number,
+  spawn: { kind: EnemyKind; pos: Pos },
+  depth: number,
+): Enemy => {
+  const { kind, pos } = spawn;
+  const stats = enemyStatsAt(kind, depth);
   return {
     id,
     kind,
@@ -35,7 +45,7 @@ const createEnemy = (id: number, kind: EnemyKind, pos: Pos): Enemy => {
   };
 };
 
-/** 部屋の中のランダムなマスに敵を置く。階段・部屋の中心・ほかの敵とは重ねない */
+/** 部屋の中のランダムなマスに敵を置く。深い階ほど数が増える。階段・部屋の中心・ほかの敵とは重ねない */
 const spawnInRoom = (
   rng: Rng,
   room: Room,
@@ -43,7 +53,7 @@ const spawnInRoom = (
   occupied: readonly Pos[],
 ): { pos: Pos; kind: EnemyKind }[] => {
   const kinds = enemyKindsAt(depth);
-  const count = rng.int(0, depth >= 3 ? 2 : 1);
+  const count = rng.int(0, enemiesPerRoomAt(depth));
   const spawned: { pos: Pos; kind: EnemyKind }[] = [];
   for (let i = 0; i < count; i++) {
     const pos = {
@@ -69,8 +79,8 @@ export const buildFloor = (
   let nextId = firstId;
   for (const room of floor.rooms.slice(1)) {
     const occupied = [floor.stairs, ...enemies.map((e) => e.pos)];
-    for (const { pos, kind } of spawnInRoom(rng, room, depth, occupied)) {
-      enemies.push(createEnemy(nextId++, kind, pos));
+    for (const spawn of spawnInRoom(rng, room, depth, occupied)) {
+      enemies.push(createEnemy(nextId++, spawn, depth));
     }
   }
   return {

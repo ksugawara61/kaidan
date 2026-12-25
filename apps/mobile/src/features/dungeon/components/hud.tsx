@@ -6,11 +6,29 @@ type Props = {
   turn: number;
   hp: number;
   maxHp: number;
+  level: number;
+  /** 今のレベルになってからためた経験値 */
+  xp: number;
+  /** 次のレベルに上がるのに要る経験値 */
+  nextXp: number;
+  atk: number;
+  def: number;
   log: readonly string[];
 };
 
-/** 階・ターン・体力と、直近のログを出す */
-export const Hud: FC<Props> = ({ depth, turn, hp, maxHp, log }) => (
+/** 階・ターン・体力、レベルと経験値（バー付き）・攻撃力・防御力と、直近のログを出す */
+export const Hud: FC<Props> = ({
+  depth,
+  turn,
+  hp,
+  maxHp,
+  level,
+  xp,
+  nextXp,
+  atk,
+  def,
+  log,
+}) => (
   <View style={styles.root}>
     <View style={styles.row}>
       <Text style={styles.stat}>地下 {depth} 階</Text>
@@ -18,6 +36,19 @@ export const Hud: FC<Props> = ({ depth, turn, hp, maxHp, log }) => (
         HP {hp} / {maxHp}
       </Text>
       <Text style={styles.stat}>ターン {turn}</Text>
+    </View>
+    <View style={styles.row}>
+      <Text style={styles.stat}>Lv {level}</Text>
+      <Text style={styles.sub}>
+        経験値 {xp} / {nextXp}
+      </Text>
+      <Text style={styles.sub}>
+        攻撃 {atk}　防御 {def}
+      </Text>
+    </View>
+    <View style={styles.xpBar}>
+      <View style={[styles.xpFill, { flex: xp }]} />
+      <View style={{ flex: nextXp - xp }} />
     </View>
     {log.map((line, i) => (
       <Text
@@ -33,11 +64,22 @@ export const Hud: FC<Props> = ({ depth, turn, hp, maxHp, log }) => (
 const styles = StyleSheet.create({
   root: { gap: 2, paddingHorizontal: 12, paddingVertical: 8 },
   row: {
+    alignItems: "baseline",
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 4,
   },
   stat: { color: "#e8e8f0", fontSize: 16, fontWeight: "600" },
+  sub: { color: "#c8cad8", fontSize: 14 },
+  xpBar: {
+    backgroundColor: "#262833",
+    borderRadius: 2,
+    flexDirection: "row",
+    height: 4,
+    marginBottom: 6,
+    overflow: "hidden",
+  },
+  xpFill: { backgroundColor: "#7fc8f8" },
   log: { color: "#8a8da0", fontSize: 13 },
   latest: { color: "#e8e8f0" },
 });

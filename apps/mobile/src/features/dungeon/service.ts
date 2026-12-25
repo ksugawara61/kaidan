@@ -5,13 +5,14 @@ import {
   newGame,
   step,
   tileAt,
+  xpToNext,
 } from "@kaidan/core";
 import { useImage } from "@shopify/react-native-skia";
 import { useCallback, useEffect, useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { getSaveData, setSaveData } from "./datasources/save-data";
-import { transformBoard, transformSwipe } from "./transform";
+import { transformBoard, transformHud, transformSwipe } from "./transform";
 
 /** キャラクターの絵（Kenney「Tiny Dungeon」、CC0） */
 const SPRITE_SHEET = require("../../../assets/sprites/tiny-dungeon.png");
@@ -61,13 +62,7 @@ export const useService = (_params: Params = {}) => {
     board: state && area ? transformBoard(state, area) : undefined,
     sprites,
     gesture: pan,
-    hud: state && {
-      depth: state.depth,
-      turn: state.turn,
-      hp: state.player.hp,
-      maxHp: state.player.maxHp,
-      log: state.log,
-    },
+    hud: state && transformHud(state, { nextXp: xpToNext(state.level) }),
     onStairs: state ? tileAt(state.map, state.player.pos) === "stairs" : false,
     dead: state?.status === "dead",
     handleBoardLayout,
