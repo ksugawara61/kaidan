@@ -131,6 +131,13 @@ export const Label: Story = {
   },
 };
 
+/** 混乱と倍速にかかっている。HUD に状態異常が出る */
+export const Conditions: Story = withSave({
+  ...start,
+  player: { ...start.player, conditions: { confused: 4, fast: 9 } },
+  log: ["混乱した。", "動きが速くなった。"],
+});
+
 /** 階段の上。「階段を降りる」が出る */
 export const OnStairs: Story = withSave(onStairs(start));
 

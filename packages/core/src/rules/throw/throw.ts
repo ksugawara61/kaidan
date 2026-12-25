@@ -9,6 +9,7 @@ import type {
   Pos,
 } from "../../domain/state/types.ts";
 import { damage, hurtEnemy, withLog } from "../combat/combat.ts";
+import { afflictEnemy, ITEM_CONDITIONS } from "../condition/condition.ts";
 import { isStuck, nameOf } from "../identify/identify.ts";
 import { placeItem, takeOne } from "../item/inventory.ts";
 
@@ -44,7 +45,7 @@ const impact = (rng: Rng, one: Item, enemy: Enemy): number => {
 };
 
 /**
- * 持ち物の 1 つ（束なら 1 本）を向いている方向へ飛ばす。敵に当たればダメージ、
+ * 持ち物の 1 つ（束なら 1 本）を向いている方向へ飛ばす。敵に当たればダメージ（状態異常の薬ならその状態異常）、
  * 外れれば落ちる。矢を撃つのも同じ。持っていなければ undefined
  */
 export const throwItem = (
@@ -59,6 +60,9 @@ export const throwItem = (
   const verb = ITEM_DEFS[one.kind].category === "arrow" ? "撃った" : "投げた";
   const thrown = { ...taken, log: withLog(taken.log, `${name}を${verb}。`) };
   const { enemy, land } = flight(thrown, state.player.pos, state.facing);
+  const condition = ITEM_CONDITIONS[one.kind];
+  // 状態異常の薬は、当たった敵にその状態異常をかける
+  if (enemy && condition) return afflictEnemy(thrown, enemy, condition);
   if (enemy) return hurtEnemy(thrown, enemy, impact(rng, one, enemy));
   const placed = placeItem(thrown, land, one);
   if (placed.at) return placed.state;

@@ -59,6 +59,27 @@ export const ITEM_DEFS: Readonly<Record<ItemKind, ItemDef>> = {
     minDepth: 1,
     weight: 4,
   },
+  "potion-sleep": {
+    name: "眠り薬",
+    category: "potion",
+    power: 0,
+    minDepth: 1,
+    weight: 4,
+  },
+  "potion-confuse": {
+    name: "混乱の薬",
+    category: "potion",
+    power: 0,
+    minDepth: 2,
+    weight: 3,
+  },
+  "potion-haste": {
+    name: "速さの薬",
+    category: "potion",
+    power: 0,
+    minDepth: 2,
+    weight: 3,
+  },
   "tablet-blast": {
     name: "雷の石板",
     category: "tablet",
@@ -96,6 +117,13 @@ export const ITEM_DEFS: Readonly<Record<ItemKind, ItemDef>> = {
     power: 40,
     minDepth: 1,
     weight: 3,
+  },
+  "tablet-sleep": {
+    name: "眠りの石板",
+    category: "tablet",
+    power: 0,
+    minDepth: 2,
+    weight: 4,
   },
   arrow: {
     name: "木の矢",

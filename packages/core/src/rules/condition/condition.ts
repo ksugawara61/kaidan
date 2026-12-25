@@ -1,0 +1,98 @@
+import {
+  addCondition,
+  CONDITIONS,
+  hasCondition,
+  tickConditions,
+} from "../../domain/condition/conditions.ts";
+import { ENEMY_STATS } from "../../domain/enemy/enemies.ts";
+import { ALL_DIRS } from "../../domain/grid/grid.ts";
+import type { Rng } from "../../domain/rng/rng.ts";
+import type {
+  Action,
+  Condition,
+  Enemy,
+  GameState,
+  ItemKind,
+} from "../../domain/state/types.ts";
+import { withLog } from "../combat/combat.ts";
+
+/** 飲むと自分に、投げて当てると敵にかかる状態異常 */
+export const ITEM_CONDITIONS: Readonly<Partial<Record<ItemKind, Condition>>> = {
+  "potion-sleep": "sleep",
+  "potion-confuse": "confused",
+  "potion-haste": "fast",
+};
+
+/** プレイヤーに状態異常をかけ、記録に出す */
+export const afflictPlayer = (
+  state: GameState,
+  condition: Condition,
+): GameState => ({
+  ...state,
+  player: addCondition(state.player, condition),
+  log: withLog(state.log, `${CONDITIONS[condition].start}。`),
+});
+
+/** 敵に状態異常をかけ、記録に出す */
+export const afflictEnemy = (
+  state: GameState,
+  enemy: Enemy,
+  condition: Condition,
+): GameState => ({
+  ...state,
+  enemies: state.enemies.map((e) =>
+    e.id === enemy.id ? addCondition(e, condition) : e,
+  ),
+  log: withLog(
+    state.log,
+    `${ENEMY_STATS[enemy.kind].name}は${CONDITIONS[condition].start}。`,
+  ),
+});
+
+/** 手番を使う行動（向きを変える・名前を付ける以外） */
+export type TurnAction = Exclude<Action, { type: "face" | "label" }>;
+
+/**
+ * 状態異常で行動が変わる。眠っていれば何をしても待つだけ、
+ * 混乱していれば歩く向きがでたらめになる
+ */
+export const disturbAction = (
+  state: GameState,
+  rng: Rng,
+  action: TurnAction,
+): TurnAction => {
+  if (hasCondition(state.player, "sleep")) return { type: "wait" };
+  if (action.type === "move" && hasCondition(state.player, "confused"))
+    return {
+      type: "move",
+      dir: ALL_DIRS[rng.int(0, ALL_DIRS.length - 1)] ?? action.dir,
+    };
+  return action;
+};
+
+/**
+ * このターンに敵が動く回数。プレイヤーが倍速なら 2 ターンに 1 回、
+ * 鈍足なら 1 ターンに 2 回
+ */
+export const enemyRounds = (state: GameState): number => {
+  if (hasCondition(state.player, "slow")) return 2;
+  if (hasCondition(state.player, "fast")) return state.turn % 2 === 0 ? 1 : 0;
+  return 1;
+};
+
+/** プレイヤーの状態異常を 1 ターン進め、切れたものを記録に出す */
+export const tickPlayer = (state: GameState): GameState => {
+  const { actor, ended } = tickConditions(state.player);
+  if (ended.length === 0 && actor === state.player) return state;
+  const lines = ended.map((c) => `${CONDITIONS[c].end}。`);
+  return { ...state, player: actor, log: withLog(state.log, ...lines) };
+};
+
+/** 見えている敵すべてに状態異常をかける */
+export const afflictVisible = (
+  state: GameState,
+  condition: Condition,
+): GameState =>
+  state.enemies
+    .filter((e) => state.visible[e.pos.y * state.map.width + e.pos.x])
+    .reduce((s, enemy) => afflictEnemy(s, enemy, condition), state);

@@ -1,3 +1,4 @@
+import { conditionNames } from "../../domain/condition/conditions.ts";
 import { tileAt } from "../../domain/grid/grid.ts";
 import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
 import {
@@ -26,6 +27,8 @@ export type GameSummary = {
   readonly def: number;
   readonly fullness: number;
   readonly maxFullness: number;
+  /** プレイヤーにかかっている状態異常の名前 */
+  readonly conditions: readonly string[];
   readonly log: readonly string[];
   readonly status: Status;
   readonly facing: Dir;
@@ -51,6 +54,7 @@ export const summarizeGame = (state: GameState): GameSummary => {
     def,
     fullness: state.fullness,
     maxFullness: state.maxFullness,
+    conditions: conditionNames(player),
     log: state.log,
     status: state.status,
     facing: state.facing,

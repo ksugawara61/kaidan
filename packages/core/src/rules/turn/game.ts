@@ -6,6 +6,11 @@ import { createRng, type Rng, seedToState } from "../../domain/rng/rng.ts";
 import type { Action, GameState } from "../../domain/state/types.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
 import { withLog } from "../combat/combat.ts";
+import {
+  disturbAction,
+  enemyRounds,
+  tickPlayer,
+} from "../condition/condition.ts";
 import { labelItem } from "../identify/identify.ts";
 import { dropItem } from "../item/inventory.ts";
 import { useItem } from "../item/use.ts";
@@ -35,7 +40,7 @@ export const newGame = (seed: number): GameState => {
   const rng = createRng(seedToState(seed));
   const floor = buildFloor(rng, 1, PLAYER_BASE, 1);
   return updateVision({
-    version: 6,
+    version: 7,
     seed,
     rngState: rng.state(),
     depth: 1,
@@ -105,22 +110,26 @@ const nextHp = (
 const endTurn = (state: GameState, rng: Rng): GameState => {
   const visible = computeFov(state.map, state.player.pos, FOV_RADIUS);
   const armor = equipmentBonus(state.inventory, state.equipment).def;
-  const acted = enemiesAct({ ...state, rng, visible, armor });
+  let acted = { player: state.player, enemies: state.enemies, log: state.log };
+  for (let r = enemyRounds(state); r > 0 && acted.player.hp > 0; r--)
+    acted = enemiesAct({ ...state, ...acted, rng, visible, armor });
   const turn = state.turn + 1;
   const hunger = digest(state.fullness, turn);
   const hp = nextHp(acted.player, turn, hunger.starving);
   const lines = hunger.message ? [hunger.message] : [];
   if (hp <= 0) lines.push(`地下 ${state.depth} 階で力尽きた……`);
-  return updateVision({
-    ...state,
-    rngState: rng.state(),
-    turn,
-    player: { ...acted.player, hp },
-    enemies: acted.enemies,
-    fullness: hunger.fullness,
-    log: withLog(acted.log, ...lines),
-    status: hp <= 0 ? "dead" : "playing",
-  });
+  return updateVision(
+    tickPlayer({
+      ...state,
+      rngState: rng.state(),
+      turn,
+      player: { ...acted.player, hp },
+      enemies: acted.enemies,
+      fullness: hunger.fullness,
+      log: withLog(acted.log, ...lines),
+      status: hp <= 0 ? "dead" : "playing",
+    }),
+  );
 };
 
 /** 持ち物を使う行動。手番を使わなかった（持っていない・置けない）ときは undefined */
@@ -149,17 +158,20 @@ export const step = (state: GameState, action: Action): GameState => {
   if (state.status !== "playing") return state;
   if (isFree(action)) return freeAction(state, action);
   const rng = createRng(state.rngState);
-  switch (action.type) {
+  const disturbed = disturbAction(state, rng, action);
+  switch (disturbed.type) {
     case "descend":
       return descend(state, rng) ?? state;
     case "wait":
       return endTurn(state, rng);
     case "move": {
-      const moved = playerMove(state, rng, action.dir);
-      return moved.acted ? endTurn(moved.state, rng) : moved.state;
+      const moved = playerMove(state, rng, disturbed.dir);
+      // 混乱してよろけた先が壁でも手番は使う（同じ乱数で同じ向きに転び続けないように）
+      const acted = moved.acted || disturbed !== action;
+      return acted ? endTurn(moved.state, rng) : moved.state;
     }
     default: {
-      const acted = ITEM_ACTIONS[action.type](state, rng, action.item);
+      const acted = ITEM_ACTIONS[disturbed.type](state, rng, disturbed.item);
       return acted ? endTurn(acted, rng) : state;
     }
   }
