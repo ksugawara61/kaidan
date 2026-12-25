@@ -25,7 +25,7 @@ export default defineConfig({
     ["html", { open: "never", outputFolder: "playwright-report" }],
   ],
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: `http://127.0.0.1:${PORT}`,
     screenshot: "only-on-failure",
   },
   projects: [
@@ -39,8 +39,8 @@ export default defineConfig({
   ],
   // 書き出し済みの Storybook（storybook:build）を配る。PR の preview と同じものを撮る
   webServer: {
-    command: `vite preview --outDir storybook-static --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}`,
+    command: `vite preview --outDir storybook-static --host 127.0.0.1 --port ${PORT} --strictPort`,
+    url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: !process.env.CI,
   },
 });
