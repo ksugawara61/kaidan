@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { chooseAction } from "./bot.ts";
-import { fixture } from "./fixture.ts";
+import { fixture, item } from "./fixture.ts";
 import { spec } from "./spec.ts";
 
 describe("bot", () => {
@@ -42,6 +42,89 @@ describe("bot", () => {
     yields: {
       desc: "壁を回り込む最短経路の 1 歩目へ動く",
       run: (action) => expect(action).toEqual({ type: "move", dir: "down" }),
+    },
+  });
+
+  specIt(spec, "item.heal", {
+    given: {
+      desc: "体力が減っていて、回復の薬を持っている",
+      run: () => {
+        const s = fixture(["####", "#@.#", "####"], {
+          inventory: [item(1, "potion-heal")],
+        });
+        return { ...s, player: { ...s.player, hp: 3 } };
+      },
+    },
+    when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },
+    yields: {
+      desc: "回復の薬を飲む",
+      run: (action) => expect(action).toEqual({ type: "use", item: 1 }),
+    },
+  });
+
+  specIt(spec, "item.gear", {
+    given: {
+      desc: "短剣を装備していて、剣も持っている",
+      run: () =>
+        fixture(["####", "#@.#", "####"], {
+          inventory: [item(1, "dagger", 1), item(2, "sword")],
+          equipment: { weapon: 1 },
+        }),
+    },
+    when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },
+    yields: {
+      desc: "強い剣に持ち替える",
+      run: (action) => expect(action).toEqual({ type: "use", item: 2 }),
+    },
+  });
+
+  specIt(spec, "item.shoot", {
+    given: {
+      desc: "矢を持ち、離れた一直線上に敵がいる",
+      run: () =>
+        fixture(["#######", "#@...r#", "#######"], {
+          inventory: [item(1, "arrow")],
+        }),
+    },
+    when: {
+      desc: "向きが違うときと合っているときにボットが手を選ぶ",
+      run: (s) =>
+        [
+          chooseAction({ ...s, facing: "down" }),
+          chooseAction({ ...s, facing: "right" }),
+        ] as const,
+    },
+    yields: [
+      {
+        desc: "まず敵の方へ向き直る",
+        run: ([face]) => expect(face).toEqual({ type: "face", dir: "right" }),
+      },
+      {
+        desc: "向いていれば矢を撃つ",
+        run: ([, shoot]) => expect(shoot).toEqual({ type: "use", item: 1 }),
+      },
+    ],
+  });
+
+  specIt(spec, "pick-up", {
+    given: {
+      desc: "まだ見ていない所があり、見えている床に道具が落ちている",
+      run: () => {
+        const s = fixture(["#######", "#.@...#", "#######"]);
+        return {
+          ...s,
+          explored: s.explored.map((_, i) => i % 7 !== 5),
+          items: [{ pos: { x: 1, y: 1 }, item: item(1, "bread") }],
+        };
+      },
+    },
+    when: {
+      desc: "お腹に余裕があるときにボットが手を選ぶ",
+      run: (s) => chooseAction(s),
+    },
+    yields: {
+      desc: "道具を拾いに行く",
+      run: (action) => expect(action).toEqual({ type: "move", dir: "left" }),
     },
   });
 

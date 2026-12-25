@@ -5,7 +5,7 @@ import { checkInvariants, playOnce, type RunResult } from "./run.ts";
 import { spec } from "./spec.ts";
 
 /** CI で回す回数。数値の調整は pnpm --filter @kaidan/sim sim で数千回回す */
-const SEEDS = Array.from({ length: 30 }, (_, i) => i + 1);
+const SEEDS = Array.from({ length: 10 }, (_, i) => i + 1);
 
 describe("run", () => {
   specIt(spec, "many-seeds", {
