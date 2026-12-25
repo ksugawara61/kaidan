@@ -5,6 +5,7 @@ import { Actor } from "./actor";
 import { CameraRig } from "./camera-rig";
 import { Damage } from "./damage";
 import { Fallen } from "./fallen";
+import { Stairs } from "./stairs";
 import { TileLayer } from "./tile-layer";
 import type { EffectsView, SceneView } from "./transform";
 
@@ -14,10 +15,9 @@ type Props = {
   textures: { sprites: string; digits: string };
 };
 
-/** 床・壁・階段の箱の高さ。壁は手前のキャラクターを隠しすぎない高さにする */
+/** 床・壁の箱の高さ。壁は手前のキャラクターを隠しすぎない高さにする */
 const WALL = { height: 0.7, color: "#8d8798", remembered: "#2c2a33" };
 const FLOOR = { height: 0.08, color: "#6b5f5a", remembered: "#211e22" };
-const STAIRS = { height: 0.12, color: "#e0b84f", remembered: "#6b5a2a" };
 
 /** 画像を読み込み、マス・キャラクター・演出・光とカメラを並べる */
 export const Stage: FC<Props> = ({ view, effects, textures }) => {
@@ -43,12 +43,11 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
         {...WALL}
         castShadow
       />
-      <TileLayer
-        tiles={view.tiles.filter((t) => t.tile === "stairs")}
-        capacity={view.capacity}
-        {...STAIRS}
-        glow
-      />
+      {view.tiles
+        .filter((t) => t.tile === "stairs")
+        .map((t) => (
+          <Stairs key={`${t.x}:${t.y}`} tile={t} floor={FLOOR.height} />
+        ))}
       {view.actors.map((a) => (
         <Actor
           key={a.key}
