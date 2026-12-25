@@ -10,6 +10,9 @@ import { defineConfig } from "oxlint";
  * - features/<feature>/components/*.tsx: props だけで描く部品。状態を持たない
  * - features/<feature>/service.ts: useService。状態を持ち、@kaidan/core の step を呼ぶ
  * - features/<feature>/transform.ts: 描画のための純粋な計算。React Native に依存しないのでテストできる
+ * - features/<feature>/scene/*.tsx: three.js（react-three-fiber）で描く 3D の盤面の部品。
+ *   毎フレームの補間や演出は React を再描画せず useFrame と ref で動かすので、components と違い hook を呼べる
+ * - features/<feature>/scene/transform.ts: 3D の盤面と演出のための純粋な計算（transform.ts と同じ決まり）
  * - features/<feature>/datasources/<name>/index.ts: 端末への保存（get*Data・set*Data）
  * - features/<feature>/stories.tsx: 画面の Storybook。セーブを置いてから画面を描く（VRT もこれを撮る）
  *
@@ -37,6 +40,29 @@ const contract = (
 ];
 
 const feature = (file: string) => [`src/features/*/${file}`];
+
+/** transform.ts と scene/transform.ts の共通の決まり */
+const TRANSFORM = {
+  // 非公開の関数は置かない。計算はすべて transform* として export し、テストする
+  declarations: ["constant", "type"],
+  exports: [
+    {
+      kind: "function",
+      name: "transform*",
+      optionsParam: { maxProperties: 2 },
+      params: [
+        { from: "@kaidan/core" },
+        {
+          from: "react-native-gesture-handler",
+          names: ["*EventPayload"],
+        },
+      ],
+      returns: ["*", "* | undefined"],
+    },
+    // components に渡す形（px に並べ終えた盤面など）
+    { kind: "type", name: "*View" },
+  ],
+} satisfies Omit<FileContractOptions, "locale">;
 
 const roleOverrides = [
   {
@@ -80,6 +106,7 @@ const roleOverrides = [
           },
           { from: "react-native-gesture-handler", names: ["GestureDetector"] },
           { from: "./components/*" },
+          { from: "./scene/board3d", names: ["Board3D"] },
           // 状態・hook・ジェスチャーはすべて useService から受け取る
           { from: "./service", names: ["useService"] },
         ],
@@ -97,12 +124,7 @@ const roleOverrides = [
             annotation: ["FC<Props>"],
             kind: "function",
             propFunctions: ["on*"],
-            // 盤面は transform で px に並べ終えた BoardView だけを受け取る
-            propValues: {
-              arrays: true,
-              slots: ["children"],
-              types: ["BoardView", "SkImage | null"],
-            },
+            propValues: { arrays: true, slots: ["children"] },
           },
         ],
         imports: [
@@ -111,19 +133,6 @@ const roleOverrides = [
             from: "react-native",
             names: ["Pressable", "StyleSheet", "Text", "View"],
           },
-          {
-            from: "@shopify/react-native-skia",
-            names: [
-              "Canvas",
-              "FilterMode",
-              "Group",
-              "Image",
-              "MipmapMode",
-              "Rect",
-              "SkImage",
-            ],
-          },
-          { from: "../transform", typeOnly: true },
           { from: "./*" },
         ],
         role: "feature の部品（components/*.tsx）",
@@ -147,7 +156,8 @@ const roleOverrides = [
           { from: "react" },
           { from: "react-native", typeOnly: true },
           { from: "react-native-gesture-handler", names: ["Gesture"] },
-          { from: "@shopify/react-native-skia", names: ["useImage"] },
+          // three.js に渡す画像の URI を、同梱の画像から引く
+          { from: "expo-asset", names: ["Asset"] },
           {
             from: "@kaidan/core",
             names: ["newGame", "step", "tileAt", "xpToNext"],
@@ -155,6 +165,7 @@ const roleOverrides = [
           { from: "@kaidan/core", typeOnly: true },
           { from: "./datasources/*" },
           { from: "./transform", names: ["transform*"] },
+          { from: "./scene/transform", names: ["transform*"] },
         ],
         role: "feature の service.ts",
       }),
@@ -164,30 +175,46 @@ const roleOverrides = [
     files: feature("transform.ts"),
     rules: {
       "file-contract/file-contract": contract({
-        // 非公開の関数は置かない。計算はすべて transform* として export し、テストする
-        declarations: ["constant", "type"],
-        exports: [
-          {
-            kind: "function",
-            name: "transform*",
-            optionsParam: { maxProperties: 2 },
-            params: [
-              { from: "@kaidan/core" },
-              {
-                from: "react-native-gesture-handler",
-                names: ["*EventPayload"],
-              },
-            ],
-            returns: ["*", "* | undefined"],
-          },
-          // components に渡す形（px に並べ終えた盤面など）
-          { kind: "type", name: "*View" },
-        ],
+        ...TRANSFORM,
         imports: [
           { from: "@kaidan/core", typeOnly: true },
           { from: "react-native-gesture-handler", typeOnly: true },
         ],
         role: "feature の transform.ts（描画のための純粋な計算）",
+      }),
+    },
+  },
+  {
+    files: feature("scene/transform.ts"),
+    rules: {
+      "file-contract/file-contract": contract({
+        ...TRANSFORM,
+        imports: [
+          { from: "@kaidan/core", typeOnly: true },
+          // キャラクターの絵の番号は transform.ts に置く
+          { from: "../transform", names: ["transform*"] },
+        ],
+        role: "feature の scene/transform.ts（3D の盤面と演出のための純粋な計算）",
+      }),
+    },
+  },
+  {
+    files: feature("scene/*.tsx"),
+    rules: {
+      "file-contract/file-contract": contract({
+        declarations: ["constant", "type"],
+        exports: [{ annotation: ["FC<Props>"], kind: "function" }],
+        imports: [
+          { from: "react" },
+          { from: "three" },
+          {
+            from: "@react-three/fiber",
+            names: ["Canvas", "useFrame", "useLoader", "useThree"],
+          },
+          { from: "./transform", typeOnly: true },
+          { from: "./*" },
+        ],
+        role: "feature の 3D の部品（scene/*.tsx）",
       }),
     },
   },
@@ -233,7 +260,7 @@ const roleOverrides = [
     },
   },
   {
-    files: feature("spec.ts"),
+    files: [...feature("spec.ts"), ...feature("scene/spec.ts")],
     rules: {
       "file-contract/file-contract": contract({
         declarations: ["constant"],
@@ -244,7 +271,7 @@ const roleOverrides = [
     },
   },
   {
-    files: feature("test.ts"),
+    files: [...feature("test.ts"), ...feature("scene/test.ts")],
     rules: {
       "file-contract/file-contract": contract({
         cognitiveComplexity: undefined,
@@ -256,6 +283,7 @@ const roleOverrides = [
           { from: "@kaidan/core", typeOnly: true },
           { from: "./spec" },
           { from: "./transform", names: ["transform*"] },
+          { from: "./scene/transform", names: ["transform*"] },
         ],
         maxLines: { max: 300, skipBlankLines: true, skipComments: true },
         maxLinesPerFunction: undefined,
@@ -287,6 +315,10 @@ export default defineConfig({
               "features/*/test.ts",
               "features/*/stories.tsx",
               "features/*/components/*.tsx",
+              "features/*/scene/*.tsx",
+              "features/*/scene/transform.ts",
+              "features/*/scene/spec.ts",
+              "features/*/scene/test.ts",
               "features/*/datasources/*/index.ts",
             ],
             locale: "ja",
@@ -305,7 +337,7 @@ export default defineConfig({
       },
     },
     {
-      files: feature("test.ts"),
+      files: [...feature("test.ts"), ...feature("scene/test.ts")],
       rules: {
         "vitest/no-standalone-expect": [
           "error",

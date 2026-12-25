@@ -1,17 +1,18 @@
 import type { FC } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
-import { Board } from "./components/board";
 import { Controls } from "./components/controls";
 import { DPad } from "./components/dpad";
 import { Hud } from "./components/hud";
+import { Board3D } from "./scene/board3d";
 import { useService } from "./service";
 
 /** ダンジョンの画面。十字キーかスワイプで 1 マス移動（敵がいれば攻撃）、十字キーの中央で 1 ターン待つ */
 export const Dungeon: FC = () => {
   const {
-    board,
-    sprites,
+    scene,
+    effects,
+    textures,
     gesture,
     hud,
     onStairs,
@@ -33,7 +34,9 @@ export const Dungeon: FC = () => {
       <Hud {...hud} />
       <GestureDetector gesture={gesture}>
         <View style={styles.board} onLayout={handleBoardLayout}>
-          {board && <Board view={board} sprites={sprites} />}
+          {scene && effects && (
+            <Board3D view={scene} effects={effects} textures={textures} />
+          )}
         </View>
       </GestureDetector>
       <Controls
