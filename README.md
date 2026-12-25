@@ -7,6 +7,7 @@ iOS 向けのターン制ローグライク。1 マスずつ歩いて敵を倒�
 ```text
 packages/core   ゲームのロジック（純粋な TS、外部依存なし）
 apps/mobile     Expo＋react-native-skia のアプリ（描画・操作・保存）
+packages/lint-plugin  oxlint の JS プラグイン（画面と useService の規約）
 ```
 
 ルールはすべて `@kaidan/core` に置き、アプリは描画と入力だけを持つ。
@@ -31,18 +32,19 @@ apps/mobile     Expo＋react-native-skia のアプリ（描画・操作・保存
 
 curio の feature の role と同じ名前で、`oxlint.config.mts` に契約を書いている。
 
-| ファイル                                   | 役割                                                   |
-| ------------------------------------------ | ------------------------------------------------------ |
-| `src/app.tsx`                              | Provider を並べて画面を置く                            |
-| `features/<f>/index.tsx`                   | 画面。service の結果を部品に渡し、ジェスチャーをつなぐ |
-| `features/<f>/components/*.tsx`            | props だけで描く部品（Skia の盤面・HUD・ボタン）       |
-| `features/<f>/service.ts`                  | `useService`。状態を持ち `step` を呼ぶ                 |
-| `features/<f>/transform.ts`                | 描画のための純粋な計算（スワイプの向き・カメラ・色）   |
-| `features/<f>/datasources/<name>/index.ts` | 端末への保存（AsyncStorage）                           |
+| ファイル                                   | 役割                                                                                                                         |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `src/app.tsx`                              | Provider を並べて画面を置く                                                                                                  |
+| `features/<f>/index.tsx`                   | 画面。`./service` から `useService` だけを import し、その結果を部品に渡す                                                   |
+| `features/<f>/components/*.tsx`            | props だけで描く部品（Skia の盤面・HUD・ボタン）                                                                             |
+| `features/<f>/service.ts`                  | `useService`。状態・hook・ジェスチャーを持ち、`step` と `transform*` を呼ぶ。返す関数は `handle*`                            |
+| `features/<f>/transform.ts`                | 描画のための純粋な計算。export は `transform*` 関数（引数は `@kaidan/core` などの型、戻り値の型注釈が必須）と `*View` 型だけ |
+| `features/<f>/datasources/<name>/index.ts` | 端末への保存（AsyncStorage）                                                                                                 |
 
 ### 品質の仕組み
 
 - [eslint-plugin-file-contract](https://github.com/ksugawara61/eslint-plugin-file-contract): import の向き、置けるファイル、export の形、ファイル 200 行・関数 40 行（アプリは 60 行）・認知的複雑度 10
+- `@kaidan/lint-plugin`: 画面（`index.tsx`・`components/*.tsx`）では `useService` 以外の hook を呼ばない、`const { … } = useService()` 以外の変数を宣言しない、`on*` にブロック本体の関数を渡さない
 - [spec-contract](https://github.com/ksugawara61/spec-contract): 各領域の `spec.ts` に Given / When / Then でケースを書き、`test.ts` の `specIt` で 1 ケースずつテストする。テストのないケースがあると `pnpm test` が落ちる
 
 ## 開発
