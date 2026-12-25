@@ -166,4 +166,23 @@ describe("move", () => {
         expect(next.enemies[0]?.pos).toEqual({ x: 3, y: 3 }),
     },
   });
+
+  specIt(spec, "enemy.fast", {
+    given: {
+      desc: "速い敵が 3 マス先にいる",
+      run: () => fixture(["########", "#@...b.#", "########"]),
+    },
+    when: { desc: "その場で待つ", run: (s) => step(s, wait) },
+    yields: [
+      {
+        desc: "敵が 1 ターンで 2 歩近づく",
+        run: (next: GameState) =>
+          expect(next.enemies[0]?.pos).toEqual({ x: 3, y: 1 }),
+      },
+      {
+        desc: "力は持ち越さない",
+        run: (next: GameState) => expect(next.enemies[0]?.energy).toBe(0),
+      },
+    ],
+  });
 });

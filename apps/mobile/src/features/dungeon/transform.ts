@@ -12,6 +12,7 @@ const ENEMY_SPRITES: Readonly<Record<EnemyKind, number>> = {
   rat: 123,
   goblin: 110,
   orc: 109,
+  bat: 120,
 };
 const PLAYER_SPRITE = 96;
 

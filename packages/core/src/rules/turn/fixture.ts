@@ -1,12 +1,24 @@
 import { ENEMY_STATS } from "../../domain/enemy/enemies.ts";
-import type { Enemy, GameState, Pos, Tile } from "../../domain/state/types.ts";
+import type {
+  Enemy,
+  EnemyKind,
+  GameState,
+  Pos,
+  Tile,
+} from "../../domain/state/types.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
+
+const ENEMY_CHARS: Readonly<Record<string, EnemyKind>> = {
+  r: "rat",
+  o: "orc",
+  b: "bat",
+};
 
 const TILES: Readonly<Record<string, Tile>> = { "#": "wall", ">": "stairs" };
 
 /**
  * テスト用に盤面の文字列から状態を作る。
- * "#" 壁、"." 床、">" 階段、"@" プレイヤー、"r" ネズミ、"o" オーク。
+ * "#" 壁、"." 床、">" 階段、"@" プレイヤー、"r" ネズミ、"o" オーク、"b" コウモリ。
  */
 export const fixture = (
   rows: readonly string[],
@@ -18,8 +30,8 @@ export const fixture = (
   rows.forEach((row, y) =>
     [...row].forEach((c, x) => {
       if (c === "@") player = { x, y };
-      if (c !== "r" && c !== "o") return;
-      const kind = c === "r" ? "rat" : "orc";
+      const kind = ENEMY_CHARS[c];
+      if (!kind) return;
       const { hp, atk, def } = ENEMY_STATS[kind];
       const actualHp = overrides.enemyHp ?? hp;
       enemies.push({
@@ -30,6 +42,7 @@ export const fixture = (
         maxHp: hp,
         atk,
         def,
+        energy: 0,
       });
     }),
   );
@@ -41,7 +54,7 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 3,
+    version: 4,
     seed: 1,
     rngState: 1,
     depth: 1,

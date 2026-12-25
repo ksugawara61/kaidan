@@ -41,4 +41,9 @@ export const spec = defineSpec("move", {
     when: "その場で待つ",
     yields: "敵が斜めに 1 歩近づく",
   },
+  "enemy.fast": {
+    given: "速い敵が 3 マス先にいる",
+    when: "その場で待つ",
+    yields: ["敵が 1 ターンで 2 歩近づく", "力は持ち越さない"],
+  },
 });

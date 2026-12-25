@@ -15,6 +15,7 @@ const area = { width: 390, height: 600 };
 const enemy = (id: number, x: number, y: number, hp = 5): Enemy => ({
   id,
   kind: "goblin",
+  energy: 0,
   pos: { x, y },
   hp,
   maxHp: 10,

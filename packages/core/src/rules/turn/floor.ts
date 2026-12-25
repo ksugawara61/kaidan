@@ -42,6 +42,7 @@ const createEnemy = (
     maxHp: stats.hp,
     atk: stats.atk,
     def: stats.def,
+    energy: 0,
   };
 };
 

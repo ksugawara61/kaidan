@@ -26,7 +26,7 @@ export const newGame = (seed: number): GameState => {
   const rng = createRng(seedToState(seed));
   const floor = buildFloor(rng, 1, PLAYER_BASE, 1);
   return updateVision({
-    version: 3,
+    version: 4,
     seed,
     rngState: rng.state(),
     depth: 1,

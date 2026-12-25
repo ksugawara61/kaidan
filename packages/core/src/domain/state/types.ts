@@ -20,7 +20,7 @@ export type FloorMap = {
   readonly tiles: readonly Tile[];
 };
 
-export type EnemyKind = "rat" | "goblin" | "orc";
+export type EnemyKind = "rat" | "goblin" | "orc" | "bat";
 
 export type Actor = {
   readonly id: number;
@@ -31,13 +31,17 @@ export type Actor = {
   readonly def: number;
 };
 
-export type Enemy = Actor & { readonly kind: EnemyKind };
+export type Enemy = Actor & {
+  readonly kind: EnemyKind;
+  /** 行動のためにためた力。毎ターン速さの分だけたまり、2 たまるごとに 1 回動く（domain/enemy） */
+  readonly energy: number;
+};
 
 export type Status = "playing" | "dead";
 
 export type GameState = {
-  /** 3 で向きが入った。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 3;
+  /** 4 で敵の速さ（energy）が入った。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 4;
   readonly seed: number;
   /** 乱数の内部状態。step のたびに進む */
   readonly rngState: number;

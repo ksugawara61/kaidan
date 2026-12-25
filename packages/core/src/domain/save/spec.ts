@@ -11,7 +11,7 @@ export const spec = defineSpec("save", {
     yields: "セーブなしとして扱う",
   },
   "old-version": {
-    given: "向きが入る前（版 2）のセーブがある",
+    given: "ひとつ前の版のセーブがある",
     when: "そのセーブを読む",
     yields: "セーブなしとして扱う（新しい冒険になる）",
   },

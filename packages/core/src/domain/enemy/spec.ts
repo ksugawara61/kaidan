@@ -13,4 +13,16 @@ export const spec = defineSpec("enemy", {
     when: "階ごとの 1 部屋の敵の数の上限を見る",
     yields: ["2 階ごとに 1 体増える", "3 体で止まる"],
   },
+  "speed.normal": {
+    when: "ふつうの速さの敵が何ターンか過ごす",
+    yields: "毎ターン 1 回動ける",
+  },
+  "speed.fast": {
+    when: "速い敵が 1 ターン過ごす",
+    yields: "2 回動ける",
+  },
+  "speed.slow": {
+    when: "遅い敵が何ターンか過ごす",
+    yields: "2 ターンに 1 回だけ動ける",
+  },
 });
