@@ -23,6 +23,7 @@ export const Fallen: FC<Props> = ({ fallen, sprites, pitch, floor }) => {
     const t = Math.min(1, (state.clock.elapsedTime - born.current) / DURATION);
     const g = group.current;
     if (!g) return;
+    if (t < 1) state.invalidate();
     g.rotation.z = t * 1.2;
     g.scale.setScalar(Math.max(0.001, 1 - t));
   });

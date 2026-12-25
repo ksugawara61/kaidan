@@ -17,6 +17,12 @@ type StorybookWindow = {
   __STORYBOOK_ADDONS_CHANNEL__?: { last: (event: string) => unknown };
 };
 
+/**
+ * 盤面（three.js）が読むキャラクターの画像。読み終えてから盤面が描かれる。
+ * ダメージの数字の画像は小さいので vite が data URL に埋め込み、読み込みが記録されない
+ */
+const BOARD_TEXTURES = ["tiny-dungeon"];
+
 /** Storybook が描き終え、画像・フォントの読み込みも終わるまで待つ */
 const waitForStory = async (page: Page): Promise<void> => {
   await page.waitForFunction(() => {
@@ -25,6 +31,17 @@ const waitForStory = async (page: Page): Promise<void> => {
   });
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
+  // 盤面は画像を読み終えてから描くので、画像の読み込みと、そのあとの数フレームを待つ
+  await page.waitForFunction(
+    (names) =>
+      names.every((name) =>
+        performance
+          .getEntriesByType("resource")
+          .some((entry) => entry.name.includes(name)),
+      ),
+    BOARD_TEXTURES,
+  );
+  await page.waitForTimeout(500);
 };
 
 /** 撮影結果を vrt-actuals/ にコピーする。ベースラインがないときも、差分があるときも */
@@ -44,7 +61,7 @@ for (const story of readStories()) {
     await waitForStory(page);
     const path = snapshotPath(story);
     try {
-      // toHaveScreenshot は 2 回続けて同じ絵になるまで撮り直すので、Skia の描画の完了も待てる
+      // toHaveScreenshot は 2 回続けて同じ絵になるまで撮り直すので、three.js の描画（画像の読み込みとカメラ・キャラクターの補間）が止まるのも待てる
       await expect(page).toHaveScreenshot(path.split("/"), {
         animations: "disabled",
         maxDiffPixelRatio: MAX_DIFF_PIXEL_RATIO,

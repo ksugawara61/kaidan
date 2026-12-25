@@ -13,14 +13,16 @@ type Props = {
 };
 
 /**
- * HD-2D 風の盤面。マスを箱で並べ、キャラクターはドット絵の板をカメラに向けて立てる。
+ * HD-2D 風の盤面（three.js）。マスを箱で並べ、キャラクターはドット絵の板をカメラに向けて立てる。
  * 画像を読み終えるまでは空の画面にする
  */
 export const Board3D: FC<Props> = ({ view, effects, textures }) => (
   <Canvas
     shadows
+    // 止まっているあいだは描かない（電池を使わない）。動くものは useFrame で次のフレームを頼む
+    frameloop="demand"
     dpr={[1, 2]}
-    camera={{ fov: 40, near: 0.1, far: 60 }}
+    camera={{ fov: 32, near: 0.1, far: 60 }}
     style={{ width: view.width, height: view.height }}
   >
     <color attach="background" args={["#07060c"]} />

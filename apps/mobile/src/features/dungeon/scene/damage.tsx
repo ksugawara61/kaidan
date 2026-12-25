@@ -24,6 +24,7 @@ export const Damage: FC<Props> = ({ hit, digits, pitch }) => {
     const t = (state.clock.elapsedTime - born.current) / DURATION;
     const g = group.current;
     if (!g) return;
+    if (t < 1) state.invalidate();
     const pop = t < 0.15 ? 1 + (1 - t / 0.15) * 0.6 : 1;
     const fade = t > 0.75 ? Math.max(0.001, (1 - t) / 0.25) : 1;
     g.position.y =

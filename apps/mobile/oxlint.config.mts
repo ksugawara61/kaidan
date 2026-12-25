@@ -124,12 +124,7 @@ const roleOverrides = [
             annotation: ["FC<Props>"],
             kind: "function",
             propFunctions: ["on*"],
-            // 盤面は transform で px に並べ終えた BoardView だけを受け取る
-            propValues: {
-              arrays: true,
-              slots: ["children"],
-              types: ["BoardView", "SkImage | null"],
-            },
+            propValues: { arrays: true, slots: ["children"] },
           },
         ],
         imports: [
@@ -138,19 +133,6 @@ const roleOverrides = [
             from: "react-native",
             names: ["Pressable", "StyleSheet", "Text", "View"],
           },
-          {
-            from: "@shopify/react-native-skia",
-            names: [
-              "Canvas",
-              "FilterMode",
-              "Group",
-              "Image",
-              "MipmapMode",
-              "Rect",
-              "SkImage",
-            ],
-          },
-          { from: "../transform", typeOnly: true },
           { from: "./*" },
         ],
         role: "feature の部品（components/*.tsx）",
@@ -174,7 +156,6 @@ const roleOverrides = [
           { from: "react" },
           { from: "react-native", typeOnly: true },
           { from: "react-native-gesture-handler", names: ["Gesture"] },
-          { from: "@shopify/react-native-skia", names: ["useImage"] },
           // three.js に渡す画像の URI を、同梱の画像から引く
           { from: "expo-asset", names: ["Asset"] },
           {
@@ -210,7 +191,7 @@ const roleOverrides = [
         ...TRANSFORM,
         imports: [
           { from: "@kaidan/core", typeOnly: true },
-          // キャラクターの絵の番号は 2D の盤面と同じものを使う
+          // キャラクターの絵の番号は transform.ts に置く
           { from: "../transform", names: ["transform*"] },
         ],
         role: "feature の scene/transform.ts（3D の盤面と演出のための純粋な計算）",

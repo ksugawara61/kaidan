@@ -8,7 +8,7 @@ const SPRITE_SHEET = { cols: 12, rows: 11 } as const;
 const DIGIT_COLS = 10;
 
 /** 斜め上から見下ろすカメラ。HD-2D 風に、やや浅めの角度で奥行きを見せる */
-const CAMERA = { pitch: (50 * Math.PI) / 180, distance: 13 } as const;
+const CAMERA = { pitch: (65 * Math.PI) / 180, distance: 16 } as const;
 
 /** 絵の並んだ画像の、どの絵を貼るかを UV のずらしと倍率にする（three の Texture の offset・repeat） */
 export type UvView = {

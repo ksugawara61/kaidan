@@ -6,7 +6,7 @@ iOS 向けのターン制ローグライク。1 マスずつ歩いて敵を倒�
 
 ```text
 packages/core   ゲームのロジック（純粋な TS、外部依存なし）
-apps/mobile     Expo＋react-native-skia のアプリ（描画・操作・保存）
+apps/mobile     Expo＋three.js（react-three-fiber）のアプリ（描画・操作・保存）
 packages/lint-plugin  oxlint の JS プラグイン（画面と useService の規約）
 ```
 
@@ -36,9 +36,11 @@ curio の feature の role と同じ名前で、`oxlint.config.mts` に契約を
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | `src/app.tsx`                              | Provider を並べて画面を置く                                                                                                  |
 | `features/<f>/index.tsx`                   | 画面。`./service` から `useService` だけを import し、その結果を部品に渡す                                                   |
-| `features/<f>/components/*.tsx`            | props だけで描く部品（Skia の盤面・HUD・ボタン）                                                                             |
+| `features/<f>/components/*.tsx`            | props だけで描く部品（HUD・ボタン・十字キー）                                                                                |
 | `features/<f>/service.ts`                  | `useService`。状態・hook・ジェスチャーを持ち、`step` と `transform*` を呼ぶ。返す関数は `handle*`                            |
 | `features/<f>/transform.ts`                | 描画のための純粋な計算。export は `transform*` 関数（引数は `@kaidan/core` などの型、戻り値の型注釈が必須）と `*View` 型だけ |
+| `features/<f>/scene/*.tsx`                 | three.js で描く 3D の盤面の部品。毎フレームの補間・演出は `useFrame` と ref で動かすので hook を呼べる                       |
+| `features/<f>/scene/transform.ts`          | 3D の盤面と、1 手前と今の状態の差から組み立てる演出の純粋な計算（transform.ts と同じ決まり）                                 |
 | `features/<f>/datasources/<name>/index.ts` | 端末への保存（AsyncStorage）                                                                                                 |
 | `features/<f>/stories.tsx`                 | 画面の Storybook。決まった `GameState` をセーブに置いてから画面を描く（VRT もこれを撮る）                                    |
 
@@ -67,9 +69,9 @@ pnpm --filter @kaidan/mobile web     # ブラウザで開く
 pnpm --filter @kaidan/mobile build:web  # dist/ に静的ファイルを書き出す
 ```
 
-web では Skia を CanvasKit（WASM）で描く。`index.web.ts` が `canvaskit.wasm` を読んでからアプリを読み込み、`web` と `build:web` は先に `setup-skia-web` で `canvaskit.wasm` を `public/` にコピーする（git には入れない）。セーブは AsyncStorage がブラウザの localStorage に保存する。
+盤面は three.js で描く。web はブラウザの WebGL、iOS は expo-gl を使う（expo-gl はネイティブのモジュールなので、足したあとは開発ビルドを作り直す）。セーブは AsyncStorage がブラウザの localStorage に保存する。
 
-main に入るたびに `.github/workflows/pages.yml` が web 版を GitHub Pages（`https://ksugawara61.github.io/kaidan/`）に置く。サブパスで動かすため、書き出し時に `EXPO_PUBLIC_BASE_URL=/kaidan` を渡している（`app.config.js` と `index.web.ts` が読む）。
+main に入るたびに `.github/workflows/pages.yml` が web 版を GitHub Pages（`https://ksugawara61.github.io/kaidan/`）に置く。サブパスで動かすため、書き出し時に `EXPO_PUBLIC_BASE_URL=/kaidan` を渡している（`app.config.js` が読む）。
 
 ## Storybook と VRT
 
@@ -80,7 +82,7 @@ pnpm vrt:docker          # コンテナの中で Storybook を書き出し、ス
 pnpm vrt:docker:update   # 撮り直してベースラインを書き換える
 ```
 
-- Storybook は `@storybook/react-native-web-vite`。web 版と同じく、`.storybook/preview.tsx` が CanvasKit を読んでからストーリーを読み込む
+- Storybook は `@storybook/react-native-web-vite`。`.storybook/preview.tsx` がアプリのルートと同じ Provider で包む
 - ストーリーは feature ごとの `stories.tsx`。画面は `useService` がセーブを読んで始めるので、ストーリーの `loaders` で決まった状態を保存してから描く
 - VRT は Playwright で、書き出した Storybook のストーリーを 1 つずつ撮る（`apps/mobile/vrt/`）。ベースラインは `stories.tsx` の隣の `__screenshots__/<story id>.png`。`no-vrt` タグのストーリーは撮らない
 - フォントや描画が環境で変わるので、撮影は Playwright の公式イメージ（`Dockerfile.vrt`）の中で行う。CI も手元も同じイメージを使う（Mac では `linux/amd64` で動かす）

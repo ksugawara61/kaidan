@@ -20,6 +20,8 @@ const FOLLOW = 14;
 const HOP = 0.18;
 /** 攻撃の踏み込みの長さ（秒）と深さ（マス） */
 const LUNGE = { duration: 0.22, depth: 0.38 };
+/** 踏み込み・点滅をまだしていない状態（始まった時刻を十分前にしておく） */
+const IDLE = { lungeAt: -9, flashAt: -9, dx: 0, dz: 0 };
 /** 被弾したときに点滅する長さ（秒） */
 const FLASH = 0.3;
 
@@ -31,14 +33,8 @@ export const Actor: FC<Props> = ({ actor, effects, sprites, pitch, floor }) => {
   const group = useRef<Group>(null);
   const body = useRef<Group>(null);
   const clock = useThree((s) => s.clock);
-  const motion = useRef({
-    x: actor.x,
-    z: actor.y,
-    lungeAt: -9,
-    flashAt: -9,
-    dx: 0,
-    dz: 0,
-  });
+  const invalidate = useThree((s) => s.invalidate);
+  const motion = useRef({ ...IDLE, x: actor.x, z: actor.y });
   useEffect(() => {
     const m = motion.current;
     const lunge = effects.lunges.find((l) => l.actor === actor.key);
@@ -50,7 +46,8 @@ export const Actor: FC<Props> = ({ actor, effects, sprites, pitch, floor }) => {
       });
     if (effects.hits.some((h) => h.key === actor.key))
       m.flashAt = clock.elapsedTime;
-  }, [effects, actor.key, clock]);
+    invalidate();
+  }, [effects, actor.key, clock, invalidate]);
   useFrame((state, delta) => {
     const m = motion.current;
     const k = 1 - Math.exp(-delta * FOLLOW);
@@ -66,6 +63,8 @@ export const Actor: FC<Props> = ({ actor, effects, sprites, pitch, floor }) => {
       body.current.position.y = Math.sin(remaining * Math.PI) * HOP;
       body.current.visible = !flashing || Math.floor(now * 30) % 2 === 0;
     }
+    // 動き終わるまで次のフレームを頼む
+    if (remaining > 0.001 || lt < 1 || flashing) state.invalidate();
   });
   return (
     <group ref={group} position={[actor.x, floor, actor.y]}>

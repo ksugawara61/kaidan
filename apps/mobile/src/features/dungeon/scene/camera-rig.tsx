@@ -18,17 +18,19 @@ const SHAKE = { duration: 0.3, strength: 0.14 };
 
 /**
  * プレイヤーを追うカメラと、それに付いて回る光。月明かりのような青い平行光が壁の影を落とし、
- * プレイヤーの足元にはゆらめく松明の光を置く。プレイヤーが被弾すると画面を揺らす
+ * プレイヤーの足元には松明の光を置く。プレイヤーが被弾すると画面を揺らす
  */
 export const CameraRig: FC<Props> = ({ focus, camera, effects }) => {
   const view = useThree((s) => s.camera);
   const clock = useThree((s) => s.clock);
+  const invalidate = useThree((s) => s.invalidate);
   const moon = useRef<DirectionalLight>(null);
   const torch = useRef<PointLight>(null);
   const rig = useRef({ x: focus.x, z: focus.y, shakeAt: -9 });
   useEffect(() => {
     if (effects.shake) rig.current.shakeAt = clock.elapsedTime;
-  }, [effects, clock]);
+    invalidate();
+  }, [effects, clock, invalidate]);
   useFrame((state, delta) => {
     const r = rig.current;
     const k =
@@ -41,20 +43,19 @@ export const CameraRig: FC<Props> = ({ focus, camera, effects }) => {
     const s = (now - r.shakeAt) / SHAKE.duration;
     const amp = s < 1 ? (1 - s) * SHAKE.strength : 0;
     const [sx, sy] = [Math.sin(now * 90) * amp, Math.cos(now * 70) * amp];
-    const { pitch, distance } = camera;
+    const { pitch, distance: d } = camera;
     view.position.set(
       r.x + sx,
-      Math.sin(pitch) * distance + sy,
-      r.z + Math.cos(pitch) * distance,
+      Math.sin(pitch) * d + sy,
+      r.z + Math.cos(pitch) * d,
     );
     view.lookAt(r.x + sx, 0, r.z);
     moon.current?.position.set(r.x - 5, 9, r.z + 2);
     moon.current?.target.position.set(r.x, 0, r.z);
     moon.current?.target.updateMatrixWorld();
     torch.current?.position.set(r.x, 1.3, r.z + 0.3);
-    if (torch.current)
-      torch.current.intensity =
-        7 + Math.sin(now * 13) * 0.6 + Math.sin(now * 7.3) * 0.4;
+    if (amp > 0 || Math.hypot(focus.x - r.x, focus.y - r.z) > 0.001)
+      state.invalidate();
   });
   return (
     <>
@@ -64,10 +65,7 @@ export const CameraRig: FC<Props> = ({ focus, camera, effects }) => {
         color="#aab8ff"
         intensity={1.2}
         shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-9}
-        shadow-camera-right={9}
-        shadow-camera-top={9}
-        shadow-camera-bottom={-9}
+        shadow-camera-args={[-9, 9, 9, -9, 0.5, 30]}
         shadow-bias={-0.0005}
       />
       <pointLight
