@@ -12,6 +12,10 @@
     },
     "experiments": {
       "reactCompiler": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
     }
   }
 }
