@@ -1,7 +1,31 @@
+import type { GameSummary } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
-import { transformHud, transformSwipe } from "./transform";
+import { transformDungeon, transformSwipe } from "./transform";
+
+/** 地下 4 階・Lv 3 の、画面に出す値 */
+const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
+  depth: 4,
+  goalDepth: 10,
+  turn: 120,
+  hp: 18,
+  maxHp: 28,
+  level: 3,
+  xp: 12,
+  nextXp: 30,
+  atk: 6,
+  def: 2,
+  fullness: 40,
+  maxFullness: 100,
+  log: ["レベル 3 に上がった！"],
+  status: "playing",
+  facing: "down",
+  onStairs: false,
+  inventory: [],
+  inventoryLimit: 20,
+  ...overrides,
+});
 
 const swipe = (translationX: number, translationY: number) =>
   transformSwipe({ translationX, translationY });
@@ -10,27 +34,11 @@ describe("dungeon", () => {
   specIt(spec, "hud.level", {
     given: {
       desc: "レベルが上がって経験値がたまっている",
-      run: () => ({
-        depth: 4,
-        turn: 120,
-        player: {
-          id: 0,
-          pos: { x: 1, y: 1 },
-          hp: 18,
-          maxHp: 28,
-          atk: 6,
-          def: 2,
-        },
-        level: 3,
-        xp: 12,
-        log: ["レベル 3 に上がった！"],
-        fullness: 40,
-        maxFullness: 100,
-      }),
+      run: () => summary(),
     },
     when: {
       desc: "HUD に出す数値を取り出す",
-      run: (game) => transformHud(game, { nextXp: 30, goalDepth: 10 }),
+      run: (s) => transformDungeon(s, { selected: undefined }).hud,
     },
     yields: [
       {
@@ -53,6 +61,57 @@ describe("dungeon", () => {
         run: (hud) => expect(hud).toMatchObject({ depth: 4, goalDepth: 10 }),
       },
     ],
+  });
+
+  specIt(spec, "inventory.selected", {
+    given: {
+      desc: "剣を装備し、パンを持っている",
+      run: () =>
+        summary({
+          inventory: [
+            { id: 7, name: "剣", verb: "外す", equipped: true },
+            { id: 9, name: "パン", verb: "食べる", equipped: false },
+          ],
+        }),
+    },
+    when: {
+      desc: "パンを選んで持ち物の画面に出す形にする",
+      run: (s) => transformDungeon(s, { selected: 1 }).inventory,
+    },
+    yields: [
+      {
+        desc: "見出しに数と上限が出る",
+        run: (inv) => expect(inv.title).toBe("持ち物 2 / 20"),
+      },
+      {
+        desc: "名前と装備中かが並ぶ",
+        run: (inv) => {
+          expect(inv.names).toEqual(["剣", "パン"]);
+          expect(inv.equipped).toEqual([true, false]);
+        },
+      },
+      {
+        desc: "選んだパンの動詞が出る",
+        run: (inv) =>
+          expect(inv).toMatchObject({ selected: 1, verb: "食べる" }),
+      },
+    ],
+  });
+
+  specIt(spec, "inventory.gone", {
+    given: {
+      desc: "選んでいた持ち物を使い切った",
+      run: () => summary({ inventory: [] }),
+    },
+    when: {
+      desc: "持ち物の画面に出す形にする",
+      run: (s) => transformDungeon(s, { selected: 0 }).inventory,
+    },
+    yields: {
+      desc: "何も選んでいないことになる",
+      run: (inv) =>
+        expect(inv).toMatchObject({ selected: undefined, verb: undefined }),
+    },
   });
 
   specIt(spec, "swipe.direction", {

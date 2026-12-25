@@ -1,4 +1,4 @@
-import type { Dir, EnemyKind, GameState, ItemKind } from "@kaidan/core";
+import type { Dir, EnemyKind, GameSummary, ItemKind } from "@kaidan/core";
 import type { PanGestureHandlerEventPayload } from "react-native-gesture-handler";
 
 /** これより短いスワイプは移動にしない（指のぶれをタップ扱いにする） */
@@ -32,55 +32,69 @@ const ITEM_SPRITES: Readonly<Record<ItemKind, number>> = {
 };
 
 /** HUD に出す数値とログ */
-export type HudView = {
-  depth: number;
-  /** この階の階段を降りると冒険をやり遂げる */
-  goalDepth: number;
-  turn: number;
-  hp: number;
-  maxHp: number;
-  level: number;
-  xp: number;
-  nextXp: number;
-  atk: number;
-  def: number;
-  fullness: number;
-  maxFullness: number;
-  log: readonly string[];
+export type HudView = Pick<
+  GameSummary,
+  | "depth"
+  | "goalDepth"
+  | "hp"
+  | "maxHp"
+  | "level"
+  | "xp"
+  | "nextXp"
+  | "atk"
+  | "def"
+  | "fullness"
+  | "maxFullness"
+  | "log"
+>;
+
+/** 持ち物の画面。selected・verb は選んでいる持ち物の位置と、使うときの動詞 */
+export type InventoryView = {
+  title: string;
+  names: string[];
+  equipped: boolean[];
+  selected: number | undefined;
+  verb: string | undefined;
 };
 
-/**
- * 状態から HUD の数値を取り出す。次のレベルに要る経験値（nextXp）は core の xpToNext で、
- * 目標の階（goalDepth）は core の GOAL_DEPTH を渡す
- */
-export const transformHud = (
-  game: Pick<
-    GameState,
-    | "depth"
-    | "turn"
-    | "player"
-    | "level"
-    | "xp"
-    | "log"
-    | "fullness"
-    | "maxFullness"
-  >,
-  options: { nextXp: number; goalDepth: number },
-): HudView => ({
-  depth: game.depth,
-  goalDepth: options.goalDepth,
-  turn: game.turn,
-  hp: game.player.hp,
-  maxHp: game.player.maxHp,
-  level: game.level,
-  xp: game.xp,
-  nextXp: options.nextXp,
-  atk: game.player.atk,
-  def: game.player.def,
-  fullness: game.fullness,
-  maxFullness: game.maxFullness,
-  log: game.log,
-});
+/** HUD・ボタンの出し分け・パッドの向き・持ち物の画面 */
+export type DungeonView = {
+  hud: HudView;
+  /** 階段の上か、力尽きたか、やり遂げたか（ボタンの出し分け） */
+  controls: { onStairs: boolean; dead: boolean; cleared: boolean };
+  /** 冒険が終わった（パッドを押せなくする） */
+  over: boolean;
+  facing: Dir;
+  inventory: InventoryView;
+};
+
+/** core がまとめた値（summarizeGame）を、HUD・ボタン・持ち物の画面に出す形に分ける */
+export const transformDungeon = (
+  summary: GameSummary,
+  options: { selected: number | undefined },
+): DungeonView => {
+  const { inventory, inventoryLimit, status, onStairs, facing, ...hud } =
+    summary;
+  const chosen =
+    options.selected === undefined ? undefined : inventory[options.selected];
+  return {
+    hud,
+    controls: {
+      onStairs,
+      dead: status === "dead",
+      cleared: status === "cleared",
+    },
+    over: status !== "playing",
+    facing,
+    inventory: {
+      title: `持ち物 ${inventory.length} / ${inventoryLimit}`,
+      names: inventory.map((i) => i.name),
+      equipped: inventory.map((i) => i.equipped),
+      selected: chosen ? options.selected : undefined,
+      verb: chosen?.verb,
+    },
+  };
+};
 
 /** 右から時計回りに 45° ずつの向き（画面の y は下が正） */
 const SWIPE_DIRS: readonly Dir[] = [

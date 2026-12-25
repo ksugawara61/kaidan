@@ -113,6 +113,33 @@ export const itemName = (item: Item): string => {
   return `${def.name}${item.plus > 0 ? "+" : ""}${item.plus}`;
 };
 
+const VERBS: Readonly<Record<ItemCategory, string>> = {
+  food: "食べる",
+  potion: "飲む",
+  tablet: "読む",
+  arrow: "撃つ",
+  weapon: "装備する",
+  shield: "装備する",
+};
+
+/** 持ち物の画面に出す 1 行。verb は「使う」の代わりに出す動詞 */
+export type ItemSummary = {
+  readonly id: number;
+  readonly name: string;
+  readonly verb: string;
+  readonly equipped: boolean;
+};
+
+/** 持ち物の 1 つを、名前・使うときの動詞・装備しているかにまとめる */
+export const summarizeItem = (
+  item: Item,
+  equipment: Equipment,
+): ItemSummary => {
+  const equipped = equipment.weapon === item.id || equipment.shield === item.id;
+  const verb = equipped ? "外す" : VERBS[ITEM_DEFS[item.kind].category];
+  return { id: item.id, name: itemName(item), verb, equipped };
+};
+
 /** 深さ depth に落ちている道具の種類を、重みに従って 1 つ選ぶ */
 export const pickItemKind = (rng: Rng, depth: number): ItemKind => {
   const kinds = (Object.keys(ITEM_DEFS) as ItemKind[]).filter(
