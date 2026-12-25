@@ -13,8 +13,6 @@ type Props = {
   remembered: string;
   /** 市松にわずかに色を変える（床） */
   checker?: boolean;
-  /** 自ら光る（階段） */
-  glow?: boolean;
   /** 影を落とす（壁） */
   castShadow?: boolean;
 };
@@ -27,7 +25,6 @@ export const TileLayer: FC<Props> = ({
   color,
   remembered,
   checker,
-  glow,
   castShadow,
 }) => {
   const mesh = useRef<InstancedMesh>(null);
@@ -55,11 +52,7 @@ export const TileLayer: FC<Props> = ({
       frustumCulled={false}
     >
       <boxGeometry args={[1, height, 1]} />
-      <meshStandardMaterial
-        roughness={0.92}
-        emissive={glow ? color : "#000000"}
-        emissiveIntensity={glow ? 0.35 : 0}
-      />
+      <meshStandardMaterial roughness={0.92} />
     </instancedMesh>
   );
 };
