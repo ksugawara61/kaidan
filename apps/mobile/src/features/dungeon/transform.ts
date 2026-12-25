@@ -102,13 +102,15 @@ export const transformSprite = (
   };
 };
 
-/** 状態から、表示範囲のマスと見えている敵・プレイヤーを px で並べる */
+/** 状態から、表示範囲のマスと見えている敵・プレイヤーを px で並べる。盤面は領域（px）の縦横どちらにも収める */
 export const transformBoard = (
   game: Pick<GameState, "map" | "visible" | "explored" | "player" | "enemies">,
-  options: { width: number },
+  area: { width: number; height: number },
 ): BoardView => {
   const { map, visible, explored } = game;
-  const size = Math.floor(options.width / VIEW.cols);
+  const size = Math.floor(
+    Math.min(area.width / VIEW.cols, area.height / VIEW.rows),
+  );
   const origin = transformCamera(game.player.pos, map);
   const cells: BoardView["cells"] = [];
   for (let y = 0; y < Math.min(VIEW.rows, map.height); y++) {

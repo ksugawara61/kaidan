@@ -24,6 +24,11 @@ export const spec = defineSpec("dungeon", {
     when: "描くマスを並べる",
     yields: ["表示範囲の中のマスだけが並ぶ", "未探索のマスは並ばない"],
   },
+  "view.fit": {
+    given: "盤面に使える領域が、表示範囲の比率より横長",
+    when: "描くマスを並べる",
+    yields: "盤面が領域の高さに収まる",
+  },
   "sprite.clip": {
     when: "キャラクターの絵を盤面のマスに置く",
     yields: [

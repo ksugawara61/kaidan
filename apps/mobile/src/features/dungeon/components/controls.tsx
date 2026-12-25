@@ -8,7 +8,7 @@ type Props = {
   onRestart: () => void;
 };
 
-/** 階段の上なら「降りる」、力尽きたら「はじめから」を出す。ほかの操作はスワイプとタップ */
+/** 階段の上なら「降りる」、力尽きたら「はじめから」を出す。移動・攻撃・待機は十字キー（移動はスワイプでも） */
 export const Controls: FC<Props> = ({
   onStairs,
   dead,
@@ -25,15 +25,13 @@ export const Controls: FC<Props> = ({
         <Text style={styles.label}>階段を降りる</Text>
       </Pressable>
     ) : (
-      <Text style={styles.hint}>
-        スワイプで移動・攻撃、タップでその場で待つ
-      </Text>
+      <Text style={styles.hint}>十字キーかスワイプで移動・攻撃</Text>
     )}
   </View>
 );
 
 const styles = StyleSheet.create({
-  root: { alignItems: "center", minHeight: 56, justifyContent: "center" },
+  root: { alignItems: "center", minHeight: 48, justifyContent: "center" },
   button: {
     backgroundColor: "#e0b84f",
     borderRadius: 8,
