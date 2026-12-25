@@ -1,64 +1,27 @@
-import { tileIndex } from "@kaidan/core";
-import type { Enemy, FloorMap, Pos } from "@kaidan/core";
 import { Canvas, Circle, Rect } from "@shopify/react-native-skia";
 import type { FC } from "react";
-import {
-  cameraOrigin,
-  ENEMY_COLORS,
-  PLAYER_COLOR,
-  VIEW,
-  viewCells,
-} from "../transform";
+import type { BoardView } from "../transform";
 
 type Props = {
-  map: FloorMap;
-  visible: readonly boolean[];
-  explored: readonly boolean[];
-  player: Pos;
-  enemies: readonly Enemy[];
-  /** 盤面の幅（px）。マスの大きさはここから決める */
-  width: number;
+  /** transformBoard で px に並べ終えた盤面 */
+  view: BoardView;
 };
 
-/** プレイヤーを中心に VIEW の範囲のマスと、見えている敵を Skia で描く */
-export const Board: FC<Props> = ({
-  map,
-  visible,
-  explored,
-  player,
-  enemies,
-  width,
-}) => {
-  const size = Math.floor(width / VIEW.cols);
-  const origin = cameraOrigin(player, map);
-  const cells = viewCells(map, visible, explored, player);
-  const center = (p: Pos) => ({
-    cx: (p.x - origin.x) * size + size / 2,
-    cy: (p.y - origin.y) * size + size / 2,
-  });
-  return (
-    <Canvas style={{ width: size * VIEW.cols, height: size * VIEW.rows }}>
-      {cells.map((c) => (
-        <Rect
-          key={c.key}
-          x={c.x * size + 0.5}
-          y={c.y * size + 0.5}
-          width={size - 1}
-          height={size - 1}
-          color={c.color}
-        />
-      ))}
-      {enemies
-        .filter((e) => visible[tileIndex(map, e.pos)])
-        .map((e) => (
-          <Circle
-            key={e.id}
-            {...center(e.pos)}
-            r={size * 0.35}
-            color={ENEMY_COLORS[e.kind]}
-          />
-        ))}
-      <Circle {...center(player)} r={size * 0.38} color={PLAYER_COLOR} />
-    </Canvas>
-  );
-};
+/** 盤面のマスと、見えている敵・プレイヤーを Skia で描く */
+export const Board: FC<Props> = ({ view }) => (
+  <Canvas style={{ width: view.width, height: view.height }}>
+    {view.cells.map((c) => (
+      <Rect
+        key={c.key}
+        x={c.x + 0.5}
+        y={c.y + 0.5}
+        width={c.size - 1}
+        height={c.size - 1}
+        color={c.color}
+      />
+    ))}
+    {view.actors.map((a) => (
+      <Circle key={a.key} cx={a.cx} cy={a.cy} r={a.r} color={a.color} />
+    ))}
+  </Canvas>
+);

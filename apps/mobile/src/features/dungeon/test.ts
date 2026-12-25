@@ -1,28 +1,27 @@
-import type { Pos } from "@kaidan/core";
+import type { GameState, Pos, Tile } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
 import {
-  cameraOrigin,
-  swipeToDir,
-  tileColor,
-  VIEW,
-  viewCells,
-  type ViewCell,
+  type BoardView,
+  transformBoard,
+  transformCamera,
+  transformSwipe,
+  transformTileColor,
 } from "./transform";
 
 const map = { width: 40, height: 28 };
+/** 表示範囲（transform.ts の VIEW）の大きさ */
+const VIEW = { cols: 15, rows: 21 };
+
+const swipe = (translationX: number, translationY: number) =>
+  transformSwipe({ translationX, translationY });
 
 describe("dungeon", () => {
   specIt(spec, "swipe.direction", {
     when: {
       desc: "縦か横にスワイプする",
-      run: () => [
-        swipeToDir(80, 10),
-        swipeToDir(-80, 30),
-        swipeToDir(5, 60),
-        swipeToDir(-20, -90),
-      ],
+      run: () => [swipe(80, 10), swipe(-80, 30), swipe(5, 60), swipe(-20, -90)],
     },
     yields: {
       desc: "移動量の大きい向きに 1 マス進む操作になる",
@@ -31,7 +30,7 @@ describe("dungeon", () => {
   });
 
   specIt(spec, "swipe.short", {
-    when: { desc: "ごく短くスワイプする", run: () => swipeToDir(10, -12) },
+    when: { desc: "ごく短くスワイプする", run: () => swipe(10, -12) },
     yields: {
       desc: "移動の操作にならない",
       run: (dir) => expect(dir).toBeUndefined(),
@@ -41,11 +40,11 @@ describe("dungeon", () => {
   specIt(spec, "camera.center", {
     given: {
       desc: "プレイヤーがマップの中ほどにいる",
-      run: () => ({ x: 20, y: 14 }),
+      run: (): Pos => ({ x: 20, y: 14 }),
     },
     when: {
       desc: "表示範囲を決める",
-      run: (player) => cameraOrigin(player, map),
+      run: (player) => transformCamera(player, map),
     },
     yields: {
       desc: "プレイヤーが表示範囲の中央に来る",
@@ -59,14 +58,14 @@ describe("dungeon", () => {
   specIt(spec, "camera.edge", {
     given: {
       desc: "プレイヤーがマップの端にいる",
-      run: () => [
+      run: (): Pos[] => [
         { x: 0, y: 0 },
         { x: 39, y: 27 },
       ],
     },
     when: {
       desc: "表示範囲を決める",
-      run: (players) => players.map((p) => cameraOrigin(p, map)),
+      run: (players) => players.map((p) => transformCamera(p, map)),
     },
     yields: {
       desc: "表示範囲がマップの外にはみ出さない",
@@ -82,41 +81,51 @@ describe("dungeon", () => {
   specIt(spec, "view.cells", {
     given: {
       desc: "マップの一部だけを探索済み",
-      run: () => {
-        const tiles = Array.from(
+      run: (): Pick<
+        GameState,
+        "map" | "visible" | "explored" | "player" | "enemies"
+      > => {
+        const tiles: Tile[] = Array.from(
           { length: map.width * map.height },
-          () => "floor" as const,
+          () => "floor",
         );
         // 左上の 3 × 3 マスだけ探索済み
         const explored = tiles.map(
           (_, i) => i % map.width < 3 && Math.floor(i / map.width) < 3,
         );
-        return { tiles, explored };
+        return {
+          map: { ...map, tiles },
+          visible: explored.map(() => false),
+          explored,
+          player: {
+            id: 0,
+            pos: { x: 0, y: 0 },
+            hp: 1,
+            maxHp: 1,
+            atk: 1,
+            def: 0,
+          },
+          enemies: [],
+        };
       },
     },
     when: {
       desc: "描くマスを並べる",
-      run: ({ tiles, explored }) =>
-        viewCells(
-          { ...map, tiles },
-          explored.map(() => false),
-          explored,
-          { x: 0, y: 0 },
-        ),
+      run: (game) => transformBoard(game, { width: VIEW.cols * 20 }),
     },
     yields: [
       {
         desc: "表示範囲の中のマスだけが並ぶ",
-        run: (cells: ViewCell[]) => {
-          for (const c of cells) {
-            expect(c.x).toBeLessThan(VIEW.cols);
-            expect(c.y).toBeLessThan(VIEW.rows);
+        run: (board: BoardView) => {
+          for (const c of board.cells) {
+            expect(c.x).toBeLessThan(board.width);
+            expect(c.y).toBeLessThan(board.height);
           }
         },
       },
       {
         desc: "未探索のマスは並ばない",
-        run: (cells: ViewCell[]) => expect(cells).toHaveLength(9),
+        run: (board: BoardView) => expect(board.cells).toHaveLength(9),
       },
     ],
   });
@@ -125,9 +134,15 @@ describe("dungeon", () => {
     when: {
       desc: "マスの色を決める",
       run: () => ({
-        lit: tileColor("floor", true, true),
-        remembered: tileColor("floor", false, true),
-        unknown: tileColor("floor", false, false),
+        lit: transformTileColor("floor", { visible: true, explored: true }),
+        remembered: transformTileColor("floor", {
+          visible: false,
+          explored: true,
+        }),
+        unknown: transformTileColor("floor", {
+          visible: false,
+          explored: false,
+        }),
       }),
     },
     yields: [
