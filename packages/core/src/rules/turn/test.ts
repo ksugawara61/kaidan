@@ -43,10 +43,10 @@ describe("turn", () => {
       desc: "壁の方向へ移動する",
       run: (s) => step(s, { type: "move", dir: "up" }),
     },
-    yields: {
-      desc: "状態が変わらず手番も使わない",
-      run: (next, s) => expect(next).toBe(s),
-    },
+    yields: [
+      { desc: "向きだけ変わる", run: (next) => expect(next.facing).toBe("up") },
+      { desc: "ターンが進まない", run: (next) => expect(next.turn).toBe(0) },
+    ],
   });
 
   specIt(spec, "attack.kill", {

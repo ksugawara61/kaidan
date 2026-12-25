@@ -46,14 +46,26 @@ export const transformHud = (
   log: game.log,
 });
 
-/** スワイプの移動量を 4 方向に丸める。短すぎるときは undefined */
+/** 右から時計回りに 45° ずつの向き（画面の y は下が正） */
+const SWIPE_DIRS: readonly Dir[] = [
+  "right",
+  "down-right",
+  "down",
+  "down-left",
+  "left",
+  "up-left",
+  "up",
+  "up-right",
+];
+
+/** スワイプの移動量を 8 方向に丸める（45° ずつの扇形）。短すぎるときは undefined */
 export const transformSwipe = (
   event: Pick<PanGestureHandlerEventPayload, "translationX" | "translationY">,
 ): Dir | undefined => {
   const { translationX: dx, translationY: dy } = event;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_THRESHOLD) return undefined;
-  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? "right" : "left";
-  return dy > 0 ? "down" : "up";
+  if (Math.hypot(dx, dy) < SWIPE_THRESHOLD) return undefined;
+  const sector = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+  return SWIPE_DIRS[(sector + 8) % 8];
 };
 
 /** キャラクターの絵が Tiny Dungeon の何番目のマスか。敵の種類で引き、undefined ならプレイヤー */

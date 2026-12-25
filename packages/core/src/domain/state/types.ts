@@ -2,7 +2,16 @@ export type Pos = { readonly x: number; readonly y: number };
 
 export type Tile = "wall" | "floor" | "stairs";
 
-export type Dir = "up" | "down" | "left" | "right";
+/** 8 方向。斜めは縦と横をつないで書く */
+export type Dir =
+  | "up"
+  | "down"
+  | "left"
+  | "right"
+  | "up-left"
+  | "up-right"
+  | "down-left"
+  | "down-right";
 
 export type FloorMap = {
   readonly width: number;
@@ -27,8 +36,8 @@ export type Enemy = Actor & { readonly kind: EnemyKind };
 export type Status = "playing" | "dead";
 
 export type GameState = {
-  /** 2 でレベルと経験値が入った。1 のセーブは読むときに 2 に直す（domain/save） */
-  readonly version: 2;
+  /** 3 で向きが入った。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 3;
   readonly seed: number;
   /** 乱数の内部状態。step のたびに進む */
   readonly rngState: number;
@@ -36,6 +45,8 @@ export type GameState = {
   readonly turn: number;
   readonly map: FloorMap;
   readonly player: Actor;
+  /** プレイヤーの向き。最後に動いた・攻撃した・向き直った方向 */
+  readonly facing: Dir;
   /** プレイヤーのレベル。1 から始まる */
   readonly level: number;
   /** 今のレベルになってからためた経験値 */
@@ -52,5 +63,7 @@ export type GameState = {
 
 export type Action =
   | { readonly type: "move"; readonly dir: Dir }
+  /** 手番を使わずに向きだけ変える */
+  | { readonly type: "face"; readonly dir: Dir }
   | { readonly type: "wait" }
   | { readonly type: "descend" };

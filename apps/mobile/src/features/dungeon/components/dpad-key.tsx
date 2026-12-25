@@ -4,29 +4,40 @@ import { Pressable, StyleSheet, Text } from "react-native";
 type Props = {
   label: string;
   accessibilityLabel: string;
+  /** プレイヤーが向いている方向のボタン */
+  active: boolean;
   disabled: boolean;
   onPress: () => void;
+  /** 長押し。渡さなければ長押しも普通の押下になる */
+  onLongPress?: () => void;
 };
 
-/** 十字キーの 1 つのボタン */
+/** 8 方向パッドの 1 つのボタン */
 export const DPadKey: FC<Props> = ({
   label,
   accessibilityLabel,
+  active,
   disabled,
   onPress,
+  onLongPress,
 }) => (
   <Pressable
     accessibilityLabel={accessibilityLabel}
     accessibilityRole="button"
     disabled={disabled}
-    style={({ pressed }) => [styles.key, pressed && styles.pressed]}
+    style={({ pressed }) => [
+      styles.key,
+      active && styles.active,
+      pressed && styles.pressed,
+    ]}
     onPress={onPress}
+    onLongPress={onLongPress}
   >
     <Text style={styles.label}>{label}</Text>
   </Pressable>
 );
 
-const KEY_SIZE = 56;
+const KEY_SIZE = 52;
 
 const styles = StyleSheet.create({
   key: {
@@ -37,6 +48,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: KEY_SIZE,
   },
+  active: { borderColor: "#e0b84f", borderWidth: 2 },
   pressed: { backgroundColor: "#5b5f73" },
   label: { color: "#e8e8f0", fontSize: 18, fontWeight: "600" },
 });

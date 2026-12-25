@@ -41,13 +41,14 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 2,
+    version: 3,
     seed: 1,
     rngState: 1,
     depth: 1,
     turn: 0,
     map,
     player: { id: 0, pos: player, hp, maxHp: 20, atk: 4, def: 1 },
+    facing: "down",
     level: 1,
     xp: overrides.xp ?? 0,
     enemies,

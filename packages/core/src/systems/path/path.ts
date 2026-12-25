@@ -1,14 +1,16 @@
 import {
+  ALL_DIRS,
   add,
+  canStep,
   DIRS,
   index,
   inBounds,
-  isWalkable,
   samePos,
 } from "../../domain/grid/grid.ts";
 import type { FloorMap, Pos } from "../../domain/state/types.ts";
 
-const STEPS = [DIRS.up, DIRS.down, DIRS.left, DIRS.right];
+/** 縦横を先に試すので、同じ長さの経路なら縦横の 1 歩を選ぶ */
+const STEPS = ALL_DIRS.map((d) => DIRS[d]);
 
 type Search = {
   readonly map: FloorMap;
@@ -25,10 +27,12 @@ const expand = (
 ): true | Pos[] => {
   const { map, to, blocked } = search;
   const next: Pos[] = [];
-  for (const n of STEPS.map((d) => add(current, d))) {
+  for (const d of STEPS) {
+    const n = add(current, d);
     const key = index(map, n);
     const goal = samePos(n, to);
-    const open = inBounds(map, n) && isWalkable(map, n) && !cameFrom.has(key);
+    const open =
+      inBounds(map, n) && canStep(map, current, d) && !cameFrom.has(key);
     if (!open || (!goal && blocked(n))) continue;
     cameFrom.set(key, index(map, current));
     if (goal) return true;
@@ -76,7 +80,7 @@ const firstStep = (
 };
 
 /**
- * 4 方向の幅優先探索で from から to への最短経路の「最初の 1 歩」を返す。
+ * 8 方向（角はまたがない）の幅優先探索で from から to への最短経路の「最初の 1 歩」を返す。
  * blocked のマスは通れない（ほかの敵など）。ただし to 自体は blocked でも到達先として扱う。
  * 届かない、または maxSteps より遠いときは undefined。
  */

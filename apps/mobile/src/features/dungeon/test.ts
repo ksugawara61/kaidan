@@ -51,12 +51,27 @@ describe("dungeon", () => {
 
   specIt(spec, "swipe.direction", {
     when: {
-      desc: "縦か横にスワイプする",
-      run: () => [swipe(80, 10), swipe(-80, 30), swipe(5, 60), swipe(-20, -90)],
+      desc: "縦・横・斜めにスワイプする",
+      run: () => [
+        swipe(80, 10),
+        swipe(-80, 30),
+        swipe(5, 60),
+        swipe(-20, -90),
+        swipe(60, 50),
+        swipe(-50, -60),
+      ],
     },
     yields: {
-      desc: "移動量の大きい向きに 1 マス進む操作になる",
-      run: (dirs) => expect(dirs).toEqual(["right", "left", "down", "up"]),
+      desc: "いちばん近い 8 方向のどれかに 1 マス進む操作になる",
+      run: (dirs) =>
+        expect(dirs).toEqual([
+          "right",
+          "left",
+          "down",
+          "up",
+          "down-right",
+          "up-left",
+        ]),
     },
   });
 

@@ -61,7 +61,7 @@ export const Deeper: Story = withSave({
   xp: 17,
 });
 
-/** 力尽きたあと。「はじめから」が出て、十字キーは押せない */
+/** 力尽きたあと。「はじめから」が出て、8 方向パッドは押せない */
 export const Dead: Story = withSave({
   ...start,
   player: { ...start.player, hp: 0 },
