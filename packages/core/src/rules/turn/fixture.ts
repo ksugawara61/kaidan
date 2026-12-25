@@ -10,7 +10,7 @@ const TILES: Readonly<Record<string, Tile>> = { "#": "wall", ">": "stairs" };
  */
 export const fixture = (
   rows: readonly string[],
-  overrides: { playerHp?: number; enemyHp?: number } = {},
+  overrides: { playerHp?: number; enemyHp?: number; xp?: number } = {},
 ): GameState => {
   const width = rows[0]?.length ?? 0;
   let player: Pos = { x: 0, y: 0 };
@@ -41,13 +41,15 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 1,
+    version: 2,
     seed: 1,
     rngState: 1,
     depth: 1,
     turn: 0,
     map,
     player: { id: 0, pos: player, hp, maxHp: 20, atk: 4, def: 1 },
+    level: 1,
+    xp: overrides.xp ?? 0,
     enemies,
     explored: visible,
     visible,

@@ -20,6 +20,16 @@ export const spec = defineSpec("turn", {
     when: "敵の方向へ移動する",
     yields: ["敵を倒す", "倒したことがログに出る"],
   },
+  "attack.xp": {
+    given: "深い階で、隣に体力の少ない敵がいる",
+    when: "敵を倒す",
+    yields: ["その階に応じた経験値が入る", "得た経験値がログに出る"],
+  },
+  "attack.level-up": {
+    given: "次のレベルまであと少しで、隣に体力の少ない敵がいる",
+    when: "敵を倒す",
+    yields: ["レベルが上がって強くなる", "レベルが上がったことがログに出る"],
+  },
   "enemy.chase": {
     given: "見えている敵が離れた所にいる",
     when: "その場で待つ",
@@ -38,7 +48,11 @@ export const spec = defineSpec("turn", {
   "descend.stairs": {
     given: "階段の上にいる",
     when: "階段を降りる",
-    yields: ["地下の深さが 1 増える", "新しいマップの開始地点に立つ"],
+    yields: [
+      "地下の深さが 1 増える",
+      "新しいマップの開始地点に立つ",
+      "レベルと経験値はそのまま",
+    ],
   },
   "descend.not-on-stairs": {
     given: "階段の上にいない",
