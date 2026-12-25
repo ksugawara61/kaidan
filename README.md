@@ -60,11 +60,15 @@ pnpm test        # vitest + spec-contract
 ```sh
 pnpm --filter @kaidan/mobile start   # Expo Go か development build で開く
 pnpm --filter @kaidan/mobile ios     # ローカルで iOS の development build を作る（Xcode が必要）
+pnpm --filter @kaidan/mobile web     # ブラウザで開く
+pnpm --filter @kaidan/mobile build:web  # dist/ に静的ファイルを書き出す
 ```
+
+web では Skia を CanvasKit（WASM）で描く。`index.web.ts` が `canvaskit.wasm` を読んでからアプリを読み込み、`web` と `build:web` は先に `setup-skia-web` で `canvaskit.wasm` を `public/` にコピーする（git には入れない）。セーブは AsyncStorage がブラウザの localStorage に保存する。
 
 ## 遊び方
 
-- スワイプ: 上下左右に 1 マス移動。敵がいる方向なら攻撃
-- タップ: その場で 1 ターン待つ
+- スワイプ（ブラウザではマウスのドラッグ）: 上下左右に 1 マス移動。敵がいる方向なら攻撃
+- タップ（ブラウザではクリック）: その場で 1 ターン待つ
 - 階段（黄色）の上で「階段を降りる」: 次の階へ（体力が少し回復）
 - 10 ターンごとに体力が 1 回復する。力尽きたら「はじめから」

@@ -5,3 +5,4 @@ ios/
 android/
 coverage/
 *.tsbuildinfo
+apps/mobile/public/canvaskit.wasm

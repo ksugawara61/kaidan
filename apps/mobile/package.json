@@ -2,26 +2,31 @@
   "name": "@kaidan/mobile",
   "version": "0.0.0",
   "private": true,
-  "main": "index.ts",
+  "main": "index",
   "scripts": {
     "check": "expo-doctor",
     "ios": "expo run:ios",
+    "web": "setup-skia-web public && expo start --web",
+    "build:web": "setup-skia-web public && expo export --platform web",
     "lint": "oxlint",
     "start": "expo start",
     "test": "vitest run && spec-contract",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@expo/metro-runtime": "~58.0.19",
     "@kaidan/core": "workspace:*",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@shopify/react-native-skia": "2.14.0",
     "expo": "~58.1.5",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-native": "0.88.2",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "^0.21.4",
     "react-native-worklets": "0.13.3"
   },
   "devDependencies": {
