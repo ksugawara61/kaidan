@@ -68,6 +68,8 @@ pnpm --filter @kaidan/mobile build:web  # dist/ に静的ファイルを書き�
 
 web では Skia を CanvasKit（WASM）で描く。`index.web.ts` が `canvaskit.wasm` を読んでからアプリを読み込み、`web` と `build:web` は先に `setup-skia-web` で `canvaskit.wasm` を `public/` にコピーする（git には入れない）。セーブは AsyncStorage がブラウザの localStorage に保存する。
 
+main に入るたびに `.github/workflows/pages.yml` が web 版を GitHub Pages（`https://ksugawara61.github.io/kaidan/`）に置く。サブパスで動かすため、書き出し時に `EXPO_PUBLIC_BASE_URL=/kaidan` を渡している（`app.config.js` と `index.web.ts` が読む）。
+
 ## 遊び方
 
 - スワイプ（ブラウザではマウスのドラッグ）: 上下左右に 1 マス移動。敵がいる方向なら攻撃
