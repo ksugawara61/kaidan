@@ -1,0 +1,137 @@
+name: VRT Approve
+
+# PR に `/va` とコメントすると、その PR の head で撮った VRT の撮影結果（storybook.yml の artifact vrt-actuals）を
+# そのままベースラインとしてコミットする。撮り直さないので、レポートで見た絵がそのままコミットされる。
+# issue_comment は main の定義で動く。PR のコードは checkout するだけで動かさず、
+# 書き込みはリポジトリに書き込める人のコメントと、同じリポジトリのブランチの PR に限る。
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  approve:
+    if: >-
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/va') &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: vrt-approve-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.issue.number }}
+    steps:
+      - name: React to comment
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/issues/comments/${{ github.event.comment.id }}/reactions" -f content=eyes > /dev/null
+      - name: Get PR head
+        id: pr
+        run: |
+          PR_JSON=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+          if [ "$(echo "$PR_JSON" | jq -r .head.repo.full_name)" != "$GITHUB_REPOSITORY" ]; then
+            echo "FAILURE_REASON=fork の PR には /va でコミットできません。手元のコンテナで pnpm vrt:docker:update を実行してコミットしてください" >> "$GITHUB_ENV"
+            exit 1
+          fi
+          echo "head_ref=$(echo "$PR_JSON" | jq -r .head.ref)" >> "$GITHUB_OUTPUT"
+          echo "head_sha=$(echo "$PR_JSON" | jq -r .head.sha)" >> "$GITHUB_OUTPUT"
+      - name: Find VRT run for head
+        id: run
+        env:
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+        run: |
+          RUN_ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/storybook.yml/runs?head_sha=$HEAD_SHA&status=completed&per_page=1" \
+            --jq '.workflow_runs[0].id // empty')
+          if [ -z "$RUN_ID" ]; then
+            echo "FAILURE_REASON=PR の head（${HEAD_SHA:0:7}）の Storybook / VRT がまだ終わっていません。終わってからもう一度コメントしてください" >> "$GITHUB_ENV"
+            exit 1
+          fi
+          echo "id=$RUN_ID" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: vrt-actuals
+          path: ${{ runner.temp }}/vrt-actuals
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.pr.outputs.head_ref }}
+      - name: Verify head SHA
+        env:
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$HEAD_SHA" ]; then
+            echo "FAILURE_REASON=コメントのあとに PR へ push がありました。新しい VRT の結果を見てからもう一度コメントしてください" >> "$GITHUB_ENV"
+            exit 1
+          fi
+      # ベースラインの置き場所（src/**/__screenshots__/*.png）にある PNG だけを取り込む
+      - name: Copy actuals to baselines
+        id: copy
+        run: |
+          SRC="$RUNNER_TEMP/vrt-actuals"
+          if [ ! -d "$SRC" ]; then
+            echo "FAILURE_REASON=撮影結果の artifact（vrt-actuals）がありません。VRT に差分がないか、保存期限（14 日）が過ぎています" >> "$GITHUB_ENV"
+            exit 1
+          fi
+          COUNT=0
+          while IFS= read -r -d '' file; do
+            rel=${file#"$SRC/"}
+            if [[ ! "$rel" =~ ^src/([a-z0-9-]+/)+__screenshots__/[a-z0-9-]+\.png$ ]]; then
+              echo "::warning::取り込まないファイル: $rel"
+              continue
+            fi
+            mkdir -p "apps/mobile/$(dirname "$rel")"
+            cp "$file" "apps/mobile/$rel"
+            COUNT=$((COUNT + 1))
+          done < <(find "$SRC" -type f -print0)
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+      - name: Commit baselines
+        id: commit
+        env:
+          HEAD_REF: ${{ steps.pr.outputs.head_ref }}
+          RUN_ID: ${{ steps.run.outputs.id }}
+        run: |
+          git add --all -- apps/mobile/src
+          if git diff --cached --quiet; then
+            echo "committed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "test(vrt): 撮影結果をベースラインにする（run $RUN_ID）"
+          git push origin "HEAD:refs/heads/$HEAD_REF"
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+      # GITHUB_TOKEN の push では workflow が動かないので、CI と VRT を新しい head で動かし直す
+      - name: Re-run checks
+        if: steps.commit.outputs.committed == 'true'
+        env:
+          HEAD_REF: ${{ steps.pr.outputs.head_ref }}
+        run: |
+          for workflow in ci.yml storybook.yml; do
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/dispatches" -f ref="$HEAD_REF"
+          done
+      - name: Comment result
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+          COMMITTED: ${{ steps.commit.outputs.committed }}
+          COUNT: ${{ steps.copy.outputs.count }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$JOB_STATUS" != "success" ]; then
+            BODY="VRT の承認に失敗しました: ${FAILURE_REASON:-ログを見てください}（[実行結果]($RUN_URL)）"
+          elif [ "$COMMITTED" = "true" ]; then
+            BODY="VRT の撮影結果 ${COUNT} 枚をベースラインとしてコミットしました。CI と Storybook / VRT を動かし直しています（[実行結果]($RUN_URL)）"
+          else
+            BODY="撮影結果はベースラインと同じだったので、コミットしませんでした（[実行結果]($RUN_URL)）"
+          fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$BODY" > /dev/null

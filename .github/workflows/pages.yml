@@ -1,7 +1,8 @@
 name: Deploy web to GitHub Pages
 
-# main に入るたびに web 版を書き出して GitHub Pages に置く。
-# 公開先は https://<owner>.github.io/kaidan/（リポジトリの Settings > Pages で Source を GitHub Actions にする）
+# main に入るたびに web 版を書き出して、gh-pages ブランチのルートに置き、GitHub Pages に出す。
+# 公開先は https://<owner>.github.io/kaidan/（Settings > Pages の Source は GitHub Actions）。
+# gh-pages の pr/（PR の preview）と storybook/（main の Storybook）は残す（.github/scripts/pages-branch.sh）
 on:
   push:
     branches: [main]
@@ -10,13 +11,11 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -28,19 +27,14 @@ jobs:
       - run: pnpm --filter @kaidan/mobile build:web
         env:
           EXPO_PUBLIC_BASE_URL: /${{ github.event.repository.name }}
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: apps/mobile/dist
+      - name: Put the game on gh-pages
+        run: |
+          .github/scripts/pages-branch.sh "game: $GITHUB_SHA" put apps/mobile/dist .
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+    uses: ./.github/workflows/pages-deploy.yml

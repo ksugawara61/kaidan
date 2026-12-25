@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # vrt-approve.yml がベースラインをコミットしたあとに動かし直す
+  workflow_dispatch:
 
 permissions:
   contents: read

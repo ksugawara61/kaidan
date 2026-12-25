@@ -1,0 +1,141 @@
+name: Preview on GitHub Pages
+
+# Storybook / VRT（storybook.yml）が終わったら、書き出した Storybook と VRT のレポートを GitHub Pages に出す。
+#   - PR:   https://<owner>.github.io/kaidan/pr/<番号>/storybook/ と /pr/<番号>/vrt/
+#   - main: https://<owner>.github.io/kaidan/storybook/
+# workflow_run は main にあるこの定義で動き、PR のコードは動かさない（artifact の静的ファイルを置くだけ）。
+# fork の PR は、外のコードが github.io の同じオリジンで動くことになるので出さない。
+on:
+  workflow_run:
+    workflows: [Storybook / VRT]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  store:
+    if: >-
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+    outputs:
+      pr: ${{ steps.target.outputs.pr }}
+      changed: ${{ steps.store.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # main への push なら storybook/、それ以外のブランチは開いている PR の pr/<番号>/ に置く
+      - name: Resolve target
+        id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          EVENT: ${{ github.event.workflow_run.event }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$EVENT" = "push" ] && [ "$HEAD_BRANCH" = "$DEFAULT_BRANCH" ]; then
+            echo "pr=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          PR=$(gh api "repos/$GITHUB_REPOSITORY/pulls" -X GET \
+            -f state=open -f head="${GITHUB_REPOSITORY_OWNER}:${HEAD_BRANCH}" --jq '.[0].number // empty')
+          echo "PR: ${PR:-なし}"
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
+      # Storybook の書き出しに失敗した実行では artifact がないので、置かずに終える
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.target.outputs.pr != '' || github.event.workflow_run.event == 'push'
+        continue-on-error: true
+        with:
+          name: storybook
+          path: ${{ runner.temp }}/storybook
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.target.outputs.pr != ''
+        continue-on-error: true
+        with:
+          name: vrt-report
+          path: ${{ runner.temp }}/vrt-report
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Put on gh-pages
+        id: store
+        if: steps.target.outputs.pr != '' || github.event.workflow_run.event == 'push'
+        env:
+          PR: ${{ steps.target.outputs.pr }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ ! -d "$RUNNER_TEMP/storybook" ]; then
+            echo "Storybook の artifact がありません"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$PR" ]; then
+            .github/scripts/pages-branch.sh "storybook: $HEAD_SHA" put "$RUNNER_TEMP/storybook" storybook
+            exit 0
+          fi
+          ops=(put "$RUNNER_TEMP/storybook" "pr/$PR/storybook")
+          if [ -d "$RUNNER_TEMP/vrt-report" ]; then
+            ops+=(put "$RUNNER_TEMP/vrt-report" "pr/$PR/vrt")
+          else
+            ops+=(rm "pr/$PR/vrt")
+          fi
+          .github/scripts/pages-branch.sh "preview: PR #$PR $HEAD_SHA" "${ops[@]}"
+
+  deploy:
+    needs: store
+    if: needs.store.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages-deploy.yml
+
+  comment:
+    needs: [store, deploy]
+    # 中身が変わらずデプロイを省いたときもコメントは書く
+    if: >-
+      always() && needs.store.result == 'success' && needs.store.outputs.pr != '' &&
+      needs.deploy.result != 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      # 1 つの PR に 1 つのコメントを書き換えていく（本文の印で見つける）
+      - name: Comment preview URLs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.store.outputs.pr }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          MARKER="<!-- kaidan-preview -->"
+          OWNER=${GITHUB_REPOSITORY_OWNER,,}
+          PAGE_URL="https://${OWNER}.github.io/${REPO_NAME}/"
+          if [ "$CONCLUSION" = "success" ]; then
+            VRT="VRT: 差分なし"
+          else
+            VRT="VRT: 差分あり（または失敗）。意図した差分なら、この PR に \`/va\` とコメントすると撮影結果をベースラインとしてコミットします"
+          fi
+          BODY=$(cat <<BODY
+          $MARKER
+          Preview（${HEAD_SHA:0:7}）
+          - Storybook: ${PAGE_URL}pr/${PR}/storybook/
+          - VRT レポート: ${PAGE_URL}pr/${PR}/vrt/
+
+          $VRT（[実行結果]($RUN_URL)）
+          BODY
+          )
+          COMMENT_ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$MARKER\")))][0].id // empty")
+          if [ -n "$COMMENT_ID" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT_ID" -f body="$BODY" > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$BODY" > /dev/null
+          fi

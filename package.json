@@ -7,7 +7,9 @@
     "fmt:check": "oxfmt --check",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "vrt:docker": "docker compose -f docker-compose.vrt.yml run --rm vrt-local sh -c 'pnpm install --frozen-lockfile && pnpm --filter @kaidan/mobile storybook:build && pnpm --filter @kaidan/mobile vrt'",
+    "vrt:docker:update": "docker compose -f docker-compose.vrt.yml run --rm vrt-local sh -c 'pnpm install --frozen-lockfile && pnpm --filter @kaidan/mobile storybook:build && pnpm --filter @kaidan/mobile vrt:update'"
   },
   "devDependencies": {
     "oxfmt": "^0.84.0"

@@ -6,3 +6,9 @@ android/
 coverage/
 *.tsbuildinfo
 apps/mobile/public/canvaskit.wasm
+# Storybook と VRT（Playwright）の生成物
+storybook-static/
+playwright-report/
+test-results/
+vrt-actuals/
+apps/mobile/vrt/.stories.json

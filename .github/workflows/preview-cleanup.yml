@@ -1,0 +1,34 @@
+name: Remove preview
+
+# PR を閉じたら、GitHub Pages から pr/<番号>/ を消す。
+# pull_request_target は main の定義で動き、PR のコードは checkout しない
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.remove.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: remove
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          .github/scripts/pages-branch.sh "preview: remove PR #$PR" rm "pr/$PR"
+
+  deploy:
+    needs: remove
+    if: needs.remove.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages-deploy.yml
