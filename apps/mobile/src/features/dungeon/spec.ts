@@ -24,6 +24,13 @@ export const spec = defineSpec("dungeon", {
     when: "描くマスを並べる",
     yields: ["表示範囲の中のマスだけが並ぶ", "未探索のマスは並ばない"],
   },
+  "sprite.clip": {
+    when: "キャラクターの絵を盤面のマスに置く",
+    yields: [
+      "見える範囲がちょうどそのマスになる",
+      "画像の中のその絵が、マスにぴったり重なる",
+    ],
+  },
   "tile.memory": {
     when: "マスの色を決める",
     yields: [

@@ -100,7 +100,7 @@ const roleOverrides = [
             propValues: {
               arrays: true,
               slots: ["children"],
-              types: ["BoardView"],
+              types: ["BoardView", "SkImage | null"],
             },
           },
         ],
@@ -112,7 +112,15 @@ const roleOverrides = [
           },
           {
             from: "@shopify/react-native-skia",
-            names: ["Canvas", "Circle", "Rect"],
+            names: [
+              "Canvas",
+              "FilterMode",
+              "Group",
+              "Image",
+              "MipmapMode",
+              "Rect",
+              "SkImage",
+            ],
           },
           { from: "../transform", typeOnly: true },
           { from: "./*" },
@@ -138,6 +146,7 @@ const roleOverrides = [
           { from: "react" },
           { from: "react-native", names: ["useWindowDimensions"] },
           { from: "react-native-gesture-handler", names: ["Gesture"] },
+          { from: "@shopify/react-native-skia", names: ["useImage"] },
           { from: "@kaidan/core", names: ["newGame", "step", "tileAt"] },
           { from: "@kaidan/core", typeOnly: true },
           { from: "./datasources/*" },

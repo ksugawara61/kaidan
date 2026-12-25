@@ -21,21 +21,30 @@ const TILE_COLORS: Readonly<Record<Tile, { lit: string; remembered: string }>> =
     stairs: { lit: "#e0b84f", remembered: "#6b5a2a" },
   };
 
-const ENEMY_COLORS: Readonly<Record<EnemyKind, string>> = {
-  rat: "#b08968",
-  goblin: "#7cb342",
-  orc: "#d84315",
+/**
+ * キャラクターの絵。Kenney「Tiny Dungeon」（CC0）の tilemap_packed.png（16px のマスが 12 列×11 行）の
+ * 何番目のマスかを、左上から右へ数えた番号で書く
+ */
+const SPRITE_SHEET = { tile: 16, cols: 12, rows: 11 } as const;
+const ENEMY_SPRITES: Readonly<Record<EnemyKind, number>> = {
+  rat: 123,
+  goblin: 110,
+  orc: 109,
 };
+const PLAYER_SPRITE = 96;
 
-const PLAYER_COLOR = "#4fc3f7";
+type Rect = { x: number; y: number; width: number; height: number };
 
 /** Skia で描く盤面。座標はすべて px */
 export type BoardView = {
   width: number;
   height: number;
   cells: { key: string; x: number; y: number; size: number; color: string }[];
-  actors: { key: string; cx: number; cy: number; r: number; color: string }[];
+  actors: ({ key: string } & SpriteView)[];
 };
+
+/** clip のマスに、絵の並んだ画像全体を image の位置と大きさで描くと、1 体分だけが見える */
+export type SpriteView = { clip: Rect; image: Rect };
 
 /** スワイプの移動量を 4 方向に丸める。短すぎるときは undefined */
 export const transformSwipe = (
@@ -71,6 +80,28 @@ export const transformTileColor = (
   return options.explored ? TILE_COLORS[tile].remembered : undefined;
 };
 
+/** 表示範囲の cell のマス（一辺 size px）に、画像の sprite 番目の絵がちょうど重なるように画像全体を置く */
+export const transformSprite = (
+  cell: Pos,
+  options: { sprite: number; size: number },
+): SpriteView => {
+  const { sprite, size } = options;
+  const scale = size / SPRITE_SHEET.tile;
+  const col = sprite % SPRITE_SHEET.cols;
+  const row = Math.floor(sprite / SPRITE_SHEET.cols);
+  const x = cell.x * size;
+  const y = cell.y * size;
+  return {
+    clip: { x, y, width: size, height: size },
+    image: {
+      x: x - col * size,
+      y: y - row * size,
+      width: SPRITE_SHEET.cols * SPRITE_SHEET.tile * scale,
+      height: SPRITE_SHEET.rows * SPRITE_SHEET.tile * scale,
+    },
+  };
+};
+
 /** 状態から、表示範囲のマスと見えている敵・プレイヤーを px で並べる */
 export const transformBoard = (
   game: Pick<GameState, "map" | "visible" | "explored" | "player" | "enemies">,
@@ -91,23 +122,16 @@ export const transformBoard = (
         cells.push({ key: String(i), x: x * size, y: y * size, size, color });
     }
   }
-  const at = (p: Pos) => ({
-    cx: (p.x - origin.x) * size + size / 2,
-    cy: (p.y - origin.y) * size + size / 2,
-  });
+  const cell = (p: Pos): Pos => ({ x: p.x - origin.x, y: p.y - origin.y });
   const enemies = game.enemies
     .filter((e) => visible[e.pos.y * map.width + e.pos.x])
     .map((e) => ({
       key: `enemy-${e.id}`,
-      ...at(e.pos),
-      r: size * 0.35,
-      color: ENEMY_COLORS[e.kind],
+      ...transformSprite(cell(e.pos), { sprite: ENEMY_SPRITES[e.kind], size }),
     }));
   const player = {
     key: "player",
-    ...at(game.player.pos),
-    r: size * 0.38,
-    color: PLAYER_COLOR,
+    ...transformSprite(cell(game.player.pos), { sprite: PLAYER_SPRITE, size }),
   };
   return {
     width: size * VIEW.cols,

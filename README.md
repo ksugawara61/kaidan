@@ -76,3 +76,7 @@ main に入るたびに `.github/workflows/pages.yml` が web 版を GitHub Page
 - タップ（ブラウザではクリック）: その場で 1 ターン待つ
 - 階段（黄色）の上で「階段を降りる」: 次の階へ（体力が少し回復）
 - 10 ターンごとに体力が 1 回復する。力尽きたら「はじめから」
+
+## 素材
+
+- キャラクターの絵: [Kenney「Tiny Dungeon」](https://kenney.nl/assets/tiny-dungeon)（CC0）。`apps/mobile/assets/sprites/` に `tilemap_packed.png` とライセンスを同梱している
