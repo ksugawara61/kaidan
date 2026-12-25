@@ -1,0 +1,69 @@
+import { type GameState, newGame, replay, step } from "@kaidan/core";
+import type { Meta, StoryObj } from "@storybook/react";
+import { Dungeon } from ".";
+import { setSaveData } from "./datasources/save-data";
+
+/**
+ * ダンジョンの画面を、セーブを置いてから描く。
+ * 画面は useService がセーブを読んで始めるので、決まった状態を保存しておけば毎回同じ画面になる
+ * （web の AsyncStorage は localStorage）。
+ */
+const meta = {
+  component: Dungeon,
+  title: "dungeon",
+} satisfies Meta<typeof Dungeon>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+const SEED = 20261225;
+
+/** その状態のセーブを置いてから描くストーリー */
+const withSave = (state: GameState): Story => ({
+  loaders: [() => setSaveData(state)],
+});
+
+/** プレイヤーを階段の上に動かし、1 ターン待って視界を合わせる */
+const onStairs = (state: GameState): GameState => {
+  const stairs = state.map.tiles.indexOf("stairs");
+  const pos = {
+    x: stairs % state.map.width,
+    y: Math.floor(stairs / state.map.width),
+  };
+  return step({ ...state, player: { ...state.player, pos } }, { type: "wait" });
+};
+
+const start = newGame(SEED);
+
+/** 始めたばかり。地下 1 階・Lv 1 */
+export const Start: Story = withSave(start);
+
+/** 何手か歩いたあと。見えたマスが広がり、ログが流れる */
+export const Explored: Story = withSave(
+  replay(SEED, [
+    { type: "move", dir: "right" },
+    { type: "move", dir: "right" },
+    { type: "move", dir: "down" },
+    { type: "move", dir: "down" },
+    { type: "move", dir: "left" },
+    { type: "wait" },
+  ]),
+);
+
+/** 階段の上。「階段を降りる」が出る */
+export const OnStairs: Story = withSave(onStairs(start));
+
+/** 階段を降りて地下 2 階へ。レベルも上がっている */
+export const Deeper: Story = withSave({
+  ...step(onStairs(start), { type: "descend" }),
+  level: 4,
+  xp: 17,
+});
+
+/** 力尽きたあと。「はじめから」が出て、十字キーは押せない */
+export const Dead: Story = withSave({
+  ...start,
+  player: { ...start.player, hp: 0 },
+  status: "dead",
+});

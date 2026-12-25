@@ -1,0 +1,64 @@
+name: Storybook / VRT
+
+# Storybook を書き出し、Playwright の公式イメージ（Dockerfile.vrt）の中でストーリーを撮ってベースラインと比べる。
+# この workflow は PR のコードを動かすので、書き込みの権限も secrets も持たせない。
+# 書き出した Storybook と VRT のレポートは artifact に置くだけで、GitHub Pages への公開は
+# preview.yml（main の定義で動く workflow_run）が同じリポジトリのブランチの PR に限って行う。
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # vrt-approve.yml がベースラインをコミットしたあとに撮り直す
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vrt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @kaidan/mobile storybook:build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: storybook
+          path: apps/mobile/storybook-static
+          retention-days: 14
+      - name: Build VRT image
+        run: docker compose -f docker-compose.vrt.yml build vrt
+      # ランナーで入れた node_modules と書き出した Storybook をそのまま使い、撮影だけをコンテナで行う
+      - name: Visual Regression Test
+        run: docker compose -f docker-compose.vrt.yml run --rm vrt pnpm --filter @kaidan/mobile vrt
+      # コンテナは root で動くので、生成物の持ち主をランナーのユーザーに戻す
+      - name: Fix ownership
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" apps/mobile
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: vrt-report
+          path: apps/mobile/playwright-report
+          if-no-files-found: ignore
+          retention-days: 14
+      # 差分が出たときの撮影結果。ベースラインと同じ並び（src/**/__screenshots__/*.png）で、/va がそのままコミットする
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: vrt-actuals
+          path: apps/mobile/vrt-actuals
+          if-no-files-found: ignore
+          retention-days: 14

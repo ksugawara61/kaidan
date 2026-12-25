@@ -1,0 +1,10 @@
+# VRT（apps/mobile の Playwright）を撮るイメージ。CI と手元で同じフォント・Chromium を使い、絵をそろえる。
+# 版は apps/mobile の @playwright/test と同じにする（違うと同梱の Chromium が見つからない）。
+# 日本語フォント（IPA・WenQuanYi）はこのイメージに入っている
+FROM mcr.microsoft.com/playwright:v1.66.1-noble
+
+# package.json の packageManager と同じ pnpm
+RUN npm install -g pnpm@10.28.0
+
+# マウントしたリポジトリの持ち主がコンテナのユーザーと違っても git を使えるようにする
+RUN git config --system --add safe.directory '*'

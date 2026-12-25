@@ -11,6 +11,7 @@ import { defineConfig } from "oxlint";
  * - features/<feature>/service.ts: useService。状態を持ち、@kaidan/core の step を呼ぶ
  * - features/<feature>/transform.ts: 描画のための純粋な計算。React Native に依存しないのでテストできる
  * - features/<feature>/datasources/<name>/index.ts: 端末への保存（get*Data・set*Data）
+ * - features/<feature>/stories.tsx: 画面の Storybook。セーブを置いてから画面を描く（VRT もこれを撮る）
  *
  * ゲームのルールは @kaidan/core に置き、アプリには書かない。
  */
@@ -211,6 +212,27 @@ const roleOverrides = [
     },
   },
   {
+    files: feature("stories.tsx"),
+    rules: {
+      "file-contract/file-contract": contract({
+        // ストーリーは決まった GameState をセーブに置いてから画面を描く。その状態を作る関数を置ける
+        declarations: ["constant", "function", "type"],
+        defaultExport: true,
+        exports: [{ annotation: ["Story"], kind: "constant" }],
+        imports: [
+          { from: "@storybook/react", typeOnly: true },
+          {
+            from: "@kaidan/core",
+            names: ["GameState", "newGame", "replay", "step"],
+          },
+          { from: "./datasources/*", names: ["set*Data"] },
+          { from: "." },
+        ],
+        role: "feature の Storybook（stories.tsx）",
+      }),
+    },
+  },
+  {
     files: feature("spec.ts"),
     rules: {
       "file-contract/file-contract": contract({
@@ -263,6 +285,7 @@ export default defineConfig({
               "features/*/transform.ts",
               "features/*/spec.ts",
               "features/*/test.ts",
+              "features/*/stories.tsx",
               "features/*/components/*.tsx",
               "features/*/datasources/*/index.ts",
             ],

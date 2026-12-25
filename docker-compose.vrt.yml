@@ -1,0 +1,32 @@
+# VRT をコンテナで撮るための定義。リポジトリのルートから実行する（vrt/README.md）
+services:
+  # CI 用: ランナー（Linux）で pnpm install と storybook:build を済ませたワークスペースをそのまま使う
+  vrt:
+    build:
+      context: .
+      dockerfile: Dockerfile.vrt
+    image: kaidan-vrt:local
+    # ベースラインは linux/amd64 で撮っているので、arm64 の Mac でも amd64 で動かす
+    platform: linux/amd64
+    # Chromium の共有メモリ不足で落ちないようにする（Playwright の推奨）
+    ipc: host
+    working_dir: /work
+    volumes:
+      - .:/work
+    environment:
+      CI:
+
+  # 手元用: ホストの node_modules（macOS 向けのバイナリ）を隠し、コンテナの中で入れ直す
+  vrt-local:
+    extends:
+      service: vrt
+    volumes:
+      - .:/work
+      - vrt-node-modules-root:/work/node_modules
+      - vrt-node-modules-mobile:/work/apps/mobile/node_modules
+      - vrt-pnpm-store:/root/.local/share/pnpm
+
+volumes:
+  vrt-node-modules-root:
+  vrt-node-modules-mobile:
+  vrt-pnpm-store:

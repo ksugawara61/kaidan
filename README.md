@@ -40,6 +40,7 @@ curio の feature の role と同じ名前で、`oxlint.config.mts` に契約を
 | `features/<f>/service.ts`                  | `useService`。状態・hook・ジェスチャーを持ち、`step` と `transform*` を呼ぶ。返す関数は `handle*`                            |
 | `features/<f>/transform.ts`                | 描画のための純粋な計算。export は `transform*` 関数（引数は `@kaidan/core` などの型、戻り値の型注釈が必須）と `*View` 型だけ |
 | `features/<f>/datasources/<name>/index.ts` | 端末への保存（AsyncStorage）                                                                                                 |
+| `features/<f>/stories.tsx`                 | 画面の Storybook。決まった `GameState` をセーブに置いてから画面を描く（VRT もこれを撮る）                                    |
 
 ### 品質の仕組み
 
@@ -69,6 +70,45 @@ pnpm --filter @kaidan/mobile build:web  # dist/ に静的ファイルを書き�
 web では Skia を CanvasKit（WASM）で描く。`index.web.ts` が `canvaskit.wasm` を読んでからアプリを読み込み、`web` と `build:web` は先に `setup-skia-web` で `canvaskit.wasm` を `public/` にコピーする（git には入れない）。セーブは AsyncStorage がブラウザの localStorage に保存する。
 
 main に入るたびに `.github/workflows/pages.yml` が web 版を GitHub Pages（`https://ksugawara61.github.io/kaidan/`）に置く。サブパスで動かすため、書き出し時に `EXPO_PUBLIC_BASE_URL=/kaidan` を渡している（`app.config.js` と `index.web.ts` が読む）。
+
+## Storybook と VRT
+
+```sh
+pnpm --filter @kaidan/mobile storybook        # http://localhost:6006
+pnpm --filter @kaidan/mobile storybook:build  # storybook-static/ に書き出す
+pnpm vrt:docker          # コンテナの中で Storybook を書き出し、ストーリーを撮ってベースラインと比べる
+pnpm vrt:docker:update   # 撮り直してベースラインを書き換える
+```
+
+- Storybook は `@storybook/react-native-web-vite`。web 版と同じく、`.storybook/preview.tsx` が CanvasKit を読んでからストーリーを読み込む
+- ストーリーは feature ごとの `stories.tsx`。画面は `useService` がセーブを読んで始めるので、ストーリーの `loaders` で決まった状態を保存してから描く
+- VRT は Playwright で、書き出した Storybook のストーリーを 1 つずつ撮る（`apps/mobile/vrt/`）。ベースラインは `stories.tsx` の隣の `__screenshots__/<story id>.png`。`no-vrt` タグのストーリーは撮らない
+- フォントや描画が環境で変わるので、撮影は Playwright の公式イメージ（`Dockerfile.vrt`）の中で行う。CI も手元も同じイメージを使う（Mac では `linux/amd64` で動かす）
+
+### PR の流れ
+
+1. PR を出すと `storybook.yml` が Storybook を書き出し、コンテナで VRT を撮る。差分があると失敗する
+2. 同じリポジトリのブランチの PR なら、`preview.yml` が Storybook と VRT のレポートを GitHub Pages に置き、PR にコメントで URL を書く
+   - Storybook: `https://ksugawara61.github.io/kaidan/pr/<番号>/storybook/`
+   - VRT レポート: `https://ksugawara61.github.io/kaidan/pr/<番号>/vrt/`
+3. 意図した差分なら、PR に `/va` とコメントする。`vrt-approve.yml` が撮影結果をそのままベースラインとしてコミットし、CI と VRT を動かし直す
+4. PR を閉じると `preview-cleanup.yml` が preview を消す
+
+main の Storybook は `https://ksugawara61.github.io/kaidan/storybook/` に置く。
+
+### GitHub Pages の置き方
+
+Pages の Source は「GitHub Actions」のまま、ゲームと preview を 1 つのサイトに同居させる。中身は `gh-pages` ブランチに 1 コミットだけで持つ。
+
+| パス                             | 中身              | 書く workflow                        |
+| -------------------------------- | ----------------- | ------------------------------------ |
+| `/`                              | ゲームの web 版   | `pages.yml`（main への push）        |
+| `/storybook/`                    | main の Storybook | `preview.yml`                        |
+| `/pr/<番号>/storybook/`・`/vrt/` | PR の preview     | `preview.yml`・`preview-cleanup.yml` |
+
+各 workflow は `.github/scripts/pages-branch.sh` で `gh-pages` の自分の場所だけを書き換え、`pages-deploy.yml` が `gh-pages` の中身をまるごとデプロイする。
+
+fork からの PR では、Storybook / VRT は読み取りの権限だけで動き、preview は出さない（外のコードを github.io の同じオリジンで動かさないため）。preview の公開・`/va` のコミットは main の定義で動く workflow（`workflow_run`・`issue_comment`）が行い、PR のコードは動かさない。
 
 ## 遊び方
 
