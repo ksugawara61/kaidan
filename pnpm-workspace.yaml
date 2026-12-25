@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+  - packages/*
+
+# React Native（Metro）は symlink だらけの node_modules と相性が悪いため、curio と同じく hoisted にする
+nodeLinker: hoisted

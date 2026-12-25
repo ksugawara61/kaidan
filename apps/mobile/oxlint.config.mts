@@ -1,0 +1,258 @@
+import type { FileContractOptions } from "eslint-plugin-file-contract";
+import { defineConfig } from "oxlint";
+
+/**
+ * アプリの src の構成。curio の feature の role（index.tsx・components・service・transform・
+ * datasources・spec・test）を、ゲームに要る分だけに絞って同じ名前で書いている。
+ *
+ * - app.tsx: ルート。Provider を並べて feature の画面を置くだけ
+ * - features/<feature>/index.tsx: 画面。service の結果を components に渡し、ジェスチャーをつなぐ
+ * - features/<feature>/components/*.tsx: props だけで描く部品。状態を持たない
+ * - features/<feature>/service.ts: useService。状態を持ち、@kaidan/core の step を呼ぶ
+ * - features/<feature>/transform.ts: 描画のための純粋な計算。React Native に依存しないのでテストできる
+ * - features/<feature>/datasources/<name>/index.ts: 端末への保存（get*Data・set*Data）
+ *
+ * ゲームのルールは @kaidan/core に置き、アプリには書かない。
+ */
+
+const MAX_LINES = { max: 200, skipBlankLines: true, skipComments: true };
+const MAX_LINES_PER_FUNCTION = {
+  max: 60,
+  skipBlankLines: true,
+  skipComments: true,
+};
+
+const contract = (
+  options: Omit<FileContractOptions, "locale">,
+): ["error", FileContractOptions] => [
+  "error",
+  {
+    cognitiveComplexity: 10,
+    locale: "ja",
+    maxLines: MAX_LINES,
+    maxLinesPerFunction: MAX_LINES_PER_FUNCTION,
+    ...options,
+  },
+];
+
+const feature = (file: string) => [`src/features/*/${file}`];
+
+const roleOverrides = [
+  {
+    files: ["src/app.tsx"],
+    rules: {
+      "file-contract/file-contract": contract({
+        declarations: ["constant"],
+        exports: [{ annotation: ["FC"], kind: "function", name: "App" }],
+        imports: [
+          { from: "react", typeOnly: true },
+          { from: "react-native", names: ["StyleSheet"] },
+          { from: "expo-status-bar" },
+          {
+            from: "react-native-gesture-handler",
+            names: ["GestureHandlerRootView"],
+          },
+          { from: "react-native-safe-area-context" },
+          { from: "./features/*" },
+        ],
+        role: "ルート（app.tsx）",
+      }),
+    },
+  },
+  {
+    files: feature("index.tsx"),
+    rules: {
+      "file-contract/file-contract": contract({
+        declarations: ["constant"],
+        exports: [
+          {
+            annotation: ["FC", "FC<Props>"],
+            kind: "function",
+            propFunctions: ["on*"],
+          },
+        ],
+        imports: [
+          { from: "react", typeOnly: true },
+          { from: "react-native" },
+          {
+            from: "react-native-gesture-handler",
+            names: ["Gesture", "GestureDetector"],
+          },
+          { from: "./components/*" },
+          { from: "./service" },
+          { from: "./transform" },
+        ],
+        role: "feature の画面（index.tsx）",
+      }),
+    },
+  },
+  {
+    files: feature("components/*.tsx"),
+    rules: {
+      "file-contract/file-contract": contract({
+        declarations: ["constant", "type"],
+        exports: [
+          {
+            annotation: ["FC<Props>"],
+            kind: "function",
+            propFunctions: ["on*"],
+            propValues: {
+              arrays: true,
+              slots: ["children"],
+              types: ["FloorMap", "Pos", "Enemy"],
+            },
+          },
+        ],
+        imports: [
+          { from: "react", typeOnly: true },
+          { from: "react-native" },
+          { from: "@shopify/react-native-skia" },
+          { from: "@kaidan/core", names: ["tileAt", "tileIndex"] },
+          { from: "@kaidan/core", typeOnly: true },
+          { from: "../transform" },
+          { from: "./*" },
+        ],
+        role: "feature の部品（components/*.tsx）",
+      }),
+    },
+  },
+  {
+    files: feature("service.ts"),
+    rules: {
+      "file-contract/file-contract": contract({
+        declarations: ["constant", "type"],
+        exports: [
+          {
+            kind: "function",
+            name: "useService",
+            returnFunctions: ["handle*"],
+          },
+          { kind: "type", name: "Params" },
+        ],
+        imports: [
+          { from: "react" },
+          { from: "@kaidan/core" },
+          { from: "./datasources/*" },
+          { from: "./transform" },
+        ],
+        role: "feature の service.ts",
+      }),
+    },
+  },
+  {
+    files: feature("transform.ts"),
+    rules: {
+      "file-contract/file-contract": contract({
+        declarations: ["function", "constant", "type"],
+        exports: [{ kind: "function" }, { kind: "constant" }, { kind: "type" }],
+        imports: [{ from: "@kaidan/core", typeOnly: true }],
+        role: "feature の transform.ts（純粋な計算）",
+      }),
+    },
+  },
+  {
+    files: feature("datasources/*/index.ts"),
+    rules: {
+      "file-contract/file-contract": contract({
+        declarations: ["constant", "type"],
+        exports: [
+          { kind: "function", name: "get*Data" },
+          { kind: "function", name: "set*Data" },
+        ],
+        imports: [
+          { from: "@react-native-async-storage/async-storage" },
+          {
+            from: "@kaidan/core",
+            names: ["serialize", "deserialize", "GameState"],
+          },
+        ],
+        role: "feature の datasource（端末への保存）",
+      }),
+    },
+  },
+  {
+    files: feature("spec.ts"),
+    rules: {
+      "file-contract/file-contract": contract({
+        declarations: ["constant"],
+        exports: [{ call: ["defineSpec"], kind: "constant", name: "spec" }],
+        imports: [{ from: "spec-contract", names: ["defineSpec"] }],
+        role: "feature の仕様（spec.ts）",
+      }),
+    },
+  },
+  {
+    files: feature("test.ts"),
+    rules: {
+      "file-contract/file-contract": contract({
+        cognitiveComplexity: undefined,
+        declarations: ["constant"],
+        exports: [],
+        imports: [
+          { from: "vitest" },
+          { from: "spec-contract/vitest", names: ["specIt"] },
+          { from: "@kaidan/core", typeOnly: true },
+          { from: "./spec" },
+          { from: "./transform" },
+        ],
+        maxLines: { max: 300, skipBlankLines: true, skipComments: true },
+        maxLinesPerFunction: undefined,
+        role: "feature のテスト（test.ts）",
+        sideEffects: ["describe", "specIt", "specIt.each"],
+      }),
+    },
+  },
+];
+
+export default defineConfig({
+  categories: { correctness: "error", suspicious: "warn" },
+  ignorePatterns: ["index.ts", "*.config.js", "*.config.ts", "*.config.mts"],
+  jsPlugins: ["eslint-plugin-file-contract"],
+  overrides: [
+    {
+      files: ["src/**"],
+      rules: {
+        complexity: ["error", 10],
+        "file-contract/allowed-files": [
+          "error",
+          {
+            allowed: [
+              "app.tsx",
+              "features/*/index.tsx",
+              "features/*/service.ts",
+              "features/*/transform.ts",
+              "features/*/spec.ts",
+              "features/*/test.ts",
+              "features/*/components/*.tsx",
+              "features/*/datasources/*/index.ts",
+            ],
+            locale: "ja",
+            scope: "src",
+          },
+        ],
+      },
+    },
+    {
+      files: feature("test.ts"),
+      rules: {
+        "vitest/no-standalone-expect": [
+          "error",
+          { additionalTestBlockFunctions: ["specIt", "specIt.each"] },
+        ],
+      },
+    },
+    ...roleOverrides,
+  ],
+  plugins: ["typescript", "unicorn", "import", "oxc", "react", "vitest"],
+  rules: {
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    // 新しい JSX transform なので React を import しない
+    "react/react-in-jsx-scope": "off",
+    // expo-status-bar の style は文字列
+    "react/style-prop-object": "off",
+    // Gesture.Pan() など、gesture-handler の API は大文字で始まる
+    "react/capitalized-calls": "off",
+  },
+});
