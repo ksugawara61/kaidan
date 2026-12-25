@@ -1,0 +1,20 @@
+{
+  "name": "@kaidan/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "lint": "oxlint",
+    "test": "vitest run && spec-contract",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "eslint-plugin-file-contract": "0.0.17",
+    "oxlint": "^1.99.0",
+    "spec-contract": "0.0.5",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

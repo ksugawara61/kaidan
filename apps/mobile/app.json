@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "kaidan",
+    "slug": "kaidan",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0b0b10",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "dev.kaidan.app"
+    },
+    "experiments": {
+      "reactCompiler": true
+    }
+  }
+}

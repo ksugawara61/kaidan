@@ -1,0 +1,35 @@
+import { defineSpec } from "spec-contract";
+
+export const spec = defineSpec("dungeon", {
+  "swipe.direction": {
+    when: "縦か横にスワイプする",
+    yields: "移動量の大きい向きに 1 マス進む操作になる",
+  },
+  "swipe.short": {
+    when: "ごく短くスワイプする",
+    yields: "移動の操作にならない",
+  },
+  "camera.center": {
+    given: "プレイヤーがマップの中ほどにいる",
+    when: "表示範囲を決める",
+    yields: "プレイヤーが表示範囲の中央に来る",
+  },
+  "camera.edge": {
+    given: "プレイヤーがマップの端にいる",
+    when: "表示範囲を決める",
+    yields: "表示範囲がマップの外にはみ出さない",
+  },
+  "view.cells": {
+    given: "マップの一部だけを探索済み",
+    when: "描くマスを並べる",
+    yields: ["表示範囲の中のマスだけが並ぶ", "未探索のマスは並ばない"],
+  },
+  "tile.memory": {
+    when: "マスの色を決める",
+    yields: [
+      "見えているマスは明るい色になる",
+      "探索済みのマスは暗い色になる",
+      "未探索のマスは描かない",
+    ],
+  },
+});

@@ -1,0 +1,10 @@
+{
+  "extends": "expo/tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noUncheckedIndexedAccess": true,
+    "strict": true,
+    "types": []
+  },
+  "include": ["**/*.ts", "**/*.tsx", "expo-env.d.ts"]
+}
