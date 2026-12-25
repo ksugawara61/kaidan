@@ -7,14 +7,17 @@ import {
   tileAt,
 } from "@kaidan/core";
 import { useCallback, useEffect, useState } from "react";
+import { useWindowDimensions } from "react-native";
+import { Gesture } from "react-native-gesture-handler";
 import { getSaveData, setSaveData } from "./datasources/save-data";
+import { transformBoard, transformSwipe } from "./transform";
 
 export type Params = Record<string, never>;
 
-/** ゲームの状態を持ち、行動を 1 手ずつ core の step に渡す。変わるたびに保存する */
+/** ゲームの状態を持ち、行動を 1 手ずつ core の step に渡す。画面に出す形にして返す */
 export const useService = (_params: Params = {}) => {
   const [state, setState] = useState<GameState | undefined>(undefined);
-
+  // セーブを読み、なければ新しく始める。状態が変わるたびに保存する
   useEffect(() => {
     let active = true;
     void getSaveData().then((saved) => {
@@ -24,32 +27,50 @@ export const useService = (_params: Params = {}) => {
       active = false;
     };
   }, []);
-
   useEffect(() => {
     if (state) void setSaveData(state);
   }, [state]);
+  const { width } = useWindowDimensions();
 
-  const act = useCallback((action: Action) => {
-    setState((current) => (current ? step(current, action) : current));
-  }, []);
-
-  const handleMove = useCallback(
-    (dir: Dir) => act({ type: "move", dir }),
-    [act],
+  const handleAction = useCallback(
+    (action: Action) =>
+      setState((current) => (current ? step(current, action) : current)),
+    [],
   );
-  const handleWait = useCallback(() => act({ type: "wait" }), [act]);
-  const handleDescend = useCallback(() => act({ type: "descend" }), [act]);
+  const handleMove = useCallback(
+    (dir: Dir) => handleAction({ type: "move", dir }),
+    [handleAction],
+  );
+  const handleWait = useCallback(
+    () => handleAction({ type: "wait" }),
+    [handleAction],
+  );
+  const handleDescend = useCallback(
+    () => handleAction({ type: "descend" }),
+    [handleAction],
+  );
   const handleRestart = useCallback(() => setState(newGame(Date.now())), []);
 
-  const onStairs = state
-    ? tileAt(state.map, state.player.pos) === "stairs"
-    : false;
+  const pan = Gesture.Pan()
+    .runOnJS(true)
+    .onEnd((e) => {
+      const dir = transformSwipe(e);
+      if (dir) handleMove(dir);
+    });
+  const tap = Gesture.Tap().runOnJS(true).onEnd(handleWait);
 
   return {
-    state,
-    onStairs,
-    handleMove,
-    handleWait,
+    board: state ? transformBoard(state, { width }) : undefined,
+    gesture: Gesture.Exclusive(pan, tap),
+    hud: state && {
+      depth: state.depth,
+      turn: state.turn,
+      hp: state.player.hp,
+      maxHp: state.player.maxHp,
+      log: state.log,
+    },
+    onStairs: state ? tileAt(state.map, state.player.pos) === "stairs" : false,
+    dead: state?.status === "dead",
     handleDescend,
     handleRestart,
   };

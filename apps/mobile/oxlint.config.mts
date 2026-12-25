@@ -6,7 +6,7 @@ import { defineConfig } from "oxlint";
  * datasources・spec・test）を、ゲームに要る分だけに絞って同じ名前で書いている。
  *
  * - app.tsx: ルート。Provider を並べて feature の画面を置くだけ
- * - features/<feature>/index.tsx: 画面。service の結果を components に渡し、ジェスチャーをつなぐ
+ * - features/<feature>/index.tsx: 画面。useService だけを import し、その結果を components に渡す
  * - features/<feature>/components/*.tsx: props だけで描く部品。状態を持たない
  * - features/<feature>/service.ts: useService。状態を持ち、@kaidan/core の step を呼ぶ
  * - features/<feature>/transform.ts: 描画のための純粋な計算。React Native に依存しないのでテストできる
@@ -73,14 +73,14 @@ const roleOverrides = [
         ],
         imports: [
           { from: "react", typeOnly: true },
-          { from: "react-native" },
           {
-            from: "react-native-gesture-handler",
-            names: ["Gesture", "GestureDetector"],
+            from: "react-native",
+            names: ["ActivityIndicator", "StyleSheet", "View"],
           },
+          { from: "react-native-gesture-handler", names: ["GestureDetector"] },
           { from: "./components/*" },
-          { from: "./service" },
-          { from: "./transform" },
+          // 状態・hook・ジェスチャーはすべて useService から受け取る
+          { from: "./service", names: ["useService"] },
         ],
         role: "feature の画面（index.tsx）",
       }),
@@ -96,20 +96,25 @@ const roleOverrides = [
             annotation: ["FC<Props>"],
             kind: "function",
             propFunctions: ["on*"],
+            // 盤面は transform で px に並べ終えた BoardView だけを受け取る
             propValues: {
               arrays: true,
               slots: ["children"],
-              types: ["FloorMap", "Pos", "Enemy"],
+              types: ["BoardView"],
             },
           },
         ],
         imports: [
           { from: "react", typeOnly: true },
-          { from: "react-native" },
-          { from: "@shopify/react-native-skia" },
-          { from: "@kaidan/core", names: ["tileAt", "tileIndex"] },
-          { from: "@kaidan/core", typeOnly: true },
-          { from: "../transform" },
+          {
+            from: "react-native",
+            names: ["Pressable", "StyleSheet", "Text", "View"],
+          },
+          {
+            from: "@shopify/react-native-skia",
+            names: ["Canvas", "Circle", "Rect"],
+          },
+          { from: "../transform", typeOnly: true },
           { from: "./*" },
         ],
         role: "feature の部品（components/*.tsx）",
@@ -131,9 +136,12 @@ const roleOverrides = [
         ],
         imports: [
           { from: "react" },
-          { from: "@kaidan/core" },
+          { from: "react-native", names: ["useWindowDimensions"] },
+          { from: "react-native-gesture-handler", names: ["Gesture"] },
+          { from: "@kaidan/core", names: ["newGame", "step", "tileAt"] },
+          { from: "@kaidan/core", typeOnly: true },
           { from: "./datasources/*" },
-          { from: "./transform" },
+          { from: "./transform", names: ["transform*"] },
         ],
         role: "feature の service.ts",
       }),
@@ -143,10 +151,30 @@ const roleOverrides = [
     files: feature("transform.ts"),
     rules: {
       "file-contract/file-contract": contract({
-        declarations: ["function", "constant", "type"],
-        exports: [{ kind: "function" }, { kind: "constant" }, { kind: "type" }],
-        imports: [{ from: "@kaidan/core", typeOnly: true }],
-        role: "feature の transform.ts（純粋な計算）",
+        // 非公開の関数は置かない。計算はすべて transform* として export し、テストする
+        declarations: ["constant", "type"],
+        exports: [
+          {
+            kind: "function",
+            name: "transform*",
+            optionsParam: { maxProperties: 2 },
+            params: [
+              { from: "@kaidan/core" },
+              {
+                from: "react-native-gesture-handler",
+                names: ["*EventPayload"],
+              },
+            ],
+            returns: ["*", "* | undefined"],
+          },
+          // components に渡す形（px に並べ終えた盤面など）
+          { kind: "type", name: "*View" },
+        ],
+        imports: [
+          { from: "@kaidan/core", typeOnly: true },
+          { from: "react-native-gesture-handler", typeOnly: true },
+        ],
+        role: "feature の transform.ts（描画のための純粋な計算）",
       }),
     },
   },
@@ -186,14 +214,14 @@ const roleOverrides = [
     rules: {
       "file-contract/file-contract": contract({
         cognitiveComplexity: undefined,
-        declarations: ["constant"],
+        declarations: ["constant", "function"],
         exports: [],
         imports: [
           { from: "vitest" },
           { from: "spec-contract/vitest", names: ["specIt"] },
           { from: "@kaidan/core", typeOnly: true },
           { from: "./spec" },
-          { from: "./transform" },
+          { from: "./transform", names: ["transform*"] },
         ],
         maxLines: { max: 300, skipBlankLines: true, skipComments: true },
         maxLinesPerFunction: undefined,
@@ -207,7 +235,7 @@ const roleOverrides = [
 export default defineConfig({
   categories: { correctness: "error", suspicious: "warn" },
   ignorePatterns: ["index.ts", "*.config.js", "*.config.ts", "*.config.mts"],
-  jsPlugins: ["eslint-plugin-file-contract"],
+  jsPlugins: ["eslint-plugin-file-contract", "@kaidan/lint-plugin"],
   overrides: [
     {
       files: ["src/**"],
@@ -230,6 +258,15 @@ export default defineConfig({
             scope: "src",
           },
         ],
+      },
+    },
+    {
+      // 画面は useService を 1 回呼んで描くだけにする（hook・ハンドラーは service.ts へ）
+      files: ["src/features/*/index.tsx", "src/features/*/components/*.tsx"],
+      rules: {
+        "kaidan/no-handler-in-component": "error",
+        "kaidan/no-inline-handler-logic": "error",
+        "kaidan/only-use-service-hooks": "error",
       },
     },
     {
