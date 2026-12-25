@@ -1,9 +1,17 @@
-import { type GameState, type Item, newGame, type Tile } from "@kaidan/core";
+import {
+  type GameState,
+  ITEM_DEFS,
+  type Item,
+  type ItemKind,
+  newGame,
+  type Tile,
+} from "@kaidan/core";
 
 const TILES: Readonly<Record<string, Tile>> = { "#": "wall", ">": "stairs" };
 
 /**
- * テスト用に盤面の文字列から状態を作る。全部のマスを探索済み・見えているものとする。
+ * テスト用に盤面の文字列から状態を作る。全部のマスを探索済み・見えているものとし、
+ * 道具の種類もすべて分かっているものとする。
  * "#" 壁、"." 床、">" 階段、"@" プレイヤー、"r" ネズミ
  */
 export const fixture = (
@@ -39,6 +47,10 @@ export const fixture = (
     items: [],
     inventory: [],
     equipment: {},
+    knowledge: {
+      ...base.knowledge,
+      identified: Object.keys(ITEM_DEFS) as ItemKind[],
+    },
     ...overrides,
   };
 };

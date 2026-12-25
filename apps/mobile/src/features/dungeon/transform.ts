@@ -1,4 +1,10 @@
-import type { Dir, EnemyKind, GameSummary, ItemKind } from "@kaidan/core";
+import type {
+  Dir,
+  EnemyKind,
+  GameSummary,
+  ItemKind,
+  ItemLook,
+} from "@kaidan/core";
 import type { PanGestureHandlerEventPayload } from "react-native-gesture-handler";
 
 /** これより短いスワイプは移動にしない（指のぶれをタップ扱いにする） */
@@ -21,14 +27,32 @@ const ITEM_SPRITES: Readonly<Record<ItemKind, number>> = {
   "potion-heal": 115,
   "potion-life": 114,
   "potion-strength": 116,
+  "potion-poison": 113,
   "tablet-blast": 65,
   "tablet-map": 64,
+  "tablet-identify": 65,
+  "tablet-purify": 64,
+  "tablet-hunger": 65,
   arrow: 131,
   dagger: 103,
   sword: 104,
   axe: 118,
   "wood-shield": 101,
   "iron-shield": 102,
+};
+
+/** 薬・石板の見た目（冒険ごとに種類へ割り当てられる）の絵 */
+const LOOK_SPRITES: Readonly<Record<ItemLook, number>> = {
+  "gray-flask": 113,
+  "green-flask": 114,
+  "red-flask": 115,
+  "blue-flask": 116,
+  "gray-vial": 125,
+  "green-vial": 126,
+  "red-vial": 127,
+  "blue-vial": 128,
+  tomb: 64,
+  tablet: 65,
 };
 
 /** HUD に出す数値とログ */
@@ -120,13 +144,13 @@ export const transformSwipe = (
 
 /**
  * キャラクターか道具の絵が Tiny Dungeon の何番目のマスか。
- * 敵・道具の種類で引き、undefined ならプレイヤー
+ * 敵・道具の種類か薬・石板の見た目で引き、undefined ならプレイヤー
  */
 export const transformSprite = (
-  kind: EnemyKind | ItemKind | undefined,
+  kind: EnemyKind | ItemKind | ItemLook | undefined,
 ): number => {
   if (kind === undefined) return PLAYER_SPRITE;
-  return kind in ENEMY_SPRITES
-    ? ENEMY_SPRITES[kind as EnemyKind]
-    : ITEM_SPRITES[kind as ItemKind];
+  if (kind in ENEMY_SPRITES) return ENEMY_SPRITES[kind as EnemyKind];
+  if (kind in LOOK_SPRITES) return LOOK_SPRITES[kind as ItemLook];
+  return ITEM_SPRITES[kind as ItemKind];
 };

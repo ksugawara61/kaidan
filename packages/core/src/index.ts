@@ -10,8 +10,12 @@ import {
   INVENTORY_LIMIT as INVENTORY_LIMIT_OF,
   ITEM_DEFS as ITEM_DEFS_OF,
   itemName as itemNameOf,
-  summarizeItem as summarizeItemOf,
 } from "./domain/item/items.ts";
+import {
+  displayName as displayNameOf,
+  isIdentified as isIdentifiedOf,
+  summarizeItem as summarizeItemOf,
+} from "./domain/knowledge/knowledge.ts";
 import { xpToNext as xpToNextOf } from "./domain/level/level.ts";
 import {
   deserialize as deserializeOf,
@@ -60,8 +64,14 @@ export const itemName = itemNameOf;
 
 export const INVENTORY_LIMIT = INVENTORY_LIMIT_OF;
 
-/** 持ち物の 1 つを、名前・使うときの動詞・装備しているかにまとめる */
+/** 持ち物の 1 つを、見える名前・使うときの動詞・装備しているかにまとめる */
 export const summarizeItem = summarizeItemOf;
+
+/** 薬・石板の種類の本当の名前が分かっているか（ほかの種類はいつも分かっている） */
+export const isIdentified = isIdentifiedOf;
+
+/** プレイヤーに見える道具の名前（分からない薬・石板は見た目の名前） */
+export const displayName = displayNameOf;
 
 /** 装備の上乗せを足したプレイヤー（攻撃力・防御力） */
 export const armedPlayer = armedOf;
@@ -85,11 +95,14 @@ export type {
   FloorItem,
   FloorMap,
   GameState,
+  Appearance,
   Item,
   ItemKind,
+  ItemLook,
+  Knowledge,
   Pos,
   Status,
   Tile,
 } from "./domain/state/types.ts";
-export type { ItemSummary } from "./domain/item/items.ts";
+export type { ItemSummary } from "./domain/knowledge/knowledge.ts";
 export type { GameSummary } from "./rules/summary/summary.ts";

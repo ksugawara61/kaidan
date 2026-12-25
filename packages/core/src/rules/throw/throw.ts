@@ -1,5 +1,5 @@
 import { add, canStep, DIRS, samePos } from "../../domain/grid/grid.ts";
-import { ITEM_DEFS, itemName } from "../../domain/item/items.ts";
+import { ITEM_DEFS } from "../../domain/item/items.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type {
   Dir,
@@ -9,6 +9,7 @@ import type {
   Pos,
 } from "../../domain/state/types.ts";
 import { damage, hurtEnemy, withLog } from "../combat/combat.ts";
+import { isStuck, nameOf } from "../identify/identify.ts";
 import { placeItem, takeOne } from "../item/inventory.ts";
 
 /** 投げた・撃ったものが飛ぶ最大のマス数 */
@@ -52,9 +53,9 @@ export const throwItem = (
   id: number,
 ): GameState | undefined => {
   const item = state.inventory.find((i) => i.id === id);
-  if (!item) return undefined;
+  if (!item || isStuck(state, item)) return undefined;
   const { state: taken, one } = takeOne(state, item);
-  const name = itemName(one);
+  const name = nameOf(state, one);
   const verb = ITEM_DEFS[one.kind].category === "arrow" ? "撃った" : "投げた";
   const thrown = { ...taken, log: withLog(taken.log, `${name}を${verb}。`) };
   const { enemy, land } = flight(thrown, state.player.pos, state.facing);

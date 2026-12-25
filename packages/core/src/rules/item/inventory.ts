@@ -5,13 +5,11 @@ import {
   isWalkable,
   samePos,
 } from "../../domain/grid/grid.ts";
-import {
-  INVENTORY_LIMIT,
-  ITEM_DEFS,
-  itemName,
-} from "../../domain/item/items.ts";
+import { INVENTORY_LIMIT, ITEM_DEFS } from "../../domain/item/items.ts";
+import { displayName } from "../../domain/knowledge/knowledge.ts";
 import type { GameState, Item, Pos } from "../../domain/state/types.ts";
 import { withLog } from "../combat/combat.ts";
+import { isStuck } from "../identify/identify.ts";
 
 /** 持ち物から 1 つ（束なら 1 本）減らす。なくなったら装備も外す。減らした 1 つを返す */
 export const takeOne = (
@@ -60,7 +58,7 @@ export const pickUp = (state: GameState): GameState => {
   const here = state.items.find((f) => samePos(f.pos, state.player.pos));
   if (!here) return state;
   const inventory = addToInventory(state.inventory, here.item);
-  const name = itemName(here.item);
+  const name = displayName(state.knowledge, here.item);
   if (!inventory)
     return {
       ...state,
@@ -100,7 +98,7 @@ export const dropItem = (
 ): GameState | undefined => {
   const item = state.inventory.find((i) => i.id === id);
   const occupied = state.items.some((f) => samePos(f.pos, state.player.pos));
-  if (!item || occupied) return undefined;
+  if (!item || occupied || isStuck(state, item)) return undefined;
   const { weapon, shield } = state.equipment;
   return {
     ...state,
@@ -110,6 +108,6 @@ export const dropItem = (
       ...(shield === id ? {} : { shield }),
     },
     items: [...state.items, { pos: state.player.pos, item }],
-    log: withLog(state.log, `${itemName(item)}を置いた。`),
+    log: withLog(state.log, `${displayName(state.knowledge, item)}を置いた。`),
   };
 };

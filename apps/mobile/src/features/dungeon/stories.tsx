@@ -86,7 +86,10 @@ const withItems = (state: GameState): GameState => {
 /** 足元の周りに道具が落ちている */
 export const Items: Story = withSave(withItems(start));
 
-/** 剣+1 を装備し、パン・回復の薬・矢を持っている */
+/**
+ * 剣+1 と呪われた木の盾を装備し、パン・まだ分からない薬・矢を持っている。
+ * 分からない薬は冒険ごとの見た目の名前で出る
+ */
 const withGear = (state: GameState): GameState => ({
   ...state,
   inventory: [
@@ -94,8 +97,16 @@ const withGear = (state: GameState): GameState => ({
     { id: 911, kind: "bread", count: 1, plus: 0 },
     { id: 912, kind: "potion-heal", count: 1, plus: 0 },
     { id: 913, kind: "arrow", count: 8, plus: 0 },
+    {
+      id: 914,
+      kind: "wood-shield",
+      count: 1,
+      plus: -1,
+      cursed: true,
+      known: true,
+    },
   ],
-  equipment: { weapon: 910 },
+  equipment: { weapon: 910, shield: 914 },
 });
 
 /** 持ち物の画面を開き、パンを選んだところ。「食べる・投げる・置く」が出る */

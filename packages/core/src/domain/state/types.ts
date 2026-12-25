@@ -45,8 +45,12 @@ export type ItemKind =
   | "potion-heal"
   | "potion-life"
   | "potion-strength"
+  | "potion-poison"
   | "tablet-blast"
   | "tablet-map"
+  | "tablet-identify"
+  | "tablet-purify"
+  | "tablet-hunger"
   | "arrow"
   | "dagger"
   | "sword"
@@ -61,6 +65,34 @@ export type Item = {
   readonly count: number;
   /** 武器・盾の強さの上乗せ（+1 など）。ほかの道具は 0 */
   readonly plus: number;
+  /** 武器・盾が呪われている（装備すると外せない） */
+  readonly cursed?: boolean;
+  /** 武器・盾の +値と呪いが分かっている（装備するか鑑定すると分かる） */
+  readonly known?: boolean;
+};
+
+/** 薬・石板の見た目。look はアプリが絵を選ぶための鍵 */
+export type ItemLook =
+  | "red-flask"
+  | "green-flask"
+  | "blue-flask"
+  | "gray-flask"
+  | "red-vial"
+  | "green-vial"
+  | "blue-vial"
+  | "gray-vial"
+  | "tablet"
+  | "tomb";
+
+export type Appearance = { readonly name: string; readonly look: ItemLook };
+
+/** 冒険ごとに決まる、薬・石板の見た目と、分かった種類・付けた名前 */
+export type Knowledge = {
+  readonly appearances: Readonly<Partial<Record<ItemKind, Appearance>>>;
+  /** 使うか鑑定して、本当の名前が分かった種類 */
+  readonly identified: readonly ItemKind[];
+  /** プレイヤーが付けた名前（「たぶん回復」など） */
+  readonly notes: Readonly<Partial<Record<ItemKind, string>>>;
 };
 
 /** 床に落ちている道具。1 マスに 1 つまで */
@@ -75,8 +107,8 @@ export type Equipment = {
 export type Status = "playing" | "dead" | "cleared";
 
 export type GameState = {
-  /** 5 で道具・持ち物・装備・満腹度が入った。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 5;
+  /** 6 で未識別（knowledge）と呪いが入った。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 6;
   readonly seed: number;
   /** 乱数の内部状態。step のたびに進む */
   readonly rngState: number;
@@ -96,6 +128,7 @@ export type GameState = {
   /** 持ち物。並びは拾った順 */
   readonly inventory: readonly Item[];
   readonly equipment: Equipment;
+  readonly knowledge: Knowledge;
   /** 満腹度。10 ターンごとに 1 減り、0 になると毎ターン体力が減る */
   readonly fullness: number;
   readonly maxFullness: number;
@@ -119,4 +152,6 @@ export type Action =
   | { readonly type: "throw"; readonly item: number }
   /** 持ち物を足元に置く */
   | { readonly type: "drop"; readonly item: number }
+  /** 持ち物の種類に名前を付ける（空にすると消す）。手番を使わない */
+  | { readonly type: "label"; readonly item: number; readonly text: string }
   | { readonly type: "descend" };

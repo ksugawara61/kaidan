@@ -1,4 +1,10 @@
 import { ENEMY_STATS } from "../../domain/enemy/enemies.ts";
+import { ITEM_DEFS } from "../../domain/item/items.ts";
+import {
+  createKnowledge,
+  isUnidentifiedKind,
+} from "../../domain/knowledge/knowledge.ts";
+import { createRng } from "../../domain/rng/rng.ts";
 import type {
   Enemy,
   EnemyKind,
@@ -7,6 +13,7 @@ import type {
   GameState,
   Item,
   ItemKind,
+  Knowledge,
   Pos,
   Tile,
 } from "../../domain/state/types.ts";
@@ -26,6 +33,14 @@ export const testItem = (
   overrides: Partial<Omit<Item, "kind">> = {},
 ): Item => ({ id: 100, kind, count: 1, plus: 0, ...overrides });
 
+/** テスト用の見た目の割り当て。既定ではすべての種類が分かっている */
+export const testKnowledge = (identified = true): Knowledge => ({
+  ...createKnowledge(createRng(1)),
+  identified: identified
+    ? (Object.keys(ITEM_DEFS) as ItemKind[]).filter(isUnidentifiedKind)
+    : [],
+});
+
 /**
  * テスト用に盤面の文字列から状態を作る。
  * "#" 壁、"." 床、">" 階段、"@" プレイヤー、"r" ネズミ、"o" オーク、"b" コウモリ、"!" 床のパン。
@@ -39,6 +54,7 @@ export const fixture = (
     inventory?: Item[];
     equipment?: Equipment;
     fullness?: number;
+    knowledge?: Knowledge;
   } = {},
 ): GameState => {
   const items: FloorItem[] = [];
@@ -73,7 +89,7 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 5,
+    version: 6,
     seed: 1,
     rngState: 1,
     depth: 1,
@@ -87,6 +103,7 @@ export const fixture = (
     items,
     inventory: overrides.inventory ?? [],
     equipment: overrides.equipment ?? {},
+    knowledge: overrides.knowledge ?? testKnowledge(),
     fullness: overrides.fullness ?? 100,
     maxFullness: 100,
     explored: visible,

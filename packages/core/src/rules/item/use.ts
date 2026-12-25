@@ -1,56 +1,106 @@
 import { eat } from "../../domain/hunger/hunger.ts";
-import { ITEM_DEFS, itemName } from "../../domain/item/items.ts";
+import { ITEM_DEFS } from "../../domain/item/items.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { GameState, Item } from "../../domain/state/types.ts";
 import { hurtEnemy, withLog } from "../combat/combat.ts";
+import {
+  identifyOne,
+  isStuck,
+  learnKind,
+  nameOf,
+  purify,
+  wearGear,
+} from "../identify/identify.ts";
 import { throwItem } from "../throw/throw.ts";
 import { takeOne } from "./inventory.ts";
 
-/** 食べる・飲む・読むと、持ち物から 1 つ減る */
-const consume = (state: GameState, item: Item, line: string): GameState => {
+/** 食べる・飲む・読むと、持ち物から 1 つ減る。薬・石板は種類が分かる */
+const consume = (state: GameState, item: Item, verb: string): GameState => {
   const taken = takeOne(state, item).state;
-  return { ...taken, log: withLog(taken.log, line) };
+  const used = {
+    ...taken,
+    log: withLog(taken.log, `${nameOf(state, item)}を${verb}。`),
+  };
+  return learnKind(used, item.kind);
 };
 
 const drink = (state: GameState, item: Item): GameState => {
   const { power } = ITEM_DEFS[item.kind];
   const { player } = state;
-  const drunk = consume(state, item, `${itemName(item)}を飲んだ。`);
-  if (item.kind === "potion-strength")
-    return { ...drunk, player: { ...player, atk: player.atk + power } };
-  const maxHp = player.maxHp + (item.kind === "potion-life" ? power : 0);
-  const hp = Math.min(maxHp, player.hp + power);
-  return { ...drunk, player: { ...player, hp, maxHp } };
+  const drunk = consume(state, item, "飲んだ");
+  switch (item.kind) {
+    case "potion-strength":
+      return { ...drunk, player: { ...player, atk: player.atk + power } };
+    case "potion-poison":
+      return {
+        ...drunk,
+        player: {
+          ...player,
+          hp: Math.max(1, player.hp - power),
+          atk: Math.max(1, player.atk - 1),
+        },
+        log: withLog(drunk.log, "毒だ！ 力が抜けた。"),
+      };
+    default: {
+      const maxHp = player.maxHp + (item.kind === "potion-life" ? power : 0);
+      const hp = Math.min(maxHp, player.hp + power);
+      return { ...drunk, player: { ...player, hp, maxHp } };
+    }
+  }
 };
 
-/** 雷は見えている敵すべてに、地図は階全体を見たことにする */
-const read = (state: GameState, item: Item): GameState => {
-  const done = consume(state, item, `${itemName(item)}を読んだ。`);
-  if (item.kind === "tablet-map")
-    return { ...done, explored: done.explored.map(() => true) };
-  const { power } = ITEM_DEFS[item.kind];
-  const seen = done.enemies.filter(
-    (e) => done.visible[e.pos.y * done.map.width + e.pos.x],
+/** 雷は見えている敵すべてに */
+const blast = (state: GameState, power: number): GameState => {
+  const seen = state.enemies.filter(
+    (e) => state.visible[e.pos.y * state.map.width + e.pos.x],
   );
   return seen.reduce((s, enemy) => {
     const current = s.enemies.find((e) => e.id === enemy.id);
     return current ? hurtEnemy(s, current, power) : s;
-  }, done);
+  }, state);
 };
 
-/** 武器・盾を装備する。装備していれば外す */
+const read = (state: GameState, rng: Rng, item: Item): GameState => {
+  const done = consume(state, item, "読んだ");
+  const { power } = ITEM_DEFS[item.kind];
+  switch (item.kind) {
+    case "tablet-map":
+      return { ...done, explored: done.explored.map(() => true) };
+    case "tablet-identify":
+      return identifyOne(done, rng);
+    case "tablet-purify":
+      return purify(done);
+    case "tablet-hunger":
+      return {
+        ...done,
+        fullness: Math.max(0, done.fullness - power),
+        log: withLog(done.log, "おなかが減った。"),
+      };
+    default:
+      return blast(done, power);
+  }
+};
+
+/** 武器・盾を装備する。装備していれば外す。呪われた装備は外せない */
 const toggleEquip = (state: GameState, item: Item): GameState => {
   const slot = ITEM_DEFS[item.kind].category === "weapon" ? "weapon" : "shield";
-  const wearing = state.equipment[slot] === item.id;
-  const name = itemName(item);
-  return {
+  const wearing = state.inventory.find((i) => i.id === state.equipment[slot]);
+  if (wearing && isStuck(state, wearing))
+    return {
+      ...state,
+      log: withLog(
+        state.log,
+        `${nameOf(state, wearing)}は呪われていて外せない！`,
+      ),
+    };
+  const off = wearing?.id === item.id;
+  const name = nameOf(state, item);
+  const next = {
     ...state,
-    equipment: { ...state.equipment, [slot]: wearing ? undefined : item.id },
-    log: withLog(
-      state.log,
-      wearing ? `${name}を外した。` : `${name}を装備した。`,
-    ),
+    equipment: { ...state.equipment, [slot]: off ? undefined : item.id },
+    log: withLog(state.log, off ? `${name}を外した。` : `${name}を装備した。`),
   };
+  return off ? next : wearGear(next, item);
 };
 
 /**
@@ -67,13 +117,13 @@ export const useItem = (
   switch (ITEM_DEFS[item.kind].category) {
     case "food":
       return {
-        ...consume(state, item, `${itemName(item)}を食べた。`),
+        ...consume(state, item, "食べた"),
         fullness: eat(state, ITEM_DEFS[item.kind].power),
       };
     case "potion":
       return drink(state, item);
     case "tablet":
-      return read(state, item);
+      return read(state, rng, item);
     case "weapon":
     case "shield":
       return toggleEquip(state, item);
