@@ -1,22 +1,31 @@
 import type { FC } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
-import { GameText } from "./game-text";
+import { Icon } from "./icon";
 
 type Props = {
-  label: string;
+  /** アイコンの名前（icon.tsx の ICONS のキー）。文字は出さないので、何をするボタンかは accessibilityLabel に書く */
+  icon:
+    | "arrow"
+    | "arrow-diagonal"
+    | "wait"
+    | "attack"
+    | "bag"
+    | "turn"
+    | "descend"
+    | "pickup";
+  /** アイコンを時計回りに回す角度（0・90・180・270）。8 方向のパッドは 2 つの矢印を回して使う */
+  rotate: number;
   accessibilityLabel: string;
-  /** 直径（px）。wide なら高さ */
+  /** 直径（px） */
   size: number;
-  /** 横長のボタン（降りる・拾う）。幅は size の 2 倍 */
-  wide: boolean;
   /** 色。plain は半透明の黒、toggle は向きのモード、attack は赤、gold は降りる・拾う */
   tone: "plain" | "toggle" | "attack" | "gold";
   /** 縁を金色にして目立たせる（プレイヤーの向き・向きのモードが入っている） */
   active: boolean;
   disabled: boolean;
-  /** 文字の大きさ（px） */
-  fontSize: number;
+  /** アイコンの大きさ（px）。16x16 のドット絵なので 16 の倍数にするとドットがそろう */
+  iconSize: number;
   onPress: () => void;
   /** 長押し。渡さなければ長押しも普通の押下になる */
   onLongPress?: () => void;
@@ -40,18 +49,18 @@ const PRESS_MOTION = {
 const DEPTH = 4;
 
 /**
- * 盤面に重ねる丸いボタン。黒い縁と明るい縁、上半分の光沢、下に厚みを付け、
+ * 盤面に重ねる丸いボタン。真ん中にドット絵のアイコンを置き、黒い縁と明るい縁、上半分の光沢、下に厚みを付け、
  * 押すと面が沈む（Reanimated の CSS トランジション）
  */
 export const GameButton: FC<Props> = ({
-  label,
+  icon,
+  rotate,
   accessibilityLabel,
   size,
-  wide,
   tone,
   active,
   disabled,
-  fontSize,
+  iconSize,
   onPress,
   onLongPress,
 }) => (
@@ -60,7 +69,7 @@ export const GameButton: FC<Props> = ({
     accessibilityRole="button"
     disabled={disabled}
     style={{
-      width: wide ? size * 2 : size,
+      width: size,
       height: size + DEPTH,
       outlineWidth: 0,
     }}
@@ -73,7 +82,7 @@ export const GameButton: FC<Props> = ({
           style={[
             styles.side,
             {
-              width: wide ? size * 2 : size,
+              width: size,
               height: size,
               borderRadius: size / 2,
               backgroundColor: TONES[tone][1],
@@ -85,7 +94,7 @@ export const GameButton: FC<Props> = ({
             styles.face,
             PRESS_MOTION,
             {
-              width: wide ? size * 2 : size,
+              width: size,
               height: size,
               borderRadius: size / 2,
               backgroundColor: TONES[tone][0],
@@ -95,9 +104,7 @@ export const GameButton: FC<Props> = ({
           ]}
         >
           <View style={[styles.shine, { borderRadius: size / 2 }]} />
-          <GameText size={fontSize} color="#fbf8ee">
-            {label}
-          </GameText>
+          <Icon name={icon} rotate={rotate} size={iconSize} />
         </Animated.View>
       </>
     )}

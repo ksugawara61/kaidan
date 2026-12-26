@@ -13,31 +13,31 @@ type Props = {
   onTurn: () => void;
 };
 
-/** 攻撃のボタンの左。持ち物のボタンと、向きを変えるだけのモードの切り替え（入っていると青く光る） */
+/** 攻撃のボタンの左。持ち物（袋）のボタンと、向きを変えるだけのモード（回る矢印）の切り替え（入っていると青く光る） */
 export const Controls: FC<Props> = ({ over, turning, onInventory, onTurn }) => (
   <View style={[styles.root, over && styles.disabled]}>
     <GameButton
-      label="持ち物"
+      icon="bag"
+      rotate={0}
       accessibilityLabel="持ち物"
       size={52}
-      wide={false}
       tone="plain"
       active={false}
       disabled={over}
-      fontSize={12}
+      iconSize={32}
       onPress={() => onInventory()}
     />
     <GameButton
-      label="向き"
+      icon="turn"
+      rotate={0}
       accessibilityLabel={
         turning ? "向きを変えるだけをやめる" : "向きを変えるだけにする"
       }
       size={52}
-      wide={false}
       tone={turning ? "toggle" : "plain"}
       active={turning}
       disabled={over}
-      fontSize={12}
+      iconSize={32}
       onPress={onTurn}
     />
   </View>
