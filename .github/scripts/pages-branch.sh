@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # GitHub Pages に置くサイトの中身を、gh-pages ブランチに 1 コミットだけで持つ。
-# ゲーム（ルート）・main の Storybook（storybook/）・PR の preview（pr/<番号>/）を
+# ゲーム（ルート）・道中（dochu/）・main の Storybook（storybook/）・PR の preview（pr/<番号>/）を
 # 別々の workflow が書き換えるので、そのたびに最新の gh-pages の上に変更を重ね、
 # 親のないコミットに作り直して --force-with-lease で置き換える（履歴を貯めない）。
 # 同時に書いて負けたら、取り直してやり直す。
 #
 # 使い方: pages-branch.sh <コミットメッセージ> <操作>...
 #   put <元ディレクトリ> <置き先>  置き先を元ディレクトリの中身で置き換える。
-#                                置き先が . のときは、pr/ と storybook/ を残してルートを置き換える
+#                                置き先が . のときは、pr/・storybook/・dochu/ を残してルートを置き換える
 #   rm <置き先>                   置き先を消す
 #
 # 変わったかどうかを $GITHUB_OUTPUT の changed=true|false に書く。
@@ -15,7 +15,7 @@ set -euo pipefail
 
 BRANCH=gh-pages
 # ルートを置き換えても消さないディレクトリ（ゲーム以外の置き場所）
-PRESERVED=(pr storybook)
+PRESERVED=(pr storybook dochu)
 
 message=$1
 shift

@@ -184,6 +184,38 @@ describe("scene", () => {
     ],
   });
 
+  specIt(spec, "fit", {
+    given: {
+      desc: "横長の画面と縦長の画面",
+      run: () => [
+        { width: 844, height: 448 },
+        { width: 640, height: 900 },
+      ],
+    },
+    when: {
+      desc: "描く物を作る",
+      run: (sizes) =>
+        sizes.map((size) => transformScene(standing(), STAGE, size)),
+    },
+    yields: [
+      {
+        desc: "横長では縦 14 マスを画面の高さに合わせる",
+        run: ([wide]) => {
+          expect(wide?.scale).toBe(2);
+          expect(wide?.top).toBe(0);
+        },
+      },
+      {
+        desc: "縦長では横 20 マスが収まるまで縮め、上下の真ん中に置く",
+        run: ([, tall]) => {
+          expect(tall?.scale).toBe(2);
+          expect(tall?.width).toBe(320);
+          expect(tall?.top).toBe((900 - 448) / 2);
+        },
+      },
+    ],
+  });
+
   specIt(spec, "blink", {
     given: {
       desc: "被弾して無敵になっている",

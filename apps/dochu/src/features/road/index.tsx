@@ -1,9 +1,9 @@
 import type { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { Hud } from "./components/hud";
-import { Pad } from "./components/pad";
 import { Result } from "./components/result";
 import { useService } from "./service";
+import { Pad } from "./sub-features/pad";
 import { Scene } from "./sub-features/scene";
 
 /**
@@ -29,4 +29,6 @@ export const Road: FC = () => {
   );
 };
 
-const styles = StyleSheet.create({ root: { flex: 1 } });
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

@@ -13,7 +13,7 @@ import { defineConfig } from "oxlint";
  * - features/<feature>/datasources/<name>/index.ts: 同梱の面（Tiled の JSON）を読む
  * - features/<feature>/sub-features/<name>/: 画面の一部（kaidan と同じ sub-features）。index.tsx・service.ts・
  *   transform.ts・spec.ts・test.ts を置ける。親から props で値を受け、祖先のファイル（components を除く）を import しない。
- *   Skia の Canvas で面を描く scene と、その中で背景と地形を描く terrain がこれにあたる
+ *   Skia の Canvas で面を描く scene・その中で背景と地形を描く terrain・画面のボタンの pad がこれにあたる
  *
  * ゲームのルール（動き・当たり判定）は @kaidan/dochu-core に置き、アプリには書かない。
  */
@@ -56,6 +56,10 @@ const roleOverrides = [
           { from: "expo-status-bar" },
           { from: "expo-font", names: ["useFonts"] },
           { from: "react-native-safe-area-context" },
+          {
+            from: "react-native-gesture-handler",
+            names: ["GestureHandlerRootView"],
+          },
           { from: "./features/*" },
         ],
         role: "ルート（app.tsx）",
@@ -121,6 +125,8 @@ const roleOverrides = [
           // 絵（同梱の PNG）を Skia の画像として読む
           { from: "@shopify/react-native-skia", names: ["useImage"] },
           { from: "@shopify/react-native-skia", typeOnly: true },
+          // 画面のボタンは指ごとに受ける（同時押しのため）
+          { from: "react-native-gesture-handler", names: ["Gesture"] },
           { from: "./transform", names: ["transform*"] },
           { from: "./sub-features/*/service", typeOnly: true },
         ],
@@ -165,6 +171,11 @@ const roleOverrides = [
             ],
           },
           { from: "@kaidan/dochu-core", typeOnly: true },
+          // 押し具合は gesture で受ける（Pressable は同時に 1 つしか押せない）
+          {
+            from: "react-native-gesture-handler",
+            names: ["GestureDetector", "GestureType"],
+          },
           { from: "../transform", typeOnly: true },
           { from: "../sub-features/**/transform", typeOnly: true },
           { from: "./*" },

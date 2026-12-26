@@ -1,7 +1,8 @@
 name: Deploy web to GitHub Pages
 
-# main に入るたびに web 版を書き出して、gh-pages ブランチのルートに置き、GitHub Pages に出す。
-# 公開先は https://<owner>.github.io/kaidan/（Settings > Pages の Source は GitHub Actions）。
+# main に入るたびに web 版を書き出して gh-pages ブランチに置き、GitHub Pages に出す。
+# 公開先は https://<owner>.github.io/kaidan/（kaidan）と /kaidan/dochu/（道中の試作）。
+# Settings > Pages の Source は GitHub Actions。
 # gh-pages の pr/（PR の preview）と storybook/（main の Storybook）は残す（.github/scripts/pages-branch.sh）
 on:
   push:
@@ -27,9 +28,14 @@ jobs:
       - run: pnpm --filter @kaidan/mobile build:web
         env:
           EXPO_PUBLIC_BASE_URL: /${{ github.event.repository.name }}
-      - name: Put the game on gh-pages
+      - run: pnpm --filter @kaidan/dochu build:web
+        env:
+          EXPO_PUBLIC_BASE_URL: /${{ github.event.repository.name }}/dochu
+      - name: Put the games on gh-pages
         run: |
-          .github/scripts/pages-branch.sh "game: $GITHUB_SHA" put apps/mobile/dist .
+          .github/scripts/pages-branch.sh "game: $GITHUB_SHA" \
+            put apps/mobile/dist . \
+            put apps/dochu/dist dochu
 
   deploy:
     needs: build
