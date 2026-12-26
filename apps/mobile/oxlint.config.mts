@@ -138,6 +138,7 @@ const roleOverrides = [
           {
             from: "react-native",
             names: [
+              "Image",
               "Pressable",
               "ScrollView",
               "StyleSheet",

@@ -2,7 +2,9 @@ import type { FC } from "react";
 import { GameButton } from "./game-button";
 
 type Props = {
-  label: string;
+  /** 矢印（arrow・arrow-diagonal を rotate 度回す）か、中央の待つ（wait） */
+  icon: "arrow" | "arrow-diagonal" | "wait";
+  rotate: number;
   accessibilityLabel: string;
   /** プレイヤーが向いている方向のボタン */
   active: boolean;
@@ -16,7 +18,8 @@ type Props = {
 
 /** 8 方向パッドの 1 つのボタン。向いている方向は縁が金色になり、向きのモードでは青くなる */
 export const DPadKey: FC<Props> = ({
-  label,
+  icon,
+  rotate,
   accessibilityLabel,
   active,
   turning,
@@ -25,14 +28,14 @@ export const DPadKey: FC<Props> = ({
   onLongPress,
 }) => (
   <GameButton
-    label={label}
+    icon={icon}
+    rotate={rotate}
     accessibilityLabel={accessibilityLabel}
     size={48}
-    wide={false}
     tone={turning ? "toggle" : "plain"}
     active={active}
     disabled={disabled}
-    fontSize={16}
+    iconSize={32}
     onPress={onPress}
     onLongPress={onLongPress}
   />
