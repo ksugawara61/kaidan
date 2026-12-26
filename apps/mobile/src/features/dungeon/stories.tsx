@@ -83,6 +83,43 @@ const withItems = (state: GameState): GameState => {
   };
 };
 
+/** 特技を持つ敵が周りにいる。ゼリー・こそ泥・サビムシ・影の術師・眠り蜘蛛・吸い取り霊 */
+const withMonsters = (state: GameState): GameState => {
+  const kinds = [
+    "jelly",
+    "thief",
+    "rustbug",
+    "mage",
+    "sleeper",
+    "wraith",
+  ] as const;
+  const { x, y } = state.player.pos;
+  const cells = [
+    { x: x + 2, y },
+    { x: x - 2, y: y + 1 },
+    { x, y: y - 2 },
+    { x: x + 2, y: y + 2 },
+    { x: x - 2, y: y - 2 },
+    { x: x + 1, y: y - 2 },
+  ].filter((p) => state.map.tiles[p.y * state.map.width + p.x] !== "wall");
+  return {
+    ...state,
+    enemies: cells.map((pos, i) => ({
+      id: 800 + i,
+      kind: kinds[i] ?? "jelly",
+      pos,
+      hp: 10,
+      maxHp: 10,
+      atk: 3,
+      def: 1,
+      energy: 0,
+    })),
+  };
+};
+
+/** 特技を持つ敵 */
+export const Monsters: Story = withSave(withMonsters(start));
+
 /** 足元の周りに道具が落ちている */
 export const Items: Story = withSave(withItems(start));
 

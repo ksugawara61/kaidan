@@ -1,9 +1,19 @@
-import { removeCondition } from "../../domain/condition/conditions.ts";
+import {
+  hasCondition,
+  removeCondition,
+} from "../../domain/condition/conditions.ts";
 import { ENEMY_STATS, enemyStatsAt } from "../../domain/enemy/enemies.ts";
+import {
+  ALL_DIRS,
+  add,
+  DIRS,
+  isWalkable,
+  samePos,
+} from "../../domain/grid/grid.ts";
 import { equipmentBonus } from "../../domain/item/items.ts";
 import { gainXp } from "../../domain/level/level.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
-import type { Actor, Enemy, GameState } from "../../domain/state/types.ts";
+import type { Actor, Enemy, GameState, Pos } from "../../domain/state/types.ts";
 
 export const LOG_LIMIT = 5;
 
@@ -26,8 +36,45 @@ export const armed = (
   };
 };
 
+/** 誰もいない、道具も落ちていない隣の床（なければ undefined） */
+const freeNeighbor = (state: GameState, pos: Pos): Pos | undefined =>
+  [pos, ...ALL_DIRS.map((d) => add(pos, DIRS[d]))].find(
+    (p) =>
+      isWalkable(state.map, p) &&
+      !samePos(p, state.player.pos) &&
+      !state.enemies.some((e) => samePos(e.pos, p)),
+  );
+
+/** 盗んだ物を持っていた敵が倒れると、その場（ふさがっていれば隣）に落とす */
+const dropCarried = (state: GameState, enemy: Enemy): GameState => {
+  const at = enemy.carrying && freeNeighbor(state, enemy.pos);
+  if (!enemy.carrying || !at || state.items.some((f) => samePos(f.pos, at)))
+    return state;
+  return {
+    ...state,
+    items: [...state.items, { pos: at, item: enemy.carrying }],
+  };
+};
+
+/** 分裂する敵は、傷ついて生き残ると隣に同じ体力の分身を出す */
+const split = (state: GameState, enemy: Enemy): GameState => {
+  const ability = hasCondition(enemy, "sealed")
+    ? undefined
+    : ENEMY_STATS[enemy.kind].ability;
+  const at = ability === "split" ? freeNeighbor(state, enemy.pos) : undefined;
+  if (!at || samePos(at, enemy.pos)) return state;
+  const twin: Enemy = { ...enemy, id: state.nextId, pos: at, energy: 0 };
+  return {
+    ...state,
+    enemies: [...state.enemies, twin],
+    nextId: state.nextId + 1,
+    log: withLog(state.log, `${ENEMY_STATS[enemy.kind].name}が分裂した！`),
+  };
+};
+
 /** 敵を倒して経験値を得る。深い階の敵ほど多くもらえ、たまればレベルが上がる */
-const defeat = (state: GameState, enemy: Enemy): GameState => {
+const defeat = (before: GameState, enemy: Enemy): GameState => {
+  const state = dropCarried(before, enemy);
   const { name, xp } = enemyStatsAt(enemy.kind, state.depth);
   const gained = gainXp(state, xp);
   const levelLogs = gained.levelUps.map(
@@ -51,7 +98,7 @@ export const hurtEnemy = (
 ): GameState => {
   const hp = enemy.hp - dmg;
   if (hp <= 0) return defeat(state, enemy);
-  return {
+  const hurt = {
     ...state,
     // 殴られると目を覚ます
     enemies: state.enemies.map((e) =>
@@ -62,4 +109,5 @@ export const hurtEnemy = (
       `${ENEMY_STATS[enemy.kind].name}に ${dmg} のダメージ。`,
     ),
   };
+  return split(hurt, { ...enemy, hp });
 };

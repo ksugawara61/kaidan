@@ -23,6 +23,12 @@ const ENEMY_CHARS: Readonly<Record<string, EnemyKind>> = {
   r: "rat",
   o: "orc",
   b: "bat",
+  j: "jelly",
+  t: "thief",
+  u: "rustbug",
+  m: "mage",
+  s: "sleeper",
+  w: "wraith",
 };
 
 const TILES: Readonly<Record<string, Tile>> = { "#": "wall", ">": "stairs" };
@@ -44,6 +50,7 @@ export const testKnowledge = (identified = true): Knowledge => ({
 /**
  * テスト用に盤面の文字列から状態を作る。
  * "#" 壁、"." 床、">" 階段、"@" プレイヤー、"r" ネズミ、"o" オーク、"b" コウモリ、"!" 床のパン。
+ * 特技を持つ敵は "j" ゼリー、"t" こそ泥、"u" サビムシ、"m" 影の術師、"s" 眠り蜘蛛、"w" 吸い取り霊。
  */
 export const fixture = (
   rows: readonly string[],
@@ -89,7 +96,7 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 7,
+    version: 8,
     seed: 1,
     rngState: 1,
     depth: 1,

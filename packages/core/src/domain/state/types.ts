@@ -20,7 +20,17 @@ export type FloorMap = {
   readonly tiles: readonly Tile[];
 };
 
-export type EnemyKind = "rat" | "goblin" | "orc" | "bat";
+export type EnemyKind =
+  | "rat"
+  | "goblin"
+  | "orc"
+  | "bat"
+  | "jelly"
+  | "thief"
+  | "rustbug"
+  | "mage"
+  | "wraith"
+  | "sleeper";
 
 /** 状態異常。名前・続くターン数は domain/condition に書く */
 export type Condition = "sleep" | "confused" | "slow" | "fast" | "sealed";
@@ -43,6 +53,8 @@ export type Enemy = Actor & {
   readonly kind: EnemyKind;
   /** 行動のためにためた力。毎ターン速さの分だけたまり、2 たまるごとに 1 回動く（domain/enemy） */
   readonly energy: number;
+  /** 盗んで持っている道具。倒すと落とす */
+  readonly carrying?: Item;
 };
 
 /** cleared は目標の階の階段を降りて冒険をやり遂げた */
@@ -126,8 +138,8 @@ export type Equipment = {
 export type Status = "playing" | "dead" | "cleared";
 
 export type GameState = {
-  /** 7 で状態異常（Actor.conditions）が入った。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 7;
+  /** 8 で特技を持つ敵（Enemy.carrying）が入った。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 8;
   readonly seed: number;
   /** 乱数の内部状態。step のたびに進む */
   readonly rngState: number;

@@ -9,79 +9,117 @@ import {
   add,
   canStep,
   DIRS,
-  index,
   reaches,
   samePos,
 } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
-import type { Actor, Enemy, FloorMap, Pos } from "../../domain/state/types.ts";
+import type { Enemy, GameState } from "../../domain/state/types.ts";
 import { nextStepToward } from "../../systems/path/path.ts";
+import {
+  abilityOf,
+  afterHit,
+  castMagic,
+  isVisible,
+  replaceEnemy,
+  steal,
+  wakeIfNear,
+} from "../ability/ability.ts";
 import { damage, withLog } from "../combat/combat.ts";
 
-export type EnemyTurnInput = {
+export type EnemyTurnContext = {
   readonly rng: Rng;
-  readonly map: FloorMap;
   /** プレイヤーから今見えているマス。見えている敵だけが動く（視線は対称とみなす） */
   readonly visible: readonly boolean[];
-  readonly player: Actor;
   /** 盾による防御の上乗せ */
   readonly armor: number;
-  readonly enemies: readonly Enemy[];
-  readonly log: readonly string[];
 };
 
-export type EnemyTurnResult = {
-  readonly player: Actor;
-  readonly enemies: Enemy[];
-  readonly log: string[];
-};
+const othersOf = (state: GameState, enemy: Enemy) =>
+  state.enemies.filter((e) => e.id !== enemy.id).map((e) => e.pos);
 
-type Board = { player: Actor; log: string[] };
-
-/** 混乱した敵はでたらめな向きへ 1 歩よろける（壁・ほかのキャラクターがあれば動かない） */
-const stagger = (
-  input: EnemyTurnInput,
-  enemy: Enemy,
-  others: readonly Pos[],
-): Enemy => {
-  const delta = DIRS[ALL_DIRS[input.rng.int(0, ALL_DIRS.length - 1)] ?? "up"];
+/** でたらめな向きへ 1 歩よろける（壁・ほかのキャラクターがあれば動かない） */
+const stagger = (state: GameState, rng: Rng, enemy: Enemy): GameState => {
+  const delta = DIRS[ALL_DIRS[rng.int(0, ALL_DIRS.length - 1)] ?? "up"];
   const next = add(enemy.pos, delta);
   const blocked =
-    !canStep(input.map, enemy.pos, delta) ||
-    samePos(next, input.player.pos) ||
-    others.some((o) => samePos(o, next));
-  return blocked ? enemy : { ...enemy, pos: next };
+    !canStep(state.map, enemy.pos, delta) ||
+    samePos(next, state.player.pos) ||
+    othersOf(state, enemy).some((o) => samePos(o, next));
+  return blocked ? state : replaceEnemy(state, { ...enemy, pos: next });
+};
+
+/** 隣のプレイヤーを殴る。こそ泥は殴る代わりに盗み、殴ったあとに特技が出ることもある */
+const melee = (
+  state: GameState,
+  ctx: EnemyTurnContext,
+  enemy: Enemy,
+): GameState => {
+  const stolen =
+    abilityOf(enemy) === "steal" && !enemy.carrying
+      ? steal(state, ctx.rng, enemy)
+      : undefined;
+  if (stolen) return stolen;
+  const { player } = state;
+  const dmg = damage(ctx.rng, enemy, {
+    ...player,
+    def: player.def + ctx.armor,
+  });
+  const hit = {
+    ...state,
+    player: { ...player, hp: player.hp - dmg },
+    log: withLog(
+      state.log,
+      `${ENEMY_STATS[enemy.kind].name}の攻撃。${dmg} のダメージ。`,
+    ),
+  };
+  return afterHit(hit, ctx.rng, enemy);
 };
 
 /**
- * 敵が 1 回動く。混乱していればよろけるだけ。隣（斜めを含む、角はまたがない）にいれば攻撃し、
- * そうでなければ最短経路で 1 歩近づく。others はほかの敵の位置
+ * 敵が 1 回動く。混乱しているか盗んだ物を持っていればよろけるだけ。
+ * 隣（斜めを含む、角はまたがない）にいれば攻撃し、離れていれば魔法を撃つか、
+ * 最短経路で 1 歩近づく
  */
 const actOnce = (
-  input: EnemyTurnInput,
-  board: Board,
+  state: GameState,
+  ctx: EnemyTurnContext,
   enemy: Enemy,
-  others: readonly Pos[],
-): Enemy => {
-  const { rng, map } = input;
-  const { player } = board;
-  if (hasCondition(enemy, "confused")) return stagger(input, enemy, others);
-  if (reaches(map, enemy.pos, player.pos)) {
-    const dmg = damage(rng, enemy, {
-      ...player,
-      def: player.def + input.armor,
-    });
-    board.player = { ...player, hp: player.hp - dmg };
-    board.log = withLog(
-      board.log,
-      `${ENEMY_STATS[enemy.kind].name}の攻撃。${dmg} のダメージ。`,
-    );
-    return enemy;
-  }
+): GameState => {
+  if (hasCondition(enemy, "confused") || enemy.carrying)
+    return stagger(state, ctx.rng, enemy);
+  const { map, player } = state;
+  if (reaches(map, enemy.pos, player.pos)) return melee(state, ctx, enemy);
+  const cast = castMagic(state, ctx, enemy);
+  if (cast) return cast;
+  const others = othersOf(state, enemy);
   const next = nextStepToward(map, enemy.pos, player.pos, (p) =>
     others.some((o) => samePos(o, p)),
   );
-  return next && !samePos(next, player.pos) ? { ...enemy, pos: next } : enemy;
+  return next && !samePos(next, player.pos)
+    ? replaceEnemy(state, { ...enemy, pos: next })
+    : state;
+};
+
+/** id の敵の手番。状態異常を 1 減らし、起きて見えていれば速さの分だけ動く */
+const actEnemy = (
+  start: GameState,
+  ctx: EnemyTurnContext,
+  id: number,
+): GameState => {
+  const before = start.enemies.find((e) => e.id === id);
+  if (!before) return start;
+  const woke = wakeIfNear(start, tickConditions(before).actor);
+  const enemy = woke.enemies.find((e) => e.id === id);
+  if (!enemy || !isVisible(woke, ctx.visible, enemy)) return woke;
+  if (hasCondition(enemy, "sleep")) return woke;
+  const speed = shiftSpeed(ENEMY_STATS[enemy.kind].speed, enemy);
+  const turn = actionsThisTurn(enemy.energy, speed);
+  let state = replaceEnemy(woke, { ...enemy, energy: turn.energy });
+  for (let n = 0; n < turn.actions && state.player.hp > 0; n++) {
+    const current = state.enemies.find((e) => e.id === id);
+    if (current) state = actOnce(state, ctx, current);
+  }
+  return state;
 };
 
 /**
@@ -89,24 +127,8 @@ const actOnce = (
  * 余った力は次のターンに持ち越す。見えていない敵・眠っている敵は力もためない。
  * 状態異常はどの敵も 1 ずつ減る
  */
-export const enemiesAct = (input: EnemyTurnInput): EnemyTurnResult => {
-  const { map, visible, enemies } = input;
-  const board: Board = { player: input.player, log: [...input.log] };
-  const moved: Enemy[] = [];
-  enemies.forEach((before, i) => {
-    const enemy = tickConditions(before).actor;
-    if (!visible[index(map, enemy.pos)] || hasCondition(before, "sleep")) {
-      moved.push(enemy);
-      return;
-    }
-    const speed = shiftSpeed(ENEMY_STATS[enemy.kind].speed, enemy);
-    const turn = actionsThisTurn(enemy.energy, speed);
-    let current: Enemy = { ...enemy, energy: turn.energy };
-    const others = [...moved, ...enemies.slice(i + 1)].map((e) => e.pos);
-    for (let n = 0; n < turn.actions && board.player.hp > 0; n++) {
-      current = actOnce(input, board, current, others);
-    }
-    moved.push(current);
-  });
-  return { player: board.player, enemies: moved, log: board.log };
-};
+export const enemiesAct = (
+  start: GameState,
+  ctx: EnemyTurnContext,
+): GameState =>
+  start.enemies.reduce((state, { id }) => actEnemy(state, ctx, id), start);

@@ -19,6 +19,12 @@ const ENEMY_SPRITES: Readonly<Record<EnemyKind, number>> = {
   goblin: 110,
   orc: 109,
   bat: 120,
+  jelly: 108,
+  thief: 112,
+  rustbug: 124,
+  mage: 111,
+  sleeper: 122,
+  wraith: 121,
 };
 const PLAYER_SPRITE = 96;
 const ITEM_SPRITES: Readonly<Record<ItemKind, number>> = {
