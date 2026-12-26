@@ -138,12 +138,12 @@ export const Traps: Story = withSave({
   log: ["罠を見つけた。"],
 });
 
-/** 店主の隣で売り物とお金が並び、未払いのパンを持っている */
+/** 店主の隣で売り物とお金が並び、未払いのパンを持っている。足元の売り物は拾わずに乗っていて「拾う」が出る */
 export const Shop: Story = withSave({
   ...withMonsters(start, ["shopkeeper"]),
   gold: 120,
   items: [-1, 0, 1].map((dx, i) => ({
-    pos: { x: start.player.pos.x + dx, y: start.player.pos.y + 1 },
+    pos: { x: start.player.pos.x + dx, y: start.player.pos.y + (dx && 1) },
     item: { id: 860 + i, kind: "potion-heal" as const, count: 1, plus: 0 },
     price: 50,
   })),

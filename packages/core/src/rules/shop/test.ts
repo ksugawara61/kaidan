@@ -52,15 +52,16 @@ const inShop = (gold: number, over: Partial<GameState> = {}): GameState => {
   };
 };
 
-/** 売り物を拾って、左へ 2 歩で店を出る */
+/** 売り物の上に歩き、足元から拾って、左へ歩いて店を出る */
 const takeOut = (state: GameState) => {
-  const picked = step(state, { type: "move", dir: "right" });
+  const on = step(state, { type: "move", dir: "right" });
+  const picked = step(on, { type: "pickup" });
   const used = step(picked, { type: "use", item: 100 });
   const out = [1, 2, 3].reduce(
     (s) => step(s, { type: "move", dir: "left" }),
     picked,
   );
-  return { picked, used, out };
+  return { on, picked, used, out };
 };
 
 describe("shop", () => {
@@ -116,8 +117,15 @@ describe("shop", () => {
       desc: "店の中で、足りるお金を持って売り物の隣にいる",
       run: () => inShop(80),
     },
-    when: { desc: "売り物を拾って店を出る", run: takeOut },
+    when: { desc: "売り物の上に歩き、足元から拾って店を出る", run: takeOut },
     yields: [
+      {
+        desc: "乗っただけでは拾わない",
+        run: ({ on }) => {
+          expect(on.inventory).toEqual([]);
+          expect(on.items).toHaveLength(1);
+        },
+      },
       {
         desc: "拾った物はまだ払っていない物になり、使えない",
         run: ({ picked, used }) => {
@@ -142,7 +150,7 @@ describe("shop", () => {
       desc: "店の中で、お金を持たずに売り物の隣にいる",
       run: () => inShop(0),
     },
-    when: { desc: "売り物を拾って店を出る", run: takeOut },
+    when: { desc: "売り物の上に歩き、足元から拾って店を出る", run: takeOut },
     yields: [
       {
         desc: "店主が怒り、持ち出した物は自分の物になる",
@@ -165,16 +173,53 @@ describe("shop", () => {
       run: () => inShop(0, { items: [], inventory: [testItem("potion-heal")] }),
     },
     when: {
-      desc: "店の床に置く",
-      run: (state) => step(state, { type: "drop", item: 100 }),
+      desc: "店の床に置いてから店を出る",
+      run: (state) => {
+        const placed = step(state, { type: "drop", item: 100 });
+        return { placed, out: step(placed, { type: "move", dir: "left" }) };
+      },
     },
     yields: [
       {
-        desc: "半値のお金を受け取り、置いた物は売り物になる",
+        desc: "置いただけではお金を受け取らない",
+        run: ({ placed }) => {
+          expect(placed.gold).toBe(0);
+          expect(placed.items[0]?.selling).toBe(25);
+          expect(placed.inventory).toEqual([]);
+        },
+      },
+      {
+        desc: "店を出ると半値のお金を受け取り、置いた物は売り物になる",
+        run: ({ out }) => {
+          expect(out.gold).toBe(25);
+          expect(out.items[0]?.price).toBe(50);
+          expect(out.items[0]?.selling).toBeUndefined();
+        },
+      },
+    ],
+  });
+
+  specIt(spec, "pay", {
+    given: {
+      desc: "店の売り物を拾い、足りるお金を持って店主の隣にいる",
+      run: () =>
+        inShop(80, {
+          items: [],
+          player: { ...PLAYER, pos: NEXT },
+          inventory: [testItem("bread", { unpaid: 50 })],
+        }),
+    },
+    when: {
+      desc: "店主のほうへ歩く",
+      run: (state) => step(state, { type: "move", dir: "right" }),
+    },
+    yields: [
+      {
+        desc: "その場で代金を払い、払った物になる",
         run: (next: GameState) => {
-          expect(next.gold).toBe(25);
-          expect(next.items[0]?.price).toBe(50);
-          expect(next.inventory).toEqual([]);
+          expect(next.gold).toBe(30);
+          expect(next.inventory[0]?.unpaid).toBeUndefined();
+          expect(next.shop?.angry).toBe(false);
         },
       },
     ],

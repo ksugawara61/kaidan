@@ -42,6 +42,9 @@ type Game = { state: GameState; previous?: GameState; action?: Action };
 /** 持ち物の画面のボタン。閉じるのは画面の中だけで、ほかは行動になる（label は名前を付ける） */
 type InventoryCommand = "close" | "label" | "use" | "throw" | "drop";
 
+/** パッドの右側のボタン */
+type Command = "attack" | "descend" | "pickup";
+
 /** 開いている持ち物の画面。selected は選んでいる持ち物の位置、labeling は名前を入力しているところ */
 type Panel = { selected: number | undefined; labeling: boolean };
 
@@ -102,8 +105,8 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
     /** 待つ。search なら 1 ターン使って周りの罠を探す */
     handleWait: (search = false) =>
       handleAction({ type: search ? "search" : "wait" }),
-    /** attack は歩かずに向いている方向を攻撃し、descend は階段を降りる */
-    handleCommand: (type: "attack" | "descend") => handleAction({ type }),
+    /** attack は歩かずに向いている方向を攻撃し、descend は階段を降り、pickup は足元の道具を拾う */
+    handleCommand: (type: Command) => handleAction({ type }),
     /** 持ち物の画面を開く。位置を渡せばその持ち物を選び、labeling なら名前の入力欄を開く */
     handleSelectItem: (i?: number, labeling = false) =>
       setPanel({ selected: i, labeling }),

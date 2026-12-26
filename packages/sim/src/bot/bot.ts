@@ -42,12 +42,15 @@ const adjacentEnemy = (state: GameState): Dir | undefined => {
 const move = (dir: Dir | undefined): Action | undefined =>
   dir && { type: "move", dir };
 
-/** 拾いに行く床の道具。持ち物がいっぱいなら拾わず、売り物と役に立たない物も除く */
+/** 拾いに行く床の道具。持ち物がいっぱいなら拾わず、売り物・売るために置いた物・役に立たない物も除く */
 const wanted = (state: GameState) =>
   state.inventory.length >= INVENTORY_LIMIT
     ? []
     : state.items.filter(
-        (f) => f.price === undefined && !isJunk(state, f.item),
+        (f) =>
+          f.price === undefined &&
+          f.selling === undefined &&
+          !isJunk(state, f.item),
       );
 
 /** 見えている床の道具・お金か、まだ見ていない所へ歩く */

@@ -11,7 +11,7 @@ import {
   tickPlayer,
 } from "../condition/condition.ts";
 import { labelItem } from "../identify/identify.ts";
-import { dropItem } from "../item/inventory.ts";
+import { dropItem, pickUp, pickUpHere } from "../item/inventory.ts";
 import { useItem } from "../item/use.ts";
 import { playerAttack, playerMove } from "../move/move.ts";
 import { enterHouse } from "../room/room.ts";
@@ -151,6 +151,18 @@ const itemAction = (
   return acted ? endTurn(acted, rng) : state;
 };
 
+/** その場で 1 ターン使う。待つ・周りの罠を探す・足元の道具を拾う（拾えなければ手番を使わない） */
+const standStill = (
+  state: GameState,
+  rng: Rng,
+  type: "wait" | "search" | "pickup",
+): GameState => {
+  if (type === "wait") return endTurn(state, rng);
+  if (type === "search") return endTurn(searchAround(state), rng);
+  const picked = pickUpHere(state);
+  return picked ? endTurn(picked, rng) : pickUp(state);
+};
+
 type FreeAction = Extract<Action, { type: "face" | "label" }>;
 
 /** 向きを変える・名前を付けるのは手番を使わない */
@@ -174,10 +186,6 @@ export const step = (state: GameState, action: Action): GameState => {
   switch (disturbed.type) {
     case "descend":
       return descend(state, rng) ?? state;
-    case "wait":
-      return endTurn(state, rng);
-    case "search":
-      return endTurn(searchAround(state), rng);
     case "attack":
       return endTurn(
         playerAttack(state, rng, disturbed.dir ?? state.facing),
@@ -189,7 +197,9 @@ export const step = (state: GameState, action: Action): GameState => {
         stumble: disturbed !== action,
       });
     default:
-      return itemAction(state, rng, disturbed);
+      return "item" in disturbed
+        ? itemAction(state, rng, disturbed)
+        : standStill(state, rng, disturbed.type);
   }
 };
 

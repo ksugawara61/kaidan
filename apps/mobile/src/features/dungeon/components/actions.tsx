@@ -4,25 +4,35 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 type Props = {
   /** 冒険が終わった（押せなくする） */
   over: boolean;
-  onStairs: boolean;
-  /** attack は向いている方向を攻撃し（歩かない）、descend は階段を降りる */
-  onCommand: (type: "attack" | "descend") => void;
+  /** 足元。stairs なら「降りる」、item なら「拾う」を出す */
+  spot: "stairs" | "item" | "none";
+  /** attack は向いている方向を攻撃し（歩かない）、descend は階段を降り、pickup は足元の道具を拾う */
+  onCommand: (type: "attack" | "descend" | "pickup") => void;
 };
 
 /**
- * パッドの右側。攻撃のボタンと、階段の上なら「降りる」。
- * 「降りる」の場所は階段の上でなくても空けておき、出ても攻撃のボタンがずれないようにする
+ * パッドの右側。攻撃のボタンと、階段の上なら「降りる」、足元に道具があれば「拾う」。
+ * その場所はどちらでもなくても空けておき、出ても攻撃のボタンがずれないようにする
  */
-export const Actions: FC<Props> = ({ over, onStairs, onCommand }) => (
+export const Actions: FC<Props> = ({ over, spot, onCommand }) => (
   <View style={[styles.root, over && styles.disabled]}>
     <View style={styles.slot}>
-      {onStairs && !over && (
+      {spot === "stairs" && !over && (
         <Pressable
           accessibilityRole="button"
           style={({ pressed }) => [styles.descend, pressed && styles.pressed]}
           onPress={() => onCommand("descend")}
         >
           <Text style={styles.descendLabel}>降りる</Text>
+        </Pressable>
+      )}
+      {spot === "item" && !over && (
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.pickup, pressed && styles.pressed]}
+          onPress={() => onCommand("pickup")}
+        >
+          <Text style={styles.pickupLabel}>拾う</Text>
         </Pressable>
       )}
     </View>
@@ -49,6 +59,15 @@ const styles = StyleSheet.create({
     height: 40,
     justifyContent: "center",
   },
+  pickup: {
+    alignItems: "center",
+    borderColor: "#e0b84f",
+    borderRadius: 8,
+    borderWidth: 1,
+    height: 40,
+    justifyContent: "center",
+  },
+  pickupLabel: { color: "#e0b84f", fontSize: 15, fontWeight: "700" },
   descendLabel: { color: "#0b0b10", fontSize: 15, fontWeight: "700" },
   attack: {
     alignItems: "center",

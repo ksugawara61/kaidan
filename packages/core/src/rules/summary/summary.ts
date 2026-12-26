@@ -1,5 +1,5 @@
 import { conditionNames } from "../../domain/condition/conditions.ts";
-import { tileAt } from "../../domain/grid/grid.ts";
+import { samePos, tileAt } from "../../domain/grid/grid.ts";
 import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
 import {
   type ItemSummary,
@@ -35,6 +35,8 @@ export type GameSummary = {
   readonly status: Status;
   readonly facing: Dir;
   readonly onStairs: boolean;
+  /** 足元に道具がある（「拾う」の出し分け） */
+  readonly underfoot: boolean;
   readonly inventory: readonly ItemSummary[];
   readonly inventoryLimit: number;
 };
@@ -62,6 +64,7 @@ export const summarizeGame = (state: GameState): GameSummary => {
     status: state.status,
     facing: state.facing,
     onStairs: tileAt(state.map, player.pos) === "stairs",
+    underfoot: state.items.some((f) => samePos(f.pos, player.pos)),
     inventory: state.inventory.map((i) => summarizeItem(i, state)),
     inventoryLimit: INVENTORY_LIMIT,
   };

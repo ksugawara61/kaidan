@@ -47,7 +47,7 @@ export const Dungeon: FC<Props> = ({ seed, onFinish }) => {
         />
         <Actions
           over={s.over}
-          onStairs={s.onStairs ?? false}
+          spot={s.spot ?? "none"}
           onCommand={s.handleCommand}
         />
       </View>
