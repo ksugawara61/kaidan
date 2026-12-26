@@ -1,0 +1,23 @@
+{
+  "name": "@kaidan/sim",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "oxlint",
+    "sim": "node src/cli.ts",
+    "test": "vitest run && spec-contract",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kaidan/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "eslint-plugin-file-contract": "0.0.17",
+    "oxlint": "^1.99.0",
+    "spec-contract": "0.0.5",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -12,6 +12,7 @@ iOS 向けのターン制ローグライク。8 方向に 1 マスずつ歩い�
 packages/core   ゲームのロジック（純粋な TS、外部依存なし）
 apps/mobile     Expo＋three.js（react-three-fiber）のアプリ（描画・操作・保存）
 packages/lint-plugin  oxlint の JS プラグイン（画面と useService の規約）
+packages/sim    自動プレイ。ボットに何千回も冒険させ、倒れた階と死因を数える
 ```
 
 ルールはすべて `@kaidan/core` に置き、アプリは描画と入力だけを持つ。
@@ -76,6 +77,15 @@ pnpm --filter @kaidan/mobile build:web  # dist/ に静的ファイルを書き�
 盤面は three.js で描く。web はブラウザの WebGL、iOS は expo-gl を使う（expo-gl はネイティブのモジュールなので、足したあとは開発ビルドを作り直す）。セーブは AsyncStorage がブラウザの localStorage に保存する。
 
 main に入るたびに `.github/workflows/pages.yml` が web 版を GitHub Pages（`https://ksugawara61.github.io/kaidan/`）に置く。サブパスで動かすため、書き出し時に `EXPO_PUBLIC_BASE_URL=/kaidan` を渡している（`app.config.js` が読む）。
+
+## 自動プレイ
+
+```sh
+pnpm --filter @kaidan/sim sim -- --runs 1000 --from 1   # シード 1〜1000 で冒険させ、結果を Markdown で出す
+```
+
+ボットは隣の敵を殴り、階段が見えていれば降り、そうでなければまだ見ていない所へ歩く。数値を変える PR では、前後の結果を本文に貼って難しさの変わり方を比べる。
+`pnpm test` でも 30 シードを回し、手詰まりにならないことと、どの手のあとでも不変条件（HP が最大を超えない、敵が壁や他のキャラと重ならない など）が破れないことを確かめる。
 
 ## Storybook と VRT
 
