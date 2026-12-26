@@ -9,14 +9,18 @@
     "backgroundColor": "#0b0b10",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "dev.kaidan.app"
+      "bundleIdentifier": "dev.kaidan.app",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "ja"
+      }
     },
     "experiments": {
       "reactCompiler": true
     },
     "web": {
       "bundler": "metro",
-      "output": "single"
+      "output": "single",
+      "lang": "ja"
     }
   }
 }
