@@ -145,8 +145,8 @@ export type InventoryView = {
 export type DungeonView = {
   hud: HudView;
   log: LogView;
-  /** 階段の上か（「降りる」の出し分け） */
-  onStairs: boolean;
+  /** 足元。階段なら「降りる」、道具なら「拾う」を出す */
+  spot: "stairs" | "item" | "none";
   /** 冒険が終わった（パッドを押せなくする） */
   over: boolean;
   facing: Dir;
@@ -180,11 +180,11 @@ export const transformDungeon = (
   options: { selected?: number; labeling?: boolean },
 ): DungeonView => {
   const { inventory: _items, inventoryLimit: _limit, ...rest } = summary;
-  const { status, onStairs, facing, conditions, log, ...hud } = rest;
+  const { status, onStairs, underfoot, facing, conditions, log, ...hud } = rest;
   return {
     hud,
     log: { conditions, log: log.slice(-LOG_LINES) },
-    onStairs,
+    spot: onStairs ? "stairs" : underfoot ? "item" : "none",
     over: status !== "playing",
     facing,
     inventory: transformInventory(summary, options),

@@ -149,6 +149,8 @@ export type FloorItem = {
   readonly item: Item;
   /** 店の売り物ならその値段（ゴールド） */
   readonly price?: number;
+  /** 売るために店に置いた自分の物なら、店を出るときに受け取る買い取り値（ゴールド） */
+  readonly selling?: number;
 };
 
 /** 床に落ちているお金 */
@@ -240,6 +242,8 @@ export type Action =
   | { readonly type: "throw"; readonly item: number }
   /** 持ち物を足元に置く */
   | { readonly type: "drop"; readonly item: number }
+  /** 足元の道具を拾う（店の売り物は歩いて乗っても拾わないので、これで拾う） */
+  | { readonly type: "pickup" }
   /** 持ち物の種類に名前を付ける（空にすると消す）。手番を使わない */
   | { readonly type: "label"; readonly item: number; readonly text: string }
   /** 周り 8 マスの罠を探す */

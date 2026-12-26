@@ -8,7 +8,12 @@ import {
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
 import { displayName } from "../../domain/knowledge/knowledge.ts";
-import type { GameState, Item, Pos } from "../../domain/state/types.ts";
+import type {
+  FloorItem,
+  GameState,
+  Item,
+  Pos,
+} from "../../domain/state/types.ts";
 import { withLog } from "../combat/combat.ts";
 import { isStuck } from "../identify/identify.ts";
 import { shelve } from "../shop/shop.ts";
@@ -63,7 +68,7 @@ const addToInventory = (
   return inventory.length < INVENTORY_LIMIT ? [...inventory, item] : undefined;
 };
 
-/** 足元に道具があれば拾う。持ち物がいっぱいなら乗っただけになる */
+/** 足元に道具があれば拾う。持ち物がいっぱいなら乗っただけになる。店の売り物は払っていない物になる */
 export const pickUp = (state: GameState): GameState => {
   const here = state.items.find((f) => samePos(f.pos, state.player.pos));
   if (!here) return state;
@@ -83,6 +88,31 @@ export const pickUp = (state: GameState): GameState => {
     items: state.items.filter((f) => f !== here),
     log: withLog(state.log, `${name}${price}を拾った。`),
   };
+};
+
+/** pickup 行動。拾えたら手番を使う。足元に何もないか持ち物がいっぱいなら undefined（ログは残す） */
+export const pickUpHere = (state: GameState): GameState | undefined => {
+  const picked = pickUp(state);
+  return picked.items.length < state.items.length ? picked : undefined;
+};
+
+/** 店の売り物と、売るために店に置いた物は、乗っただけでは拾わない */
+const isOnSale = (f: FloorItem): boolean =>
+  f.price !== undefined || f.selling !== undefined;
+
+/**
+ * 歩いて道具に乗った。ふつうの道具は拾い、店の売り物・売るために置いた物は
+ * 足元にあると知らせるだけ（拾うのは pickup 行動）
+ */
+export const stepOnItem = (state: GameState): GameState => {
+  const here = state.items.find((f) => samePos(f.pos, state.player.pos));
+  if (!here || !isOnSale(here)) return pickUp(state);
+  const name = displayName(state.knowledge, here.item);
+  const line =
+    here.price === undefined
+      ? `${name}（売り場に置いた物）がある。`
+      : `${name}（${here.price} ゴールド）が置いてある。`;
+  return { ...state, log: withLog(state.log, line) };
 };
 
 /**

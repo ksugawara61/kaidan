@@ -27,38 +27,77 @@ export const angerKeeper = (state: GameState, line: string): GameState =>
       }
     : state;
 
+/** 払っていない物の代金の合計 */
+const owedOf = (state: GameState): number =>
+  state.inventory.reduce((sum, i) => sum + (i.unpaid ?? 0), 0);
+
+/** 売るために置いた物の買い取り値の合計 */
+const salesOf = (state: GameState): number =>
+  state.items.reduce((sum, f) => sum + (f.selling ?? 0), 0);
+
+/** 売るために置いた物の印を外す。売れたなら店の売り物にする */
+const closeSales = (state: GameState, sold: boolean): GameState["items"] =>
+  state.items.map(({ selling, ...f }) =>
+    selling === undefined ? f : sold ? { ...f, price: priceOf(f.item) } : f,
+  );
+
 /**
- * 払っていない物を持って店の部屋を出たら精算する。お金が足りれば払い、
- * 足りなければ持ち逃げになり、店主が怒る
+ * 店とお金のやり取りをする。置いた物の買い取り値を受け取り、払っていない物の代金を払う。
+ * 足りなければ何もせず undefined
+ */
+const checkout = (state: GameState): GameState | undefined => {
+  const owed = owedOf(state);
+  const sales = salesOf(state);
+  if (state.gold + sales < owed) return undefined;
+  const lines = [
+    ...(sales > 0 ? [`${sales} ゴールドで売れた。`] : []),
+    ...(owed > 0 ? [`${owed} ゴールド払った。`] : []),
+  ];
+  return {
+    ...state,
+    inventory: state.inventory.map(({ unpaid: _paid, ...item }) => item),
+    items: closeSales(state, true),
+    gold: state.gold + sales - owed,
+    log: withLog(state.log, ...lines),
+  };
+};
+
+/**
+ * 店の部屋を出たら精算する。置いた物を売り、払っていない物の代金を払う。
+ * 足りなければ持ち逃げになり、店主が怒る（置いた物は売れずに自分の物のまま残る）
  */
 export const settleShop = (state: GameState): GameState => {
   const room = state.shop && state.rooms[state.shop.room];
-  const owed = state.inventory.reduce((sum, i) => sum + (i.unpaid ?? 0), 0);
-  if (!room || owed === 0 || roomAt([room], state.player.pos)) return state;
-  const inventory = state.inventory.map(({ unpaid: _paid, ...item }) => item);
-  // 怒らせたあとに持ち出した物は、もう盗んだ物
-  if (state.shop?.angry) return { ...state, inventory };
-  if (state.gold < owed)
-    return angerKeeper({ ...state, inventory }, "店主「泥棒だ！」");
-  return {
+  const pending = owedOf(state) > 0 || salesOf(state) > 0;
+  if (!room || !pending || roomAt([room], state.player.pos)) return state;
+  const unsold = {
     ...state,
-    inventory,
-    gold: state.gold - owed,
-    log: withLog(state.log, `${owed} ゴールド払った。`),
+    inventory: state.inventory.map(({ unpaid: _paid, ...item }) => item),
+    items: closeSales(state, false),
   };
+  // 怒らせたあとに持ち出した物は、もう盗んだ物
+  if (state.shop?.angry) return unsold;
+  return checkout(state) ?? angerKeeper(unsold, "店主「泥棒だ！」");
 };
 
 /** 店主が怒っていなければ、店主は動かない */
 export const isCalmKeeper = (state: GameState, enemy: Enemy): boolean =>
   state.shop?.keeper === enemy.id && !state.shop.angry;
 
-/** 店主に話しかける。払っていない物があれば代金を言う */
+/**
+ * 店主に話しかける。払っていない物や売るために置いた物があればその場で精算し、
+ * お金が足りなければ代金を言う
+ */
 export const greet = (state: GameState): GameState => {
-  const owed = state.inventory.reduce((sum, i) => sum + (i.unpaid ?? 0), 0);
-  const line =
-    owed > 0
-      ? `店主「お代は ${owed} ゴールドです。店を出るときにいただきます」`
-      : "店主「いらっしゃい。拾った物は店を出るときにお代をいただきます」";
+  const owed = owedOf(state);
+  if (owed === 0 && salesOf(state) === 0) {
+    const line =
+      "店主「いらっしゃい。品物は拾ってから、私に話しかけるか店を出るときにお代をいただきます」";
+    return { ...state, log: withLog(state.log, line) };
+  }
+  const paid = checkout(state);
+  if (paid) return { ...paid, log: withLog(paid.log, "店主「毎度あり」") };
+  const line = `店主「お代は ${owed} ゴールドです。お金が足りませんよ」`;
   return { ...state, log: withLog(state.log, line) };
 };
 
@@ -74,31 +113,31 @@ const inOpenShop = (state: GameState, pos: Pos): boolean => {
 
 /**
  * 足元に道具を置く。開いている店の中なら、払っていない物は売り物に戻し、
- * 自分の物は売って半値のお金を受け取る
+ * 自分の物は売り場に置く（お金は店を出るときか店主に話しかけたときに受け取る）
  */
 export const shelve = (
   state: GameState,
   dropped: Item,
-): Pick<GameState, "items" | "gold" | "log"> => {
+): Pick<GameState, "items" | "log"> => {
   const pos = state.player.pos;
   const { unpaid, ...item } = dropped;
   const name = displayName(state.knowledge, item);
   if (!inOpenShop(state, pos))
     return {
       items: [...state.items, { pos, item }],
-      gold: state.gold,
       log: withLog(state.log, `${name}を置いた。`),
     };
-  const sold = unpaid === undefined ? sellPriceOf(item) : 0;
-  const price = unpaid ?? priceOf(item);
+  if (unpaid !== undefined)
+    return {
+      items: [...state.items, { pos, item, price: unpaid }],
+      log: withLog(state.log, `${name}を棚に戻した。`),
+    };
+  const selling = sellPriceOf(item);
   return {
-    items: [...state.items, { pos, item, price }],
-    gold: state.gold + sold,
+    items: [...state.items, { pos, item, selling }],
     log: withLog(
       state.log,
-      sold > 0
-        ? `${name}を ${sold} ゴールドで売った。`
-        : `${name}を棚に戻した。`,
+      `${name}を売り場に置いた。店を出るときに ${selling} ゴールドで買い取られる。`,
     ),
   };
 };
@@ -108,7 +147,7 @@ const closeShop = (state: GameState): GameState => {
   const { shop: _closed, ...rest } = state;
   return {
     ...rest,
-    items: state.items.map(({ price: _free, ...f }) => f),
+    items: state.items.map(({ price: _free, selling: _mine, ...f }) => f),
     inventory: state.inventory.map(({ unpaid: _free, ...i }) => i),
   };
 };

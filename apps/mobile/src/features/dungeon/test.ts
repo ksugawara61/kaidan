@@ -25,6 +25,7 @@ const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
   status: "playing",
   facing: "down",
   onStairs: false,
+  underfoot: false,
   inventory: [],
   inventoryLimit: 20,
   ...overrides,
