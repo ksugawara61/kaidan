@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "道中",
+    "slug": "dochu",
+    "version": "0.0.1",
+    "orientation": "landscape",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#1a1424",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "dev.kaidan.dochu",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "ja"
+      }
+    },
+    "experiments": {
+      "reactCompiler": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "lang": "ja"
+    }
+  }
+}
