@@ -31,6 +31,9 @@ export const useService = ({
 }: Params) => {
   const map = useMemo(() => {
     const t = texture.clone();
+    // iOS（R3F の native 版）は読んだ絵に isDataTexture を付けて expo-gl に渡すが、clone は写さないので付け直す
+    if ("isDataTexture" in texture)
+      Object.assign(t, { isDataTexture: texture.isDataTexture });
     t.offset.set(uv.offsetX, uv.offsetY);
     t.repeat.set(uv.repeatX, uv.repeatY);
     t.magFilter = NearestFilter;

@@ -54,6 +54,9 @@ export const useService = ({ texture, frames, motion }: Params) => {
   const still = useReducedMotion();
   const map = useMemo(() => {
     const t = texture.clone();
+    // iOS（R3F の native 版）は読んだ絵に isDataTexture を付けて expo-gl に渡すが、clone は写さないので付け直す
+    if ("isDataTexture" in texture)
+      Object.assign(t, { isDataTexture: texture.isDataTexture });
     t.magFilter = NearestFilter;
     t.minFilter = NearestFilter;
     t.generateMipmaps = false;
