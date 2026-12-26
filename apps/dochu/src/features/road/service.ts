@@ -11,6 +11,7 @@ import { type LayoutChangeEvent, Platform } from "react-native";
 import { getStageData } from "./datasources/stage";
 import {
   type FeelView,
+  type KeyView,
   transformFeel,
   transformHud,
   transformInput,
@@ -82,7 +83,8 @@ export const useService = () => {
     // 面の描画（sub-features/scene）に渡す。大きさを測るまでは描かない
     scene: size.height > 0 ? { state, stage, ...size } : undefined,
     hud: transformHud(state, { maxHp: TUNING.playerHp }),
-    handleKey: (key: keyof Input, down: boolean) => {
+    // 画面のボタン（sub-features/pad）が押し具合を伝える
+    handleKey: (key: KeyView, down: boolean) => {
       input.current = transformInput(input.current, { key, down });
     },
     handleLayout: ({ nativeEvent: { layout } }: LayoutChangeEvent) =>

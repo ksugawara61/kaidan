@@ -13,6 +13,8 @@ export type SpriteView = {
 /** 画面に描く物。座標はすべて面の px で、scale 倍して画面に描く */
 export type SceneView = {
   scale: number;
+  /** 縦長の画面で、面を上下の真ん中に置くためのずらし（画面の px） */
+  top: number;
   width: number;
   height: number;
   camera: number;
@@ -27,6 +29,8 @@ export type SceneView = {
 
 /** 縦に見せるのは 14 マス（224px）。画面の高さに合わせて拡大する */
 const VIEW_HEIGHT = 224;
+/** 横に最低限見せる幅（20 マス）。縦長の画面ではこれが収まるまで縮める */
+const MIN_WIDTH = 320;
 const CELL = 32;
 /** カメラは主人公を画面の左から 4 割の所に置く（進む先を広く見せる） */
 const LEAD = 0.4;
@@ -146,7 +150,7 @@ export const transformCamera = (
 };
 
 /**
- * 今の状態を、画面の大きさ（px）に合わせた描く物にする。縦 14 マスが画面の高さに収まるよう拡大し、
+ * 今の状態を、画面の大きさ（px）に合わせた描く物にする。縦 14 マスが画面の高さに収まるよう拡大し（縦長の画面では横 20 マスが収まるまで縮め、上下の真ん中に置く）、
  * カメラは面の端を越えない
  */
 export const transformScene = (
@@ -154,7 +158,7 @@ export const transformScene = (
   stage: Stage,
   size: { width: number; height: number },
 ): SceneView => {
-  const scale = size.height / VIEW_HEIGHT;
+  const scale = Math.min(size.height / VIEW_HEIGHT, size.width / MIN_WIDTH);
   const width = size.width / scale;
   const { map } = stage;
   const camera = transformCamera(state, {
@@ -169,6 +173,7 @@ export const transformScene = (
   const torii = { x: goal.x + goal.w / 2 - 24, y: goal.y + goal.h - 64 };
   return {
     scale,
+    top: Math.round((size.height - VIEW_HEIGHT * scale) / 2),
     width,
     height: VIEW_HEIGHT,
     camera,

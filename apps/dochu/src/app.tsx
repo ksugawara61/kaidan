@@ -2,6 +2,7 @@ import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import type { FC } from "react";
 import { StyleSheet } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Road } from "./features/road";
 
@@ -18,12 +19,14 @@ export const App: FC = () => {
   const [loaded, error] = useFonts(FONTS);
 
   return (
-    <SafeAreaProvider>
-      <SafeAreaView style={styles.root} edges={["left", "right"]}>
-        <StatusBar hidden />
-        {(loaded || error) && <Road />}
-      </SafeAreaView>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.root} edges={["left", "right"]}>
+          <StatusBar hidden />
+          {(loaded || error) && <Road />}
+        </SafeAreaView>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 };
 

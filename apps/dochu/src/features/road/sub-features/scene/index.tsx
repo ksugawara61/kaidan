@@ -21,7 +21,7 @@ export const Scene: FC<Props> = (props) => {
 
   return (
     <Canvas style={styles.canvas}>
-      <Group transform={[{ scale: view.scale }]}>
+      <Group transform={[{ translateY: view.top }, { scale: view.scale }]}>
         <Rect x={0} y={0} width={view.width} height={view.height}>
           <LinearGradient
             start={vec(0, 0)}
