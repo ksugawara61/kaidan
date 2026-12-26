@@ -125,23 +125,7 @@ export type HudView = Pick<
 /** 盤面に重ねて出す、かかっている状態異常と直近のログ（古い順） */
 export type LogView = Pick<GameSummary, "conditions" | "log">;
 
-/**
- * 持ち物の画面。selected・verb は選んでいる持ち物の位置と、使うときの動詞。
- * nameable は選んでいる持ち物に名前を付けられるか、labeling は名前を入力しているところか、
- * note は今付けている名前
- */
-export type InventoryView = {
-  title: string;
-  names: string[];
-  equipped: boolean[];
-  selected: number | undefined;
-  verb: string | undefined;
-  nameable: boolean;
-  labeling: boolean;
-  note: string;
-};
-
-/** HUD・盤面に重ねるログ・ボタンの出し分け・パッドの向き・持ち物の画面 */
+/** HUD・盤面に重ねるログ・ボタンの出し分け・パッドの向き（持ち物の画面は inventory/transform.ts） */
 export type DungeonView = {
   hud: HudView;
   log: LogView;
@@ -150,44 +134,18 @@ export type DungeonView = {
   /** 冒険が終わった（パッドを押せなくする） */
   over: boolean;
   facing: Dir;
-  inventory: InventoryView;
 };
 
-/** 持ち物を、持ち物の画面に出す形にする。選んでいる位置に持ち物がなければ何も選んでいない */
-export const transformInventory = (
-  summary: GameSummary,
-  options: { selected?: number; labeling?: boolean },
-): InventoryView => {
-  const { inventory, inventoryLimit } = summary;
-  const chosen =
-    options.selected === undefined ? undefined : inventory[options.selected];
-  const nameable = chosen?.nameable ?? false;
-  return {
-    title: `持ち物 ${inventory.length} / ${inventoryLimit}`,
-    names: inventory.map((i) => i.name),
-    equipped: inventory.map((i) => i.equipped),
-    selected: chosen ? options.selected : undefined,
-    verb: chosen?.verb,
-    nameable,
-    labeling: nameable && (options.labeling ?? false),
-    note: chosen?.note ?? "",
-  };
-};
-
-/** core がまとめた値（summarizeGame）を、HUD・ログ・ボタン・持ち物の画面に出す形に分ける。ログは直近の数行だけ */
-export const transformDungeon = (
-  summary: GameSummary,
-  options: { selected?: number; labeling?: boolean },
-): DungeonView => {
+/** core がまとめた値（summarizeGame）を、HUD・ログ・ボタンに出す形に分ける。ログは直近の数行だけ */
+export const transformDungeon = (summary: GameSummary): DungeonView => {
   const { inventory: _items, inventoryLimit: _limit, ...rest } = summary;
   const { status, onStairs, underfoot, facing, conditions, log, ...hud } = rest;
   return {
     hud,
     log: { conditions, log: log.slice(-LOG_LINES) },
-    spot: onStairs ? "stairs" : underfoot ? "item" : "none",
+    spot: onStairs ? "stairs" : underfoot !== undefined ? "item" : "none",
     over: status !== "playing",
     facing,
-    inventory: transformInventory(summary, options),
   };
 };
 
