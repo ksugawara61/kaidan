@@ -10,6 +10,11 @@ export const spec = defineSpec("dungeon", {
       "今の階と目標の階が並ぶ",
     ],
   },
+  "log.recent": {
+    given: "ログが 5 行たまり、混乱している",
+    when: "盤面に重ねるログを取り出す",
+    yields: ["直近の 3 行だけが古い順に並ぶ", "状態異常の名前が並ぶ"],
+  },
   "inventory.selected": {
     given: "剣を装備し、パンを持っている",
     when: "パンを選んで持ち物の画面に出す形にする",

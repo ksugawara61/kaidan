@@ -17,12 +17,9 @@ type Props = {
   maxFullness: number;
   /** 持っているお金（ゴールド） */
   gold: number;
-  /** かかっている状態異常の名前（眠り・混乱 など） */
-  conditions: readonly string[];
-  log: readonly string[];
 };
 
-/** 階・体力・満腹度、レベルと経験値（バー付き）・攻撃力・防御力、状態異常と、直近のログを出す */
+/** 階・体力・満腹度、レベルと経験値（バー付き）・攻撃力・防御力を出す。ログは盤面に重ねる（LogOverlay） */
 export const Hud: FC<Props> = ({
   depth,
   goalDepth,
@@ -36,8 +33,6 @@ export const Hud: FC<Props> = ({
   fullness,
   maxFullness,
   gold,
-  conditions,
-  log,
 }) => (
   <View style={styles.root}>
     <View style={styles.row}>
@@ -65,22 +60,11 @@ export const Hud: FC<Props> = ({
       <View style={[styles.xpFill, { flex: xp }]} />
       <View style={{ flex: nextXp - xp }} />
     </View>
-    {conditions.length > 0 && (
-      <Text style={styles.conditions}>{conditions.join("・")}</Text>
-    )}
-    {log.map((line, i) => (
-      <Text
-        key={`${i}:${line}`}
-        style={[styles.log, i === log.length - 1 && styles.latest]}
-      >
-        {line}
-      </Text>
-    ))}
   </View>
 );
 
 const styles = StyleSheet.create({
-  root: { gap: 2, paddingHorizontal: 12, paddingVertical: 8 },
+  root: { paddingHorizontal: 12, paddingTop: 8 },
   row: {
     alignItems: "baseline",
     flexDirection: "row",
@@ -95,16 +79,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     flexDirection: "row",
     height: 4,
-    marginBottom: 6,
     overflow: "hidden",
   },
   xpFill: { backgroundColor: "#7fc8f8" },
-  conditions: {
-    color: "#c9a0f0",
-    fontSize: 13,
-    fontWeight: "700",
-    marginBottom: 2,
-  },
-  log: { color: "#8a8da0", fontSize: 13 },
-  latest: { color: "#e8e8f0" },
 });

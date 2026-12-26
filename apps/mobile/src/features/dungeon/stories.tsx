@@ -212,14 +212,22 @@ export const Label: Story = {
   },
 };
 
-/** 混乱と倍速にかかっている。HUD に状態異常が出る */
+/** 混乱と倍速にかかっている。状態異常とログが盤面の上に重なる */
 export const Conditions: Story = withSave({
   ...start,
   player: { ...start.player, conditions: { confused: 4, fast: 9 } },
   log: ["混乱した。", "動きが速くなった。"],
 });
 
-/** 階段の上。「階段を降りる」が出る */
+/** 「向き」を押し、パッドで向きだけ変えるモードにしたところ。パッドの色が変わる */
+export const Turning: Story = {
+  ...withSave(withMonsters(start, ["rat", "goblin"])),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText("向き"));
+  },
+};
+
+/** 階段の上。攻撃のボタンの上に「降りる」が出る（攻撃のボタンの位置は変わらない） */
 export const OnStairs: Story = withSave(onStairs(start));
 
 /** 階段を降りて地下 2 階へ。レベルも上がっている */

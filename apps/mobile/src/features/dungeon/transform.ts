@@ -102,7 +102,10 @@ export type SpriteUvView = {
   repeatY: number;
 };
 
-/** HUD に出す数値とログ */
+/** 盤面に重ねて出すログの行数。これより古い行は出さない */
+const LOG_LINES = 3;
+
+/** HUD に出す数値 */
 export type HudView = Pick<
   GameSummary,
   | "depth"
@@ -117,9 +120,10 @@ export type HudView = Pick<
   | "fullness"
   | "maxFullness"
   | "gold"
-  | "conditions"
-  | "log"
 >;
+
+/** 盤面に重ねて出す、かかっている状態異常と直近のログ（古い順） */
+export type LogView = Pick<GameSummary, "conditions" | "log">;
 
 /**
  * 持ち物の画面。selected・verb は選んでいる持ち物の位置と、使うときの動詞。
@@ -137,11 +141,12 @@ export type InventoryView = {
   note: string;
 };
 
-/** HUD・ボタンの出し分け・パッドの向き・持ち物の画面 */
+/** HUD・盤面に重ねるログ・ボタンの出し分け・パッドの向き・持ち物の画面 */
 export type DungeonView = {
   hud: HudView;
-  /** 階段の上か、力尽きたか、やり遂げたか（ボタンの出し分け） */
-  controls: { onStairs: boolean; dead: boolean; cleared: boolean };
+  log: LogView;
+  /** 階段の上か（「降りる」の出し分け） */
+  onStairs: boolean;
   /** 冒険が終わった（パッドを押せなくする） */
   over: boolean;
   facing: Dir;
@@ -169,20 +174,17 @@ export const transformInventory = (
   };
 };
 
-/** core がまとめた値（summarizeGame）を、HUD・ボタン・持ち物の画面に出す形に分ける */
+/** core がまとめた値（summarizeGame）を、HUD・ログ・ボタン・持ち物の画面に出す形に分ける。ログは直近の数行だけ */
 export const transformDungeon = (
   summary: GameSummary,
   options: { selected?: number; labeling?: boolean },
 ): DungeonView => {
   const { inventory: _items, inventoryLimit: _limit, ...rest } = summary;
-  const { status, onStairs, facing, ...hud } = rest;
+  const { status, onStairs, facing, conditions, log, ...hud } = rest;
   return {
     hud,
-    controls: {
-      onStairs,
-      dead: status === "dead",
-      cleared: status === "cleared",
-    },
+    log: { conditions, log: log.slice(-LOG_LINES) },
+    onStairs,
     over: status !== "playing",
     facing,
     inventory: transformInventory(summary, options),

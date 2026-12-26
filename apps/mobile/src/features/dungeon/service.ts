@@ -74,6 +74,8 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
     [],
   );
 
+  // 向きを変えるだけのモード。パッドで歩かず、その方向を向く
+  const [turning, setTurning] = useState(false);
   // 持ち物の画面。閉じていれば undefined
   const [panel, setPanel] = useState<Panel>();
   const view =
@@ -91,13 +93,17 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
       }),
     ...view,
     inventoryOpen: panel !== undefined,
+    turning,
     handleBoardLayout: (e: LayoutChangeEvent) => setArea(e.nativeEvent.layout),
-    handleMove: (dir: Dir) => handleAction({ type: "move", dir }),
-    handleFace: (dir: Dir) => handleAction({ type: "face", dir }),
+    /** パッドを押した。face（向きを変えるだけのモードか長押し）なら向くだけ、そうでなければ歩く（敵がいれば殴る） */
+    handleMove: (dir: Dir, face = turning) =>
+      handleAction({ type: face ? "face" : "move", dir }),
+    handleTurn: () => setTurning((t) => !t),
     /** 待つ。search なら 1 ターン使って周りの罠を探す */
     handleWait: (search = false) =>
       handleAction({ type: search ? "search" : "wait" }),
-    handleDescend: () => handleAction({ type: "descend" }),
+    /** attack は歩かずに向いている方向を攻撃し、descend は階段を降りる */
+    handleCommand: (type: "attack" | "descend") => handleAction({ type }),
     /** 持ち物の画面を開く。位置を渡せばその持ち物を選び、labeling なら名前の入力欄を開く */
     handleSelectItem: (i?: number, labeling = false) =>
       setPanel({ selected: i, labeling }),
