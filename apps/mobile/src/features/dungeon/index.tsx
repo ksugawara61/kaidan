@@ -13,7 +13,8 @@ import { type Params as Props, useService } from "./service";
 
 /**
  * ダンジョンの画面。8 方向パッドかスワイプで 1 マス移動（敵がいれば向くだけ）、攻撃は攻撃のボタンだけで向いている方向を攻撃、
- * 「向き」かパッドの長押しで向きだけ変え、中央で 1 ターン待つ。ログ（左上）とミニマップ（右下）は盤面に重ねる
+ * 「向き」かパッドの長押しで向きだけ変え、中央で 1 ターン待つ。ログ（左上）・ミニマップ（右上）と
+ * パッド（左下）・ボタン（右下）は盤面に重ね、盤面を画面いっぱいに使う
  */
 export const Dungeon: FC<Props> = ({ seed, onFinish }) => {
   const s = useService({ seed, onFinish });
@@ -23,30 +24,40 @@ export const Dungeon: FC<Props> = ({ seed, onFinish }) => {
   return (
     <View style={styles.root}>
       <Hud {...s.hud} />
-      <GestureDetector gesture={s.gesture}>
-        <View style={styles.board} onLayout={s.handleBoardLayout}>
-          {s.scene && s.effects && (
-            <Board3D view={s.scene} effects={s.effects} textures={s.textures} />
-          )}
+      <View style={styles.stage}>
+        <GestureDetector gesture={s.gesture}>
+          <View style={styles.board} onLayout={s.handleBoardLayout}>
+            {s.scene && s.effects && (
+              <Board3D
+                view={s.scene}
+                effects={s.effects}
+                textures={s.textures}
+              />
+            )}
+          </View>
+        </GestureDetector>
+        <View style={styles.top}>
           <LogOverlay {...s.log} />
           <Minimap {...s.minimap} />
         </View>
-      </GestureDetector>
-      <View style={styles.pad}>
-        <Controls
-          over={s.over}
-          turning={s.turning}
-          onInventory={s.handleSelectItem}
-          onTurn={s.handleTurn}
-        />
-        <DPad
-          disabled={s.over}
-          facing={s.facing}
-          turning={s.turning}
-          onMove={s.handleMove}
-          onWait={s.handleWait}
-        />
-        <Actions over={s.over} spot={s.spot} onCommand={s.handleCommand} />
+        <View style={styles.pad}>
+          <DPad
+            disabled={s.over}
+            facing={s.facing}
+            turning={s.turning}
+            onMove={s.handleMove}
+            onWait={s.handleWait}
+          />
+          <View style={styles.right}>
+            <Controls
+              over={s.over}
+              turning={s.turning}
+              onInventory={s.handleSelectItem}
+              onTurn={s.handleTurn}
+            />
+            <Actions over={s.over} spot={s.spot} onCommand={s.handleCommand} />
+          </View>
+        </View>
       </View>
       {s.inventoryOpen && (
         <Inventory
@@ -61,14 +72,30 @@ export const Dungeon: FC<Props> = ({ seed, onFinish }) => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  stage: { flex: 1 },
   board: { alignItems: "center", flex: 1, justifyContent: "center" },
-  pad: {
-    alignItems: "center",
+  // ログ（左上）とミニマップ（右上）。盤面に重ね、触れてもスワイプを邪魔しない
+  top: {
+    alignItems: "flex-start",
     flexDirection: "row",
-    gap: 12,
-    justifyContent: "center",
-    paddingBottom: 12,
-    paddingTop: 4,
+    gap: 8,
+    left: 8,
+    pointerEvents: "box-none",
+    position: "absolute",
+    right: 8,
+    top: 6,
   },
+  // パッド（左下）と、持ち物・向き・攻撃（右下）。盤面に重ね、ボタンのないところは下の盤面にスワイプが届く
+  pad: {
+    alignItems: "flex-end",
+    bottom: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    left: 8,
+    pointerEvents: "box-none",
+    position: "absolute",
+    right: 8,
+  },
+  right: { alignItems: "flex-end", flexDirection: "row", gap: 8 },
   loading: { flex: 1 },
 });

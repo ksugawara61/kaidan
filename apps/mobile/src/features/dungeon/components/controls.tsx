@@ -1,5 +1,6 @@
 import type { FC } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { GameButton } from "./game-button";
 
 type Props = {
   /** 冒険が終わった（押せなくする） */
@@ -12,47 +13,37 @@ type Props = {
   onTurn: () => void;
 };
 
-/** パッドの左側。持ち物のボタンと、向きを変えるだけのモードの切り替え */
+/** 攻撃のボタンの左。持ち物のボタンと、向きを変えるだけのモードの切り替え（入っていると青く光る） */
 export const Controls: FC<Props> = ({ over, turning, onInventory, onTurn }) => (
   <View style={[styles.root, over && styles.disabled]}>
-    <Pressable
-      accessibilityRole="button"
+    <GameButton
+      label="持ち物"
+      accessibilityLabel="持ち物"
+      size={52}
+      wide={false}
+      tone="plain"
+      active={false}
       disabled={over}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      fontSize={12}
       onPress={() => onInventory()}
-    >
-      <Text style={styles.label}>持ち物</Text>
-    </Pressable>
-    <Pressable
-      accessibilityLabel="向きを変えるだけにする"
-      accessibilityRole="switch"
-      accessibilityState={{ checked: turning }}
+    />
+    <GameButton
+      label="向き"
+      accessibilityLabel={
+        turning ? "向きを変えるだけをやめる" : "向きを変えるだけにする"
+      }
+      size={52}
+      wide={false}
+      tone={turning ? "toggle" : "plain"}
+      active={turning}
       disabled={over}
-      style={({ pressed }) => [
-        styles.button,
-        turning && styles.turning,
-        pressed && styles.pressed,
-      ]}
+      fontSize={12}
       onPress={onTurn}
-    >
-      <Text style={[styles.label, turning && styles.turningLabel]}>向き</Text>
-    </Pressable>
+    />
   </View>
 );
 
 const styles = StyleSheet.create({
-  root: { gap: 12, justifyContent: "center", width: 76 },
+  root: { gap: 6 },
   disabled: { opacity: 0.4 },
-  button: {
-    alignItems: "center",
-    borderColor: "#5b5f73",
-    borderRadius: 8,
-    borderWidth: 1,
-    height: 52,
-    justifyContent: "center",
-  },
-  pressed: { backgroundColor: "#3a3d4d" },
-  turning: { backgroundColor: "#7fc8f8", borderColor: "#7fc8f8" },
-  label: { color: "#e8e8f0", fontSize: 15, fontWeight: "600" },
-  turningLabel: { color: "#0b0b10" },
 });

@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { GameButton } from "./game-button";
 
 type Props = {
   label: string;
@@ -14,7 +14,7 @@ type Props = {
   onLongPress?: () => void;
 };
 
-/** 8 方向パッドの 1 つのボタン */
+/** 8 方向パッドの 1 つのボタン。向いている方向は縁が金色になり、向きのモードでは青くなる */
 export const DPadKey: FC<Props> = ({
   label,
   accessibilityLabel,
@@ -24,36 +24,16 @@ export const DPadKey: FC<Props> = ({
   onPress,
   onLongPress,
 }) => (
-  <Pressable
+  <GameButton
+    label={label}
     accessibilityLabel={accessibilityLabel}
-    accessibilityRole="button"
+    size={48}
+    wide={false}
+    tone={turning ? "toggle" : "plain"}
+    active={active}
     disabled={disabled}
-    style={({ pressed }) => [
-      styles.key,
-      turning && styles.turning,
-      active && styles.active,
-      pressed && styles.pressed,
-    ]}
+    fontSize={16}
     onPress={onPress}
     onLongPress={onLongPress}
-  >
-    <Text style={styles.label}>{label}</Text>
-  </Pressable>
+  />
 );
-
-const KEY_SIZE = 52;
-
-const styles = StyleSheet.create({
-  key: {
-    alignItems: "center",
-    backgroundColor: "#2b2d3a",
-    borderRadius: 10,
-    height: KEY_SIZE,
-    justifyContent: "center",
-    width: KEY_SIZE,
-  },
-  turning: { backgroundColor: "#24465c" },
-  active: { borderColor: "#e0b84f", borderWidth: 2 },
-  pressed: { backgroundColor: "#5b5f73" },
-  label: { color: "#e8e8f0", fontSize: 18, fontWeight: "600" },
-});

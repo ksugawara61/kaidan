@@ -49,12 +49,17 @@ const styles = StyleSheet.create({
   },
   title: {
     color: "#e0b84f",
+    fontFamily: "DotGothic16",
     fontSize: 26,
-    fontWeight: "800",
     textAlign: "center",
   },
   list: { flexGrow: 0 },
-  line: { color: "#e8e8f0", fontSize: 15, lineHeight: 24 },
+  line: {
+    color: "#e8e8f0",
+    fontFamily: "DotGothic16",
+    fontSize: 15,
+    lineHeight: 24,
+  },
   buttons: { gap: 10 },
   primary: {
     alignItems: "center",
@@ -62,7 +67,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingVertical: 12,
   },
-  primaryLabel: { color: "#0b0b10", fontSize: 16, fontWeight: "700" },
+  primaryLabel: { color: "#0b0b10", fontFamily: "DotGothic16", fontSize: 16 },
   secondary: {
     alignItems: "center",
     borderColor: "#5b5f73",
@@ -70,5 +75,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingVertical: 10,
   },
-  label: { color: "#e8e8f0", fontSize: 15, fontWeight: "600" },
+  label: { color: "#e8e8f0", fontFamily: "DotGothic16", fontSize: 15 },
 });

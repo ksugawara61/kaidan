@@ -138,3 +138,5 @@ fork からの PR では、Storybook / VRT は読み取りの権限だけで動�
 ## 素材
 
 - キャラクターの絵: [Kenney「Tiny Dungeon」](https://kenney.nl/assets/tiny-dungeon)（CC0）。`apps/mobile/assets/sprites/` に `tilemap_packed.png` とライセンスを同梱している
+- 文字: [DotGothic16](https://github.com/fontworks-fonts/DotGothic16)（SIL Open Font License 1.1）。ゲームで使う文字だけに絞ったもの（`apps/mobile/scripts/font-subset.py`）とライセンスを `apps/mobile/assets/fonts/` に同梱している。新しい文字（道具の名前など）を足したらスクリプトを流し直す
+- ステータスの枠・バー・ボタン: 絵を使わず View の枠線と色の段で描いている（`apps/mobile/src/features/dungeon/components/`）

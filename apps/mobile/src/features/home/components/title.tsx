@@ -37,8 +37,13 @@ export const Title: FC<Props> = ({
 
 const styles = StyleSheet.create({
   root: { alignItems: "center", flex: 1, gap: 12, justifyContent: "center" },
-  title: { color: "#e0b84f", fontSize: 44, fontWeight: "800" },
-  sub: { color: "#9a9db0", fontSize: 15, marginBottom: 32 },
+  title: { color: "#e0b84f", fontFamily: "DotGothic16", fontSize: 44 },
+  sub: {
+    color: "#9a9db0",
+    fontFamily: "DotGothic16",
+    fontSize: 15,
+    marginBottom: 32,
+  },
   buttons: { alignItems: "stretch", gap: 12, width: 220 },
   primary: {
     alignItems: "center",
@@ -46,7 +51,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingVertical: 14,
   },
-  primaryLabel: { color: "#0b0b10", fontSize: 17, fontWeight: "700" },
+  primaryLabel: { color: "#0b0b10", fontFamily: "DotGothic16", fontSize: 17 },
   secondary: {
     alignItems: "center",
     borderColor: "#5b5f73",
@@ -54,5 +59,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingVertical: 12,
   },
-  label: { color: "#e8e8f0", fontSize: 16, fontWeight: "600" },
+  label: { color: "#e8e8f0", fontFamily: "DotGothic16", fontSize: 16 },
 });

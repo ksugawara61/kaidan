@@ -9,8 +9,9 @@ import {
   summarizeGame,
 } from "@kaidan/core";
 import { Asset } from "expo-asset";
+import { ImpactFeedbackStyle, impactAsync, selectionAsync } from "expo-haptics";
 import { useEffect, useState } from "react";
-import type { LayoutChangeEvent } from "react-native";
+import { type LayoutChangeEvent, Platform } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { getSaveData, setSaveData } from "./datasources/save-data";
 import { transformMinimap } from "./minimap/transform";
@@ -25,6 +26,7 @@ const DIGITS = require("../../../assets/sprites/digits.png");
 /** 壁と床の石の質感（色と凹凸。scripts/terrain-textures.mjs で作る自作の画像） */
 const STONE = require("../../../assets/terrain/stone.png");
 const STONE_NORMAL = require("../../../assets/terrain/stone-normal.png");
+
 /** 盤面（three.js）が読む画像の URI */
 const TEXTURES = {
   sprites: Asset.fromModule(SPRITE_SHEET).uri,
@@ -51,6 +53,23 @@ type InventoryCommand = "close" | "label" | "use" | "throw" | "drop";
 /** パッドの右側のボタン */
 type Command = "attack" | "descend" | "pickup";
 
+/**
+ * 行動したときの手応え（iPhone の Taptic Engine）。攻撃は強め、ほかは軽いカチッという感触にする。
+ * web では Android のブラウザが毎歩ぶるっと震えてしまうので鳴らさない
+ */
+const FEEL: Partial<Record<Action["type"], () => Promise<void>>> =
+  Platform.OS === "web"
+    ? {}
+    : {
+        attack: () => impactAsync(ImpactFeedbackStyle.Medium),
+        move: selectionAsync,
+        face: selectionAsync,
+        wait: selectionAsync,
+        search: selectionAsync,
+        descend: () => impactAsync(ImpactFeedbackStyle.Light),
+        pickup: selectionAsync,
+      };
+
 /** 開いている持ち物の画面。selected は選んでいる持ち物の位置、labeling は名前を入力しているところ */
 type Panel = { selected: number | undefined; labeling: boolean };
 
@@ -59,10 +78,8 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
   const [game, setGame] = useState<Game>();
   // シードがなければセーブを読み、なければ新しく始める（シードは作り直すまで変わらない）
   useEffect(() => {
-    const load =
-      seed === undefined ? getSaveData() : Promise.resolve(undefined);
-    void load.then((saved) =>
-      setGame({ state: saved ?? newGame(seed ?? Date.now()) }),
+    void Promise.resolve(seed === undefined && getSaveData()).then((saved) =>
+      setGame({ state: saved || newGame(seed ?? Date.now()) }),
     );
   }, [seed]);
   // 状態が変わるたびに保存し、この手で冒険が終わったら記録を渡す
@@ -75,10 +92,12 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
   }, [game, onFinish]);
   // 盤面に使える領域。測れるまでは盤面を描かない
   const [area, setArea] = useState<{ width: number; height: number }>();
-  const handleAction = (action: Action) =>
+  const handleAction = (action: Action) => {
+    void FEEL[action.type]?.();
     setGame(
       (g) => g && { state: step(g.state, action), previous: g.state, action },
     );
+  };
 
   // 向きを変えるだけのモード。パッドで歩かず、その方向を向く
   const [turning, setTurning] = useState(false);
