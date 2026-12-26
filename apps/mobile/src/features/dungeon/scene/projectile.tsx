@@ -1,7 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { type FC, useRef } from "react";
 import type { Group, Texture } from "three";
-import type { ProjectileView } from "./effects";
+import type { ProjectileView } from "./projectiles";
 import { Sprite } from "./sprite";
 import type { UvView } from "./transform";
 

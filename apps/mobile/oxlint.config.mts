@@ -15,6 +15,7 @@ import { defineConfig } from "oxlint";
  *   毎フレームの補間や演出は React を再描画せず useFrame と ref で動かすので、components と違い hook を呼べる
  * - features/<feature>/scene/transform.ts: 3D の盤面のための純粋な計算（transform.ts と同じ決まり）
  * - features/<feature>/scene/effects.ts: 1 手の前後の差から組み立てる演出の純粋な計算（同じ決まり）
+ * - features/<feature>/scene/projectiles.ts: 矢・投げた物・杖の魔法が飛ぶ線の純粋な計算（effects.ts と同じ決まり）
  * - features/<feature>/minimap/transform.ts: 盤面に重ねるミニマップのための純粋な計算（transform.ts と同じ決まり）
  * - features/<feature>/inventory/transform.ts: 持ち物の画面のための純粋な計算（transform.ts と同じ決まり）
  * - features/<feature>/datasources/<name>/index.ts: 端末への保存（get*Data・set*Data）
@@ -242,7 +243,7 @@ const roleOverrides = [
     },
   },
   {
-    files: feature("scene/effects.ts"),
+    files: [...feature("scene/effects.ts"), ...feature("scene/projectiles.ts")],
     rules: {
       "file-contract/file-contract": contract({
         ...TRANSFORM,
@@ -250,6 +251,8 @@ const roleOverrides = [
           { from: "@kaidan/core", typeOnly: true },
           { from: "../transform", names: ["transform*"] },
           { from: "./transform", typeOnly: true },
+          // 飛ぶ物の線は scene/projectiles.ts に分けている
+          { from: "./projectiles", names: ["transform*"] },
         ],
         role: "feature の scene/effects.ts（1 手の前後の差から組み立てる演出の純粋な計算）",
       }),
@@ -360,6 +363,7 @@ const roleOverrides = [
           { from: "./spec" },
           { from: "./transform", names: ["transform*"] },
           { from: "./scene/transform", names: ["transform*"] },
+          { from: "./scene/effects", names: ["transform*"] },
           { from: "./effects", names: ["transform*"] },
         ],
         maxLines: { max: 300, skipBlankLines: true, skipComments: true },
@@ -395,6 +399,7 @@ export default defineConfig({
               "features/*/scene/*.tsx",
               "features/*/scene/transform.ts",
               "features/*/scene/effects.ts",
+              "features/*/scene/projectiles.ts",
               "features/*/scene/spec.ts",
               "features/*/scene/test.ts",
               "features/*/minimap/transform.ts",
