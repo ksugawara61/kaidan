@@ -51,6 +51,14 @@ export const ITEM_DEFS: Readonly<Record<ItemKind, ItemDef>> = {
     minDepth: 2,
     weight: 3,
   },
+  /** 飲むと体力が 5 減り、攻撃が 1 下がる */
+  "potion-poison": {
+    name: "毒の薬",
+    category: "potion",
+    power: 5,
+    minDepth: 1,
+    weight: 4,
+  },
   "tablet-blast": {
     name: "雷の石板",
     category: "tablet",
@@ -64,6 +72,30 @@ export const ITEM_DEFS: Readonly<Record<ItemKind, ItemDef>> = {
     power: 0,
     minDepth: 1,
     weight: 4,
+  },
+  /** 持ち物の分からない道具を 1 つ鑑定する */
+  "tablet-identify": {
+    name: "鑑定の石板",
+    category: "tablet",
+    power: 0,
+    minDepth: 1,
+    weight: 5,
+  },
+  /** 持ち物の呪いをすべて解く */
+  "tablet-purify": {
+    name: "お清めの石板",
+    category: "tablet",
+    power: 0,
+    minDepth: 2,
+    weight: 3,
+  },
+  /** 読むと満腹度が 40 減る */
+  "tablet-hunger": {
+    name: "腹ぺこの石板",
+    category: "tablet",
+    power: 40,
+    minDepth: 1,
+    weight: 3,
   },
   arrow: {
     name: "木の矢",
@@ -113,33 +145,6 @@ export const itemName = (item: Item): string => {
   return `${def.name}${item.plus > 0 ? "+" : ""}${item.plus}`;
 };
 
-const VERBS: Readonly<Record<ItemCategory, string>> = {
-  food: "食べる",
-  potion: "飲む",
-  tablet: "読む",
-  arrow: "撃つ",
-  weapon: "装備する",
-  shield: "装備する",
-};
-
-/** 持ち物の画面に出す 1 行。verb は「使う」の代わりに出す動詞 */
-export type ItemSummary = {
-  readonly id: number;
-  readonly name: string;
-  readonly verb: string;
-  readonly equipped: boolean;
-};
-
-/** 持ち物の 1 つを、名前・使うときの動詞・装備しているかにまとめる */
-export const summarizeItem = (
-  item: Item,
-  equipment: Equipment,
-): ItemSummary => {
-  const equipped = equipment.weapon === item.id || equipment.shield === item.id;
-  const verb = equipped ? "外す" : VERBS[ITEM_DEFS[item.kind].category];
-  return { id: item.id, name: itemName(item), verb, equipped };
-};
-
 /** 深さ depth に落ちている道具の種類を、重みに従って 1 つ選ぶ */
 export const pickItemKind = (rng: Rng, depth: number): ItemKind => {
   const kinds = (Object.keys(ITEM_DEFS) as ItemKind[]).filter(
@@ -154,14 +159,29 @@ export const pickItemKind = (rng: Rng, depth: number): ItemKind => {
   return "bread";
 };
 
-/** 新しく落ちている道具を作る。矢は束、武器・盾は -1〜+2 の上乗せ付き */
+/** 武器・盾が呪われている確率（%）。呪われたものは -1〜-3 */
+export const CURSE_PERCENT = 15;
+
+/** 武器・盾か */
+export const isGear = (kind: ItemKind): boolean => {
+  const { category } = ITEM_DEFS[kind];
+  return category === "weapon" || category === "shield";
+};
+
+/** 新しく落ちている道具を作る。矢は束、武器・盾は -1〜+2 の上乗せ付きで、まれに呪われている */
 export const createItem = (rng: Rng, id: number, kind: ItemKind): Item => {
   const { category } = ITEM_DEFS[kind];
-  const count =
-    category === "arrow" ? rng.int(ARROW_BUNDLE.min, ARROW_BUNDLE.max) : 1;
-  const plus =
-    category === "weapon" || category === "shield" ? rng.int(-1, 2) : 0;
-  return { id, kind, count, plus };
+  if (category === "arrow")
+    return {
+      id,
+      kind,
+      count: rng.int(ARROW_BUNDLE.min, ARROW_BUNDLE.max),
+      plus: 0,
+    };
+  if (!isGear(kind)) return { id, kind, count: 1, plus: 0 };
+  const cursed = rng.int(1, 100) <= CURSE_PERCENT;
+  const plus = cursed ? rng.int(-3, -1) : rng.int(-1, 2);
+  return { id, kind, count: 1, plus, cursed, known: false };
 };
 
 /** 装備している武器・盾による攻撃・防御の上乗せ */

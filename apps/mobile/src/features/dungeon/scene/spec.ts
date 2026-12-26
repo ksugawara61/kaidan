@@ -14,7 +14,10 @@ export const spec = defineSpec("dungeon-scene", {
   "scene.items": {
     given: "探索済みのマスと、まだ見ていないマスに道具が落ちている",
     when: "3D に並べる道具を決める",
-    yields: "探索済みのマスの道具だけが並ぶ",
+    yields: [
+      "探索済みのマスの道具だけが並ぶ",
+      "薬は冒険ごとの見た目の絵で描く",
+    ],
   },
   "effects.attack": {
     given: "プレイヤーが隣の敵を殴って体力を減らした",

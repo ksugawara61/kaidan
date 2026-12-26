@@ -1,9 +1,9 @@
 import { tileAt } from "../../domain/grid/grid.ts";
+import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
 import {
-  INVENTORY_LIMIT,
   type ItemSummary,
   summarizeItem,
-} from "../../domain/item/items.ts";
+} from "../../domain/knowledge/knowledge.ts";
 import { xpToNext } from "../../domain/level/level.ts";
 import type { Dir, GameState, Status } from "../../domain/state/types.ts";
 import { armed } from "../combat/combat.ts";
@@ -55,7 +55,7 @@ export const summarizeGame = (state: GameState): GameSummary => {
     status: state.status,
     facing: state.facing,
     onStairs: tileAt(state.map, player.pos) === "stairs",
-    inventory: state.inventory.map((i) => summarizeItem(i, state.equipment)),
+    inventory: state.inventory.map((i) => summarizeItem(i, state)),
     inventoryLimit: INVENTORY_LIMIT,
   };
 };

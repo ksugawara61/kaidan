@@ -5,6 +5,8 @@ import {
   ITEM_DEFS,
   type Item,
   type ItemKind,
+  isIdentified,
+  tileAt,
 } from "@kaidan/core";
 import { canStep, occupied, STEPS } from "./grid.ts";
 
@@ -14,20 +16,38 @@ const HEAL_BELOW = 0.4;
 const EAT_BELOW = 15;
 /** 矢・投げるものが届くマス数（core の THROW_RANGE と同じ） */
 const RANGE = 10;
+/**
+ * 分からない薬・石板は、階段の上で体力がこの割合以上・敵が見えないときに試す
+ * （地図の石板で階を見終えたことになり、見て回るのをやめてしまわないよう、降りる直前に試す）
+ */
+const TRY_ABOVE = 0.7;
 
+/** 種類が分かっている持ち物から探す（分からない薬・石板は中身を知らない扱い） */
 const find = (state: GameState, kinds: readonly ItemKind[]) =>
-  state.inventory.find((i) => kinds.includes(i.kind));
+  state.inventory.find(
+    (i) => kinds.includes(i.kind) && isIdentified(state.knowledge, i.kind),
+  );
 
 const use = (item: Item | undefined): Action | undefined =>
   item && { type: "use", item: item.id };
 
-/** 装備したときの強さ */
-const strength = (item: Item): number => ITEM_DEFS[item.kind].power + item.plus;
+/** 装備したときの強さ。+値が分からなければ +0 とみなす */
+const strength = (item: Item): number =>
+  ITEM_DEFS[item.kind].power + (item.known === false ? 0 : item.plus);
 
-/** 今の装備より強い武器・盾があれば、それを装備する */
+/** 装備していて呪われていると分かっている武器・盾 */
+const stuckGear = (state: GameState): Item | undefined =>
+  state.inventory.find(
+    (i) =>
+      i.cursed &&
+      (i.id === state.equipment.weapon || i.id === state.equipment.shield),
+  );
+
+/** 今の装備より強い武器・盾があれば、それを装備する。呪われて外せない所は替えない */
 const betterGear = (state: GameState): Action | undefined => {
   for (const slot of ["weapon", "shield"] as const) {
     const current = state.inventory.find((i) => i.id === state.equipment[slot]);
+    if (current?.cursed) continue;
     const best = state.inventory
       .filter((i) => ITEM_DEFS[i.kind].category === slot)
       .reduce<Item | undefined>(
@@ -71,26 +91,37 @@ const visibleEnemies = (state: GameState): number =>
     (e) => state.visible[e.pos.y * state.map.width + e.pos.x],
   ).length;
 
-/**
- * 持ち物を使う手。危ないときに回復・食事、強い装備への持ち替え、すぐ効く薬、
- * 敵が多いときの雷、離れた敵への矢の順に考える。使う物がなければ undefined
- */
-export const chooseItemAction = (state: GameState): Action | undefined => {
+/** 降りる前の安全なときに、分からない薬・石板を 1 つ試して種類を知る */
+const tryUnknown = (state: GameState): Action | undefined => {
   const { hp, maxHp } = state.player;
-  if (hp < maxHp * HEAL_BELOW) {
-    const potion = use(find(state, ["potion-heal"]));
-    if (potion) return potion;
-  }
-  if (state.fullness < EAT_BELOW) {
-    const food = use(find(state, ["bread", "big-bread"]));
-    if (food) return food;
-  }
-  return (
-    betterGear(state) ??
-    use(find(state, ["potion-life", "potion-strength"])) ??
-    (visibleEnemies(state) >= 2
-      ? use(find(state, ["tablet-blast"]))
-      : undefined) ??
-    shoot(state)
+  if (tileAt(state.map, state.player.pos) !== "stairs") return undefined;
+  if (hp < maxHp * TRY_ABOVE || visibleEnemies(state) > 0) return undefined;
+  return use(
+    state.inventory.find((i) => !isIdentified(state.knowledge, i.kind)),
   );
 };
+
+/** 体力が少なければ回復の薬、お腹が減っていれば食べ物 */
+const urgent = (state: GameState): Action | undefined => {
+  const { hp, maxHp } = state.player;
+  const potion =
+    hp < maxHp * HEAL_BELOW ? use(find(state, ["potion-heal"])) : undefined;
+  if (potion || state.fullness >= EAT_BELOW) return potion;
+  return use(find(state, ["bread", "big-bread"]));
+};
+
+/**
+ * 持ち物を使う手。危ないときに回復・食事、呪いのお祓い、強い装備への持ち替え、
+ * すぐ効く薬、敵が多いときの雷、離れた敵への矢、分からない道具を試す順に考える。
+ * 使う物がなければ undefined
+ */
+export const chooseItemAction = (state: GameState): Action | undefined =>
+  urgent(state) ??
+  (stuckGear(state) ? use(find(state, ["tablet-purify"])) : undefined) ??
+  betterGear(state) ??
+  use(find(state, ["potion-life", "potion-strength"])) ??
+  (visibleEnemies(state) >= 2
+    ? use(find(state, ["tablet-blast"]))
+    : undefined) ??
+  shoot(state) ??
+  tryUnknown(state);

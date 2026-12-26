@@ -1,10 +1,12 @@
 import { tileAt } from "../../domain/grid/grid.ts";
 import { digest, HUNGER } from "../../domain/hunger/hunger.ts";
 import { createItem, equipmentBonus } from "../../domain/item/items.ts";
+import { createKnowledge } from "../../domain/knowledge/knowledge.ts";
 import { createRng, type Rng, seedToState } from "../../domain/rng/rng.ts";
 import type { Action, GameState } from "../../domain/state/types.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
 import { withLog } from "../combat/combat.ts";
+import { labelItem } from "../identify/identify.ts";
 import { dropItem } from "../item/inventory.ts";
 import { useItem } from "../item/use.ts";
 import { playerMove } from "../move/move.ts";
@@ -33,7 +35,7 @@ export const newGame = (seed: number): GameState => {
   const rng = createRng(seedToState(seed));
   const floor = buildFloor(rng, 1, PLAYER_BASE, 1);
   return updateVision({
-    version: 5,
+    version: 6,
     seed,
     rngState: rng.state(),
     depth: 1,
@@ -48,6 +50,7 @@ export const newGame = (seed: number): GameState => {
     // パンを 1 つ持って始める
     inventory: [createItem(rng, floor.nextId, "bread")],
     equipment: {},
+    knowledge: createKnowledge(rng),
     fullness: HUNGER.max,
     maxFullness: HUNGER.max,
     log: ["地下 1 階に降り立った。"],
@@ -127,18 +130,28 @@ const ITEM_ACTIONS = {
   drop: (state: GameState, _rng: Rng, id: number) => dropItem(state, id),
 } as const;
 
+type FreeAction = Extract<Action, { type: "face" | "label" }>;
+
+/** 向きを変える・名前を付けるのは手番を使わない */
+const isFree = (action: Action): action is FreeAction =>
+  action.type === "face" || action.type === "label";
+
+const freeAction = (state: GameState, action: FreeAction): GameState =>
+  action.type === "face"
+    ? { ...state, facing: action.dir }
+    : (labelItem(state, action.item, action.text) ?? state);
+
 /**
  * 1 手進める。向きを変える・壁に向かって歩くといった手番を使わない行動は、
  * 向きだけ変えてターンを進めない
  */
 export const step = (state: GameState, action: Action): GameState => {
   if (state.status !== "playing") return state;
+  if (isFree(action)) return freeAction(state, action);
   const rng = createRng(state.rngState);
   switch (action.type) {
     case "descend":
       return descend(state, rng) ?? state;
-    case "face":
-      return { ...state, facing: action.dir };
     case "wait":
       return endTurn(state, rng);
     case "move": {

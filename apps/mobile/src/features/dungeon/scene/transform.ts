@@ -3,6 +3,7 @@ import type {
   EnemyKind,
   GameState,
   ItemKind,
+  ItemLook,
   Pos,
   Tile,
 } from "@kaidan/core";
@@ -83,11 +84,11 @@ export type EffectsView = AttacksView & { nonce: number; shake: boolean };
 export type DirectionView = { dx: number; dy: number };
 
 /**
- * 敵・道具の種類（undefined ならプレイヤー）の絵の UV。
+ * 敵・道具の種類か薬・石板の見た目（undefined ならプレイヤー）の絵の UV。
  * three の UV は左下が原点なので、行は下から数え直す
  */
 export const transformSpriteUv = (
-  kind: EnemyKind | ItemKind | undefined,
+  kind: EnemyKind | ItemKind | ItemLook | undefined,
 ): UvView => {
   const index = transformSprite(kind);
   return {
@@ -103,7 +104,13 @@ export const transformSpriteUv = (
 export const transformScene = (
   game: Pick<
     GameState,
-    "map" | "visible" | "explored" | "player" | "enemies" | "items"
+    | "map"
+    | "visible"
+    | "explored"
+    | "player"
+    | "enemies"
+    | "items"
+    | "knowledge"
   >,
   area: { width: number; height: number },
 ): SceneView => {
@@ -139,7 +146,10 @@ export const transformScene = (
       .map((f) => ({
         key: `item-${f.item.id}`,
         ...f.pos,
-        uv: transformSpriteUv(f.item.kind),
+        // 薬・石板は冒険ごとの見た目で描く（種類が分かる絵にしない）
+        uv: transformSpriteUv(
+          game.knowledge.appearances[f.item.kind]?.look ?? f.item.kind,
+        ),
       })),
     actors: [...enemies, player],
     focus: game.player.pos,

@@ -78,6 +78,62 @@ describe("bot", () => {
     },
   });
 
+  specIt(spec, "item.cursed", {
+    given: {
+      desc: "呪われた短剣を装備していて、剣も持っている",
+      run: () =>
+        fixture(["####", "#@.#", "####"], {
+          inventory: [
+            { ...item(1, "dagger", -2), cursed: true, known: true },
+            item(2, "sword"),
+          ],
+          equipment: { weapon: 1 },
+        }),
+    },
+    when: {
+      desc: "お祓いの石板があるときとないときにボットが手を選ぶ",
+      run: (s) => [
+        chooseAction({
+          ...s,
+          inventory: [...s.inventory, item(3, "tablet-purify")],
+        }),
+        chooseAction(s),
+      ],
+    },
+    yields: [
+      {
+        desc: "石板があれば読む",
+        run: ([purify]) => expect(purify).toEqual({ type: "use", item: 3 }),
+      },
+      {
+        desc: "なければ持ち替えようとしない",
+        run: ([, other]) => expect(other?.type).not.toBe("use"),
+      },
+    ],
+  });
+
+  specIt(spec, "item.try", {
+    given: {
+      desc: "まだ分からない薬を持ち、敵が見えない階段の上にいる",
+      run: () => {
+        const s = fixture(["####", "#@.#", "####"], {
+          inventory: [item(1, "potion-heal")],
+        });
+        const tiles = s.map.tiles.map((t, i) => (i === 5 ? "stairs" : t));
+        return {
+          ...s,
+          map: { ...s.map, tiles },
+          knowledge: { ...s.knowledge, identified: [] },
+        };
+      },
+    },
+    when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },
+    yields: {
+      desc: "薬を試しに飲む",
+      run: (action) => expect(action).toEqual({ type: "use", item: 1 }),
+    },
+  });
+
   specIt(spec, "item.shoot", {
     given: {
       desc: "矢を持ち、離れた一直線上に敵がいる",
