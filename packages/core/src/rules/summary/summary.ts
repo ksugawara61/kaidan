@@ -1,0 +1,61 @@
+import { tileAt } from "../../domain/grid/grid.ts";
+import {
+  INVENTORY_LIMIT,
+  type ItemSummary,
+  summarizeItem,
+} from "../../domain/item/items.ts";
+import { xpToNext } from "../../domain/level/level.ts";
+import type { Dir, GameState, Status } from "../../domain/state/types.ts";
+import { armed } from "../combat/combat.ts";
+import { GOAL_DEPTH } from "../turn/game.ts";
+
+/** 画面（HUD・ボタン・持ち物）に出すための、状態から導いた値 */
+export type GameSummary = {
+  readonly depth: number;
+  /** この階の階段を降りると冒険をやり遂げる */
+  readonly goalDepth: number;
+  readonly turn: number;
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly level: number;
+  /** 今のレベルになってからためた経験値と、次のレベルに要る経験値 */
+  readonly xp: number;
+  readonly nextXp: number;
+  /** 装備の上乗せを足した攻撃力・防御力 */
+  readonly atk: number;
+  readonly def: number;
+  readonly fullness: number;
+  readonly maxFullness: number;
+  readonly log: readonly string[];
+  readonly status: Status;
+  readonly facing: Dir;
+  readonly onStairs: boolean;
+  readonly inventory: readonly ItemSummary[];
+  readonly inventoryLimit: number;
+};
+
+/** 状態から画面に出す値をまとめる */
+export const summarizeGame = (state: GameState): GameSummary => {
+  const { player } = state;
+  const { atk, def } = armed(state);
+  return {
+    depth: state.depth,
+    goalDepth: GOAL_DEPTH,
+    turn: state.turn,
+    hp: player.hp,
+    maxHp: player.maxHp,
+    level: state.level,
+    xp: state.xp,
+    nextXp: xpToNext(state.level),
+    atk,
+    def,
+    fullness: state.fullness,
+    maxFullness: state.maxFullness,
+    log: state.log,
+    status: state.status,
+    facing: state.facing,
+    onStairs: tileAt(state.map, player.pos) === "stairs",
+    inventory: state.inventory.map((i) => summarizeItem(i, state.equipment)),
+    inventoryLimit: INVENTORY_LIMIT,
+  };
+};

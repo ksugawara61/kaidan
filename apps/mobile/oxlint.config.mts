@@ -131,7 +131,7 @@ const roleOverrides = [
           { from: "react", typeOnly: true },
           {
             from: "react-native",
-            names: ["Pressable", "StyleSheet", "Text", "View"],
+            names: ["Pressable", "ScrollView", "StyleSheet", "Text", "View"],
           },
           { from: "./*" },
         ],
@@ -160,14 +160,7 @@ const roleOverrides = [
           { from: "expo-asset", names: ["Asset"] },
           {
             from: "@kaidan/core",
-            names: [
-              "GOAL_DEPTH",
-              "armedPlayer",
-              "newGame",
-              "step",
-              "tileAt",
-              "xpToNext",
-            ],
+            names: ["newGame", "step", "summarizeGame"],
           },
           { from: "@kaidan/core", typeOnly: true },
           { from: "./datasources/*" },

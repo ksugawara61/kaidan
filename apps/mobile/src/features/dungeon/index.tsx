@@ -4,6 +4,7 @@ import { GestureDetector } from "react-native-gesture-handler";
 import { Controls } from "./components/controls";
 import { DPad } from "./components/dpad";
 import { Hud } from "./components/hud";
+import { Inventory } from "./components/inventory";
 import { Board3D } from "./scene/board3d";
 import { useService } from "./service";
 
@@ -15,9 +16,8 @@ export const Dungeon: FC = () => {
     textures,
     gesture,
     hud,
-    onStairs,
-    dead,
-    cleared,
+    controls,
+    over,
     facing,
     handleBoardLayout,
     handleMove,
@@ -25,9 +25,16 @@ export const Dungeon: FC = () => {
     handleWait,
     handleDescend,
     handleRestart,
+    inventory,
+    inventoryOpen,
+    handleOpenInventory,
+    handleCloseInventory,
+    handleSelectItem,
+    handleItemAction,
   } = useService();
 
-  if (!hud) return <ActivityIndicator style={styles.loading} />;
+  if (!hud || !controls || !inventory)
+    return <ActivityIndicator style={styles.loading} />;
 
   return (
     <View style={styles.root}>
@@ -40,19 +47,26 @@ export const Dungeon: FC = () => {
         </View>
       </GestureDetector>
       <Controls
-        onStairs={onStairs}
-        dead={dead}
-        cleared={cleared}
+        {...controls}
         onDescend={handleDescend}
         onRestart={handleRestart}
+        onInventory={handleOpenInventory}
       />
       <DPad
-        disabled={dead || cleared}
-        facing={facing}
+        disabled={over ?? false}
+        facing={facing ?? "down"}
         onMove={handleMove}
         onFace={handleFace}
         onWait={handleWait}
       />
+      {inventoryOpen && (
+        <Inventory
+          {...inventory}
+          onSelect={handleSelectItem}
+          onAction={handleItemAction}
+          onClose={handleCloseInventory}
+        />
+      )}
     </View>
   );
 };

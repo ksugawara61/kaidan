@@ -86,6 +86,27 @@ const withItems = (state: GameState): GameState => {
 /** 足元の周りに道具が落ちている */
 export const Items: Story = withSave(withItems(start));
 
+/** 剣+1 を装備し、パン・回復の薬・矢を持っている */
+const withGear = (state: GameState): GameState => ({
+  ...state,
+  inventory: [
+    { id: 910, kind: "sword", count: 1, plus: 1 },
+    { id: 911, kind: "bread", count: 1, plus: 0 },
+    { id: 912, kind: "potion-heal", count: 1, plus: 0 },
+    { id: 913, kind: "arrow", count: 8, plus: 0 },
+  ],
+  equipment: { weapon: 910 },
+});
+
+/** 持ち物の画面を開き、パンを選んだところ。「食べる・投げる・置く」が出る */
+export const Inventory: Story = {
+  ...withSave(withGear(start)),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText("持ち物"));
+    await userEvent.click(await canvas.findByText("パン"));
+  },
+};
+
 /** 階段の上。「階段を降りる」が出る */
 export const OnStairs: Story = withSave(onStairs(start));
 

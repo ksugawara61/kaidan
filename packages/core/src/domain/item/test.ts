@@ -8,6 +8,7 @@ import {
   ITEM_DEFS,
   itemName,
   pickItemKind,
+  summarizeItem,
 } from "./items.ts";
 import { spec } from "./spec.ts";
 
@@ -85,6 +86,37 @@ describe("items", () => {
           expect(new Set(pairs.map(([, w]) => w?.plus))).toEqual(
             new Set([-1, 0, 1, 2]),
           ),
+      },
+    ],
+  });
+
+  specIt(spec, "summary", {
+    given: {
+      desc: "剣を装備し、パンを持っている",
+      run: () => ({
+        inventory: [item("sword", { id: 1 }), item("bread", { id: 2 })],
+        equipment: { weapon: 1 },
+      }),
+    },
+    when: {
+      desc: "持ち物の画面に出す形にまとめる",
+      run: ({ inventory, equipment }) =>
+        inventory.map((i) => summarizeItem(i, equipment)),
+    },
+    yields: [
+      {
+        desc: "装備中の剣は「外す」になる",
+        run: ([sword]) =>
+          expect(sword).toEqual({
+            id: 1,
+            name: "剣",
+            verb: "外す",
+            equipped: true,
+          }),
+      },
+      {
+        desc: "パンは「食べる」になる",
+        run: ([, bread]) => expect(bread?.verb).toBe("食べる"),
       },
     ],
   });
