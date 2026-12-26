@@ -29,6 +29,12 @@ export type Params = Record<string, never>;
 /** 今の状態と 1 手前の状態。演出（踏み込み・被弾の数字）は前後の差から組み立てる */
 type Game = { state: GameState; previous?: GameState };
 
+/** 持ち物の画面のボタン。閉じるのは画面の中だけで、ほかは行動になる（label は名前を付ける） */
+type InventoryCommand = "close" | "label" | "use" | "throw" | "drop";
+
+/** 開いている持ち物の画面。selected は選んでいる持ち物の位置、labeling は名前を入力しているところ */
+type Panel = { selected: number | undefined; labeling: boolean };
+
 /** ゲームの状態を持ち、行動を 1 手ずつ core の step に渡す。画面に出す形にして返す */
 export const useService = (_params: Params = {}) => {
   const [game, setGame] = useState<Game>();
@@ -57,13 +63,10 @@ export const useService = (_params: Params = {}) => {
     [],
   );
 
-  // 持ち物の画面。selected は選んでいる持ち物の位置
-  const [panel, setPanel] = useState<{ open: boolean; selected?: number }>({
-    open: false,
-  });
+  // 持ち物の画面。閉じていれば undefined
+  const [panel, setPanel] = useState<Panel>();
   const view =
-    game &&
-    transformDungeon(summarizeGame(game.state), { selected: panel.selected });
+    game && transformDungeon(summarizeGame(game.state), { ...panel });
 
   return {
     scene: game && area && transformScene(game.state, area),
@@ -76,21 +79,24 @@ export const useService = (_params: Params = {}) => {
         if (dir) handleAction({ type: "move", dir });
       }),
     ...view,
-    inventoryOpen: panel.open,
+    inventoryOpen: panel !== undefined,
     handleBoardLayout,
     handleMove: (dir: Dir) => handleAction({ type: "move", dir }),
     handleFace: (dir: Dir) => handleAction({ type: "face", dir }),
     handleWait: () => handleAction({ type: "wait" }),
     handleDescend: () => handleAction({ type: "descend" }),
     handleRestart: () => setGame({ state: newGame(Date.now()) }),
-    handleOpenInventory: () => setPanel({ open: true }),
-    handleCloseInventory: () => setPanel({ open: false }),
-    handleSelectItem: (i: number) => setPanel({ open: true, selected: i }),
-    /** 選んでいる持ち物を使う・投げる・置いて、画面を閉じる */
-    handleItemAction: (type: "use" | "throw" | "drop") => {
-      const id = game?.state.inventory[panel.selected ?? -1]?.id;
-      if (id !== undefined) handleAction({ type, item: id });
-      setPanel({ open: false });
+    /** 持ち物の画面を開く。位置を渡せばその持ち物を選び、labeling なら名前の入力欄を開く */
+    handleSelectItem: (i?: number, labeling = false) =>
+      setPanel({ selected: i, labeling }),
+    /** 使う・投げる・置くと画面を閉じる。名前を付けた（label）ときは開いたまま */
+    handleInventory: (type: InventoryCommand, text = "") => {
+      const id = game?.state.inventory[panel?.selected ?? -1]?.id;
+      setPanel(
+        type === "label" ? panel && { ...panel, labeling: false } : undefined,
+      );
+      if (id !== undefined && type !== "close")
+        handleAction({ type, item: id, text });
     },
   };
 };

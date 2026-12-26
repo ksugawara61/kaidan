@@ -35,7 +35,7 @@ export const Controls: FC<Props> = ({
       </Pressable>
     ) : (
       <View style={styles.row}>
-        <Pressable style={styles.secondary} onPress={onInventory}>
+        <Pressable style={styles.secondary} onPress={() => onInventory()}>
           <Text style={styles.secondaryLabel}>持ち物</Text>
         </Pressable>
         {onStairs ? (

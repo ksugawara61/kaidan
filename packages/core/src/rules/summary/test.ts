@@ -32,7 +32,14 @@ describe("summary", () => {
         desc: "持ち物は名前と動詞にまとまる",
         run: (summary) =>
           expect(summary.inventory).toEqual([
-            { id: 100, name: "剣", verb: "外す", equipped: true },
+            {
+              id: 100,
+              name: "剣",
+              verb: "外す",
+              equipped: true,
+              nameable: false,
+              note: "",
+            },
           ]),
       },
     ],
