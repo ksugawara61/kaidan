@@ -13,7 +13,8 @@ import { defineConfig } from "oxlint";
  * - features/<feature>/transform.ts: 描画のための純粋な計算。React Native に依存しないのでテストできる
  * - features/<feature>/scene/*.tsx: three.js（react-three-fiber）で描く 3D の盤面の部品。
  *   毎フレームの補間や演出は React を再描画せず useFrame と ref で動かすので、components と違い hook を呼べる
- * - features/<feature>/scene/transform.ts: 3D の盤面と演出のための純粋な計算（transform.ts と同じ決まり）
+ * - features/<feature>/scene/transform.ts: 3D の盤面のための純粋な計算（transform.ts と同じ決まり）
+ * - features/<feature>/scene/effects.ts: 1 手の前後の差から組み立てる演出の純粋な計算（同じ決まり）
  * - features/<feature>/datasources/<name>/index.ts: 端末への保存（get*Data・set*Data）
  * - features/<feature>/stories.tsx: 画面の Storybook。セーブを置いてから画面を描く（VRT もこれを撮る）
  *
@@ -176,6 +177,7 @@ const roleOverrides = [
           { from: "./datasources/*" },
           { from: "./transform", names: ["transform*"] },
           { from: "./scene/transform", names: ["transform*"] },
+          { from: "./scene/effects", names: ["transform*"] },
         ],
         role: "feature の service.ts",
       }),
@@ -205,6 +207,20 @@ const roleOverrides = [
           { from: "../transform", names: ["transform*"] },
         ],
         role: "feature の scene/transform.ts（3D の盤面と演出のための純粋な計算）",
+      }),
+    },
+  },
+  {
+    files: feature("scene/effects.ts"),
+    rules: {
+      "file-contract/file-contract": contract({
+        ...TRANSFORM,
+        imports: [
+          { from: "@kaidan/core", typeOnly: true },
+          { from: "../transform", names: ["transform*"] },
+          { from: "./transform", typeOnly: true },
+        ],
+        role: "feature の scene/effects.ts（1 手の前後の差から組み立てる演出の純粋な計算）",
       }),
     },
   },
@@ -301,6 +317,7 @@ const roleOverrides = [
           { from: "./spec" },
           { from: "./transform", names: ["transform*"] },
           { from: "./scene/transform", names: ["transform*"] },
+          { from: "./effects", names: ["transform*"] },
         ],
         maxLines: { max: 300, skipBlankLines: true, skipComments: true },
         maxLinesPerFunction: undefined,
@@ -334,6 +351,7 @@ export default defineConfig({
               "features/*/components/*.tsx",
               "features/*/scene/*.tsx",
               "features/*/scene/transform.ts",
+              "features/*/scene/effects.ts",
               "features/*/scene/spec.ts",
               "features/*/scene/test.ts",
               "features/*/datasources/*/index.ts",

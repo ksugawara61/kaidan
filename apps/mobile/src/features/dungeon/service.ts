@@ -13,7 +13,8 @@ import { useCallback, useEffect, useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { getSaveData, setSaveData } from "./datasources/save-data";
-import { transformEffects, transformScene } from "./scene/transform";
+import { transformEffects } from "./scene/effects";
+import { transformScene } from "./scene/transform";
 import { transformDungeon, transformSwipe } from "./transform";
 
 /** キャラクターの絵（Kenney「Tiny Dungeon」、CC0） */
@@ -35,8 +36,8 @@ export type Params = {
   onFinish?: (record: RunRecord) => void;
 };
 
-/** 今の状態と 1 手前の状態。演出（踏み込み・被弾の数字）は前後の差から組み立てる */
-type Game = { state: GameState; previous?: GameState };
+/** 今の状態と 1 手前の状態とその手。演出（踏み込み・被弾の数字・飛ぶ矢）は前後の差と手から組み立てる */
+type Game = { state: GameState; previous?: GameState; action?: Action };
 
 /** 持ち物の画面のボタン。閉じるのは画面の中だけで、ほかは行動になる（label は名前を付ける） */
 type InventoryCommand = "close" | "label" | "use" | "throw" | "drop";
@@ -47,17 +48,13 @@ type Panel = { selected: number | undefined; labeling: boolean };
 /** ゲームの状態を持ち、行動を 1 手ずつ core の step に渡す。画面に出す形にして返す */
 export const useService = ({ seed, onFinish }: Params = {}) => {
   const [game, setGame] = useState<Game>();
-  // シードがなければセーブを読み、なければ新しく始める
+  // シードがなければセーブを読み、なければ新しく始める（シードは作り直すまで変わらない）
   useEffect(() => {
-    let active = true;
     const load =
       seed === undefined ? getSaveData() : Promise.resolve(undefined);
-    void load.then((saved) => {
-      if (active) setGame({ state: saved ?? newGame(seed ?? Date.now()) });
-    });
-    return () => {
-      active = false;
-    };
+    void load.then((saved) =>
+      setGame({ state: saved ?? newGame(seed ?? Date.now()) }),
+    );
   }, [seed]);
   // 状態が変わるたびに保存し、この手で冒険が終わったら記録を渡す
   useEffect(() => {
@@ -71,10 +68,14 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
   const [area, setArea] = useState<{ width: number; height: number }>();
   const handleAction = useCallback(
     (action: Action) =>
-      setGame((g) => g && { state: step(g.state, action), previous: g.state }),
+      setGame(
+        (g) => g && { state: step(g.state, action), previous: g.state, action },
+      ),
     [],
   );
 
+  // 向きを変えるだけのモード。パッドで歩かず、その方向を向く
+  const [turning, setTurning] = useState(false);
   // 持ち物の画面。閉じていれば undefined
   const [panel, setPanel] = useState<Panel>();
   const view =
@@ -82,7 +83,7 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
 
   return {
     scene: game && area && transformScene(game.state, area),
-    effects: game && transformEffects(game.state, game.previous),
+    effects: game && transformEffects(game.state, game.previous, game.action),
     textures: TEXTURES,
     gesture: Gesture.Pan()
       .runOnJS(true)
@@ -92,13 +93,17 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
       }),
     ...view,
     inventoryOpen: panel !== undefined,
+    turning,
     handleBoardLayout: (e: LayoutChangeEvent) => setArea(e.nativeEvent.layout),
-    handleMove: (dir: Dir) => handleAction({ type: "move", dir }),
-    handleFace: (dir: Dir) => handleAction({ type: "face", dir }),
+    /** パッドを押した。face（向きを変えるだけのモードか長押し）なら向くだけ、そうでなければ歩く（敵がいれば殴る） */
+    handleMove: (dir: Dir, face = turning) =>
+      handleAction({ type: face ? "face" : "move", dir }),
+    handleTurn: () => setTurning((t) => !t),
     /** 待つ。search なら 1 ターン使って周りの罠を探す */
     handleWait: (search = false) =>
       handleAction({ type: search ? "search" : "wait" }),
-    handleDescend: () => handleAction({ type: "descend" }),
+    /** attack は歩かずに向いている方向を攻撃し、descend は階段を降りる */
+    handleCommand: (type: "attack" | "descend") => handleAction({ type }),
     /** 持ち物の画面を開く。位置を渡せばその持ち物を選び、labeling なら名前の入力欄を開く */
     handleSelectItem: (i?: number, labeling = false) =>
       setPanel({ selected: i, labeling }),

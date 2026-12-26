@@ -18,10 +18,13 @@ type Props = {
   disabled: boolean;
   /** プレイヤーの向き。そのボタンを明るくする */
   facing: Dir;
-  /** 押した向きに 1 マス進む（敵がいれば攻撃） */
-  onMove: (dir: Dir) => void;
-  /** 長押しした向きに、手番を使わずに向き直る */
-  onFace: (dir: Dir) => void;
+  /** 向きを変えるだけのモード。ボタンの色を変え、押しても歩かないことを見せる */
+  turning: boolean;
+  /**
+   * 押した向きに 1 マス進む（敵がいれば攻撃）。向きを変えるだけのモードなら向きだけ変える。
+   * 長押しは face が true で、手番を使わずに向き直る
+   */
+  onMove: (dir: Dir, face?: boolean) => void;
   /** 中央のボタン。その場で 1 ターン待つ。長押しなら search が true で、周りの罠を探す */
   onWait: (search: boolean) => void;
 };
@@ -45,12 +48,12 @@ const ROWS = [
   ],
 ] as const;
 
-/** 画面上の 8 方向パッド。押した向きに 1 マス進み、長押しで向きだけ変え、中央でその場で待つ（長押しで罠を探す） */
+/** 画面上の 8 方向パッド。押した向きに 1 マス進み（向きのモードか長押しなら向きだけ変え）、中央でその場で待つ（長押しで罠を探す） */
 export const DPad: FC<Props> = ({
   disabled,
   facing,
+  turning,
   onMove,
-  onFace,
   onWait,
 }) => (
   <View style={[styles.root, disabled && styles.disabled]}>
@@ -61,11 +64,14 @@ export const DPad: FC<Props> = ({
             <DPadKey
               key={key.dir}
               label={key.label}
-              accessibilityLabel={`${key.name}へ`}
+              accessibilityLabel={
+                turning ? `${key.name}を向く` : `${key.name}へ`
+              }
               active={facing === key.dir}
+              turning={turning}
               disabled={disabled}
               onPress={() => onMove(key.dir)}
-              onLongPress={() => onFace(key.dir)}
+              onLongPress={() => onMove(key.dir, true)}
             />
           ) : (
             <DPadKey
@@ -73,6 +79,7 @@ export const DPad: FC<Props> = ({
               label="待つ"
               accessibilityLabel="その場で待つ"
               active={false}
+              turning={false}
               disabled={disabled}
               onPress={() => onWait(false)}
               onLongPress={() => onWait(true)}
@@ -85,7 +92,7 @@ export const DPad: FC<Props> = ({
 );
 
 const styles = StyleSheet.create({
-  root: { alignItems: "center", gap: 4, paddingBottom: 12, paddingTop: 4 },
+  root: { alignItems: "center", gap: 4, paddingVertical: 4 },
   disabled: { opacity: 0.4 },
   row: { flexDirection: "row", gap: 4 },
 });

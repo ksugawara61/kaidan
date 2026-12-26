@@ -10,6 +10,11 @@ export const spec = defineSpec("dungeon", {
       "今の階と目標の階が並ぶ",
     ],
   },
+  "log.recent": {
+    given: "ログが 5 行たまり、混乱している",
+    when: "盤面に重ねるログを取り出す",
+    yields: ["直近の 3 行だけが古い順に並ぶ", "状態異常の名前が並ぶ"],
+  },
   "inventory.selected": {
     given: "剣を装備し、パンを持っている",
     when: "パンを選んで持ち物の画面に出す形にする",
@@ -39,5 +44,12 @@ export const spec = defineSpec("dungeon", {
   "swipe.short": {
     when: "ごく短くスワイプする",
     yields: "移動の操作にならない",
+  },
+  tint: {
+    when: "状態異常のないキャラクター・眠っているキャラクター・眠って混乱しているキャラクターの色を決める",
+    yields: [
+      "状態異常がなければ白",
+      "眠っていれば青く、いくつもかかっていれば眠りの色を優先する",
+    ],
   },
 });

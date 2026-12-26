@@ -51,4 +51,12 @@ export const spec = defineSpec("dungeon-scene", {
     when: "2 桁のダメージを数字の絵にする",
     yields: "1 桁ずつ、中央ぞろえで並ぶ",
   },
+  "effects.projectile": {
+    given: "右を向き、右隣に敵がいて、矢と杖を持っている",
+    when: "矢を投げる・杖を振る手の演出をそれぞれ組み立てる",
+    yields: [
+      "矢はプレイヤーから最初の敵のマスまで、矢の絵で飛ぶ",
+      "杖は絵のない光の玉で飛ぶ",
+    ],
+  },
 });

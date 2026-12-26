@@ -1,14 +1,25 @@
-import type { Actor, GameState, Pos, Tile } from "@kaidan/core";
+import type { Actor, Condition, GameState, Pos, Tile } from "@kaidan/core";
 import { type SpriteUvView, transformSpriteUv } from "../transform";
-
-/** ダメージの数字の画像（0〜9 が 1 行に並ぶ） */
-const DIGIT_COLS = 10;
 
 /** 斜め上から見下ろすカメラ。HD-2D 風に、やや浅めの角度で奥行きを見せる */
 /** 床の箱の上面の高さ。キャラクター・道具はこの上に立てる */
 const FLOOR_HEIGHT = 0.08;
 
 const CAMERA = { pitch: (65 * Math.PI) / 180, distance: 16 } as const;
+
+/** 状態異常ごとのキャラクターの色（絵に掛け合わせる）。いくつもかかっていれば先に書いたもの */
+const CONDITION_TINTS: readonly (readonly [Condition, string])[] = [
+  ["sleep", "#7f8cff"],
+  ["confused", "#ffe066"],
+  ["sealed", "#c084fc"],
+  ["slow", "#9aa0a6"],
+  ["fast", "#ff9a8a"],
+];
+
+/** キャラクターの絵に掛け合わせる色。状態異常がなければ白（そのまま） */
+export const transformTint = (actor: Pick<Actor, "conditions">): string =>
+  CONDITION_TINTS.find(([c]) => (actor.conditions?.[c] ?? 0) > 0)?.[1] ??
+  "#ffffff";
 
 /** 絵の並んだ画像の、どの絵を貼るかを UV のずらしと倍率にする（transform.ts の transformSpriteUv） */
 export type UvView = SpriteUvView;
@@ -25,7 +36,7 @@ export type SceneView = {
   /** 探索済みのマスに落ちている道具 */
   items: FloorThingsView;
   /** 見えている敵とプレイヤー。uv は Tiny Dungeon の画像のどの絵を貼るか */
-  actors: { key: string; x: number; y: number; uv: UvView }[];
+  actors: { key: string; x: number; y: number; uv: UvView; tint: string }[];
   /** カメラが追うマス（プレイヤーの位置） */
   focus: Pos;
   /** カメラの見下ろす角度（ラジアン）と注視点からの距離（マス）。キャラクターの板もこの角度でカメラに向ける */
@@ -34,36 +45,6 @@ export type SceneView = {
   floor: number;
 };
 
-/** 攻撃した側（actor）が相手のほうへ踏み込む向き */
-export type LungeView = { actor: string; dx: number; dy: number };
-export type LungesView = LungeView[];
-
-/** 被弾したキャラクター（key）の上に出す数字。1 桁ずつ、中央からの横のずれ（桁の幅を 1 とする）を持つ */
-export type HitView = {
-  key: string;
-  x: number;
-  y: number;
-  /** 被弾したのがプレイヤーか（数字の色を変える） */
-  player: boolean;
-  digits: { key: string; uv: UvView; x: number }[];
-};
-
-/** 倒れて消える敵の絵 */
-export type FallenView = SceneView["actors"][number];
-
-/** プレイヤーの攻撃から出る演出 */
-export type AttacksView = {
-  lunges: LungeView[];
-  hits: HitView[];
-  fallen: FallenView[];
-};
-
-/**
- * 1 手の前後の状態の差から組み立てる演出。nonce（ターン）が変わるたびに 1 回だけ再生する。
- * プレイヤーが被弾したら shake で画面を揺らす
- */
-export type EffectsView = AttacksView & { nonce: number; shake: boolean };
-
 /** 床に置いて描く物（道具・お金・見つかった罠） */
 export type FloorThingsView = {
   key: string;
@@ -71,9 +52,6 @@ export type FloorThingsView = {
   y: number;
   uv: UvView;
 }[];
-
-/** 1 マス分の向き（-1・0・1） */
-export type DirectionView = { dx: number; dy: number };
 
 /**
  * 探索済みのマスの床の物。見つかった罠と床のお金は床の道具と同じように描く。
@@ -138,11 +116,13 @@ export const transformScene = (
       key: `enemy-${e.id}`,
       ...e.pos,
       uv: transformSpriteUv(e.kind),
+      tint: transformTint(e),
     }));
   const player = {
     key: "player",
     ...game.player.pos,
     uv: transformSpriteUv(undefined),
+    tint: transformTint(game.player),
   };
   return {
     ...area,
@@ -153,101 +133,5 @@ export const transformScene = (
     focus: game.player.pos,
     camera: CAMERA,
     floor: FLOOR_HEIGHT,
-  };
-};
-
-/** 被弾したキャラクターの上に出す数字を、1 桁ずつの絵に分ける */
-export const transformHit = (
-  actor: Pick<Actor, "id" | "pos">,
-  options: { amount: number; player: boolean },
-): HitView => {
-  const digits = String(Math.max(0, Math.round(options.amount))).split("");
-  return {
-    key: options.player ? "player" : `enemy-${actor.id}`,
-    ...actor.pos,
-    player: options.player,
-    digits: digits.map((d, i) => ({
-      key: `${i}:${d}`,
-      uv: {
-        offsetX: Number(d) / DIGIT_COLS,
-        offsetY: 0,
-        repeatX: 1 / DIGIT_COLS,
-        repeatY: 1,
-      },
-      x: i - (digits.length - 1) / 2,
-    })),
-  };
-};
-
-/** from から to への 1 マス分の向き */
-export const transformToward = (from: Pos, to: Pos): DirectionView => ({
-  dx: Math.sign(to.x - from.x),
-  dy: Math.sign(to.y - from.y),
-});
-
-/** プレイヤーの攻撃。体力が減った敵ごとに、踏み込み・数字と、倒れたなら消える絵を出す */
-export const transformPlayerAttacks = (
-  next: Pick<GameState, "player" | "enemies">,
-  previous: Pick<GameState, "enemies">,
-): AttacksView => {
-  const effects: AttacksView = { lunges: [], hits: [], fallen: [] };
-  for (const before of previous.enemies) {
-    const after = next.enemies.find((e) => e.id === before.id);
-    const amount = before.hp - (after?.hp ?? 0);
-    if (amount <= 0) continue;
-    const dir = transformToward(next.player.pos, before.pos);
-    effects.lunges.push({ actor: "player", ...dir });
-    effects.hits.push(transformHit(before, { amount, player: false }));
-    if (!after)
-      effects.fallen.push({
-        key: `enemy-${before.id}`,
-        ...before.pos,
-        uv: transformSpriteUv(before.kind),
-      });
-  }
-  return effects;
-};
-
-/** プレイヤーを殴った敵の踏み込み。隣にいて、この手で動かなかった敵が殴ったとみなす */
-export const transformCounterLunges = (
-  next: Pick<GameState, "player" | "enemies">,
-  previous: Pick<GameState, "enemies">,
-): LungesView => {
-  const p = next.player.pos;
-  return next.enemies
-    .filter((e) => {
-      const adjacent =
-        Math.max(Math.abs(e.pos.x - p.x), Math.abs(e.pos.y - p.y)) === 1;
-      const stayed = previous.enemies.some(
-        (b) => b.id === e.id && b.pos.x === e.pos.x && b.pos.y === e.pos.y,
-      );
-      return adjacent && stayed;
-    })
-    .map((e) => ({ actor: `enemy-${e.id}`, ...transformToward(e.pos, p) }));
-};
-
-/**
- * 1 手前の状態と今の状態の差から演出を組み立てる。core は状態しか返さないので、
- * 体力の減り方から誰が誰を殴ったかを推し量る。階が変わった直後や前の状態がないときは何も出さない
- */
-export const transformEffects = (
-  next: Pick<GameState, "turn" | "depth" | "player" | "enemies">,
-  previous: Pick<GameState, "depth" | "player" | "enemies"> | undefined,
-): EffectsView => {
-  const nonce = next.turn;
-  if (!previous || previous.depth !== next.depth)
-    return { nonce, lunges: [], hits: [], fallen: [], shake: false };
-  const attacks = transformPlayerAttacks(next, previous);
-  const taken = previous.player.hp - next.player.hp;
-  if (taken <= 0) return { nonce, ...attacks, shake: false };
-  return {
-    nonce,
-    lunges: [...attacks.lunges, ...transformCounterLunges(next, previous)],
-    hits: [
-      ...attacks.hits,
-      transformHit(next.player, { amount: taken, player: true }),
-    ],
-    fallen: attacks.fallen,
-    shake: true,
   };
 };

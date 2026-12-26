@@ -1,7 +1,8 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { type FC, useEffect, useRef } from "react";
 import type { DirectionalLight, PointLight } from "three";
-import type { EffectsView, SceneView } from "./transform";
+import type { EffectsView } from "./effects";
+import type { SceneView } from "./transform";
 
 type Props = {
   focus: SceneView["focus"];

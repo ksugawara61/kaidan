@@ -13,7 +13,7 @@ import {
 import { labelItem } from "../identify/identify.ts";
 import { dropItem } from "../item/inventory.ts";
 import { useItem } from "../item/use.ts";
-import { playerMove } from "../move/move.ts";
+import { playerAttack, playerMove } from "../move/move.ts";
 import { enterHouse } from "../room/room.ts";
 import { collectGold, isUnpaid, watchShop } from "../shop/shop.ts";
 import { throwItem } from "../throw/throw.ts";
@@ -178,6 +178,11 @@ export const step = (state: GameState, action: Action): GameState => {
       return endTurn(state, rng);
     case "search":
       return endTurn(searchAround(state), rng);
+    case "attack":
+      return endTurn(
+        playerAttack(state, rng, disturbed.dir ?? state.facing),
+        rng,
+      );
     case "move":
       return walk(state, rng, {
         dir: disturbed.dir,

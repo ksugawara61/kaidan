@@ -1,6 +1,7 @@
 import type { GameSummary } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
+import { transformTint } from "./scene/transform";
 import { spec } from "./spec";
 import { transformDungeon, transformSwipe } from "./transform";
 
@@ -65,6 +66,29 @@ describe("dungeon", () => {
       {
         desc: "今の階と目標の階が並ぶ",
         run: (hud) => expect(hud).toMatchObject({ depth: 4, goalDepth: 10 }),
+      },
+    ],
+  });
+
+  specIt(spec, "log.recent", {
+    given: {
+      desc: "ログが 5 行たまり、混乱している",
+      run: () =>
+        summary({ log: ["1", "2", "3", "4", "5"], conditions: ["混乱"] }),
+    },
+    when: {
+      desc: "盤面に重ねるログを取り出す",
+      run: (s) =>
+        transformDungeon(s, { selected: undefined, labeling: false }).log,
+    },
+    yields: [
+      {
+        desc: "直近の 3 行だけが古い順に並ぶ",
+        run: (log) => expect(log.log).toEqual(["3", "4", "5"]),
+      },
+      {
+        desc: "状態異常の名前が並ぶ",
+        run: (log) => expect(log.conditions).toEqual(["混乱"]),
       },
     ],
   });
@@ -198,5 +222,28 @@ describe("dungeon", () => {
       desc: "移動の操作にならない",
       run: (dir) => expect(dir).toBeUndefined(),
     },
+  });
+  specIt(spec, "tint", {
+    when: {
+      desc: "状態異常のないキャラクター・眠っているキャラクター・眠って混乱しているキャラクターの色を決める",
+      run: () => ({
+        none: transformTint({}),
+        sleep: transformTint({ conditions: { sleep: 3 } }),
+        both: transformTint({ conditions: { confused: 2, sleep: 3 } }),
+      }),
+    },
+    yields: [
+      {
+        desc: "状態異常がなければ白",
+        run: ({ none }) => expect(none).toBe("#ffffff"),
+      },
+      {
+        desc: "眠っていれば青く、いくつもかかっていれば眠りの色を優先する",
+        run: ({ sleep, both }) => {
+          expect(sleep).toBe("#7f8cff");
+          expect(both).toBe(sleep);
+        },
+      },
+    ],
   });
 });

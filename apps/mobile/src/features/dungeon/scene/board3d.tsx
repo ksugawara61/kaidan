@@ -1,7 +1,8 @@
 import { Canvas } from "@react-three/fiber";
 import { type FC, Suspense } from "react";
+import type { EffectsView } from "./effects";
 import { Stage } from "./stage";
-import type { EffectsView, SceneView } from "./transform";
+import type { SceneView } from "./transform";
 
 type Props = {
   /** transformScene で 3D に並べた盤面 */

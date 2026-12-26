@@ -1,8 +1,8 @@
 import { useFrame } from "@react-three/fiber";
 import { type FC, useRef } from "react";
 import type { Group, Texture } from "three";
+import type { EffectsView } from "./effects";
 import { Sprite } from "./sprite";
-import type { EffectsView } from "./transform";
 
 type Props = {
   hit: EffectsView["hits"][number];
