@@ -132,6 +132,33 @@ const urgent = (state: GameState): Action | undefined => {
  * 使う物がなければ undefined
  */
 export const chooseItemAction = (state: GameState): Action | undefined =>
+  putBack(state) ?? choosePaid(paidOnly(state));
+
+/** 払えない物を店で拾ってしまったら、最後に拾った物を足元（空いていれば）に戻す */
+const putBack = (state: GameState): Action | undefined => {
+  const owed = state.inventory.reduce((sum, i) => sum + (i.unpaid ?? 0), 0);
+  const item = state.inventory.findLast((i) => i.unpaid !== undefined);
+  const { x, y } = state.player.pos;
+  const free = !state.items.some((f) => f.pos.x === x && f.pos.y === y);
+  return item && free && owed > state.gold
+    ? { type: "drop", item: item.id }
+    : undefined;
+};
+
+/**
+ * 払っていない物は使えないので、持ち物から外して考える。
+ * 怒っていない店主は狙わないので、敵からも外す
+ */
+const paidOnly = (state: GameState): GameState => {
+  const calm = state.shop && !state.shop.angry ? state.shop.keeper : -1;
+  return {
+    ...state,
+    inventory: state.inventory.filter((i) => i.unpaid === undefined),
+    enemies: state.enemies.filter((e) => e.id !== calm),
+  };
+};
+
+const choosePaid = (state: GameState): Action | undefined =>
   urgent(state) ??
   (stuckGear(state) ? use(find(state, ["tablet-purify"])) : undefined) ??
   betterGear(state) ??

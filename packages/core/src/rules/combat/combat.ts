@@ -2,7 +2,8 @@ import {
   hasCondition,
   removeCondition,
 } from "../../domain/condition/conditions.ts";
-import { ENEMY_STATS, enemyStatsAt } from "../../domain/enemy/enemies.ts";
+import { enemyStatsAt } from "../../domain/enemy/enemies.ts";
+import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import {
   ALL_DIRS,
   add,
@@ -45,8 +46,17 @@ const freeNeighbor = (state: GameState, pos: Pos): Pos | undefined =>
       !state.enemies.some((e) => samePos(e.pos, p)),
   );
 
-/** 盗んだ物を持っていた敵が倒れると、その場（ふさがっていれば隣）に落とす */
-const dropCarried = (state: GameState, enemy: Enemy): GameState => {
+/** 盗んだ物を持っていた敵が倒れると、その場（ふさがっていれば隣）に落とす。お金はその場に落とす */
+const dropCarried = (before: GameState, enemy: Enemy): GameState => {
+  const state = enemy.gold
+    ? {
+        ...before,
+        goldPiles: [
+          ...before.goldPiles.filter((p) => !samePos(p.pos, enemy.pos)),
+          { pos: enemy.pos, amount: enemy.gold },
+        ],
+      }
+    : before;
   const at = enemy.carrying && freeNeighbor(state, enemy.pos);
   if (!enemy.carrying || !at || state.items.some((f) => samePos(f.pos, at)))
     return state;

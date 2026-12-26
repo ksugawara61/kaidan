@@ -6,7 +6,7 @@ export const serialize = (state: GameState): string => JSON.stringify(state);
  * いまの版。開発中（ロードマップの段階 5 まで）は版を上げても古いセーブを直さず、
  * 読めないセーブとして新しい冒険を始める
  */
-const CURRENT_VERSION = 10;
+const CURRENT_VERSION = 11;
 
 const isSaveShape = (
   value: unknown,

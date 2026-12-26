@@ -23,7 +23,7 @@ export type SceneView = {
   /** 探索済みのマス。lit は今見えているか */
   tiles: { x: number; y: number; tile: Tile; lit: boolean }[];
   /** 探索済みのマスに落ちている道具 */
-  items: { key: string; x: number; y: number; uv: UvView }[];
+  items: FloorThingsView;
   /** 見えている敵とプレイヤー。uv は Tiny Dungeon の画像のどの絵を貼るか */
   actors: { key: string; x: number; y: number; uv: UvView }[];
   /** カメラが追うマス（プレイヤーの位置） */
@@ -64,8 +64,46 @@ export type AttacksView = {
  */
 export type EffectsView = AttacksView & { nonce: number; shake: boolean };
 
+/** 床に置いて描く物（道具・お金・見つかった罠） */
+export type FloorThingsView = {
+  key: string;
+  x: number;
+  y: number;
+  uv: UvView;
+}[];
+
 /** 1 マス分の向き（-1・0・1） */
 export type DirectionView = { dx: number; dy: number };
+
+/**
+ * 探索済みのマスの床の物。見つかった罠と床のお金は床の道具と同じように描く。
+ * 薬・石板・杖は冒険ごとの見た目で描く
+ */
+export const transformFloorItems = (
+  game: Pick<
+    GameState,
+    "map" | "explored" | "items" | "knowledge" | "traps" | "goldPiles"
+  >,
+): FloorThingsView => {
+  const { map, explored } = game;
+  return [
+    ...game.traps
+      .filter((t) => t.found)
+      .map((t, i) => ({ key: `trap-${i}`, pos: t.pos, look: t.kind })),
+    ...game.goldPiles.map((p) => ({
+      key: `gold-${p.pos.x}-${p.pos.y}`,
+      pos: p.pos,
+      look: p,
+    })),
+    ...game.items.map((f) => ({
+      key: `item-${f.item.id}`,
+      pos: f.pos,
+      look: game.knowledge.appearances[f.item.kind]?.look ?? f.item.kind,
+    })),
+  ]
+    .filter((t) => explored[t.pos.y * map.width + t.pos.x])
+    .map((t) => ({ key: t.key, ...t.pos, uv: transformSpriteUv(t.look) }));
+};
 
 /** 状態から、探索済みのマスと見えているキャラクターを 3D に並べる形にする */
 export const transformScene = (
@@ -79,6 +117,7 @@ export const transformScene = (
     | "items"
     | "knowledge"
     | "traps"
+    | "goldPiles"
   >,
   area: { width: number; height: number },
 ): SceneView => {
@@ -109,19 +148,7 @@ export const transformScene = (
     ...area,
     capacity: map.width * map.height,
     tiles,
-    // 見つかった罠は床の道具と同じように描く。薬・石板・杖は冒険ごとの見た目で描く
-    items: [
-      ...game.traps
-        .filter((t) => t.found)
-        .map((t, i) => ({ key: `trap-${i}`, pos: t.pos, look: t.kind })),
-      ...game.items.map((f) => ({
-        key: `item-${f.item.id}`,
-        pos: f.pos,
-        look: game.knowledge.appearances[f.item.kind]?.look ?? f.item.kind,
-      })),
-    ]
-      .filter((t) => explored[t.pos.y * map.width + t.pos.x])
-      .map((t) => ({ key: t.key, ...t.pos, uv: transformSpriteUv(t.look) })),
+    items: transformFloorItems(game),
     actors: [...enemies, player],
     focus: game.player.pos,
     camera: CAMERA,

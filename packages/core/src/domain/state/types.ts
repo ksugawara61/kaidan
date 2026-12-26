@@ -38,7 +38,8 @@ export type EnemyKind =
   | "rustbug"
   | "mage"
   | "wraith"
-  | "sleeper";
+  | "sleeper"
+  | "shopkeeper";
 
 /** 状態異常。名前・続くターン数は domain/condition に書く */
 export type Condition = "sleep" | "confused" | "slow" | "fast" | "sealed";
@@ -63,6 +64,8 @@ export type Enemy = Actor & {
   readonly energy: number;
   /** 盗んで持っている道具。倒すと落とす */
   readonly carrying?: Item;
+  /** 持っているお金。倒すと落とす */
+  readonly gold?: number;
 };
 
 /** cleared は目標の階の階段を降りて冒険をやり遂げた */
@@ -106,6 +109,8 @@ export type Item = {
   readonly cursed?: boolean;
   /** 武器・盾の +値と呪いが分かっている（装備するか鑑定すると分かる） */
   readonly known?: boolean;
+  /** 店で拾ってまだ払っていない値段（ゴールド） */
+  readonly unpaid?: number;
 };
 
 /** 薬・石板・杖の見た目。look はアプリが絵を選ぶための鍵 */
@@ -135,7 +140,23 @@ export type Knowledge = {
 };
 
 /** 床に落ちている道具。1 マスに 1 つまで */
-export type FloorItem = { readonly pos: Pos; readonly item: Item };
+export type FloorItem = {
+  readonly pos: Pos;
+  readonly item: Item;
+  /** 店の売り物ならその値段（ゴールド） */
+  readonly price?: number;
+};
+
+/** 床に落ちているお金 */
+export type GoldPile = { readonly pos: Pos; readonly amount: number };
+
+/** この階の店。room は rooms の位置、keeper は店主の敵 id */
+export type Shop = {
+  readonly room: number;
+  readonly keeper: number;
+  /** 払わずに出たか、店主を殴った */
+  readonly angry: boolean;
+};
 
 /** 装備している持ち物の id */
 export type Equipment = {
@@ -156,8 +177,8 @@ export type Trap = {
 export type Status = "playing" | "dead" | "cleared";
 
 export type GameState = {
-  /** 10 で明るい部屋（rooms）とモンスターハウスが入った。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 10;
+  /** 11 でお金（gold・goldPiles）と店（shop）が入った。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 11;
   readonly seed: number;
   /** 乱数の内部状態。step のたびに進む */
   readonly rngState: number;
@@ -178,6 +199,12 @@ export type GameState = {
   readonly traps: readonly Trap[];
   /** この階の部屋。部屋の中にいると部屋全体が見え、通路では周り 1 マスだけ見える */
   readonly rooms: readonly RoomRect[];
+  /** 持っているお金（ゴールド） */
+  readonly gold: number;
+  /** この階に落ちているお金 */
+  readonly goldPiles: readonly GoldPile[];
+  /** この階の店 */
+  readonly shop?: Shop;
   /** まだ入っていないモンスターハウスの部屋（rooms の位置）。入ると敵が起きて消える */
   readonly monsterHouse?: number;
   /** 持ち物。並びは拾った順 */

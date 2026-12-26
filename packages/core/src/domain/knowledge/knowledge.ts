@@ -138,7 +138,11 @@ export const summarizeItem = (
   const verb = equipped ? "外す" : VERBS[ITEM_DEFS[item.kind].category];
   return {
     id: item.id,
-    name: displayName(knowledge, item),
+    // 店で拾ってまだ払っていない物は値段を添える
+    name:
+      item.unpaid === undefined
+        ? displayName(knowledge, item)
+        : `${displayName(knowledge, item)}（未払い ${item.unpaid} G）`,
     verb,
     equipped,
     nameable: !isIdentified(knowledge, item.kind),

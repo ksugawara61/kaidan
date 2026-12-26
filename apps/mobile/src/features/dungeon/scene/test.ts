@@ -26,7 +26,10 @@ const enemy = (id: number, x: number, y: number, hp = 5): Enemy => ({
 /** 横 4 マス × 縦 1 マスの床にプレイヤー（x=1）と敵を置いた状態 */
 const game = (
   overrides: Partial<
-    Pick<GameState, "enemies" | "turn" | "depth" | "items" | "traps">
+    Pick<
+      GameState,
+      "enemies" | "turn" | "depth" | "items" | "traps" | "goldPiles"
+    >
   > & {
     hp?: number;
   } = {},
@@ -42,6 +45,7 @@ const game = (
   | "items"
   | "knowledge"
   | "traps"
+  | "goldPiles"
 > => ({
   map: { width: 4, height: 1, tiles: ["floor", "floor", "floor", "floor"] },
   visible: [true, true, true, false],
@@ -57,6 +61,7 @@ const game = (
   enemies: overrides.enemies ?? [enemy(1, 2, 0)],
   items: overrides.items ?? [],
   traps: overrides.traps ?? [],
+  goldPiles: overrides.goldPiles ?? [],
   turn: overrides.turn ?? 1,
   depth: overrides.depth ?? 1,
   knowledge: {
@@ -111,7 +116,7 @@ describe("dungeon-scene", () => {
 
   specIt(spec, "scene.items", {
     given: {
-      desc: "探索済みのマスと、まだ見ていないマスに道具が落ちていて、見つかった罠と見つかっていない罠がある",
+      desc: "探索済みのマスと、まだ見ていないマスに道具とお金が落ちていて、見つかった罠と見つかっていない罠がある",
       run: () =>
         game({
           items: [
@@ -128,6 +133,10 @@ describe("dungeon-scene", () => {
             { pos: { x: 0, y: 0 }, kind: "warp", found: true },
             { pos: { x: 2, y: 0 }, kind: "pit", found: false },
           ],
+          goldPiles: [
+            { pos: { x: 1, y: 0 }, amount: 30 },
+            { pos: { x: 3, y: 0 }, amount: 30 },
+          ],
         }),
     },
     when: {
@@ -136,10 +145,11 @@ describe("dungeon-scene", () => {
     },
     yields: [
       {
-        desc: "探索済みのマスの道具と、見つかった罠だけが並ぶ",
+        desc: "探索済みのマスの道具・お金と、見つかった罠だけが並ぶ",
         run: (scene: SceneView) =>
           expect(scene.items.map((i) => i.key)).toEqual([
             "trap-0",
+            "gold-1-0",
             "item-10",
             "item-20",
           ]),
@@ -148,7 +158,7 @@ describe("dungeon-scene", () => {
         desc: "薬は冒険ごとの見た目の絵で描く",
         run: (scene: SceneView) =>
           // 青い薬は Tiny Dungeon の 116 番（12 列の 8 列目）
-          expect(scene.items[2]?.uv.offsetX).toBeCloseTo(8 / 12),
+          expect(scene.items[3]?.uv.offsetX).toBeCloseTo(8 / 12),
       },
     ],
   });

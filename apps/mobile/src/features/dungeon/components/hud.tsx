@@ -15,6 +15,8 @@ type Props = {
   def: number;
   fullness: number;
   maxFullness: number;
+  /** 持っているお金（ゴールド） */
+  gold: number;
   /** かかっている状態異常の名前（眠り・混乱 など） */
   conditions: readonly string[];
   log: readonly string[];
@@ -33,6 +35,7 @@ export const Hud: FC<Props> = ({
   def,
   fullness,
   maxFullness,
+  gold,
   conditions,
   log,
 }) => (
@@ -56,6 +59,7 @@ export const Hud: FC<Props> = ({
       <Text style={styles.sub}>
         攻撃 {atk}　防御 {def}
       </Text>
+      <Text style={styles.sub}>{gold} G</Text>
     </View>
     <View style={styles.xpBar}>
       <View style={[styles.xpFill, { flex: xp }]} />

@@ -18,6 +18,7 @@ const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
   def: 2,
   fullness: 40,
   maxFullness: 100,
+  gold: 0,
   conditions: [],
   log: ["レベル 3 に上がった！"],
   status: "playing",

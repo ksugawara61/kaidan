@@ -2,6 +2,7 @@ import type {
   Dir,
   EnemyKind,
   GameSummary,
+  GoldPile,
   ItemKind,
   ItemLook,
   TrapKind,
@@ -26,10 +27,13 @@ const ENEMY_SPRITES: Readonly<Record<EnemyKind, number>> = {
   mage: 111,
   sleeper: 122,
   wraith: 121,
+  shopkeeper: 84,
 };
 const PLAYER_SPRITE = 96;
 /** 見つかった罠（種類によらず同じ絵） */
 const TRAP_SPRITE = 41;
+/** 床のお金は小さな宝箱で描く */
+const GOLD_SPRITE = 89;
 const TRAP_KINDS: readonly TrapKind[] = [
   "pit",
   "poison",
@@ -108,6 +112,7 @@ export type HudView = Pick<
   | "def"
   | "fullness"
   | "maxFullness"
+  | "gold"
   | "conditions"
   | "log"
 >;
@@ -204,12 +209,13 @@ export const transformSwipe = (
 
 /**
  * キャラクターか道具の絵が Tiny Dungeon の何番目のマスか。
- * 敵・道具・罠の種類か薬・石板・杖の見た目で引き、undefined ならプレイヤー
+ * 敵・道具・罠の種類か薬・石板・杖の見た目で引き、お金の山なら小箱、undefined ならプレイヤー
  */
 export const transformSprite = (
-  kind: EnemyKind | ItemKind | ItemLook | TrapKind | undefined,
+  kind: EnemyKind | ItemKind | ItemLook | TrapKind | GoldPile | undefined,
 ): number => {
   if (kind === undefined) return PLAYER_SPRITE;
+  if (typeof kind === "object") return GOLD_SPRITE;
   if (TRAP_KINDS.includes(kind as TrapKind)) return TRAP_SPRITE;
   if (kind in ENEMY_SPRITES) return ENEMY_SPRITES[kind as EnemyKind];
   if (kind in LOOK_SPRITES) return LOOK_SPRITES[kind as ItemLook];
@@ -217,11 +223,11 @@ export const transformSprite = (
 };
 
 /**
- * 敵・道具の種類か薬・石板の見た目（undefined ならプレイヤー）の絵の UV。
+ * 敵・道具の種類か薬・石板の見た目、お金の山（undefined ならプレイヤー）の絵の UV。
  * three の UV は左下が原点なので、行は下から数え直す
  */
 export const transformSpriteUv = (
-  kind: EnemyKind | ItemKind | ItemLook | TrapKind | undefined,
+  kind: EnemyKind | ItemKind | ItemLook | TrapKind | GoldPile | undefined,
 ): SpriteUvView => {
   const index = transformSprite(kind);
   return {

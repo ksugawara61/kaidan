@@ -15,6 +15,7 @@ import { dropItem } from "../item/inventory.ts";
 import { useItem } from "../item/use.ts";
 import { playerMove } from "../move/move.ts";
 import { enterHouse } from "../room/room.ts";
+import { collectGold, isUnpaid, watchShop } from "../shop/shop.ts";
 import { throwItem } from "../throw/throw.ts";
 import { searchAround, stepOnTrap } from "../trap/trap.ts";
 import {
@@ -36,7 +37,7 @@ export const newGame = (seed: number): GameState => {
   const rng = createRng(seedToState(seed));
   const floor = buildFloor(rng, 1, PLAYER_BASE, 1);
   return updateVision({
-    version: 10,
+    version: 11,
     seed,
     rngState: rng.state(),
     depth: 1,
@@ -51,6 +52,9 @@ export const newGame = (seed: number): GameState => {
     traps: floor.traps,
     rooms: floor.rooms,
     monsterHouse: floor.monsterHouse,
+    gold: 0,
+    goldPiles: floor.goldPiles,
+    shop: floor.shop,
     // パンを 1 つ持って始める
     inventory: [createItem(rng, floor.nextId, "bread")],
     equipment: {},
@@ -76,7 +80,8 @@ const nextHp = (
 };
 
 /** 敵の手番、満腹度、自然回復、死亡判定 */
-const endTurn = (state: GameState, rng: Rng): GameState => {
+const endTurn = (before: GameState, rng: Rng): GameState => {
+  const state = watchShop(before);
   const visible = computeFov(state.map, state.player.pos, FOV_RADIUS);
   const armor = equipmentBonus(state.inventory, state.equipment).def;
   let acted = state;
@@ -101,9 +106,9 @@ const endTurn = (state: GameState, rng: Rng): GameState => {
   );
 };
 
-/** 歩いたあと。モンスターハウスに入れば敵が起き、罠を踏み、落とし穴なら次の階へ落ちる（目標の階には落とし穴がない） */
+/** 歩いたあと。お金を拾い、モンスターハウスに入れば敵が起き、罠を踏み、落とし穴なら次の階へ落ちる（目標の階には落とし穴がない） */
 const afterMove = (state: GameState, rng: Rng): GameState => {
-  const trapped = stepOnTrap(enterHouse(state), rng);
+  const trapped = stepOnTrap(enterHouse(collectGold(state)), rng);
   if (!trapped.fell || state.depth >= GOAL_DEPTH)
     return endTurn(trapped.state, rng);
   return goDown(trapped.state, rng, {
@@ -131,6 +136,20 @@ const ITEM_ACTIONS = {
   throw: throwItem,
   drop: (state: GameState, _rng: Rng, id: number) => dropItem(state, id),
 } as const;
+
+type ItemAction = Extract<Action, { type: keyof typeof ITEM_ACTIONS }>;
+
+/** 持ち物を使う・投げる・置く。払っていない物は置くことしかできない */
+const itemAction = (
+  state: GameState,
+  rng: Rng,
+  action: ItemAction,
+): GameState => {
+  if (action.type !== "drop" && isUnpaid(state, action.item))
+    return { ...state, log: withLog(state.log, "まだ払っていない。") };
+  const acted = ITEM_ACTIONS[action.type](state, rng, action.item);
+  return acted ? endTurn(acted, rng) : state;
+};
 
 type FreeAction = Extract<Action, { type: "face" | "label" }>;
 
@@ -164,10 +183,8 @@ export const step = (state: GameState, action: Action): GameState => {
         dir: disturbed.dir,
         stumble: disturbed !== action,
       });
-    default: {
-      const acted = ITEM_ACTIONS[disturbed.type](state, rng, disturbed.item);
-      return acted ? endTurn(acted, rng) : state;
-    }
+    default:
+      return itemAction(state, rng, disturbed);
   }
 };
 
