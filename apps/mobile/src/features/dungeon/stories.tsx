@@ -1,5 +1,6 @@
 import {
   GOAL_DEPTH,
+  type EnemyKind,
   type GameState,
   newGame,
   replay,
@@ -83,16 +84,18 @@ const withItems = (state: GameState): GameState => {
   };
 };
 
-/** 特技を持つ敵が周りにいる。ゼリー・こそ泥・サビムシ・影の術師・眠り蜘蛛・吸い取り霊 */
-const withMonsters = (state: GameState): GameState => {
-  const kinds = [
+/** 特技を持つ敵（ゼリー・こそ泥・サビムシ・影の術師・眠り蜘蛛・吸い取り霊）か、kinds の敵が周りにいる */
+const withMonsters = (
+  state: GameState,
+  kinds: readonly EnemyKind[] = [
     "jelly",
     "thief",
     "rustbug",
     "mage",
     "sleeper",
     "wraith",
-  ] as const;
+  ],
+): GameState => {
   const { x, y } = state.player.pos;
   const cells = [
     { x: x + 2, y },
@@ -104,7 +107,7 @@ const withMonsters = (state: GameState): GameState => {
   ].filter((p) => state.map.tiles[p.y * state.map.width + p.x] !== "wall");
   return {
     ...state,
-    enemies: cells.map((pos, i) => ({
+    enemies: cells.slice(0, kinds.length).map((pos, i) => ({
       id: 800 + i,
       kind: kinds[i] ?? "jelly",
       pos,
@@ -137,20 +140,8 @@ export const Traps: Story = withSave({
 
 /** 店主の隣で売り物とお金が並び、未払いのパンを持っている */
 export const Shop: Story = withSave({
-  ...start,
+  ...withMonsters(start, ["shopkeeper"]),
   gold: 120,
-  enemies: [
-    {
-      id: 850,
-      kind: "shopkeeper",
-      pos: { x: start.player.pos.x + 1, y: start.player.pos.y - 1 },
-      hp: 80,
-      maxHp: 80,
-      atk: 14,
-      def: 6,
-      energy: 0,
-    },
-  ],
   items: [-1, 0, 1].map((dx, i) => ({
     pos: { x: start.player.pos.x + dx, y: start.player.pos.y + 1 },
     item: { id: 860 + i, kind: "potion-heal" as const, count: 1, plus: 0 },
@@ -165,6 +156,12 @@ export const Shop: Story = withSave({
 
 /** 特技を持つ敵 */
 export const Monsters: Story = withSave(withMonsters(start));
+
+/** 深い階だけに出る敵（蛮族・狂戦士・古の魔導師・黒騎士） */
+export const DeepMonsters: Story = withSave({
+  ...withMonsters(start, ["brute", "berserker", "sorcerer", "knight"]),
+  depth: 20,
+});
 
 /** 足元の周りに道具が落ちている */
 export const Items: Story = withSave(withItems(start));

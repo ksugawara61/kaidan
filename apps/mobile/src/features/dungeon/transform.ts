@@ -27,6 +27,10 @@ const ENEMY_SPRITES: Readonly<Record<EnemyKind, number>> = {
   mage: 111,
   sleeper: 122,
   wraith: 121,
+  brute: 86,
+  berserker: 87,
+  sorcerer: 100,
+  knight: 97,
   shopkeeper: 84,
 };
 const PLAYER_SPRITE = 96;

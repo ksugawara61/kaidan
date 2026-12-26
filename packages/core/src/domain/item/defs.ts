@@ -25,13 +25,13 @@ export type ItemDef = {
 };
 
 export const ITEM_DEFS: Readonly<Record<ItemKind, ItemDef>> = {
-  bread: { name: "パン", category: "food", power: 50, minDepth: 1, weight: 10 },
+  bread: { name: "パン", category: "food", power: 50, minDepth: 1, weight: 13 },
   "big-bread": {
     name: "大きなパン",
     category: "food",
     power: 100,
     minDepth: 3,
-    weight: 3,
+    weight: 5,
   },
   "potion-heal": {
     name: "回復の薬",

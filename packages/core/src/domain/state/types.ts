@@ -39,6 +39,10 @@ export type EnemyKind =
   | "mage"
   | "wraith"
   | "sleeper"
+  | "brute"
+  | "berserker"
+  | "sorcerer"
+  | "knight"
   | "shopkeeper";
 
 /** 状態異常。名前・続くターン数は domain/condition に書く */

@@ -28,6 +28,8 @@ export type EnemyStats = {
   readonly xp: number;
   /** この深さから出る */
   readonly minDepth: number;
+  /** この階より深くには出ない（浅い階の弱い敵）。ないなら底まで出る */
+  readonly maxDepth?: number;
   readonly speed: Speed;
   readonly ability?: Ability;
 };
@@ -40,6 +42,7 @@ export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
     def: 0,
     xp: 2,
     minDepth: 1,
+    maxDepth: 6,
     speed: "normal",
   },
   goblin: {
@@ -49,6 +52,7 @@ export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
     def: 1,
     xp: 4,
     minDepth: 1,
+    maxDepth: 9,
     speed: "normal",
   },
   /** 弱いが 1 ターンに 2 回動く。逃げても追いつかれる */
@@ -59,12 +63,13 @@ export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
     def: 0,
     xp: 5,
     minDepth: 2,
+    maxDepth: 12,
     speed: "fast",
   },
   orc: {
     name: "オーク",
     hp: 12,
-    atk: 5,
+    atk: 4,
     def: 2,
     xp: 9,
     minDepth: 3,
@@ -78,6 +83,7 @@ export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
     def: 0,
     xp: 6,
     minDepth: 2,
+    maxDepth: 14,
     speed: "normal",
     ability: "split",
   },
@@ -89,6 +95,7 @@ export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
     def: 1,
     xp: 8,
     minDepth: 2,
+    maxDepth: 16,
     speed: "normal",
     ability: "steal",
   },
@@ -100,6 +107,7 @@ export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
     def: 1,
     xp: 7,
     minDepth: 3,
+    maxDepth: 18,
     speed: "slow",
     ability: "rust",
   },
@@ -118,10 +126,10 @@ export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
   sleeper: {
     name: "眠り蜘蛛",
     hp: 16,
-    atk: 7,
+    atk: 6,
     def: 2,
     xp: 15,
-    minDepth: 4,
+    minDepth: 5,
     speed: "normal",
     ability: "dormant",
   },
@@ -137,6 +145,43 @@ export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
     ability: "drain",
   },
   /** 店主。怒らせると強く速い（自然には出ない） */
+  brute: {
+    name: "蛮族",
+    hp: 22,
+    atk: 8,
+    def: 3,
+    xp: 24,
+    minDepth: 8,
+    speed: "normal",
+  },
+  berserker: {
+    name: "狂戦士",
+    hp: 20,
+    atk: 9,
+    def: 2,
+    xp: 30,
+    minDepth: 12,
+    speed: "fast",
+  },
+  sorcerer: {
+    name: "古の魔導師",
+    hp: 22,
+    atk: 8,
+    def: 3,
+    xp: 36,
+    minDepth: 15,
+    speed: "normal",
+    ability: "magic",
+  },
+  knight: {
+    name: "黒騎士",
+    hp: 48,
+    atk: 14,
+    def: 7,
+    xp: 50,
+    minDepth: 18,
+    speed: "slow",
+  },
   shopkeeper: {
     name: "店主",
     hp: 80,

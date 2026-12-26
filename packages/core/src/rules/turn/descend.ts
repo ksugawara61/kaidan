@@ -8,7 +8,7 @@ import { buildFloor } from "./floor.ts";
 /** 敵がプレイヤーに気づいて動き出す距離（見通しが通っていれば、暗い通路でも） */
 export const FOV_RADIUS = 8;
 /** この階の階段を降りると冒険をやり遂げる（ロードマップ段階 0 の仮の深さ） */
-export const GOAL_DEPTH = 10;
+export const GOAL_DEPTH = 25;
 
 type Unseen = Omit<GameState, "visible" | "explored"> & {
   readonly explored?: readonly boolean[];
