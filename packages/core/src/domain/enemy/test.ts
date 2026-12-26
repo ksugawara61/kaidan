@@ -1,6 +1,11 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { actionsThisTurn, enemiesPerRoomAt, enemyStatsAt } from "./enemies.ts";
+import {
+  actionsThisTurn,
+  enemiesPerRoomAt,
+  enemyKindsAt,
+  enemyStatsAt,
+} from "./enemies.ts";
 import { spec } from "./spec.ts";
 import { ENEMY_STATS, type Speed } from "./stats.ts";
 
@@ -34,12 +39,46 @@ describe("enemy", () => {
     yields: [
       {
         desc: "体力・攻撃力・防御力が伸びる",
-        // 4 階分: 体力 6 + 6 × 100% = 12、攻撃力 3 + 2、防御力 1 + 1
-        run: (stats) => expect(stats).toMatchObject({ hp: 12, atk: 5, def: 2 }),
+        // 4 階分: 体力 6 + 6 × 60% = 9、攻撃力 3 + 2、防御力 1 + 1
+        run: (stats) => expect(stats).toMatchObject({ hp: 9, atk: 5, def: 2 }),
       },
       {
         desc: "倒したときの経験値も増える",
-        run: (stats) => expect(stats.xp).toBe(8),
+        // 経験値 4 + 4 × 48% = 5
+        run: (stats) => expect(stats.xp).toBe(5),
+      },
+    ],
+  });
+
+  specIt(spec, "depth.kinds", {
+    when: {
+      desc: "浅い階・中くらいの階・深い階に出る敵の種類を見る",
+      run: () => ({
+        shallow: enemyKindsAt(1),
+        middle: enemyKindsAt(12),
+        deep: enemyKindsAt(25),
+      }),
+    },
+    yields: [
+      {
+        desc: "弱い敵は浅い階にしか出ない",
+        run: ({ shallow, deep }) => {
+          expect(shallow).toContain("rat");
+          expect(deep).not.toContain("rat");
+        },
+      },
+      {
+        desc: "強い敵は深い階にだけ出る",
+        run: ({ shallow, middle, deep }) => {
+          expect(shallow).not.toContain("knight");
+          expect(middle).toContain("berserker");
+          expect(middle).not.toContain("knight");
+          expect(deep).toContain("knight");
+        },
+      },
+      {
+        desc: "店主は自然には出ない",
+        run: ({ deep }) => expect(deep).not.toContain("shopkeeper"),
       },
     ],
   });

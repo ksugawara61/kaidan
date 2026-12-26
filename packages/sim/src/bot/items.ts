@@ -2,6 +2,7 @@ import {
   type Action,
   type Dir,
   type GameState,
+  INVENTORY_LIMIT,
   ITEM_DEFS,
   type Item,
   type ItemKind,
@@ -56,7 +57,7 @@ const betterGear = (state: GameState): Action | undefined => {
       );
     if (
       best &&
-      best !== current &&
+      best.id !== current?.id &&
       (!current || strength(best) > strength(current))
     )
       return use(best);
@@ -132,7 +133,49 @@ const urgent = (state: GameState): Action | undefined => {
  * 使う物がなければ undefined
  */
 export const chooseItemAction = (state: GameState): Action | undefined =>
-  putBack(state) ?? choosePaid(paidOnly(state));
+  putBack(state) ?? choosePaid(paidOnly(state)) ?? discard(state);
+
+/** 種類が分かっていて、使うと損をする薬・石板 */
+const HARMFUL: readonly ItemKind[] = [
+  "potion-poison",
+  "potion-confuse",
+  "potion-sleep",
+  "tablet-hunger",
+];
+
+/** 装備している同じ分類の物の強さ（なければ -1） */
+const equippedStrength = (state: GameState, item: Item): number => {
+  const category = ITEM_DEFS[item.kind].category;
+  if (category !== "weapon" && category !== "shield") return -1;
+  const id = state.equipment[category];
+  const current = state.inventory.find((i) => i.id === id);
+  return current ? strength(current) : -1;
+};
+
+/**
+ * 持っていても役に立たない物。損をすると分かっている薬・石板、使い切った杖、
+ * 今の装備より強くない武器・盾（装備している物は除く）
+ */
+export const isJunk = (state: GameState, item: Item): boolean => {
+  const { category } = ITEM_DEFS[item.kind];
+  if (item.id === state.equipment.weapon || item.id === state.equipment.shield)
+    return false;
+  if (category === "weapon" || category === "shield")
+    return strength(item) <= equippedStrength(state, item);
+  if (!isIdentified(state.knowledge, item.kind)) return false;
+  return (
+    HARMFUL.includes(item.kind) || (category === "staff" && item.count === 0)
+  );
+};
+
+/** 持ち物がいっぱいなら、役に立たない物を足元（空いていれば）に置いて空ける */
+const discard = (state: GameState): Action | undefined => {
+  if (state.inventory.length < INVENTORY_LIMIT) return undefined;
+  const { x, y } = state.player.pos;
+  if (state.items.some((f) => f.pos.x === x && f.pos.y === y)) return undefined;
+  const junk = state.inventory.find((i) => isJunk(state, i));
+  return junk && { type: "drop", item: junk.id };
+};
 
 /** 払えない物を店で拾ってしまったら、最後に拾った物を足元（空いていれば）に戻す */
 const putBack = (state: GameState): Action | undefined => {

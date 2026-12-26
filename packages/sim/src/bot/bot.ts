@@ -2,12 +2,13 @@ import {
   type Action,
   type Dir,
   type GameState,
+  INVENTORY_LIMIT,
   type Pos,
   tileAt,
   tileIndex,
 } from "@kaidan/core";
 import { canStep, firstStepTo, STEPS, walkable } from "./grid.ts";
-import { chooseItemAction } from "./items.ts";
+import { chooseItemAction, isJunk } from "./items.ts";
 
 /** 満腹度がこれ以上なら、階段へ向かう前に階を見て回る */
 const EXPLORE_WHILE_FULL = 40;
@@ -41,14 +42,21 @@ const adjacentEnemy = (state: GameState): Dir | undefined => {
 const move = (dir: Dir | undefined): Action | undefined =>
   dir && { type: "move", dir };
 
-/** 見えている床の道具（売り物は除く）・お金か、まだ見ていない所へ歩く */
+/** 拾いに行く床の道具。持ち物がいっぱいなら拾わず、売り物と役に立たない物も除く */
+const wanted = (state: GameState) =>
+  state.inventory.length >= INVENTORY_LIMIT
+    ? []
+    : state.items.filter(
+        (f) => f.price === undefined && !isJunk(state, f.item),
+      );
+
+/** 見えている床の道具・お金か、まだ見ていない所へ歩く */
 const wander = (state: GameState): Action | undefined =>
   move(
     firstStepTo(state, (p) =>
-      [
-        ...state.items.filter((f) => f.price === undefined),
-        ...state.goldPiles,
-      ].some((f) => f.pos.x === p.x && f.pos.y === p.y),
+      [...wanted(state), ...state.goldPiles].some(
+        (f) => f.pos.x === p.x && f.pos.y === p.y,
+      ),
     ),
   ) ??
   move(firstStepTo(state, (p) => walkable(state, p) && isFrontier(state, p)));

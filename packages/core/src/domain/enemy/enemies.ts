@@ -10,12 +10,12 @@ export const SPEED_POINTS: Readonly<Record<Speed, number>> = {
 export const ACTION_COST = 2;
 
 /**
- * 階が深くなるほどの伸び。1 階降りるごとに体力と経験値は元の 25% ずつ増え、
+ * 階が深くなるほどの伸び。1 階降りるごとに体力は元の 15%、経験値は 12% ずつ増え、
  * 攻撃力は 2 階ごと、防御力は 4 階ごとに 1 増える
  */
 export const DEPTH_SCALING = {
-  hpPercent: 25,
-  xpPercent: 25,
+  hpPercent: 15,
+  xpPercent: 12,
   atkEvery: 2,
   defEvery: 4,
 } as const;
@@ -25,7 +25,9 @@ export const MAX_ENEMIES_PER_ROOM = 3;
 
 export const enemyKindsAt = (depth: number): EnemyKind[] =>
   (Object.keys(ENEMY_STATS) as EnemyKind[]).filter(
-    (kind) => ENEMY_STATS[kind].minDepth <= depth,
+    (kind) =>
+      ENEMY_STATS[kind].minDepth <= depth &&
+      depth <= (ENEMY_STATS[kind].maxDepth ?? Number.POSITIVE_INFINITY),
   );
 
 /** 深さ depth に出る kind の能力と、倒したときの経験値 */
