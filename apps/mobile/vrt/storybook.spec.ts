@@ -18,10 +18,10 @@ type StorybookWindow = {
 };
 
 /**
- * 盤面（three.js）が読むキャラクターの画像と、壁と床の質感の画像。読み終えてから盤面が描かれる。
- * ダメージの数字の画像は小さいので vite が data URL に埋め込み、読み込みが記録されない
+ * 盤面（three.js）が読むプレイヤー・敵の画像と、壁と床の質感の画像。読み終えてから盤面が描かれる。
+ * 床の物の画像とダメージの数字の画像は小さいので vite が data URL に埋め込み、読み込みが記録されない
  */
-const BOARD_TEXTURES = ["tiny-dungeon", "stone", "stone-normal"];
+const BOARD_TEXTURES = ["hero", "enemies", "stone", "stone-normal"];
 
 /** Storybook が描き終え、画像・フォントの読み込みも終わるまで待つ。board が false なら盤面の画像は待たない */
 const waitForStory = async (page: Page, board: boolean): Promise<void> => {

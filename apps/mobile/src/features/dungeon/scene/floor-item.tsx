@@ -1,11 +1,14 @@
 import type { FC } from "react";
 import type { Texture } from "three";
 import { Sprite } from "./sprite";
-import type { SceneView } from "./transform";
+import type { SceneView, UvView } from "./transform";
+
+/** 絵の並んだ画像（プレイヤー・敵・床の物）。UV の sheet で引く */
+type Sheets = Record<UvView["sheet"], Texture>;
 
 type Props = {
   item: SceneView["items"][number];
-  sprites: Texture;
+  sheets: Sheets;
   /** カメラの見下ろす角度。板をこの角度だけ後ろに倒してカメラに向ける */
   pitch: number;
   /** 床の上面の高さ */
@@ -16,12 +19,12 @@ type Props = {
 const LAYER = 1;
 
 /** 床に落ちている道具。キャラクターより小さな板を立てる */
-export const FloorItem: FC<Props> = ({ item, sprites, pitch, floor }) => (
+export const FloorItem: FC<Props> = ({ item, sheets, pitch, floor }) => (
   <group position={[item.x, floor, item.y]} rotation-x={-pitch}>
     <Sprite
-      texture={sprites}
+      texture={sheets[item.uv.sheet]}
       uv={item.uv}
-      size={0.6}
+      size={0.8}
       layer={LAYER + item.y * 0.001}
     />
   </group>

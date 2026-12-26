@@ -20,8 +20,13 @@ import { transformEffects } from "./scene/effects";
 import { transformScene } from "./scene/transform";
 import { transformDungeon, transformSwipe } from "./transform";
 
-/** キャラクターの絵（Kenney「Tiny Dungeon」、CC0） */
-const SPRITE_SHEET = require("../../../assets/sprites/tiny-dungeon.png");
+/**
+ * プレイヤー・敵・床に置く物の絵（scripts/{hero,enemy,item}-sprites.mjs で作る自作のドット絵）。
+ * プレイヤーと敵は待機・歩き・攻撃のコマを並べている
+ */
+const HERO = require("../../../assets/sprites/hero.png");
+const ENEMIES = require("../../../assets/sprites/enemies.png");
+const ITEMS = require("../../../assets/sprites/items.png");
 /** ダメージの数字（0〜9 を横に並べた自作のドット絵） */
 const DIGITS = require("../../../assets/sprites/digits.png");
 /** 壁と床の石の質感（色と凹凸。scripts/terrain-textures.mjs で作る自作の画像） */
@@ -30,7 +35,9 @@ const STONE_NORMAL = require("../../../assets/terrain/stone-normal.png");
 
 /** 盤面（three.js）が読む画像の URI */
 const TEXTURES = {
-  sprites: Asset.fromModule(SPRITE_SHEET).uri,
+  hero: Asset.fromModule(HERO).uri,
+  enemies: Asset.fromModule(ENEMIES).uri,
+  items: Asset.fromModule(ITEMS).uri,
   digits: Asset.fromModule(DIGITS).uri,
   stone: Asset.fromModule(STONE).uri,
   stoneNormal: Asset.fromModule(STONE_NORMAL).uri,

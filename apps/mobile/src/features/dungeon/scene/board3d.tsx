@@ -11,11 +11,13 @@ type Props = {
   /** transformEffects で前後の状態の差から組み立てた演出 */
   effects: EffectsView;
   /**
-   * 画像の URI。キャラクターの絵が並んだ画像（Tiny Dungeon）、ダメージの数字（0〜9 が横に並ぶ）、
+   * 画像の URI。プレイヤーと敵の絵（待機・歩き・攻撃のコマ）、床に置く物の絵、ダメージの数字（0〜9 が横に並ぶ）、
    * 壁と床の石の質感（色と凹凸）
    */
   textures: {
-    sprites: string;
+    hero: string;
+    enemies: string;
+    items: string;
     digits: string;
     stone: string;
     stoneNormal: string;

@@ -268,6 +268,8 @@ const roleOverrides = [
             from: "@react-three/fiber",
             names: ["Canvas", "useFrame", "useLoader", "useThree"],
           },
+          // 端末の「視差効果を減らす」設定を見て、待機の揺れを止める
+          { from: "react-native-reanimated", names: ["useReducedMotion"] },
           { from: "./transform", typeOnly: true },
           { from: "./*" },
         ],

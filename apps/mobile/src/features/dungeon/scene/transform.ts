@@ -1,5 +1,17 @@
-import type { Actor, Condition, Dir, GameState, Pos, Tile } from "@kaidan/core";
-import { type SpriteUvView, transformSpriteUv } from "../transform";
+import type {
+  Actor,
+  Dir,
+  Enemy,
+  EnemyKind,
+  GameState,
+  Pos,
+  Tile,
+} from "@kaidan/core";
+import {
+  type SpriteUvView,
+  transformSpriteUv,
+  transformTint,
+} from "../transform";
 
 /** 斜め上から見下ろすカメラ。HD-2D 風に、やや浅めの角度で奥行きを見せる */
 /** 床の箱の上面の高さ。キャラクター・道具はこの上に立てる */
@@ -25,22 +37,72 @@ const FACING_ANGLES: Readonly<Record<Dir, number>> = {
   "down-right": -Math.PI / 4,
 };
 
-/** 状態異常ごとのキャラクターの色（絵に掛け合わせる）。いくつもかかっていれば先に書いたもの */
-const CONDITION_TINTS: readonly (readonly [Condition, string])[] = [
-  ["sleep", "#7f8cff"],
-  ["confused", "#ffe066"],
-  ["sealed", "#c084fc"],
-  ["slow", "#9aa0a6"],
-  ["fast", "#ff9a8a"],
-];
-
-/** キャラクターの絵に掛け合わせる色。状態異常がなければ白（そのまま） */
-export const transformTint = (actor: Pick<Actor, "conditions">): string =>
-  CONDITION_TINTS.find(([c]) => (actor.conditions?.[c] ?? 0) > 0)?.[1] ??
-  "#ffffff";
+/**
+ * プレイヤー・敵の絵の 1 段に並ぶコマ（左から待機 2・歩き 4・攻撃 2）。
+ * プレイヤーの絵（hero.png）は向きごとに段を分け、敵の絵（enemies.png）は種類ごとに段を分ける
+ */
+const FRAME_COLS = {
+  idle: [0, 1],
+  walk: [2, 3, 4, 5],
+  attack: [6, 7],
+} as const;
 
 /** 絵の並んだ画像の、どの絵を貼るかを UV のずらしと倍率にする（transform.ts の transformSpriteUv） */
 export type UvView = SpriteUvView;
+
+/**
+ * 動きのあるキャラクターの絵。sheet はどの画像の絵か、idle・walk・attack は待機・歩き・攻撃の各コマの UV
+ */
+export type FramesView = {
+  sheet: UvView["sheet"];
+  idle: UvView[];
+  walk: UvView[];
+  attack: UvView[];
+};
+
+/**
+ * プレイヤー（kind が undefined）か敵の、row 段目の待機・歩き・攻撃の各コマ。
+ * flip なら左右反転して貼る（右向きに描いた絵を左へ向ける）
+ */
+export const transformActorFrames = (
+  kind: EnemyKind | undefined,
+  options: { row: number; flip: boolean },
+): FramesView => {
+  const first = transformSpriteUv(kind);
+  const uv = (col: number): UvView => ({
+    ...first,
+    offsetX: first.offsetX + (col + (options.flip ? 1 : 0)) * first.repeatX,
+    offsetY: first.offsetY - options.row * first.repeatY,
+    repeatX: options.flip ? -first.repeatX : first.repeatX,
+  });
+  return {
+    sheet: first.sheet,
+    idle: FRAME_COLS.idle.map(uv),
+    walk: FRAME_COLS.walk.map(uv),
+    attack: FRAME_COLS.attack.map(uv),
+  };
+};
+
+/**
+ * プレイヤーが向き facing を向いているときの各コマ。絵は下・上・右・左の 4 段で、
+ * 斜めは左右の横向きで描く（剣を振る向きがはっきり見える。正確な向きは足元の三角で示す）
+ */
+export const transformHeroFrames = (facing: Dir): FramesView =>
+  transformActorFrames(undefined, {
+    // 斜め（up-right など）は後ろの語で左右の段になる
+    row: ["down", "up", "right", "left"].findIndex((d) => facing.endsWith(d)),
+    flip: false,
+  });
+
+/** 敵の各コマ。絵は右向きなので、プレイヤーが左にいれば左右反転してプレイヤーのほうを向ける */
+export const transformEnemyFrames = (
+  enemy: Pick<Enemy, "kind" | "pos">,
+  player: Pick<Actor, "pos">,
+): FramesView =>
+  transformActorFrames(enemy.kind, {
+    row: 0,
+    flip: player.pos.x < enemy.pos.x,
+  });
 
 /** 3D に並べるマス（SceneView の tiles） */
 export type TilesView = SceneView["tiles"];
@@ -67,8 +129,9 @@ export type SceneView = {
   /** 探索済みのマスに落ちている道具 */
   items: FloorThingsView;
   /**
-   * 見えている敵とプレイヤー。uv は Tiny Dungeon の画像のどの絵を貼るか。
-   * facing はプレイヤーだけが持つ、足元に置く向きの印の角度
+   * 見えている敵とプレイヤー。uv は 1 枚の絵（どの画像のどの絵か）。
+   * facing はプレイヤーだけが持つ、足元に置く向きの印の角度。
+   * frames があれば uv の代わりにその絵で、待機・歩き・攻撃のコマを切り替えて描く（敵はプレイヤーのほうを向く）
    */
   actors: {
     key: string;
@@ -77,6 +140,7 @@ export type SceneView = {
     uv: UvView;
     tint: string;
     facing?: number;
+    frames?: FramesView;
   }[];
   /** カメラが追うマス（プレイヤーの位置） */
   focus: Pos;
@@ -179,6 +243,7 @@ export const transformScene = (
       ...e.pos,
       uv: transformSpriteUv(e.kind),
       tint: transformTint(e),
+      frames: transformEnemyFrames(e, game.player),
     }));
   const player = {
     key: "player",
@@ -186,6 +251,7 @@ export const transformScene = (
     uv: transformSpriteUv(undefined),
     tint: transformTint(game.player),
     facing: FACING_ANGLES[game.facing],
+    frames: transformHeroFrames(game.facing),
   };
   return {
     ...area,

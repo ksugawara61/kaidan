@@ -151,8 +151,8 @@ describe("dungeon-scene", () => {
       {
         desc: "薬は冒険ごとの見た目の絵で描く",
         run: (scene: SceneView) =>
-          // 青い薬は Tiny Dungeon の 116 番（12 列の 8 列目）
-          expect(scene.items[3]?.uv.offsetX).toBeCloseTo(8 / 12),
+          // 青いフラスコは床の物の絵（8 列）の 4 列目
+          expect(scene.items[3]?.uv.offsetX).toBeCloseTo(3 / 8),
       },
     ],
   });

@@ -2,12 +2,14 @@ import type { GameSummary } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import {
+  type FramesView,
   type TilesView,
+  transformEnemyFrames,
+  transformHeroFrames,
   transformTiles,
-  transformTint,
 } from "./scene/transform";
 import { spec } from "./spec";
-import { transformDungeon, transformSwipe } from "./transform";
+import { transformDungeon, transformSwipe, transformTint } from "./transform";
 
 /** 地下 4 階・Lv 3 の、画面に出す値 */
 const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
@@ -171,6 +173,61 @@ describe("dungeon", () => {
         expect(first?.every((t) => [0, 1, 2, 3].includes(t.turn))).toBe(true);
         expect(first?.every((t) => Math.abs(t.shade - 1) <= 0.06)).toBe(true);
         expect(new Set(first?.map((t) => t.turn)).size).toBeGreaterThan(1);
+      },
+    },
+  });
+
+  specIt(spec, "hero.frames", {
+    when: {
+      desc: "プレイヤーが下・上・右・左・右上・左下を向いたときの絵を決める",
+      run: () =>
+        (["down", "up", "right", "left", "up-right", "down-left"] as const).map(
+          transformHeroFrames,
+        ),
+    },
+    yields: [
+      {
+        desc: "下・上・右・左はそれぞれ別の段の絵になり、右上は右、左下は左と同じ段になる",
+        run: (frames: FramesView[]) => {
+          const rows = frames.map((f) => f.idle[0]?.offsetY);
+          expect(new Set(rows.slice(0, 4)).size).toBe(4);
+          expect(rows[4]).toBe(rows[2]);
+          expect(rows[5]).toBe(rows[3]);
+        },
+      },
+      {
+        desc: "待機 2・歩き 4・攻撃 2 コマが、左から順に並ぶ",
+        run: ([down]: FramesView[]) => {
+          const cols = [
+            ...(down?.idle ?? []),
+            ...(down?.walk ?? []),
+            ...(down?.attack ?? []),
+          ].map((uv) => uv.offsetX * 8);
+          expect(cols).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+        },
+      },
+    ],
+  });
+
+  specIt(spec, "enemy.frames", {
+    given: {
+      desc: "敵の左にプレイヤーがいるときと、右にいるとき",
+      run: () => ({ kind: "goblin" as const, pos: { x: 5, y: 3 } }),
+    },
+    when: {
+      desc: "敵の絵を決める",
+      run: (enemy) =>
+        [
+          { x: 2, y: 3 },
+          { x: 8, y: 3 },
+        ].map((pos) => transformEnemyFrames(enemy, { pos })),
+    },
+    yields: {
+      desc: "右向きに描いた絵を、プレイヤーが左にいるときだけ左右反転して貼る",
+      run: ([left, right]: FramesView[]) => {
+        expect(left?.sheet).toBe("enemies");
+        expect(left?.idle[0]?.repeatX).toBeLessThan(0);
+        expect(right?.idle[0]?.repeatX).toBeGreaterThan(0);
       },
     },
   });
