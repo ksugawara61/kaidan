@@ -4,14 +4,13 @@ import type { Group, Texture } from "three";
 import { Body } from "./body";
 import type { EffectsView } from "./effects";
 import { Footing } from "./footing";
-import type { SceneView } from "./transform";
+import type { SceneView, UvView } from "./transform";
 
 type Props = {
   actor: SceneView["actors"][number];
   effects: EffectsView;
-  sprites: Texture;
-  /** プレイヤーの絵（actor.frames があればこちらで描く） */
-  hero: Texture;
+  /** 絵の並んだ画像（プレイヤー・敵・床の物・数字）。UV の sheet で引く */
+  sheets: Record<UvView["sheet"], Texture>;
   /** カメラの見下ろす角度。板をこの角度だけ後ろに倒してカメラに向ける */
   pitch: number;
   /** 床の上面の高さ */
@@ -38,14 +37,7 @@ const FLASH = 0.3;
  * 敵やプレイヤーの板。マスの位置へ補間しながら跳ねて進み、攻撃では相手のほうへ踏み込み、被弾すると点滅する。
  * 足元には丸い影を落とし、プレイヤーなら向きの印を置く
  */
-export const Actor: FC<Props> = ({
-  actor,
-  effects,
-  sprites,
-  hero,
-  pitch,
-  floor,
-}) => {
+export const Actor: FC<Props> = ({ actor, effects, sheets, pitch, floor }) => {
   const group = useRef<Group>(null);
   const clock = useThree((s) => s.clock);
   const invalidate = useThree((s) => s.invalidate);
@@ -86,13 +78,7 @@ export const Actor: FC<Props> = ({
   return (
     <group ref={group} position={[actor.x, floor, actor.y]}>
       <Footing facing={actor.facing} />
-      <Body
-        actor={actor}
-        sprites={sprites}
-        hero={hero}
-        motion={motion}
-        pitch={pitch}
-      />
+      <Body actor={actor} sheets={sheets} motion={motion} pitch={pitch} />
     </group>
   );
 };

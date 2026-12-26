@@ -1,4 +1,6 @@
 import type {
+  Actor,
+  Condition,
   Dir,
   EnemyKind,
   GameSummary,
@@ -9,35 +11,94 @@ import type {
 } from "@kaidan/core";
 import type { PanGestureHandlerEventPayload } from "react-native-gesture-handler";
 
+/** 状態異常ごとのキャラクターの色（絵に掛け合わせる）。いくつもかかっていれば先に書いたもの */
+const CONDITION_TINTS: readonly (readonly [Condition, string])[] = [
+  ["sleep", "#7f8cff"],
+  ["confused", "#ffe066"],
+  ["sealed", "#c084fc"],
+  ["slow", "#9aa0a6"],
+  ["fast", "#ff9a8a"],
+];
+
+/** キャラクターの絵に掛け合わせる色。状態異常がなければ白（そのまま） */
+export const transformTint = (actor: Pick<Actor, "conditions">): string =>
+  CONDITION_TINTS.find(([c]) => (actor.conditions?.[c] ?? 0) > 0)?.[1] ??
+  "#ffffff";
+
 /** これより短いスワイプは移動にしない（指のぶれをタップ扱いにする） */
 const SWIPE_THRESHOLD = 24;
 
 /**
- * キャラクターの絵。Kenney「Tiny Dungeon」（CC0）の tilemap_packed.png（16px のマスが 12 列×11 行）の
- * 何番目のマスかを、左上から右へ数えた番号で書く
+ * 敵の絵（assets/sprites/enemies.png、scripts/enemy-sprites.mjs が作る）の何段目か。
+ * 1 段に待機 2・歩き 4・攻撃 2 コマが並ぶ
  */
-const ENEMY_SPRITES: Readonly<Record<EnemyKind, number>> = {
-  rat: 123,
-  goblin: 110,
-  orc: 109,
-  bat: 120,
-  jelly: 108,
-  thief: 112,
-  rustbug: 124,
-  mage: 111,
-  sleeper: 122,
-  wraith: 121,
-  brute: 86,
-  berserker: 87,
-  sorcerer: 100,
-  knight: 97,
-  shopkeeper: 84,
+const ENEMY_ROWS: Readonly<Record<EnemyKind, number>> = {
+  rat: 0,
+  goblin: 1,
+  orc: 2,
+  bat: 3,
+  jelly: 4,
+  thief: 5,
+  rustbug: 6,
+  mage: 7,
+  sleeper: 8,
+  wraith: 9,
+  brute: 10,
+  berserker: 11,
+  sorcerer: 12,
+  knight: 13,
+  shopkeeper: 14,
 };
-const PLAYER_SPRITE = 96;
-/** 見つかった罠（種類によらず同じ絵） */
-const TRAP_SPRITE = 41;
-/** 床のお金は小さな宝箱で描く */
-const GOLD_SPRITE = 89;
+/**
+ * 床に置く物の絵（assets/sprites/items.png、scripts/item-sprites.mjs が作る）の、左上から右へ数えた番号。
+ * 薬・石板・杖は見た目（冒険ごとに種類へ割り当てられる）で引き、正体は絵から分からない
+ */
+const LOOK_CELLS: Readonly<Record<ItemLook, number>> = {
+  "gray-flask": 0,
+  "green-flask": 1,
+  "red-flask": 2,
+  "blue-flask": 3,
+  "gray-vial": 4,
+  "green-vial": 5,
+  "red-vial": 6,
+  "blue-vial": 7,
+  tomb: 8,
+  tablet: 9,
+  "violet-staff": 10,
+  "crooked-staff": 11,
+};
+/** 種類で引く道具の絵。薬・石板・杖は見た目がないときだけ使う */
+const ITEM_CELLS: Readonly<Record<ItemKind, number>> = {
+  "potion-heal": 2,
+  "potion-life": 1,
+  "potion-strength": 3,
+  "potion-poison": 0,
+  "potion-sleep": 4,
+  "potion-confuse": 5,
+  "potion-haste": 7,
+  "tablet-blast": 9,
+  "tablet-map": 8,
+  "tablet-identify": 9,
+  "tablet-purify": 8,
+  "tablet-hunger": 9,
+  "tablet-sleep": 8,
+  "staff-sleep": 10,
+  "staff-slow": 11,
+  "staff-seal": 10,
+  "staff-knock": 11,
+  "staff-bolt": 10,
+  bread: 12,
+  "big-bread": 13,
+  arrow: 14,
+  dagger: 15,
+  sword: 16,
+  axe: 17,
+  "wood-shield": 18,
+  "iron-shield": 19,
+};
+/** 床のお金（金貨の山）と、見つかった罠（種類によらず同じ絵） */
+const GOLD_CELL = 20;
+const TRAP_CELL = 21;
 const TRAP_KINDS: readonly TrapKind[] = [
   "pit",
   "poison",
@@ -46,56 +107,19 @@ const TRAP_KINDS: readonly TrapKind[] = [
   "rust",
   "sleep",
 ];
-const ITEM_SPRITES: Readonly<Record<ItemKind, number>> = {
-  bread: 66,
-  "big-bread": 66,
-  "potion-heal": 115,
-  "potion-life": 114,
-  "potion-strength": 116,
-  "potion-poison": 113,
-  "potion-sleep": 125,
-  "potion-confuse": 126,
-  "potion-haste": 128,
-  "tablet-blast": 65,
-  "tablet-map": 64,
-  "tablet-identify": 65,
-  "tablet-purify": 64,
-  "tablet-hunger": 65,
-  "tablet-sleep": 64,
-  "staff-sleep": 129,
-  "staff-slow": 130,
-  "staff-seal": 129,
-  "staff-knock": 130,
-  "staff-bolt": 129,
-  arrow: 131,
-  dagger: 103,
-  sword: 104,
-  axe: 118,
-  "wood-shield": 101,
-  "iron-shield": 102,
-};
 
-/** 薬・石板・杖の見た目（冒険ごとに種類へ割り当てられる）の絵 */
-const LOOK_SPRITES: Readonly<Record<ItemLook, number>> = {
-  "gray-flask": 113,
-  "green-flask": 114,
-  "red-flask": 115,
-  "blue-flask": 116,
-  "gray-vial": 125,
-  "green-vial": 126,
-  "red-vial": 127,
-  "blue-vial": 128,
-  tomb: 64,
-  tablet: 65,
-  "violet-staff": 129,
-  "crooked-staff": 130,
-};
-
-/** Tiny Dungeon の画像（16px のマスが 12 列×11 行） */
-const SPRITE_SHEET = { cols: 12, rows: 11 } as const;
+/** 絵の並んだ画像ごとの、横と縦の絵の数（どれも 1 枚 32px。数字だけは 0〜9 が横に並ぶ） */
+const SHEETS = {
+  hero: { cols: 8, rows: 4 },
+  enemies: { cols: 8, rows: 15 },
+  items: { cols: 8, rows: 3 },
+  digits: { cols: 10, rows: 1 },
+} as const;
 
 /** 絵の並んだ画像の、どの絵を貼るかを UV のずらしと倍率にする（three の Texture の offset・repeat） */
 export type SpriteUvView = {
+  /** どの画像の絵か */
+  sheet: keyof typeof SHEETS;
   offsetX: number;
   offsetY: number;
   repeatX: number;
@@ -172,18 +196,19 @@ export const transformSwipe = (
 };
 
 /**
- * キャラクターか道具の絵が Tiny Dungeon の何番目のマスか。
- * 敵・道具・罠の種類か薬・石板・杖の見た目で引き、お金の山なら小箱、undefined ならプレイヤー
+ * キャラクターか道具の絵が、その画像の何番目の絵か（左上から右へ数える）。
+ * 敵は待機の 1 コマ目、undefined ならプレイヤーの下向きの 1 コマ目
  */
 export const transformSprite = (
   kind: EnemyKind | ItemKind | ItemLook | TrapKind | GoldPile | undefined,
 ): number => {
-  if (kind === undefined) return PLAYER_SPRITE;
-  if (typeof kind === "object") return GOLD_SPRITE;
-  if (TRAP_KINDS.includes(kind as TrapKind)) return TRAP_SPRITE;
-  if (kind in ENEMY_SPRITES) return ENEMY_SPRITES[kind as EnemyKind];
-  if (kind in LOOK_SPRITES) return LOOK_SPRITES[kind as ItemLook];
-  return ITEM_SPRITES[kind as ItemKind];
+  if (kind === undefined) return 0;
+  if (typeof kind === "object") return GOLD_CELL;
+  if (TRAP_KINDS.includes(kind as TrapKind)) return TRAP_CELL;
+  if (kind in ENEMY_ROWS)
+    return ENEMY_ROWS[kind as EnemyKind] * SHEETS.enemies.cols;
+  if (kind in LOOK_CELLS) return LOOK_CELLS[kind as ItemLook];
+  return ITEM_CELLS[kind as ItemKind];
 };
 
 /**
@@ -193,12 +218,19 @@ export const transformSprite = (
 export const transformSpriteUv = (
   kind: EnemyKind | ItemKind | ItemLook | TrapKind | GoldPile | undefined,
 ): SpriteUvView => {
+  const sheet =
+    kind === undefined
+      ? "hero"
+      : typeof kind === "string" && kind in ENEMY_ROWS
+        ? "enemies"
+        : "items";
+  const { cols, rows } = SHEETS[sheet];
   const index = transformSprite(kind);
   return {
-    offsetX: (index % SPRITE_SHEET.cols) / SPRITE_SHEET.cols,
-    offsetY:
-      1 - (Math.floor(index / SPRITE_SHEET.cols) + 1) / SPRITE_SHEET.rows,
-    repeatX: 1 / SPRITE_SHEET.cols,
-    repeatY: 1 / SPRITE_SHEET.rows,
+    sheet,
+    offsetX: (index % cols) / cols,
+    offsetY: 1 - (Math.floor(index / cols) + 1) / rows,
+    repeatX: 1 / cols,
+    repeatY: 1 / rows,
   };
 };

@@ -33,6 +33,8 @@ const IDLE_BEAT = 0.6;
 const STEPS_PER_TILE = 4;
 /** 攻撃で、振りかぶりから振り下ろしへ切り替える進み具合 */
 const STRIKE_AT = 0.35;
+/** 絵の色を自分で光らせる強さ（0 なら光を受けた分だけ見える） */
+const GLOW = 0.35;
 /** これより残りが短ければ止まっているとみなす（マス） */
 const STILL = 0.04;
 
@@ -92,6 +94,10 @@ export const Figure: FC<Props> = ({
       <meshStandardMaterial
         map={map}
         color={color}
+        // 光の届きにくい奥でも姿が沈みすぎないよう、絵の色を少しだけ自分で光らせる
+        emissive={color}
+        emissiveMap={map}
+        emissiveIntensity={GLOW}
         alphaTest={0.5}
         depthTest={false}
         side={DoubleSide}

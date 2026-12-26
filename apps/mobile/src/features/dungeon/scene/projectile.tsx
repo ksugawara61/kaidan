@@ -3,10 +3,14 @@ import { type FC, useRef } from "react";
 import type { Group, Texture } from "three";
 import type { ProjectileView } from "./effects";
 import { Sprite } from "./sprite";
+import type { UvView } from "./transform";
+
+/** 絵の並んだ画像（プレイヤー・敵・床の物）。UV の sheet で引く */
+type Sheets = Record<UvView["sheet"], Texture>;
 
 type Props = {
   projectile: ProjectileView;
-  sprites: Texture;
+  sheets: Sheets;
   pitch: number;
   floor: number;
 };
@@ -20,12 +24,7 @@ const LAYER = 5;
 const HEIGHT = 0.35;
 
 /** 矢・投げた物・杖の魔法が、投げた所から届いた所まで飛んで消える */
-export const Projectile: FC<Props> = ({
-  projectile,
-  sprites,
-  pitch,
-  floor,
-}) => {
+export const Projectile: FC<Props> = ({ projectile, sheets, pitch, floor }) => {
   const group = useRef<Group>(null);
   const born = useRef<number | undefined>(undefined);
   const { from, to, uv, angle } = projectile;
@@ -50,7 +49,12 @@ export const Projectile: FC<Props> = ({
         <group rotation-x={-pitch}>
           <group rotation-z={angle}>
             <group position-y={-0.25}>
-              <Sprite texture={sprites} uv={uv} size={0.5} layer={LAYER} />
+              <Sprite
+                texture={sheets[uv.sheet]}
+                uv={uv}
+                size={0.7}
+                layer={LAYER}
+              />
             </group>
           </group>
         </group>

@@ -3,7 +3,7 @@ import { type FC, type RefObject, useRef } from "react";
 import type { Group, Texture } from "three";
 import { Figure } from "./figure";
 import { Sprite } from "./sprite";
-import type { SceneView } from "./transform";
+import type { SceneView, UvView } from "./transform";
 
 /** Actor が毎フレーム書き込む動き（Figure の motion に加え、被弾した時刻） */
 type Motion = {
@@ -15,9 +15,8 @@ type Motion = {
 
 type Props = {
   actor: SceneView["actors"][number];
-  /** Tiny Dungeon の絵と、プレイヤーの絵（actor.frames があればこちらで描く） */
-  sprites: Texture;
-  hero: Texture;
+  /** 絵の並んだ画像。actor.frames があればそのコマを、なければ actor.uv の 1 枚を描く */
+  sheets: Record<UvView["sheet"], Texture>;
   motion: RefObject<Motion>;
   /** カメラの見下ろす角度。板をこの角度だけ後ろに倒してカメラに向ける */
   pitch: number;
@@ -36,7 +35,7 @@ const SIZE = { sprite: 0.9, figure: 1.2 };
  * キャラクターの体。マスを進むあいだ跳ね、被弾すると点滅する。
  * 歩き・攻撃のコマがあれば Figure で、なければ 1 枚の絵（Sprite）で描く
  */
-export const Body: FC<Props> = ({ actor, sprites, hero, motion, pitch }) => {
+export const Body: FC<Props> = ({ actor, sheets, motion, pitch }) => {
   const body = useRef<Group>(null);
   useFrame((state) => {
     const m = motion.current;
@@ -53,7 +52,7 @@ export const Body: FC<Props> = ({ actor, sprites, hero, motion, pitch }) => {
       <group rotation-x={-pitch}>
         {actor.frames ? (
           <Figure
-            texture={hero}
+            texture={sheets[actor.frames.sheet]}
             frames={actor.frames}
             motion={motion}
             size={SIZE.figure}
@@ -62,7 +61,7 @@ export const Body: FC<Props> = ({ actor, sprites, hero, motion, pitch }) => {
           />
         ) : (
           <Sprite
-            texture={sprites}
+            texture={sheets[actor.uv.sheet]}
             uv={actor.uv}
             size={SIZE.sprite}
             color={actor.tint}

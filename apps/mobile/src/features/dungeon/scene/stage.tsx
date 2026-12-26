@@ -15,8 +15,9 @@ type Props = {
   view: SceneView;
   effects: EffectsView;
   textures: {
-    sprites: string;
     hero: string;
+    enemies: string;
+    items: string;
     digits: string;
     stone: string;
     stoneNormal: string;
@@ -25,12 +26,14 @@ type Props = {
 
 /** 画像を読み込み、マス・キャラクター・演出・光とカメラを並べる */
 export const Stage: FC<Props> = ({ view, effects, textures }) => {
-  const [sprites, hero, digits] = useLoader(TextureLoader, [
-    textures.sprites,
+  const [hero, enemies, items, digits] = useLoader(TextureLoader, [
     textures.hero,
+    textures.enemies,
+    textures.items,
     textures.digits,
   ]);
-  if (!sprites || !hero || !digits) return null;
+  if (!hero || !enemies || !items || !digits) return null;
+  const sheets = { hero, enemies, items, digits };
   const place = { pitch: view.camera.pitch, floor: view.floor };
   return (
     <>
@@ -39,15 +42,14 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
       <CameraRig focus={view.focus} camera={view.camera} effects={effects} />
       <Terrain view={view} textures={textures} />
       {view.items.map((i) => (
-        <FloorItem key={i.key} item={i} sprites={sprites} {...place} />
+        <FloorItem key={i.key} item={i} sheets={sheets} {...place} />
       ))}
       {view.actors.map((a) => (
         <Actor
           key={a.key}
           actor={a}
           effects={effects}
-          sprites={sprites}
-          hero={hero}
+          sheets={sheets}
           {...place}
         />
       ))}
@@ -55,7 +57,7 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
         <Fallen
           key={`${effects.nonce}:${f.key}`}
           fallen={f}
-          sprites={sprites}
+          sheets={sheets}
           {...place}
         />
       ))}
@@ -63,7 +65,7 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
         <Projectile
           key={`${effects.nonce}:${p.key}`}
           projectile={p}
-          sprites={sprites}
+          sheets={sheets}
           {...place}
         />
       ))}

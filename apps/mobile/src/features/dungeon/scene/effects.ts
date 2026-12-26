@@ -61,6 +61,7 @@ export const transformHit = (
     digits: digits.map((d, i) => ({
       key: `${i}:${d}`,
       uv: {
+        sheet: "digits",
         offsetX: Number(d) / DIGIT_COLS,
         offsetY: 0,
         repeatX: 1 / DIGIT_COLS,

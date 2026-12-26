@@ -6,73 +6,26 @@
 // 左は右を左右反転したもの。
 // - 部品ごとに、左上の縁を明るく（たいまつ寄りの暖かい色）、右下の縁を暗くして立体に見せる
 // - 手前の部品の縁には暗い線を引き、全体の外側を黒い輪郭で囲む
-import { writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { crc32, deflateSync } from "node:zlib";
+import {
+  ellipse,
+  flare,
+  minus,
+  paint,
+  part,
+  rect,
+  segment,
+  shift,
+  union,
+  writeSheet,
+} from "./pixel-art.mjs";
 
-const CELL = 32;
-const COLS = 8;
 const ROWS = ["down", "up", "right", "left"];
 const OUT = resolve(
   dirname(fileURLToPath(import.meta.url)),
   "../assets/sprites/hero.png",
 );
-
-const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
-/** 影・地・明るい面・一番明るい所（たいまつの色を少し混ぜる）の 4 色 */
-const ramp = (...colors) => colors.map(hex);
-
-const OUTLINE = hex("#120c16");
-const MATERIALS = {
-  steel: ramp("#3a3f55", "#6a7490", "#a6b0c8", "#f1e2c6"),
-  dark: ramp("#14141e", "#1f2130", "#2c2f44", "#3c4058"),
-  cape: ramp("#4a1a2a", "#7c2a3c", "#a8404c", "#e07a60"),
-  plume: ramp("#6a1c24", "#a8303a", "#d8504a", "#ffa070"),
-  leather: ramp("#331f17", "#5a3824", "#86562f", "#b8844c"),
-  gold: ramp("#5e3e12", "#a8781e", "#e0b444", "#fff2a8"),
-  blade: ramp("#525c72", "#97a3bb", "#dbe3f0", "#ffffff"),
-  shield: ramp("#1d2f5c", "#2c4a90", "#4670c0", "#9ac0f2"),
-  wood: ramp("#3a2416", "#5c3a22", "#7e5432", "#a8784a"),
-};
-
-// ---- 形（mask） ------------------------------------------------------------
-
-const rect = (x0, y0, x1, y1) => (x, y) =>
-  x >= x0 && x <= x1 && y >= y0 && y <= y1;
-const ellipse = (cx, cy, rx, ry) => (x, y) =>
-  ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
-const union =
-  (...shapes) =>
-  (x, y) =>
-    shapes.some((s) => s(x, y));
-const minus = (a, b) => (x, y) => a(x, y) && !b(x, y);
-const shift = (shape, dx, dy) => (x, y) => shape(x - dx, y - dy);
-/** 上ほど狭い台形（マント） */
-const flare = (top, bottom, x0, x1, spread) => (x, y) =>
-  y >= top &&
-  y <= bottom &&
-  x >= x0 - ((y - top) * spread) / (bottom - top) &&
-  x <= x1 + ((y - top) * spread) / (bottom - top);
-/** 太さ w の線分（剣の刃など） */
-const segment = (ax, ay, bx, by, w) => (x, y) => {
-  const [dx, dy] = [bx - ax, by - ay];
-  const t = Math.max(
-    0,
-    Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)),
-  );
-  return Math.hypot(x - (ax + dx * t), y - (ay + dy * t)) <= w / 2;
-};
-
-/**
- * 部品。shape の中を material の色で塗る。round なら丸みのある物として横方向にも陰を付ける。
- * line なら、先に描いた部品と接する縁に暗い線を引く
- */
-const part = (material, shape, options = {}) => ({
-  material,
-  shape,
-  ...options,
-});
 
 // ---- 剣 --------------------------------------------------------------------
 
@@ -295,123 +248,16 @@ const side = (p) => {
 
 const FIGURES = { down: front, up: back, right: side };
 
-// ---- 塗り ------------------------------------------------------------------
-
-/** 部品を順に塗る。返すのは 1 コマの色（RGBA）と、どの部品で塗ったか */
-const paint = (parts) => {
-  const px = Array.from({ length: CELL * CELL }, () => null);
-  const owner = Array.from({ length: CELL * CELL }, () => -1);
-  const at = (x, y) => y * CELL + x;
-  parts.forEach((p, n) => {
-    const inside = (x, y) =>
-      x >= 0 && y >= 0 && x < CELL && y < CELL && p.shape(x + 0.5, y + 0.5);
-    let [x0, x1] = [CELL, 0];
-    for (let y = 0; y < CELL; y++)
-      for (let x = 0; x < CELL; x++)
-        if (inside(x, y)) [x0, x1] = [Math.min(x0, x), Math.max(x1, x)];
-    const r = MATERIALS[p.material];
-    for (let y = 0; y < CELL; y++)
-      for (let x = 0; x < CELL; x++) {
-        if (!inside(x, y)) continue;
-        let tone = 1;
-        if (p.blade) {
-          const { px: sx, py: sy, hx, hy, ux, uy } = p.blade;
-          const across = (x + 0.5 - hx) * sx + (y + 0.5 - hy) * sy;
-          const along = (x + 0.5 - hx) * ux + (y + 0.5 - hy) * uy;
-          tone = along > 10.5 ? 3 : across < 0 ? 2 : 1;
-        } else if (!p.flat) {
-          const lit = !inside(x - 1, y) || !inside(x, y - 1);
-          const corner = !inside(x - 1, y - 1) && lit;
-          const shaded = !inside(x + 1, y) || !inside(x, y + 1);
-          const t = (x - x0) / Math.max(1, x1 - x0);
-          if (p.round && t > 0.72) tone = 0;
-          if (p.round && t < 0.3) tone = 2;
-          if (shaded) tone = 0;
-          if (lit) tone = corner ? 3 : 2;
-        } else if (p.light !== undefined) tone = p.light;
-        px[at(x, y)] = r[tone];
-        owner[at(x, y)] = n;
-      }
-    // 手前の部品の、先に塗った部品と接する縁を暗くする
-    if (!p.line) return;
-    for (let y = 0; y < CELL; y++)
-      for (let x = 0; x < CELL; x++) {
-        if (owner[at(x, y)] !== n) continue;
-        const touches = [
-          [1, 0],
-          [-1, 0],
-          [0, 1],
-          [0, -1],
-        ].some(([dx, dy]) => {
-          const [nx, ny] = [x + dx, y + dy];
-          if (nx < 0 || ny < 0 || nx >= CELL || ny >= CELL) return false;
-          const o = owner[at(nx, ny)];
-          return o >= 0 && o < n && parts[o].material !== p.material;
-        });
-        if (touches && !p.blade)
-          px[at(x, y)] = r[0].map((v) => Math.round(v * 0.6));
-      }
-  });
-  // 外側を黒い輪郭で囲む
-  const out = px.slice();
-  for (let y = 0; y < CELL; y++)
-    for (let x = 0; x < CELL; x++) {
-      if (px[at(x, y)]) continue;
-      const near = [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ].some(([dx, dy]) => {
-        const [nx, ny] = [x + dx, y + dy];
-        return nx >= 0 && ny >= 0 && nx < CELL && ny < CELL && px[at(nx, ny)];
-      });
-      if (near) out[at(x, y)] = OUTLINE;
-    }
-  return out;
-};
-
 // ---- 並べて書き出す ----------------------------------------------------------
 
 const FRAMES = [...POSES.idle, ...POSES.walk, ...POSES.attack];
-const WIDTH = CELL * COLS;
-const HEIGHT = CELL * ROWS.length;
-const sheet = Buffer.alloc(WIDTH * HEIGHT * 4);
-ROWS.forEach((dir, row) => {
-  const mirror = dir === "left";
-  FRAMES.forEach((pose, col) => {
-    const cell = paint(FIGURES[mirror ? "right" : dir](pose));
-    for (let y = 0; y < CELL; y++)
-      for (let x = 0; x < CELL; x++) {
-        const c = cell[y * CELL + (mirror ? CELL - 1 - x : x)];
-        if (!c) continue;
-        const i = ((row * CELL + y) * WIDTH + col * CELL + x) * 4;
-        sheet.set([...c, 255], i);
-      }
-  });
-});
-
-const chunk = (type, data) => {
-  const body = Buffer.concat([Buffer.from(type), data]);
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(body));
-  return Buffer.concat([len, body, crc]);
-};
-const header = Buffer.alloc(13);
-header.writeUInt32BE(WIDTH, 0);
-header.writeUInt32BE(HEIGHT, 4);
-header.set([8, 6, 0, 0, 0], 8);
-const raw = Buffer.alloc((WIDTH * 4 + 1) * HEIGHT);
-for (let y = 0; y < HEIGHT; y++)
-  sheet.copy(raw, y * (WIDTH * 4 + 1) + 1, y * WIDTH * 4, (y + 1) * WIDTH * 4);
-writeFileSync(
+writeSheet(
   OUT,
-  Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk("IHDR", header),
-    chunk("IDAT", deflateSync(raw, { level: 9 })),
-    chunk("IEND", Buffer.alloc(0)),
-  ]),
+  ROWS.map((dir) => ({
+    mirror: dir === "left",
+    cells: FRAMES.map((pose) =>
+      paint(FIGURES[dir === "left" ? "right" : dir](pose)),
+    ),
+  })),
+  FRAMES.length,
 );

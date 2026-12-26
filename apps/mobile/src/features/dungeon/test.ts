@@ -4,12 +4,12 @@ import { describe, expect } from "vitest";
 import {
   type FramesView,
   type TilesView,
+  transformEnemyFrames,
   transformHeroFrames,
   transformTiles,
-  transformTint,
 } from "./scene/transform";
 import { spec } from "./spec";
-import { transformDungeon, transformSwipe } from "./transform";
+import { transformDungeon, transformSwipe, transformTint } from "./transform";
 
 /** 地下 4 階・Lv 3 の、画面に出す値 */
 const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
@@ -207,5 +207,28 @@ describe("dungeon", () => {
         },
       },
     ],
+  });
+
+  specIt(spec, "enemy.frames", {
+    given: {
+      desc: "敵の左にプレイヤーがいるときと、右にいるとき",
+      run: () => ({ kind: "goblin" as const, pos: { x: 5, y: 3 } }),
+    },
+    when: {
+      desc: "敵の絵を決める",
+      run: (enemy) =>
+        [
+          { x: 2, y: 3 },
+          { x: 8, y: 3 },
+        ].map((pos) => transformEnemyFrames(enemy, { pos })),
+    },
+    yields: {
+      desc: "右向きに描いた絵を、プレイヤーが左にいるときだけ左右反転して貼る",
+      run: ([left, right]: FramesView[]) => {
+        expect(left?.sheet).toBe("enemies");
+        expect(left?.idle[0]?.repeatX).toBeLessThan(0);
+        expect(right?.idle[0]?.repeatX).toBeGreaterThan(0);
+      },
+    },
   });
 });

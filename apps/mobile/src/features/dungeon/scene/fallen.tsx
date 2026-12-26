@@ -3,10 +3,14 @@ import { type FC, useRef } from "react";
 import type { Group, Texture } from "three";
 import type { EffectsView } from "./effects";
 import { Sprite } from "./sprite";
+import type { UvView } from "./transform";
+
+/** 絵の並んだ画像（プレイヤー・敵・床の物）。UV の sheet で引く */
+type Sheets = Record<UvView["sheet"], Texture>;
 
 type Props = {
   fallen: EffectsView["fallen"][number];
-  sprites: Texture;
+  sheets: Sheets;
   pitch: number;
   floor: number;
 };
@@ -17,7 +21,7 @@ const LAYER = 5;
 const DURATION = 0.45;
 
 /** 倒した敵の板。横に倒れながら縮んで消える */
-export const Fallen: FC<Props> = ({ fallen, sprites, pitch, floor }) => {
+export const Fallen: FC<Props> = ({ fallen, sheets, pitch, floor }) => {
   const group = useRef<Group>(null);
   const born = useRef<number | undefined>(undefined);
   useFrame((state) => {
@@ -32,7 +36,12 @@ export const Fallen: FC<Props> = ({ fallen, sprites, pitch, floor }) => {
   return (
     <group position={[fallen.x, floor, fallen.y]} rotation-x={-pitch}>
       <group ref={group}>
-        <Sprite texture={sprites} uv={fallen.uv} size={0.9} layer={LAYER} />
+        <Sprite
+          texture={sheets[fallen.uv.sheet]}
+          uv={fallen.uv}
+          size={fallen.uv.sheet === "enemies" ? 1.2 : 0.9}
+          layer={LAYER}
+        />
       </group>
     </group>
   );
