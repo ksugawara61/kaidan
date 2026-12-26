@@ -16,6 +16,7 @@ type Props = {
   effects: EffectsView;
   textures: {
     sprites: string;
+    hero: string;
     digits: string;
     stone: string;
     stoneNormal: string;
@@ -24,11 +25,13 @@ type Props = {
 
 /** 画像を読み込み、マス・キャラクター・演出・光とカメラを並べる */
 export const Stage: FC<Props> = ({ view, effects, textures }) => {
-  const [sprites, digits] = useLoader(TextureLoader, [
+  const [sprites, hero, digits] = useLoader(TextureLoader, [
     textures.sprites,
+    textures.hero,
     textures.digits,
   ]);
-  if (!sprites || !digits) return null;
+  if (!sprites || !hero || !digits) return null;
+  const place = { pitch: view.camera.pitch, floor: view.floor };
   return (
     <>
       <ambientLight color="#7a80b0" intensity={0.7} />
@@ -36,13 +39,7 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
       <CameraRig focus={view.focus} camera={view.camera} effects={effects} />
       <Terrain view={view} textures={textures} />
       {view.items.map((i) => (
-        <FloorItem
-          key={i.key}
-          item={i}
-          sprites={sprites}
-          pitch={view.camera.pitch}
-          floor={view.floor}
-        />
+        <FloorItem key={i.key} item={i} sprites={sprites} {...place} />
       ))}
       {view.actors.map((a) => (
         <Actor
@@ -50,8 +47,8 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
           actor={a}
           effects={effects}
           sprites={sprites}
-          pitch={view.camera.pitch}
-          floor={view.floor}
+          hero={hero}
+          {...place}
         />
       ))}
       {effects.fallen.map((f) => (
@@ -59,8 +56,7 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
           key={`${effects.nonce}:${f.key}`}
           fallen={f}
           sprites={sprites}
-          pitch={view.camera.pitch}
-          floor={view.floor}
+          {...place}
         />
       ))}
       {effects.projectiles.map((p) => (
@@ -68,8 +64,7 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
           key={`${effects.nonce}:${p.key}`}
           projectile={p}
           sprites={sprites}
-          pitch={view.camera.pitch}
-          floor={view.floor}
+          {...place}
         />
       ))}
       {effects.hits.map((h) => (

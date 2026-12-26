@@ -27,6 +27,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     screenshot: "only-on-failure",
+    // プレイヤーの待機の揺れ（一定の間隔でコマが替わる）を止め、撮るたびに同じ絵にする
+    reducedMotion: "reduce",
   },
   projects: [
     {

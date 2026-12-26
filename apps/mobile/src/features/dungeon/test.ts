@@ -2,7 +2,9 @@ import type { GameSummary } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import {
+  type FramesView,
   type TilesView,
+  transformHeroFrames,
   transformTiles,
   transformTint,
 } from "./scene/transform";
@@ -275,5 +277,37 @@ describe("dungeon", () => {
         expect(new Set(first?.map((t) => t.turn)).size).toBeGreaterThan(1);
       },
     },
+  });
+
+  specIt(spec, "hero.frames", {
+    when: {
+      desc: "プレイヤーが下・上・右・左・右上・左下を向いたときの絵を決める",
+      run: () =>
+        (["down", "up", "right", "left", "up-right", "down-left"] as const).map(
+          transformHeroFrames,
+        ),
+    },
+    yields: [
+      {
+        desc: "下・上・右・左はそれぞれ別の段の絵になり、右上は右、左下は左と同じ段になる",
+        run: (frames: FramesView[]) => {
+          const rows = frames.map((f) => f.idle[0]?.offsetY);
+          expect(new Set(rows.slice(0, 4)).size).toBe(4);
+          expect(rows[4]).toBe(rows[2]);
+          expect(rows[5]).toBe(rows[3]);
+        },
+      },
+      {
+        desc: "待機 2・歩き 4・攻撃 2 コマが、左から順に並ぶ",
+        run: ([down]: FramesView[]) => {
+          const cols = [
+            ...(down?.idle ?? []),
+            ...(down?.walk ?? []),
+            ...(down?.attack ?? []),
+          ].map((uv) => uv.offsetX * 8);
+          expect(cols).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+        },
+      },
+    ],
   });
 });

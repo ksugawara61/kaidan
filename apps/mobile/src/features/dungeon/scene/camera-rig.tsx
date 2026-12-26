@@ -29,7 +29,8 @@ export const CameraRig: FC<Props> = ({ focus, camera, effects }) => {
   const torch = useRef<PointLight>(null);
   const rig = useRef({ x: focus.x, z: focus.y, shakeAt: -9 });
   useEffect(() => {
-    if (effects.shake) rig.current.shakeAt = clock.elapsedTime;
+    // 止まっているあいだは clock が進まないので、今の時刻に進めてから揺らし始める
+    if (effects.shake) rig.current.shakeAt = clock.getElapsedTime();
     invalidate();
   }, [effects, clock, invalidate]);
   useFrame((state, delta) => {
