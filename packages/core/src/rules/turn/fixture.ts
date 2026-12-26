@@ -89,7 +89,7 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 6,
+    version: 7,
     seed: 1,
     rngState: 1,
     depth: 1,

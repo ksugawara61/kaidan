@@ -1,3 +1,4 @@
+import { removeCondition } from "../../domain/condition/conditions.ts";
 import { ENEMY_STATS, enemyStatsAt } from "../../domain/enemy/enemies.ts";
 import { equipmentBonus } from "../../domain/item/items.ts";
 import { gainXp } from "../../domain/level/level.ts";
@@ -52,7 +53,10 @@ export const hurtEnemy = (
   if (hp <= 0) return defeat(state, enemy);
   return {
     ...state,
-    enemies: state.enemies.map((e) => (e.id === enemy.id ? { ...e, hp } : e)),
+    // 殴られると目を覚ます
+    enemies: state.enemies.map((e) =>
+      e.id === enemy.id ? removeCondition({ ...e, hp }, "sleep") : e,
+    ),
     log: withLog(
       state.log,
       `${ENEMY_STATS[enemy.kind].name}に ${dmg} のダメージ。`,

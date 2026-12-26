@@ -22,6 +22,12 @@ export type FloorMap = {
 
 export type EnemyKind = "rat" | "goblin" | "orc" | "bat";
 
+/** 状態異常。名前・続くターン数は domain/condition に書く */
+export type Condition = "sleep" | "confused" | "slow" | "fast" | "sealed";
+
+/** かかっている状態異常と、残りのターン数 */
+export type Conditions = Partial<Record<Condition, number>>;
+
 export type Actor = {
   readonly id: number;
   readonly pos: Pos;
@@ -29,6 +35,8 @@ export type Actor = {
   readonly maxHp: number;
   readonly atk: number;
   readonly def: number;
+  /** かかっている状態異常。なければ省く */
+  readonly conditions?: Conditions;
 };
 
 export type Enemy = Actor & {
@@ -46,11 +54,15 @@ export type ItemKind =
   | "potion-life"
   | "potion-strength"
   | "potion-poison"
+  | "potion-sleep"
+  | "potion-confuse"
+  | "potion-haste"
   | "tablet-blast"
   | "tablet-map"
   | "tablet-identify"
   | "tablet-purify"
   | "tablet-hunger"
+  | "tablet-sleep"
   | "arrow"
   | "dagger"
   | "sword"
@@ -107,8 +119,8 @@ export type Equipment = {
 export type Status = "playing" | "dead" | "cleared";
 
 export type GameState = {
-  /** 6 で未識別（knowledge）と呪いが入った。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 6;
+  /** 7 で状態異常（Actor.conditions）が入った。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 7;
   readonly seed: number;
   /** 乱数の内部状態。step のたびに進む */
   readonly rngState: number;

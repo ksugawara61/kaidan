@@ -101,11 +101,17 @@ const tryUnknown = (state: GameState): Action | undefined => {
   );
 };
 
-/** 体力が少なければ回復の薬、お腹が減っていれば食べ物 */
+/** 体力が少なければ回復の薬（なければ眠りの石板）、お腹が減っていれば食べ物 */
 const urgent = (state: GameState): Action | undefined => {
   const { hp, maxHp } = state.player;
+  // 回復の薬がなければ、見えている敵を眠らせて立て直す
   const potion =
-    hp < maxHp * HEAL_BELOW ? use(find(state, ["potion-heal"])) : undefined;
+    hp < maxHp * HEAL_BELOW
+      ? (use(find(state, ["potion-heal"])) ??
+        (visibleEnemies(state) > 0
+          ? use(find(state, ["tablet-sleep"]))
+          : undefined))
+      : undefined;
   if (potion || state.fullness >= EAT_BELOW) return potion;
   return use(find(state, ["bread", "big-bread"]));
 };

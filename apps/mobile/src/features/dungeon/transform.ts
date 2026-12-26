@@ -28,11 +28,15 @@ const ITEM_SPRITES: Readonly<Record<ItemKind, number>> = {
   "potion-life": 114,
   "potion-strength": 116,
   "potion-poison": 113,
+  "potion-sleep": 125,
+  "potion-confuse": 126,
+  "potion-haste": 128,
   "tablet-blast": 65,
   "tablet-map": 64,
   "tablet-identify": 65,
   "tablet-purify": 64,
   "tablet-hunger": 65,
+  "tablet-sleep": 64,
   arrow: 131,
   dagger: 103,
   sword: 104,
@@ -69,6 +73,7 @@ export type HudView = Pick<
   | "def"
   | "fullness"
   | "maxFullness"
+  | "conditions"
   | "log"
 >;
 

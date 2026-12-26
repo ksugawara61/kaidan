@@ -4,6 +4,11 @@ import type { Rng } from "../../domain/rng/rng.ts";
 import type { GameState, Item } from "../../domain/state/types.ts";
 import { hurtEnemy, withLog } from "../combat/combat.ts";
 import {
+  afflictPlayer,
+  afflictVisible,
+  ITEM_CONDITIONS,
+} from "../condition/condition.ts";
+import {
   identifyOne,
   isStuck,
   learnKind,
@@ -28,6 +33,8 @@ const drink = (state: GameState, item: Item): GameState => {
   const { power } = ITEM_DEFS[item.kind];
   const { player } = state;
   const drunk = consume(state, item, "飲んだ");
+  const condition = ITEM_CONDITIONS[item.kind];
+  if (condition) return afflictPlayer(drunk, condition);
   switch (item.kind) {
     case "potion-strength":
       return { ...drunk, player: { ...player, atk: player.atk + power } };
@@ -70,6 +77,8 @@ const read = (state: GameState, rng: Rng, item: Item): GameState => {
       return identifyOne(done, rng);
     case "tablet-purify":
       return purify(done);
+    case "tablet-sleep":
+      return afflictVisible(done, "sleep");
     case "tablet-hunger":
       return {
         ...done,
