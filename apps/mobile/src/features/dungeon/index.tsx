@@ -6,10 +6,10 @@ import { DPad } from "./components/dpad";
 import { Hud } from "./components/hud";
 import { Inventory } from "./components/inventory";
 import { Board3D } from "./scene/board3d";
-import { useService } from "./service";
+import { type Params as Props, useService } from "./service";
 
 /** ダンジョンの画面。8 方向パッドかスワイプで 1 マス移動（敵がいれば攻撃）、長押しで向きだけ変え、中央で 1 ターン待つ */
-export const Dungeon: FC = () => {
+export const Dungeon: FC<Props> = ({ seed, onFinish }) => {
   const {
     scene,
     effects,
@@ -24,12 +24,11 @@ export const Dungeon: FC = () => {
     handleFace,
     handleWait,
     handleDescend,
-    handleRestart,
     inventory,
     inventoryOpen,
     handleSelectItem,
     handleInventory,
-  } = useService();
+  } = useService({ seed, onFinish });
 
   if (!hud || !controls || !inventory)
     return <ActivityIndicator style={styles.loading} />;
@@ -45,9 +44,9 @@ export const Dungeon: FC = () => {
         </View>
       </GestureDetector>
       <Controls
-        {...controls}
+        onStairs={controls.onStairs}
+        over={over ?? false}
         onDescend={handleDescend}
-        onRestart={handleRestart}
         onInventory={handleSelectItem}
       />
       <DPad

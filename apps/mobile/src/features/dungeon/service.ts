@@ -3,6 +3,8 @@ import {
   type Dir,
   type GameState,
   newGame,
+  type RunRecord,
+  recordRun,
   step,
   summarizeGame,
 } from "@kaidan/core";
@@ -24,7 +26,14 @@ const TEXTURES = {
   digits: Asset.fromModule(DIGITS).uri,
 };
 
-export type Params = Record<string, never>;
+/**
+ * seed を渡すとそのシードで新しく始め、なければセーブの続きから（なければ新しく）始める。
+ * 冒険が終わると onFinish に記録を渡す（結果の画面は渡した先が出す）
+ */
+export type Params = {
+  seed?: number | undefined;
+  onFinish?: (record: RunRecord) => void;
+};
 
 /** 今の状態と 1 手前の状態。演出（踏み込み・被弾の数字）は前後の差から組み立てる */
 type Game = { state: GameState; previous?: GameState };
@@ -36,27 +45,30 @@ type InventoryCommand = "close" | "label" | "use" | "throw" | "drop";
 type Panel = { selected: number | undefined; labeling: boolean };
 
 /** ゲームの状態を持ち、行動を 1 手ずつ core の step に渡す。画面に出す形にして返す */
-export const useService = (_params: Params = {}) => {
+export const useService = ({ seed, onFinish }: Params = {}) => {
   const [game, setGame] = useState<Game>();
-  // セーブを読み、なければ新しく始める。状態が変わるたびに保存する
+  // シードがなければセーブを読み、なければ新しく始める
   useEffect(() => {
     let active = true;
-    void getSaveData().then((saved) => {
-      if (active) setGame({ state: saved ?? newGame(Date.now()) });
+    const load =
+      seed === undefined ? getSaveData() : Promise.resolve(undefined);
+    void load.then((saved) => {
+      if (active) setGame({ state: saved ?? newGame(seed ?? Date.now()) });
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [seed]);
+  // 状態が変わるたびに保存し、この手で冒険が終わったら記録を渡す
   useEffect(() => {
-    if (game) void setSaveData(game.state);
-  }, [game]);
+    if (!game) return;
+    void setSaveData(game.state);
+    const record =
+      game.previous?.status === "playing" && recordRun(game.state, Date.now());
+    if (record) onFinish?.(record);
+  }, [game, onFinish]);
   // 盤面に使える領域。測れるまでは盤面を描かない
   const [area, setArea] = useState<{ width: number; height: number }>();
-  const handleBoardLayout = useCallback(
-    (e: LayoutChangeEvent) => setArea(e.nativeEvent.layout),
-    [],
-  );
   const handleAction = useCallback(
     (action: Action) =>
       setGame((g) => g && { state: step(g.state, action), previous: g.state }),
@@ -80,14 +92,13 @@ export const useService = (_params: Params = {}) => {
       }),
     ...view,
     inventoryOpen: panel !== undefined,
-    handleBoardLayout,
+    handleBoardLayout: (e: LayoutChangeEvent) => setArea(e.nativeEvent.layout),
     handleMove: (dir: Dir) => handleAction({ type: "move", dir }),
     handleFace: (dir: Dir) => handleAction({ type: "face", dir }),
     /** 待つ。search なら 1 ターン使って周りの罠を探す */
     handleWait: (search = false) =>
       handleAction({ type: search ? "search" : "wait" }),
     handleDescend: () => handleAction({ type: "descend" }),
-    handleRestart: () => setGame({ state: newGame(Date.now()) }),
     /** 持ち物の画面を開く。位置を渡せばその持ち物を選び、labeling なら名前の入力欄を開く */
     handleSelectItem: (i?: number, labeling = false) =>
       setPanel({ selected: i, labeling }),

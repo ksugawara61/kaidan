@@ -1,0 +1,50 @@
+import { displayName } from "../../domain/knowledge/knowledge.ts";
+import type { GameState } from "../../domain/state/types.ts";
+
+/** 終わった冒険 1 回の記録。端末に保存して一覧で見る */
+export type RunRecord = {
+  /** 同じダンジョンにもう一度入るためのシード */
+  readonly seed: number;
+  readonly status: "dead" | "cleared";
+  /** たどり着いた階 */
+  readonly depth: number;
+  readonly turn: number;
+  readonly level: number;
+  readonly gold: number;
+  /** 倒れた理由（倒した敵の名前・空腹・罠）。やり遂げたら undefined */
+  readonly cause?: string;
+  /** そのとき持っていた物の名前 */
+  readonly items: readonly string[];
+  /** 終わった時刻（ミリ秒） */
+  readonly endedAt: number;
+};
+
+/** ログの「〇〇の攻撃。」から、最後に攻撃してきた相手の名前を取り出す */
+const lastAttacker = (log: readonly string[]): string | undefined =>
+  log
+    .map((line) => /^(.+?)の攻撃。/.exec(line)?.[1])
+    .filter((name) => name !== undefined)
+    .at(-1);
+
+/** 倒れた理由。攻撃されて倒れたらその相手、満腹度が 0 なら空腹、どちらでもなければ罠 */
+export const causeOfDeath = (state: GameState): string =>
+  lastAttacker(state.log) ?? (state.fullness === 0 ? "空腹" : "罠");
+
+/** 終わった冒険を記録にする。まだ遊んでいる途中なら undefined */
+export const recordRun = (
+  state: GameState,
+  endedAt: number,
+): RunRecord | undefined => {
+  if (state.status === "playing") return undefined;
+  return {
+    seed: state.seed,
+    status: state.status,
+    depth: state.depth,
+    turn: state.turn,
+    level: state.level,
+    gold: state.gold,
+    ...(state.status === "dead" ? { cause: causeOfDeath(state) } : {}),
+    items: state.inventory.map((i) => displayName(state.knowledge, i)),
+    endedAt,
+  };
+};

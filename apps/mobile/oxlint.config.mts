@@ -6,7 +6,8 @@ import { defineConfig } from "oxlint";
  * datasources・spec・test）を、ゲームに要る分だけに絞って同じ名前で書いている。
  *
  * - app.tsx: ルート。Provider を並べて feature の画面を置くだけ
- * - features/<feature>/index.tsx: 画面。useService だけを import し、その結果を components に渡す
+ * - features/<feature>/index.tsx: 画面。useService だけを import し、その結果を components に渡す。
+ *   画面を切り替える feature（home）は、ほかの feature の画面も子として置く
  * - features/<feature>/components/*.tsx: props だけで描く部品。状態を持たない
  * - features/<feature>/service.ts: useService。状態を持ち、@kaidan/core の step を呼ぶ
  * - features/<feature>/transform.ts: 描画のための純粋な計算。React Native に依存しないのでテストできる
@@ -107,6 +108,8 @@ const roleOverrides = [
           { from: "react-native-gesture-handler", names: ["GestureDetector"] },
           { from: "./components/*" },
           { from: "./scene/board3d", names: ["Board3D"] },
+          // 画面を切り替える feature は、ほかの feature の画面を子として置ける
+          { from: "../*" },
           // 状態・hook・ジェスチャーはすべて useService から受け取る
           { from: "./service", names: ["useService"] },
         ],
@@ -167,7 +170,7 @@ const roleOverrides = [
           { from: "expo-asset", names: ["Asset"] },
           {
             from: "@kaidan/core",
-            names: ["newGame", "step", "summarizeGame"],
+            names: ["newGame", "recordRun", "step", "summarizeGame"],
           },
           { from: "@kaidan/core", typeOnly: true },
           { from: "./datasources/*" },
@@ -238,7 +241,7 @@ const roleOverrides = [
           { from: "@react-native-async-storage/async-storage" },
           {
             from: "@kaidan/core",
-            names: ["serialize", "deserialize", "GameState"],
+            names: ["serialize", "deserialize", "GameState", "RunRecord"],
           },
         ],
         role: "feature の datasource（端末への保存）",
@@ -257,7 +260,14 @@ const roleOverrides = [
           { from: "@storybook/react", typeOnly: true },
           {
             from: "@kaidan/core",
-            names: ["GOAL_DEPTH", "GameState", "newGame", "replay", "step"],
+            names: [
+              "GOAL_DEPTH",
+              "GameState",
+              "RunRecord",
+              "newGame",
+              "replay",
+              "step",
+            ],
           },
           { from: "./datasources/*", names: ["set*Data"] },
           { from: "." },

@@ -22,6 +22,7 @@ import {
   serialize as serializeOf,
 } from "./domain/save/save.ts";
 import { armed as armedOf } from "./rules/combat/combat.ts";
+import { recordRun as recordRunOf } from "./rules/record/record.ts";
 import { summarizeGame as summarizeGameOf } from "./rules/summary/summary.ts";
 import {
   FOV_RADIUS as FOV_RADIUS_OF,
@@ -80,6 +81,7 @@ export const armedPlayer = armedOf;
 
 /** 状態から画面（HUD・ボタン・持ち物）に出す値をまとめる */
 export const summarizeGame = summarizeGameOf;
+export const recordRun = recordRunOf;
 
 /** 満腹度の最大・減る間隔・警告のしきい値 */
 export const HUNGER = HUNGER_OF;
@@ -111,3 +113,4 @@ export type {
 } from "./domain/state/types.ts";
 export type { ItemSummary } from "./domain/knowledge/knowledge.ts";
 export type { GameSummary } from "./rules/summary/summary.ts";
+export type { RunRecord } from "./rules/record/record.ts";
