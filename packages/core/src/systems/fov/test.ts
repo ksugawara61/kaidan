@@ -4,6 +4,7 @@ import { index } from "../../domain/grid/grid.ts";
 import type { FloorMap, Tile } from "../../domain/state/types.ts";
 import { computeFov } from "./fov.ts";
 import { spec } from "./spec.ts";
+import { computeVision } from "./vision.ts";
 
 /** "#" を壁、"." を床とする文字列の配列からマップを作る */
 const parse = (rows: readonly string[]): FloorMap => ({
@@ -83,6 +84,55 @@ describe("fov", () => {
       run: (visible: boolean[], map: FloorMap) => {
         expect(visible[index(map, { x: 6, y: 1 })]).toBe(true);
         expect(visible[index(map, { x: 7, y: 1 })]).toBe(false);
+      },
+    },
+  });
+
+  // 3×3 の部屋（x 1〜3）と、右へ延びる通路（y 2、x 4〜8）
+  const corridor = parse([
+    "##########",
+    "#...######",
+    "#.........",
+    "#...######",
+    "##########",
+  ]);
+  const ROOMS = [{ x: 1, y: 1, w: 3, h: 3 }];
+  const seen = (v: boolean[], x: number, y: number) =>
+    v[index(corridor, { x, y })];
+
+  specIt(spec, "vision.room", {
+    given: {
+      desc: "部屋とそこから延びる通路があり、部屋の隅にいる",
+      run: () => ({ x: 1, y: 1 }),
+    },
+    when: {
+      desc: "見えるマスを求める",
+      run: (pos) => computeVision(corridor, ROOMS, pos),
+    },
+    yields: {
+      desc: "部屋全体と周りの壁が見え、通路の先は見えない",
+      run: (v: boolean[]) => {
+        expect(seen(v, 3, 3)).toBe(true);
+        expect(seen(v, 0, 0)).toBe(true);
+        expect(seen(v, 4, 2)).toBe(true);
+        expect(seen(v, 6, 2)).toBe(false);
+      },
+    },
+  });
+
+  specIt(spec, "vision.corridor", {
+    given: { desc: "通路の途中にいる", run: () => ({ x: 6, y: 2 }) },
+    when: {
+      desc: "見えるマスを求める",
+      run: (pos) => computeVision(corridor, ROOMS, pos),
+    },
+    yields: {
+      desc: "周り 1 マスだけが見える",
+      run: (v: boolean[]) => {
+        expect(seen(v, 5, 2)).toBe(true);
+        expect(seen(v, 7, 2)).toBe(true);
+        expect(seen(v, 4, 2)).toBe(false);
+        expect(seen(v, 2, 2)).toBe(false);
       },
     },
   });

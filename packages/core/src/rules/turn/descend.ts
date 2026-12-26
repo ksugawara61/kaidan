@@ -1,10 +1,11 @@
 import { tileAt } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { GameState } from "../../domain/state/types.ts";
-import { computeFov } from "../../systems/fov/fov.ts";
+import { computeVision } from "../../systems/fov/vision.ts";
 import { withLog } from "../combat/combat.ts";
 import { buildFloor } from "./floor.ts";
 
+/** 敵がプレイヤーに気づいて動き出す距離（見通しが通っていれば、暗い通路でも） */
 export const FOV_RADIUS = 8;
 /** この階の階段を降りると冒険をやり遂げる（ロードマップ段階 0 の仮の深さ） */
 export const GOAL_DEPTH = 10;
@@ -13,9 +14,9 @@ type Unseen = Omit<GameState, "visible" | "explored"> & {
   readonly explored?: readonly boolean[];
 };
 
-/** 視界を計算し直し、見えたマスを探索済みに足す */
+/** 見えるマス（部屋は全体、通路は周り 1 マス）を計算し直し、見えたマスを探索済みに足す */
 export const updateVision = (state: Unseen): GameState => {
-  const visible = computeFov(state.map, state.player.pos, FOV_RADIUS);
+  const visible = computeVision(state.map, state.rooms, state.player.pos);
   const explored = visible.map((v, i) => v || (state.explored?.[i] ?? false));
   return { ...state, visible, explored };
 };
@@ -43,6 +44,8 @@ export const goDown = (
     enemies: floor.enemies,
     items: floor.items,
     traps: floor.traps,
+    rooms: floor.rooms,
+    monsterHouse: floor.monsterHouse,
     // 前の階の探索済みを持ち越さない
     explored: undefined,
     nextId: floor.nextId,

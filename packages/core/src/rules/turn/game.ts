@@ -14,6 +14,7 @@ import { labelItem } from "../identify/identify.ts";
 import { dropItem } from "../item/inventory.ts";
 import { useItem } from "../item/use.ts";
 import { playerMove } from "../move/move.ts";
+import { enterHouse } from "../room/room.ts";
 import { throwItem } from "../throw/throw.ts";
 import { searchAround, stepOnTrap } from "../trap/trap.ts";
 import {
@@ -35,7 +36,7 @@ export const newGame = (seed: number): GameState => {
   const rng = createRng(seedToState(seed));
   const floor = buildFloor(rng, 1, PLAYER_BASE, 1);
   return updateVision({
-    version: 9,
+    version: 10,
     seed,
     rngState: rng.state(),
     depth: 1,
@@ -48,6 +49,8 @@ export const newGame = (seed: number): GameState => {
     enemies: floor.enemies,
     items: floor.items,
     traps: floor.traps,
+    rooms: floor.rooms,
+    monsterHouse: floor.monsterHouse,
     // パンを 1 つ持って始める
     inventory: [createItem(rng, floor.nextId, "bread")],
     equipment: {},
@@ -98,9 +101,9 @@ const endTurn = (state: GameState, rng: Rng): GameState => {
   );
 };
 
-/** 歩いたあと。罠を踏み、落とし穴なら次の階へ落ちる（目標の階には落とし穴がない） */
+/** 歩いたあと。モンスターハウスに入れば敵が起き、罠を踏み、落とし穴なら次の階へ落ちる（目標の階には落とし穴がない） */
 const afterMove = (state: GameState, rng: Rng): GameState => {
-  const trapped = stepOnTrap(state, rng);
+  const trapped = stepOnTrap(enterHouse(state), rng);
   if (!trapped.fell || state.depth >= GOAL_DEPTH)
     return endTurn(trapped.state, rng);
   return goDown(trapped.state, rng, {
