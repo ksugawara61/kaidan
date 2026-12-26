@@ -44,15 +44,17 @@ curio の feature の role と同じ名前で、`oxlint.config.mts` に契約を
 | `features/<f>/components/*.tsx`            | props だけで描く部品（HUD・ボタン・8 方向パッド）                                                                            |
 | `features/<f>/service.ts`                  | `useService`。状態・hook・ジェスチャーを持ち、`step` と `transform*` を呼ぶ。返す関数は `handle*`                            |
 | `features/<f>/transform.ts`                | 描画のための純粋な計算。export は `transform*` 関数（引数は `@kaidan/core` などの型、戻り値の型注釈が必須）と `*View` 型だけ |
-| `features/<f>/scene/*.tsx`                 | three.js で描く 3D の盤面の部品。毎フレームの補間・演出は `useFrame` と ref で動かすので hook を呼べる                       |
-| `features/<f>/scene/transform.ts`          | 3D の盤面と、1 手前と今の状態の差から組み立てる演出の純粋な計算（transform.ts と同じ決まり）                                 |
 | `features/<f>/datasources/<name>/index.ts` | 端末への保存（AsyncStorage）                                                                                                 |
 | `features/<f>/stories.tsx`                 | 画面の Storybook。決まった `GameState` をセーブに置いてから画面を描く（VRT もこれを撮る）                                    |
+| `features/<f>/sub-features/<name>/`        | 画面の一部（curio の sub-features と同じ）。feature 直下と同じ名前のファイルだけを置き、さらに入れ子にできる                 |
+| `shared/features/<name>/`                  | 複数の sub-feature で使う部品（`Sprite`・`TileBox`）。`@/shared/features/<name>` で import する                              |
+
+sub-feature は親から props で値を受け、祖先のファイル（`components` を除く）を import しない。three.js の 3D の盤面の部品も sub-feature で、`useFrame`・ref などの hook は `service.ts` に置く。
 
 ### 品質の仕組み
 
 - [eslint-plugin-file-contract](https://github.com/ksugawara61/eslint-plugin-file-contract): import の向き、置けるファイル、export の形、ファイル 200 行・関数 40 行（アプリは 60 行）・認知的複雑度 10
-- `@kaidan/lint-plugin`: 画面（`index.tsx`・`components/*.tsx`）では `useService` 以外の hook を呼ばない、`const { … } = useService()` 以外の変数を宣言しない、`on*` にブロック本体の関数を渡さない
+- `@kaidan/lint-plugin`: 画面（`index.tsx`・`components/*.tsx`）では `useService` 以外の hook を呼ばない、`const { … } = useService()` 以外の変数を宣言しない、`on*` にブロック本体の関数を渡さない。sub-feature の名前に親の名前を繰り返さない、`index.tsx` からは component を 1 つだけ export する（curio と同じ）
 - [spec-contract](https://github.com/ksugawara61/spec-contract): 各領域の `spec.ts` に Given / When / Then でケースを書き、`test.ts` の `specIt` で 1 ケースずつテストする。テストのないケースがあると `pnpm test` が落ちる
 
 ## 開発
