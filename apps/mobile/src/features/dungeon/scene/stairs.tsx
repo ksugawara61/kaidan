@@ -1,12 +1,18 @@
-import type { FC } from "react";
-import { AdditiveBlending, Color } from "three";
+import type { ComponentProps, FC } from "react";
+import { AdditiveBlending, Color, type Texture } from "three";
+import { TileBox } from "./tile-box";
 import type { SceneView } from "./transform";
+
+type Faces = ComponentProps<typeof TileBox>["faces"];
 
 type Props = {
   /** 階段のマス */
   tile: SceneView["tiles"][number];
   /** 床の上面の高さ。階段の穴の縁をここにそろえる */
   floor: number;
+  /** 石の質感の画像（色と凹凸）と、床・壁に貼る範囲。縁は壁の石、段は目地のない砂岩 */
+  maps: { color: Texture; normal: Texture };
+  faces: { wall: Faces; stair: Faces };
 };
 
 /** 穴の底の深さ（マス）。段はここまで下りる */
@@ -28,10 +34,10 @@ const RIMS: readonly (readonly [x: number, z: number, w: number, d: number])[] =
     [-0.5 + RIM / 2, 0, RIM, INNER],
   ];
 
-/** 見えているときと、探索済みで今は見えていないときの色 */
+/** 見えているときと、探索済みで今は見えていないときの色。縁と段は石の質感の画像に掛け合わせる */
 const COLORS = {
-  lit: { rim: "#a89c8c", step: "#c2b6a4", glow: "#ffb850" },
-  remembered: { rim: "#2f2a26", step: "#3a352f", glow: "#4a3414" },
+  lit: { rim: "#f2e6d6", step: "#fff0da", glow: "#ffb850" },
+  remembered: { rim: "#3a3430", step: "#3a352f", glow: "#4a3414" },
 };
 /** 奥の段ほど暗くして、穴の深さを見せる */
 const SHADE = 0.22;
@@ -40,7 +46,7 @@ const SHADE = 0.22;
  * 下り階段。床に四角い穴を開け、石の縁で囲み、奥から手前へ段を下ろす。
  * いちばん下の底は下の階の明かりのようにほのかに光り、遠くからでも見つけられる
  */
-export const Stairs: FC<Props> = ({ tile, floor }) => {
+export const Stairs: FC<Props> = ({ tile, floor, maps, faces }) => {
   const c = tile.lit ? COLORS.lit : COLORS.remembered;
   const rimHeight = floor + 0.05 + DEPTH;
   const rimY = (floor + 0.05 - DEPTH) / 2;
@@ -53,8 +59,13 @@ export const Stairs: FC<Props> = ({ tile, floor }) => {
           receiveShadow
           castShadow
         >
-          <boxGeometry args={[w, rimHeight, d]} />
-          <meshStandardMaterial color={c.rim} roughness={0.95} />
+          <TileBox size={[w, rimHeight, d]} faces={faces.wall} />
+          <meshStandardMaterial
+            map={maps.color}
+            normalMap={maps.normal}
+            color={c.rim}
+            roughness={0.95}
+          />
         </mesh>
       ))}
       {STEPS.map((i) => {
@@ -62,8 +73,10 @@ export const Stairs: FC<Props> = ({ tile, floor }) => {
         const z = -INNER / 2 + (i + 0.5) * TREAD;
         return (
           <mesh key={i} position={[0, (top - DEPTH) / 2, z]} receiveShadow>
-            <boxGeometry args={[INNER, top + DEPTH, TREAD]} />
+            <TileBox size={[INNER, top + DEPTH, TREAD]} faces={faces.stair} />
             <meshStandardMaterial
+              map={maps.color}
+              normalMap={maps.normal}
               color={new Color(c.step).multiplyScalar(1 - i * SHADE)}
               roughness={0.9}
             />

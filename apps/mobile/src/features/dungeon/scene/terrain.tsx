@@ -20,15 +20,17 @@ type Props = {
 
 /**
  * 質感の画像の並び（scripts/terrain-textures.mjs が作る）。
- * 左上が床、右上が壁の側面、左下が壁の上面。v は画像の下が 0
+ * 左上が床、右上が壁の側面、左下が壁の上面、右下が階段の段。v は画像の下が 0
  */
 const FLOOR_FACE = { u: 0, v: 0.5, size: 0.5 };
+const WALL_SIDE = { u: 0.5, v: 0.5, size: 0.5 };
 const FACES = {
   floor: { top: FLOOR_FACE, side: FLOOR_FACE },
   wall: {
     top: { u: 0, v: 0, size: 0.5 },
-    side: { u: 0.5, v: 0.5, size: 0.5 },
+    side: WALL_SIDE,
   },
+  stair: { top: { u: 0.5, v: 0, size: 0.5 }, side: WALL_SIDE },
 };
 
 /**
@@ -81,7 +83,13 @@ export const Terrain: FC<Props> = ({ view, textures }) => {
       {tiles
         .filter((t) => t.tile === "stairs")
         .map((t) => (
-          <Stairs key={`${t.x}:${t.y}`} tile={t} floor={floor} />
+          <Stairs
+            key={`${t.x}:${t.y}`}
+            tile={t}
+            floor={floor}
+            maps={maps}
+            faces={FACES}
+          />
         ))}
     </>
   );
