@@ -17,6 +17,7 @@ export const Dungeon: FC = () => {
     hud,
     onStairs,
     dead,
+    cleared,
     facing,
     handleBoardLayout,
     handleMove,
@@ -41,11 +42,12 @@ export const Dungeon: FC = () => {
       <Controls
         onStairs={onStairs}
         dead={dead}
+        cleared={cleared}
         onDescend={handleDescend}
         onRestart={handleRestart}
       />
       <DPad
-        disabled={dead}
+        disabled={dead || cleared}
         facing={facing}
         onMove={handleMove}
         onFace={handleFace}

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 type Props = {
   depth: number;
+  goalDepth: number;
   turn: number;
   hp: number;
   maxHp: number;
@@ -19,6 +20,7 @@ type Props = {
 /** 階・ターン・体力、レベルと経験値（バー付き）・攻撃力・防御力と、直近のログを出す */
 export const Hud: FC<Props> = ({
   depth,
+  goalDepth,
   turn,
   hp,
   maxHp,
@@ -31,7 +33,9 @@ export const Hud: FC<Props> = ({
 }) => (
   <View style={styles.root}>
     <View style={styles.row}>
-      <Text style={styles.stat}>地下 {depth} 階</Text>
+      <Text style={styles.stat}>
+        地下 {depth} / {goalDepth} 階
+      </Text>
       <Text style={styles.stat}>
         HP {hp} / {maxHp}
       </Text>

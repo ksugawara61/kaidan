@@ -54,6 +54,15 @@ export const spec = defineSpec("turn", {
       "レベルと経験値はそのまま",
     ],
   },
+  "descend.goal": {
+    given: "目標の階で階段の上にいる",
+    when: "階段を降りる",
+    yields: [
+      "冒険をやり遂げる",
+      "やり遂げたことがログに出る",
+      "それ以降の行動を受け付けない",
+    ],
+  },
   "descend.not-on-stairs": {
     given: "階段の上にいない",
     when: "階段を降りる",

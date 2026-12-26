@@ -160,7 +160,7 @@ const roleOverrides = [
           { from: "expo-asset", names: ["Asset"] },
           {
             from: "@kaidan/core",
-            names: ["newGame", "step", "tileAt", "xpToNext"],
+            names: ["GOAL_DEPTH", "newGame", "step", "tileAt", "xpToNext"],
           },
           { from: "@kaidan/core", typeOnly: true },
           { from: "./datasources/*" },
@@ -250,7 +250,7 @@ const roleOverrides = [
           { from: "@storybook/react", typeOnly: true },
           {
             from: "@kaidan/core",
-            names: ["GameState", "newGame", "replay", "step"],
+            names: ["GOAL_DEPTH", "GameState", "newGame", "replay", "step"],
           },
           { from: "./datasources/*", names: ["set*Data"] },
           { from: "." },

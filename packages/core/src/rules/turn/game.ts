@@ -8,6 +8,8 @@ import { enemiesAct } from "./enemy-turn.ts";
 import { buildFloor } from "./floor.ts";
 
 export const FOV_RADIUS = 8;
+/** この階の階段を降りると冒険をやり遂げる（ロードマップ段階 0 の仮の深さ） */
+export const GOAL_DEPTH = 10;
 const REGEN_INTERVAL = 10;
 const PLAYER_BASE = { id: 0, hp: 20, maxHp: 20, atk: 4, def: 1 } as const;
 
@@ -43,10 +45,17 @@ export const newGame = (seed: number): GameState => {
   });
 };
 
-/** 階段の上なら次の階へ。体力を最大の 4 分の 1 回復する */
+/** 階段の上なら次の階へ。体力を最大の 4 分の 1 回復する。目標の階なら冒険をやり遂げる */
 const descend = (state: GameState, rng: Rng): GameState | undefined => {
   const { player } = state;
   if (tileAt(state.map, player.pos) !== "stairs") return undefined;
+  if (state.depth >= GOAL_DEPTH)
+    return {
+      ...state,
+      turn: state.turn + 1,
+      status: "cleared",
+      log: withLog(state.log, `地下 ${state.depth} 階の奥にたどり着いた！`),
+    };
   const depth = state.depth + 1;
   const hp = Math.min(player.maxHp, player.hp + Math.floor(player.maxHp / 4));
   const floor = buildFloor(rng, depth, { ...player, hp }, state.nextId);

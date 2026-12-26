@@ -7,6 +7,7 @@ export const spec = defineSpec("dungeon", {
     yields: [
       "レベルと、今の経験値・次のレベルに要る経験値が並ぶ",
       "攻撃力と防御力が並ぶ",
+      "今の階と目標の階が並ぶ",
     ],
   },
   "swipe.direction": {
