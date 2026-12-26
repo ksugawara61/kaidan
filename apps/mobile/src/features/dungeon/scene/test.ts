@@ -25,12 +25,21 @@ const enemy = (id: number, x: number, y: number, hp = 5): Enemy => ({
 
 /** 横 4 マス × 縦 1 マスの床にプレイヤー（x=1）と敵を置いた状態 */
 const game = (
-  overrides: Partial<Pick<GameState, "enemies" | "turn" | "depth">> & {
+  overrides: Partial<
+    Pick<GameState, "enemies" | "turn" | "depth" | "items">
+  > & {
     hp?: number;
   } = {},
 ): Pick<
   GameState,
-  "map" | "visible" | "explored" | "player" | "enemies" | "turn" | "depth"
+  | "map"
+  | "visible"
+  | "explored"
+  | "player"
+  | "enemies"
+  | "turn"
+  | "depth"
+  | "items"
 > => ({
   map: { width: 4, height: 1, tiles: ["floor", "floor", "floor", "floor"] },
   visible: [true, true, true, false],
@@ -44,6 +53,7 @@ const game = (
     def: 1,
   },
   enemies: overrides.enemies ?? [enemy(1, 2, 0)],
+  items: overrides.items ?? [],
   turn: overrides.turn ?? 1,
   depth: overrides.depth ?? 1,
 });
@@ -88,6 +98,28 @@ describe("dungeon-scene", () => {
       desc: "見えている敵とプレイヤーだけが並ぶ",
       run: (scene: SceneView) =>
         expect(scene.actors.map((a) => a.key)).toEqual(["enemy-1", "player"]),
+    },
+  });
+
+  specIt(spec, "scene.items", {
+    given: {
+      desc: "探索済みのマスと、まだ見ていないマスに道具が落ちている",
+      run: () =>
+        game({
+          items: [0, 3].map((x) => ({
+            pos: { x, y: 0 },
+            item: { id: x + 10, kind: "bread" as const, count: 1, plus: 0 },
+          })),
+        }),
+    },
+    when: {
+      desc: "3D に並べる道具を決める",
+      run: (g) => transformScene(g, area),
+    },
+    yields: {
+      desc: "探索済みのマスの道具だけが並ぶ",
+      run: (scene: SceneView) =>
+        expect(scene.items.map((i) => i.key)).toEqual(["item-10"]),
     },
   });
 

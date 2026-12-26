@@ -1,4 +1,4 @@
-import type { Dir, EnemyKind, GameState } from "@kaidan/core";
+import type { Dir, EnemyKind, GameState, ItemKind } from "@kaidan/core";
 import type { PanGestureHandlerEventPayload } from "react-native-gesture-handler";
 
 /** これより短いスワイプは移動にしない（指のぶれをタップ扱いにする） */
@@ -15,6 +15,21 @@ const ENEMY_SPRITES: Readonly<Record<EnemyKind, number>> = {
   bat: 120,
 };
 const PLAYER_SPRITE = 96;
+const ITEM_SPRITES: Readonly<Record<ItemKind, number>> = {
+  bread: 66,
+  "big-bread": 66,
+  "potion-heal": 115,
+  "potion-life": 114,
+  "potion-strength": 116,
+  "tablet-blast": 65,
+  "tablet-map": 64,
+  arrow: 131,
+  dagger: 103,
+  sword: 104,
+  axe: 118,
+  "wood-shield": 101,
+  "iron-shield": 102,
+};
 
 /** HUD に出す数値とログ */
 export type HudView = {
@@ -29,6 +44,8 @@ export type HudView = {
   nextXp: number;
   atk: number;
   def: number;
+  fullness: number;
+  maxFullness: number;
   log: readonly string[];
 };
 
@@ -37,7 +54,17 @@ export type HudView = {
  * 目標の階（goalDepth）は core の GOAL_DEPTH を渡す
  */
 export const transformHud = (
-  game: Pick<GameState, "depth" | "turn" | "player" | "level" | "xp" | "log">,
+  game: Pick<
+    GameState,
+    | "depth"
+    | "turn"
+    | "player"
+    | "level"
+    | "xp"
+    | "log"
+    | "fullness"
+    | "maxFullness"
+  >,
   options: { nextXp: number; goalDepth: number },
 ): HudView => ({
   depth: game.depth,
@@ -50,6 +77,8 @@ export const transformHud = (
   nextXp: options.nextXp,
   atk: game.player.atk,
   def: game.player.def,
+  fullness: game.fullness,
+  maxFullness: game.maxFullness,
   log: game.log,
 });
 
@@ -75,6 +104,15 @@ export const transformSwipe = (
   return SWIPE_DIRS[(sector + 8) % 8];
 };
 
-/** キャラクターの絵が Tiny Dungeon の何番目のマスか。敵の種類で引き、undefined ならプレイヤー */
-export const transformActorSprite = (kind: EnemyKind | undefined): number =>
-  kind ? ENEMY_SPRITES[kind] : PLAYER_SPRITE;
+/**
+ * キャラクターか道具の絵が Tiny Dungeon の何番目のマスか。
+ * 敵・道具の種類で引き、undefined ならプレイヤー
+ */
+export const transformSprite = (
+  kind: EnemyKind | ItemKind | undefined,
+): number => {
+  if (kind === undefined) return PLAYER_SPRITE;
+  return kind in ENEMY_SPRITES
+    ? ENEMY_SPRITES[kind as EnemyKind]
+    : ITEM_SPRITES[kind as ItemKind];
+};

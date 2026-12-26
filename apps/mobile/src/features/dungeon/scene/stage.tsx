@@ -5,8 +5,8 @@ import { Actor } from "./actor";
 import { CameraRig } from "./camera-rig";
 import { Damage } from "./damage";
 import { Fallen } from "./fallen";
-import { Stairs } from "./stairs";
-import { TileLayer } from "./tile-layer";
+import { FloorItem } from "./floor-item";
+import { Terrain } from "./terrain";
 import type { EffectsView, SceneView } from "./transform";
 
 type Props = {
@@ -14,10 +14,6 @@ type Props = {
   effects: EffectsView;
   textures: { sprites: string; digits: string };
 };
-
-/** 床・壁の箱の高さ。壁は手前のキャラクターを隠しすぎない高さにする */
-const WALL = { height: 0.7, color: "#8d8798", remembered: "#2c2a33" };
-const FLOOR = { height: 0.08, color: "#6b5f5a", remembered: "#211e22" };
 
 /** 画像を読み込み、マス・キャラクター・演出・光とカメラを並べる */
 export const Stage: FC<Props> = ({ view, effects, textures }) => {
@@ -31,23 +27,16 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
       <ambientLight color="#7a80b0" intensity={0.7} />
       <hemisphereLight args={["#8c96d8", "#1a1420", 0.5]} />
       <CameraRig focus={view.focus} camera={view.camera} effects={effects} />
-      <TileLayer
-        tiles={view.tiles.filter((t) => t.tile === "floor")}
-        capacity={view.capacity}
-        {...FLOOR}
-        checker
-      />
-      <TileLayer
-        tiles={view.tiles.filter((t) => t.tile === "wall")}
-        capacity={view.capacity}
-        {...WALL}
-        castShadow
-      />
-      {view.tiles
-        .filter((t) => t.tile === "stairs")
-        .map((t) => (
-          <Stairs key={`${t.x}:${t.y}`} tile={t} floor={FLOOR.height} />
-        ))}
+      <Terrain tiles={view.tiles} capacity={view.capacity} floor={view.floor} />
+      {view.items.map((i) => (
+        <FloorItem
+          key={i.key}
+          item={i}
+          sprites={sprites}
+          pitch={view.camera.pitch}
+          floor={view.floor}
+        />
+      ))}
       {view.actors.map((a) => (
         <Actor
           key={a.key}
@@ -55,7 +44,7 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
           effects={effects}
           sprites={sprites}
           pitch={view.camera.pitch}
-          floor={FLOOR.height}
+          floor={view.floor}
         />
       ))}
       {effects.fallen.map((f) => (
@@ -64,7 +53,7 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
           fallen={f}
           sprites={sprites}
           pitch={view.camera.pitch}
-          floor={FLOOR.height}
+          floor={view.floor}
         />
       ))}
       {effects.hits.map((h) => (

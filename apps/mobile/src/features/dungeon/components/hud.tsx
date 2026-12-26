@@ -4,7 +4,6 @@ import { StyleSheet, Text, View } from "react-native";
 type Props = {
   depth: number;
   goalDepth: number;
-  turn: number;
   hp: number;
   maxHp: number;
   level: number;
@@ -14,14 +13,15 @@ type Props = {
   nextXp: number;
   atk: number;
   def: number;
+  fullness: number;
+  maxFullness: number;
   log: readonly string[];
 };
 
-/** 階・ターン・体力、レベルと経験値（バー付き）・攻撃力・防御力と、直近のログを出す */
+/** 階・体力・満腹度、レベルと経験値（バー付き）・攻撃力・防御力と、直近のログを出す */
 export const Hud: FC<Props> = ({
   depth,
   goalDepth,
-  turn,
   hp,
   maxHp,
   level,
@@ -29,6 +29,8 @@ export const Hud: FC<Props> = ({
   nextXp,
   atk,
   def,
+  fullness,
+  maxFullness,
   log,
 }) => (
   <View style={styles.root}>
@@ -39,7 +41,9 @@ export const Hud: FC<Props> = ({
       <Text style={styles.stat}>
         HP {hp} / {maxHp}
       </Text>
-      <Text style={styles.stat}>ターン {turn}</Text>
+      <Text style={[styles.stat, fullness === 0 && styles.starving]}>
+        満腹 {Math.round((fullness / maxFullness) * 100)}%
+      </Text>
     </View>
     <View style={styles.row}>
       <Text style={styles.stat}>Lv {level}</Text>
@@ -75,6 +79,7 @@ const styles = StyleSheet.create({
   },
   stat: { color: "#e8e8f0", fontSize: 16, fontWeight: "600" },
   sub: { color: "#c8cad8", fontSize: 14 },
+  starving: { color: "#f07a6a" },
   xpBar: {
     backgroundColor: "#262833",
     borderRadius: 2,
