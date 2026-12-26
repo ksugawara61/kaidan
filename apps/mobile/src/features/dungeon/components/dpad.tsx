@@ -29,22 +29,25 @@ type Props = {
   onWait: (search: boolean) => void;
 };
 
-/** 3×3 に並べる向きのボタン。中央は「待つ」 */
+/**
+ * 3×3 に並べる向きのボタン。中央は「待つ」（砂時計）。
+ * 矢印は上向き（arrow）と右上向き（arrow-diagonal）の 2 つを、時計回りに rotate 度回して使う
+ */
 const ROWS = [
   [
-    { dir: "up-left", label: "◤", name: "左上" },
-    { dir: "up", label: "▲", name: "上" },
-    { dir: "up-right", label: "◥", name: "右上" },
+    { dir: "up-left", icon: "arrow-diagonal", rotate: 270, name: "左上" },
+    { dir: "up", icon: "arrow", rotate: 0, name: "上" },
+    { dir: "up-right", icon: "arrow-diagonal", rotate: 0, name: "右上" },
   ],
   [
-    { dir: "left", label: "◀", name: "左" },
+    { dir: "left", icon: "arrow", rotate: 270, name: "左" },
     undefined,
-    { dir: "right", label: "▶", name: "右" },
+    { dir: "right", icon: "arrow", rotate: 90, name: "右" },
   ],
   [
-    { dir: "down-left", label: "◣", name: "左下" },
-    { dir: "down", label: "▼", name: "下" },
-    { dir: "down-right", label: "◢", name: "右下" },
+    { dir: "down-left", icon: "arrow-diagonal", rotate: 180, name: "左下" },
+    { dir: "down", icon: "arrow", rotate: 180, name: "下" },
+    { dir: "down-right", icon: "arrow-diagonal", rotate: 90, name: "右下" },
   ],
 ] as const;
 
@@ -63,7 +66,8 @@ export const DPad: FC<Props> = ({
           key ? (
             <DPadKey
               key={key.dir}
-              label={key.label}
+              icon={key.icon}
+              rotate={key.rotate}
               accessibilityLabel={
                 turning ? `${key.name}を向く` : `${key.name}へ`
               }
@@ -76,8 +80,9 @@ export const DPad: FC<Props> = ({
           ) : (
             <DPadKey
               key="wait"
-              label="待つ"
-              accessibilityLabel="その場で待つ"
+              icon="wait"
+              rotate={0}
+              accessibilityLabel="その場で待つ（長押しで罠を探す）"
               active={false}
               turning={false}
               disabled={disabled}

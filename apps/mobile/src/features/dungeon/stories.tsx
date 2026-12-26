@@ -194,7 +194,7 @@ const withGear = (state: GameState): GameState => ({
 export const Inventory: Story = {
   ...withSave(withGear(withItems(start))),
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByText("持ち物"));
+    await userEvent.click(await canvas.findByLabelText("持ち物"));
     await userEvent.click(await canvas.findByText("パン"));
   },
 };
@@ -206,7 +206,7 @@ export const Label: Story = {
     knowledge: { ...start.knowledge, notes: { "potion-heal": "回復？" } },
   }),
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByText("持ち物"));
+    await userEvent.click(await canvas.findByLabelText("持ち物"));
     await userEvent.click(await canvas.findByText(/（回復？）/));
     await userEvent.click(await canvas.findByText("名前"));
   },
@@ -223,7 +223,7 @@ export const Conditions: Story = withSave({
 export const Turning: Story = {
   ...withSave(withMonsters(start, ["rat", "goblin"])),
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByText("向き"));
+    await userEvent.click(await canvas.findByLabelText(/だけにする/));
   },
 };
 
