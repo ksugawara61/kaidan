@@ -1,0 +1,196 @@
+import type { ItemKind } from "../state/types.ts";
+
+/** 道具の分類。使ったときの動詞と、持ち物の画面での並びを決める */
+export type ItemCategory =
+  | "food"
+  | "potion"
+  | "tablet"
+  | "arrow"
+  | "staff"
+  | "weapon"
+  | "shield";
+
+export type ItemDef = {
+  readonly name: string;
+  readonly category: ItemCategory;
+  /**
+   * 食べ物: 満腹度の回復。薬: 体力の回復。武器・盾: 攻撃・防御の上乗せ。矢: 当たったときの強さ。
+   * 杖: 当たったときのダメージ（吹き飛ばし・いかずち）
+   */
+  readonly power: number;
+  /** この深さから落ちている */
+  readonly minDepth: number;
+  /** 落ちている道具を選ぶときの重み */
+  readonly weight: number;
+};
+
+export const ITEM_DEFS: Readonly<Record<ItemKind, ItemDef>> = {
+  bread: { name: "パン", category: "food", power: 50, minDepth: 1, weight: 10 },
+  "big-bread": {
+    name: "大きなパン",
+    category: "food",
+    power: 100,
+    minDepth: 3,
+    weight: 3,
+  },
+  "potion-heal": {
+    name: "回復の薬",
+    category: "potion",
+    power: 25,
+    minDepth: 1,
+    weight: 8,
+  },
+  "potion-life": {
+    name: "命の薬",
+    category: "potion",
+    power: 5,
+    minDepth: 2,
+    weight: 3,
+  },
+  "potion-strength": {
+    name: "力の薬",
+    category: "potion",
+    power: 1,
+    minDepth: 2,
+    weight: 3,
+  },
+  /** 飲むと体力が 5 減り、攻撃が 1 下がる */
+  "potion-poison": {
+    name: "毒の薬",
+    category: "potion",
+    power: 5,
+    minDepth: 1,
+    weight: 4,
+  },
+  "potion-sleep": {
+    name: "眠り薬",
+    category: "potion",
+    power: 0,
+    minDepth: 1,
+    weight: 4,
+  },
+  "potion-confuse": {
+    name: "混乱の薬",
+    category: "potion",
+    power: 0,
+    minDepth: 2,
+    weight: 3,
+  },
+  "potion-haste": {
+    name: "速さの薬",
+    category: "potion",
+    power: 0,
+    minDepth: 2,
+    weight: 3,
+  },
+  "tablet-blast": {
+    name: "雷の石板",
+    category: "tablet",
+    power: 10,
+    minDepth: 1,
+    weight: 4,
+  },
+  "tablet-map": {
+    name: "地図の石板",
+    category: "tablet",
+    power: 0,
+    minDepth: 1,
+    weight: 4,
+  },
+  /** 持ち物の分からない道具を 1 つ鑑定する */
+  "tablet-identify": {
+    name: "鑑定の石板",
+    category: "tablet",
+    power: 0,
+    minDepth: 1,
+    weight: 5,
+  },
+  /** 持ち物の呪いをすべて解く */
+  "tablet-purify": {
+    name: "お清めの石板",
+    category: "tablet",
+    power: 0,
+    minDepth: 2,
+    weight: 3,
+  },
+  /** 読むと満腹度が 40 減る */
+  "tablet-hunger": {
+    name: "腹ぺこの石板",
+    category: "tablet",
+    power: 40,
+    minDepth: 1,
+    weight: 3,
+  },
+  "tablet-sleep": {
+    name: "眠りの石板",
+    category: "tablet",
+    power: 0,
+    minDepth: 2,
+    weight: 4,
+  },
+  "staff-sleep": {
+    name: "眠りの杖",
+    category: "staff",
+    power: 0,
+    minDepth: 1,
+    weight: 3,
+  },
+  "staff-slow": {
+    name: "鈍足の杖",
+    category: "staff",
+    power: 0,
+    minDepth: 2,
+    weight: 3,
+  },
+  "staff-seal": {
+    name: "封印の杖",
+    category: "staff",
+    power: 0,
+    minDepth: 3,
+    weight: 2,
+  },
+  "staff-knock": {
+    name: "吹き飛ばしの杖",
+    category: "staff",
+    power: 5,
+    minDepth: 1,
+    weight: 3,
+  },
+  "staff-bolt": {
+    name: "いかずちの杖",
+    category: "staff",
+    power: 12,
+    minDepth: 3,
+    weight: 2,
+  },
+  arrow: {
+    name: "木の矢",
+    category: "arrow",
+    power: 4,
+    minDepth: 1,
+    weight: 6,
+  },
+  dagger: {
+    name: "短剣",
+    category: "weapon",
+    power: 2,
+    minDepth: 1,
+    weight: 4,
+  },
+  sword: { name: "剣", category: "weapon", power: 4, minDepth: 3, weight: 3 },
+  axe: { name: "斧", category: "weapon", power: 7, minDepth: 6, weight: 2 },
+  "wood-shield": {
+    name: "木の盾",
+    category: "shield",
+    power: 2,
+    minDepth: 1,
+    weight: 4,
+  },
+  "iron-shield": {
+    name: "鉄の盾",
+    category: "shield",
+    power: 4,
+    minDepth: 4,
+    weight: 3,
+  },
+};

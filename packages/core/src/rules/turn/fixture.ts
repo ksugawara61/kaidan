@@ -1,5 +1,5 @@
 import { ENEMY_STATS } from "../../domain/enemy/enemies.ts";
-import { ITEM_DEFS } from "../../domain/item/items.ts";
+import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import {
   createKnowledge,
   isUnidentifiedKind,

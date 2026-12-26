@@ -87,8 +87,8 @@ const withItems = (state: GameState): GameState => {
 export const Items: Story = withSave(withItems(start));
 
 /**
- * 剣+1 と呪われた木の盾を装備し、パン・まだ分からない薬・矢を持っている。
- * 分からない薬は冒険ごとの見た目の名前で出る
+ * 剣+1 と呪われた木の盾を装備し、パン・まだ分からない薬・矢・まだ分からない杖を持っている。
+ * 分からない薬・杖は冒険ごとの見た目の名前で出る
  */
 const withGear = (state: GameState): GameState => ({
   ...state,
@@ -105,6 +105,7 @@ const withGear = (state: GameState): GameState => ({
       cursed: true,
       known: true,
     },
+    { id: 915, kind: "staff-knock", count: 3, plus: 0 },
   ],
   equipment: { weapon: 910, shield: 914 },
 });

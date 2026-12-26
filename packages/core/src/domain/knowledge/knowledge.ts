@@ -1,9 +1,5 @@
-import {
-  ITEM_DEFS,
-  type ItemCategory,
-  isGear,
-  itemName,
-} from "../item/items.ts";
+import { ITEM_DEFS, type ItemCategory } from "../item/defs.ts";
+import { isGear, itemName } from "../item/items.ts";
 import type { Rng } from "../rng/rng.ts";
 import type {
   Appearance,
@@ -36,10 +32,20 @@ const TABLET_LOOKS: readonly Appearance[] = [
   { name: "欠けた石板", look: "tablet" },
 ];
 
+/** 杖の見た目の候補 */
+const STAFF_LOOKS: readonly Appearance[] = [
+  { name: "樫の杖", look: "violet-staff" },
+  { name: "桜の杖", look: "crooked-staff" },
+  { name: "竹の杖", look: "violet-staff" },
+  { name: "骨の杖", look: "crooked-staff" },
+  { name: "鉄の杖", look: "violet-staff" },
+  { name: "ねじれた杖", look: "crooked-staff" },
+];
+
 /** 見た目が冒険ごとに入れ替わる（使うまで本当の名前が分からない）道具か */
 export const isUnidentifiedKind = (kind: ItemKind): boolean => {
   const { category } = ITEM_DEFS[kind];
-  return category === "potion" || category === "tablet";
+  return category === "potion" || category === "tablet" || category === "staff";
 };
 
 /** 候補を混ぜる（Fisher–Yates） */
@@ -57,12 +63,14 @@ export const createKnowledge = (rng: Rng): Knowledge => {
   const kinds = (Object.keys(ITEM_DEFS) as ItemKind[]).filter(
     isUnidentifiedKind,
   );
-  const potions = shuffle(rng, POTION_LOOKS);
-  const tablets = shuffle(rng, TABLET_LOOKS);
+  const pools: Partial<Record<ItemCategory, Appearance[]>> = {
+    potion: shuffle(rng, POTION_LOOKS),
+    tablet: shuffle(rng, TABLET_LOOKS),
+    staff: shuffle(rng, STAFF_LOOKS),
+  };
   const appearances: Partial<Record<ItemKind, Appearance>> = {};
   for (const kind of kinds) {
-    const pool = ITEM_DEFS[kind].category === "potion" ? potions : tablets;
-    const look = pool.shift();
+    const look = pools[ITEM_DEFS[kind].category]?.shift();
     if (look) appearances[kind] = look;
   }
   return { appearances, identified: [], notes: {} };
@@ -101,6 +109,7 @@ const VERBS: Readonly<Record<ItemCategory, string>> = {
   food: "食べる",
   potion: "飲む",
   tablet: "読む",
+  staff: "振る",
   arrow: "撃つ",
   weapon: "装備する",
   shield: "装備する",
