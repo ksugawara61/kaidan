@@ -1,0 +1,216 @@
+import type { Enemy, GameState } from "@kaidan/core";
+import { specIt } from "spec-contract/vitest";
+import { describe, expect } from "vitest";
+import { spec } from "./spec";
+import {
+  type FramesView,
+  type SceneView,
+  transformEnemyFrames,
+  transformHeroFrames,
+  transformScene,
+  transformTint,
+} from "./transform";
+
+const enemy = (id: number, x: number, y: number, hp = 5): Enemy => ({
+  id,
+  kind: "goblin",
+  energy: 0,
+  pos: { x, y },
+  hp,
+  maxHp: 10,
+  atk: 3,
+  def: 0,
+});
+
+/** 横 4 マス × 縦 1 マスの床にプレイヤー（x=1）と敵を置いた状態 */
+const game = (
+  overrides: Partial<GameState> & { hp?: number } = {},
+): Pick<
+  GameState,
+  | "map"
+  | "visible"
+  | "explored"
+  | "player"
+  | "enemies"
+  | "turn"
+  | "depth"
+  | "items"
+  | "knowledge"
+  | "traps"
+  | "goldPiles"
+  | "facing"
+  | "inventory"
+> => ({
+  map: { width: 4, height: 1, tiles: ["floor", "floor", "floor", "floor"] },
+  visible: [true, true, true, false],
+  explored: [true, true, true, false],
+  player: {
+    id: 0,
+    pos: { x: 1, y: 0 },
+    hp: overrides.hp ?? 20,
+    maxHp: 20,
+    atk: 4,
+    def: 1,
+  },
+  enemies: overrides.enemies ?? [enemy(1, 2, 0)],
+  items: overrides.items ?? [],
+  traps: overrides.traps ?? [],
+  goldPiles: overrides.goldPiles ?? [],
+  facing: "right",
+  inventory: overrides.inventory ?? [],
+  turn: overrides.turn ?? 1,
+  depth: overrides.depth ?? 1,
+  knowledge: {
+    appearances: { "potion-heal": { name: "青い薬", look: "blue-flask" } },
+    identified: [],
+    notes: {},
+  },
+});
+
+describe("dungeon-stage", () => {
+  specIt(spec, "scene.actors", {
+    given: {
+      desc: "見えている敵と見えていない敵がいる",
+      run: () => game({ enemies: [enemy(1, 2, 0), enemy(2, 3, 0)] }),
+    },
+    when: {
+      desc: "3D に並べるキャラクターを決める",
+      run: (g) => transformScene(g),
+    },
+    yields: {
+      desc: "見えている敵とプレイヤーだけが並び、右を向いたプレイヤーだけが向きの印の角度 0 を持つ",
+      run: ({ actors }: SceneView) => {
+        expect(actors.map((a) => a.key)).toEqual(["enemy-1", "player"]);
+        expect(actors.map((a) => a.facing)).toEqual([undefined, 0]);
+      },
+    },
+  });
+
+  specIt(spec, "scene.items", {
+    given: {
+      desc: "探索済みのマスと、まだ見ていないマスに道具とお金が落ちていて、見つかった罠と見つかっていない罠がある",
+      run: () =>
+        game({
+          items: [
+            ...[0, 3].map((x) => ({
+              pos: { x, y: 0 },
+              item: { id: x + 10, kind: "bread" as const, count: 1, plus: 0 },
+            })),
+            {
+              pos: { x: 2, y: 0 },
+              item: { id: 20, kind: "potion-heal", count: 1, plus: 0 },
+            },
+          ],
+          traps: [
+            { pos: { x: 0, y: 0 }, kind: "warp", found: true },
+            { pos: { x: 2, y: 0 }, kind: "pit", found: false },
+          ],
+          goldPiles: [
+            { pos: { x: 1, y: 0 }, amount: 30 },
+            { pos: { x: 3, y: 0 }, amount: 30 },
+          ],
+        }),
+    },
+    when: {
+      desc: "3D に並べる道具を決める",
+      run: (g) => transformScene(g),
+    },
+    yields: [
+      {
+        desc: "探索済みのマスの道具・お金と、見つかった罠だけが並ぶ",
+        run: (scene: SceneView) =>
+          expect(scene.items.map((i) => i.key)).toEqual([
+            "trap-0",
+            "gold-1-0",
+            "item-10",
+            "item-20",
+          ]),
+      },
+      {
+        desc: "薬は冒険ごとの見た目の絵で描く",
+        run: (scene: SceneView) =>
+          // 青いフラスコは床の物の絵（8 列）の 4 列目
+          expect(scene.items[3]?.uv.offsetX).toBeCloseTo(3 / 8),
+      },
+    ],
+  });
+
+  specIt(spec, "tint", {
+    when: {
+      desc: "状態異常のないキャラクター・眠っているキャラクター・眠って混乱しているキャラクターの色を決める",
+      run: () => ({
+        none: transformTint({}),
+        sleep: transformTint({ conditions: { sleep: 3 } }),
+        both: transformTint({ conditions: { confused: 2, sleep: 3 } }),
+      }),
+    },
+    yields: [
+      {
+        desc: "状態異常がなければ白",
+        run: ({ none }) => expect(none).toBe("#ffffff"),
+      },
+      {
+        desc: "眠っていれば青く、いくつもかかっていれば眠りの色を優先する",
+        run: ({ sleep, both }) => {
+          expect(sleep).toBe("#7f8cff");
+          expect(both).toBe(sleep);
+        },
+      },
+    ],
+  });
+
+  specIt(spec, "hero.frames", {
+    when: {
+      desc: "プレイヤーが下・上・右・左・右上・左下を向いたときの絵を決める",
+      run: () =>
+        (["down", "up", "right", "left", "up-right", "down-left"] as const).map(
+          transformHeroFrames,
+        ),
+    },
+    yields: [
+      {
+        desc: "下・上・右・左はそれぞれ別の段の絵になり、右上は右、左下は左と同じ段になる",
+        run: (frames: FramesView[]) => {
+          const rows = frames.map((f) => f.idle[0]?.offsetY);
+          expect(new Set(rows.slice(0, 4)).size).toBe(4);
+          expect(rows[4]).toBe(rows[2]);
+          expect(rows[5]).toBe(rows[3]);
+        },
+      },
+      {
+        desc: "待機 2・歩き 4・攻撃 2 コマが、左から順に並ぶ",
+        run: ([down]: FramesView[]) => {
+          const cols = [
+            ...(down?.idle ?? []),
+            ...(down?.walk ?? []),
+            ...(down?.attack ?? []),
+          ].map((uv) => uv.offsetX * 8);
+          expect(cols).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+        },
+      },
+    ],
+  });
+
+  specIt(spec, "enemy.frames", {
+    given: {
+      desc: "敵の左にプレイヤーがいるときと、右にいるとき",
+      run: () => ({ kind: "goblin" as const, pos: { x: 5, y: 3 } }),
+    },
+    when: {
+      desc: "敵の絵を決める",
+      run: (goblin) =>
+        [
+          { x: 2, y: 3 },
+          { x: 8, y: 3 },
+        ].map((pos) => transformEnemyFrames(goblin, { pos })),
+    },
+    yields: {
+      desc: "右向きに描いた絵を、プレイヤーが左にいるときだけ左右反転して貼る",
+      run: ([left, right]: FramesView[]) => {
+        expect(left?.sheet).toBe("enemies");
+        expect(left?.idle[0]?.repeatX).toBeLessThan(0);
+        expect(right?.idle[0]?.repeatX).toBeGreaterThan(0);
+      },
+    },
+  });
+});

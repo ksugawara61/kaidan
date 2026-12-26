@@ -6,8 +6,8 @@ import { Controls } from "./components/controls";
 import { DPad } from "./components/dpad";
 import { Hud } from "./components/hud";
 import { LogOverlay } from "./components/log-overlay";
-import { Board3D } from "./scene/board3d";
 import { type Params as Props, useService } from "./service";
+import { Board } from "./sub-features/board";
 import { Inventory } from "./sub-features/inventory";
 import { Minimap } from "./sub-features/minimap";
 
@@ -27,13 +27,7 @@ export const Dungeon: FC<Props> = ({ seed, onFinish }) => {
       <View style={styles.stage}>
         <GestureDetector gesture={s.gesture}>
           <View style={styles.board} onLayout={s.handleBoardLayout}>
-            {s.scene && s.effects && (
-              <Board3D
-                view={s.scene}
-                effects={s.effects}
-                textures={s.textures}
-              />
-            )}
+            {s.board && <Board {...s.board} />}
           </View>
         </GestureDetector>
         <View style={styles.top}>

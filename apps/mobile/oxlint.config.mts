@@ -11,17 +11,14 @@ import { defineConfig } from "oxlint";
  * - features/<feature>/components/*.tsx: props だけで描く部品。状態を持たない
  * - features/<feature>/service.ts: useService。状態を持ち、@kaidan/core の step を呼ぶ
  * - features/<feature>/transform.ts: 描画のための純粋な計算。React Native に依存しないのでテストできる
- * - features/<feature>/scene/*.tsx: three.js（react-three-fiber）で描く 3D の盤面の部品。
- *   毎フレームの補間や演出は React を再描画せず useFrame と ref で動かすので、components と違い hook を呼べる
- * - features/<feature>/scene/transform.ts: 3D の盤面のための純粋な計算（transform.ts と同じ決まり）
- * - features/<feature>/scene/effects.ts: 1 手の前後の差から組み立てる演出の純粋な計算（同じ決まり）
- * - features/<feature>/scene/projectiles.ts: 矢・投げた物・杖の魔法が飛ぶ線の純粋な計算（effects.ts と同じ決まり）
  * - features/<feature>/datasources/<name>/index.ts: 端末への保存（get*Data・set*Data）
  * - features/<feature>/stories.tsx: 画面の Storybook。セーブを置いてから画面を描く（VRT もこれを撮る）
  * - features/<feature>/sub-features/<name>/: 画面の一部（curio の sub-features と同じ）。
  *   feature 直下と同じ名前のファイル（index.tsx・service.ts・transform.ts・spec.ts・test.ts など）だけを置き、
  *   その中にさらに sub-features を入れ子にできる。components は feature 直下にだけ置き、sub-feature はそれを使う。
- *   sub-feature は親から props で値を受け、祖先のファイル（components を除く）を import しない
+ *   sub-feature は親から props で値を受け、祖先のファイル（components を除く）を import しない。
+ *   three.js（react-three-fiber）の 3D の盤面の部品も sub-feature で、useFrame・ref などの hook は service.ts に置く
+ * - shared/features/<name>/: 複数の sub-feature で使う部品（Sprite・TileBox）。sub-feature と同じ決まりで、@/shared/features/<name> で import する
  *
  * ゲームのルールは @kaidan/core に置き、アプリには書かない。
  */
@@ -52,8 +49,13 @@ const root = (file: string) => [`src/features/*/${file}`];
 const sub = (file: string) => [`src/features/*/**/sub-features/*/${file}`];
 /** feature 直下と sub-feature のどちらにもある決まった名前のファイル */
 const feature = (file: string) => [...root(file), ...sub(file)];
+/** shared/features の部品（とその中の sub-feature）のファイル */
+const shared = (file: string) => [
+  `src/shared/features/*/${file}`,
+  `src/shared/features/*/**/sub-features/*/${file}`,
+];
 
-/** transform.ts と scene/transform.ts の共通の決まり */
+/** transform.ts の決まり */
 const TRANSFORM = {
   // 非公開の関数は置かない。計算はすべて transform* として export し、テストする
   declarations: ["constant", "type"],
@@ -119,7 +121,6 @@ const roleOverrides = [
           },
           { from: "react-native-gesture-handler", names: ["GestureDetector"] },
           { from: "./components/*" },
-          { from: "./scene/board3d", names: ["Board3D"] },
           { from: "./sub-features/*" },
           // 画面を切り替える feature は、ほかの feature の画面を子として置ける
           { from: "../*" },
@@ -131,10 +132,10 @@ const roleOverrides = [
     },
   },
   {
-    files: sub("index.tsx"),
+    files: [...sub("index.tsx"), ...shared("index.tsx")],
     rules: {
       "file-contract/file-contract": contract({
-        declarations: ["constant"],
+        declarations: ["constant", "type"],
         exports: [
           {
             annotation: ["FC", "FC<Props>"],
@@ -144,13 +145,20 @@ const roleOverrides = [
         ],
         imports: [
           { from: "react", typeOnly: true },
+          // 画像を読み終えるまで 3D の盤面を待つ
+          { from: "react", names: ["Suspense"] },
           { from: "react-native", names: ["StyleSheet", "View"] },
+          { from: "@react-three/fiber", names: ["Canvas"] },
+          { from: "three", typeOnly: true },
           // 祖先の feature の components（sub-feature どうしで共有する部品）だけを使える
           { from: "../**/components/*", not: ["**/*/components/*"] },
           { from: "./sub-features/*" },
+          // 複数の sub-feature で使う部品
+          { from: "@/shared/features/*" },
+          { from: "@/shared/features/*/transform", typeOnly: true },
           { from: "./service", names: ["useService"] },
         ],
-        role: "sub-feature の画面（sub-features/*/index.tsx）",
+        role: "sub-feature の画面（sub-features/*/index.tsx・shared/features/*/index.tsx）",
       }),
     },
   },
@@ -209,8 +217,6 @@ const roleOverrides = [
           { from: "react-native", names: ["Platform"] },
           { from: "react-native-gesture-handler", names: ["Gesture"] },
           { from: "expo-haptics" },
-          // three.js に渡す画像の URI を、同梱の画像から引く
-          { from: "expo-asset", names: ["Asset"] },
           {
             from: "@kaidan/core",
             names: ["newGame", "recordRun", "step", "summarizeGame"],
@@ -218,17 +224,16 @@ const roleOverrides = [
           { from: "@kaidan/core", typeOnly: true },
           { from: "./datasources/*" },
           { from: "./transform", names: ["transform*"] },
-          { from: "./scene/transform", names: ["transform*"] },
-          { from: "./scene/effects", names: ["transform*"] },
         ],
         role: "feature の service.ts",
       }),
     },
   },
   {
-    files: sub("service.ts"),
+    files: [...sub("service.ts"), ...shared("service.ts")],
     rules: {
       "file-contract/file-contract": contract({
+        // 3D の部品の動きの速さ・長さなどの定数を置ける
         declarations: ["constant", "type"],
         exports: [
           {
@@ -241,74 +246,40 @@ const roleOverrides = [
         imports: [
           { from: "react" },
           { from: "@kaidan/core", typeOnly: true },
+          // 3D の盤面の部品は、毎フレームの補間や演出を React を再描画せず useFrame と ref で動かす
+          { from: "three" },
+          {
+            from: "@react-three/fiber",
+            names: ["useFrame", "useLoader", "useThree"],
+          },
+          // 端末の「視差効果を減らす」設定を見て、待機の揺れを止める
+          { from: "react-native-reanimated", names: ["useReducedMotion"] },
+          // three.js に渡す画像の URI を、同梱の画像から引く
+          { from: "expo-asset", names: ["Asset"] },
           { from: "./transform", names: ["transform*"] },
+          { from: "./transform", typeOnly: true },
+          // 子の sub-feature が受け取る props の形を、親の props に組み込む
+          { from: "./sub-features/*/service", typeOnly: true },
+          { from: "@/shared/features/*/transform", typeOnly: true },
         ],
-        role: "sub-feature の service.ts",
+        role: "sub-feature の service.ts（shared/features も同じ）",
       }),
     },
   },
   {
-    files: feature("transform.ts"),
+    files: [...feature("transform.ts"), ...shared("transform.ts")],
     rules: {
       "file-contract/file-contract": contract({
         ...TRANSFORM,
         imports: [
           { from: "@kaidan/core", typeOnly: true },
           { from: "react-native-gesture-handler", typeOnly: true },
+          // 子の sub-feature の計算を組み合わせて、親の形を作る（親から子への向きだけ）
+          { from: "./sub-features/*/transform" },
+          // 絵の番号と UV は shared/features/sprite に置く
+          { from: "@/shared/features/*/transform" },
         ],
         role: "transform.ts（描画のための純粋な計算）",
-      }),
-    },
-  },
-  {
-    files: root("scene/transform.ts"),
-    rules: {
-      "file-contract/file-contract": contract({
-        ...TRANSFORM,
-        imports: [
-          { from: "@kaidan/core", typeOnly: true },
-          // キャラクターの絵の番号は transform.ts に置く
-          { from: "../transform", names: ["transform*"] },
-        ],
-        role: "feature の scene/transform.ts（3D の盤面と演出のための純粋な計算）",
-      }),
-    },
-  },
-  {
-    files: [...root("scene/effects.ts"), ...root("scene/projectiles.ts")],
-    rules: {
-      "file-contract/file-contract": contract({
-        ...TRANSFORM,
-        imports: [
-          { from: "@kaidan/core", typeOnly: true },
-          { from: "../transform", names: ["transform*"] },
-          { from: "./transform", typeOnly: true },
-          // 飛ぶ物の線は scene/projectiles.ts に分けている
-          { from: "./projectiles", names: ["transform*"] },
-        ],
-        role: "feature の scene/effects.ts（1 手の前後の差から組み立てる演出の純粋な計算）",
-      }),
-    },
-  },
-  {
-    files: root("scene/*.tsx"),
-    rules: {
-      "file-contract/file-contract": contract({
-        declarations: ["constant", "type"],
-        exports: [{ annotation: ["FC<Props>"], kind: "function" }],
-        imports: [
-          { from: "react" },
-          { from: "three" },
-          {
-            from: "@react-three/fiber",
-            names: ["Canvas", "useFrame", "useLoader", "useThree"],
-          },
-          // 端末の「視差効果を減らす」設定を見て、待機の揺れを止める
-          { from: "react-native-reanimated", names: ["useReducedMotion"] },
-          { from: "./transform", typeOnly: true },
-          { from: "./*" },
-        ],
-        role: "feature の 3D の部品（scene/*.tsx）",
       }),
     },
   },
@@ -361,7 +332,7 @@ const roleOverrides = [
     },
   },
   {
-    files: [...feature("spec.ts"), ...root("scene/spec.ts")],
+    files: [...feature("spec.ts"), ...shared("spec.ts")],
     rules: {
       "file-contract/file-contract": contract({
         declarations: ["constant"],
@@ -372,7 +343,7 @@ const roleOverrides = [
     },
   },
   {
-    files: [...feature("test.ts"), ...root("scene/test.ts")],
+    files: [...feature("test.ts"), ...shared("test.ts")],
     rules: {
       "file-contract/file-contract": contract({
         cognitiveComplexity: undefined,
@@ -384,9 +355,7 @@ const roleOverrides = [
           { from: "@kaidan/core", typeOnly: true },
           { from: "./spec" },
           { from: "./transform", names: ["transform*"] },
-          { from: "./scene/transform", names: ["transform*"] },
-          { from: "./scene/effects", names: ["transform*"] },
-          { from: "./effects", names: ["transform*"] },
+          { from: "./transform", typeOnly: true },
         ],
         maxLines: { max: 300, skipBlankLines: true, skipComments: true },
         maxLinesPerFunction: undefined,
@@ -421,12 +390,12 @@ export default defineConfig({
               "features/*/*(sub-features/*/)datasources/*/index.ts",
               // 部品は feature 直下にだけ置き、sub-features で共有する
               "features/*/components/*.tsx",
-              "features/*/scene/*.tsx",
-              "features/*/scene/transform.ts",
-              "features/*/scene/effects.ts",
-              "features/*/scene/projectiles.ts",
-              "features/*/scene/spec.ts",
-              "features/*/scene/test.ts",
+              // 複数の sub-feature で使う部品も、sub-feature と同じ名前のファイルだけを置ける
+              "shared/features/*/*(sub-features/*/)index.tsx",
+              "shared/features/*/*(sub-features/*/)service.ts",
+              "shared/features/*/*(sub-features/*/)transform.ts",
+              "shared/features/*/*(sub-features/*/)spec.ts",
+              "shared/features/*/*(sub-features/*/)test.ts",
             ],
             locale: "ja",
             scope: "src",
@@ -436,7 +405,11 @@ export default defineConfig({
     },
     {
       // 画面は useService を 1 回呼んで描くだけにする（hook・ハンドラーは service.ts へ）
-      files: [...feature("index.tsx"), ...root("components/*.tsx")],
+      files: [
+        ...feature("index.tsx"),
+        ...shared("index.tsx"),
+        ...root("components/*.tsx"),
+      ],
       rules: {
         "kaidan/no-handler-in-component": "error",
         "kaidan/no-inline-handler-logic": "error",
@@ -445,7 +418,7 @@ export default defineConfig({
     },
     {
       // feature・sub-feature の index.tsx は 1 つの component だけを export する
-      files: feature("index.tsx"),
+      files: [...feature("index.tsx"), ...shared("index.tsx")],
       rules: { "kaidan/no-multiple-feature-exports": "error" },
     },
     {
@@ -454,7 +427,7 @@ export default defineConfig({
       rules: { "kaidan/no-redundant-sub-feature-name": "error" },
     },
     {
-      files: [...feature("test.ts"), ...root("scene/test.ts")],
+      files: [...feature("test.ts"), ...shared("test.ts")],
       rules: {
         "vitest/no-standalone-expect": [
           "error",

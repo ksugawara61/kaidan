@@ -16,6 +16,11 @@ const config: StorybookConfig = {
     },
   },
   stories: ["../src/**/stories.tsx"],
+  // @/shared/features などの import を tsconfig の paths で解決する（Metro は Expo が既定で解決する）
+  viteFinal: (vite) => ({
+    ...vite,
+    resolve: { ...vite.resolve, tsconfigPaths: true },
+  }),
 };
 
 export default config;
