@@ -9,6 +9,7 @@ import type { Rng } from "../../domain/rng/rng.ts";
 import type { Dir, Enemy, GameState } from "../../domain/state/types.ts";
 import { armed, damage, hurtEnemy } from "../combat/combat.ts";
 import { pickUp } from "../item/inventory.ts";
+import { greet, isCalmKeeper } from "../shop/shop.ts";
 
 /** 敵を攻撃する。装備の上乗せも効く */
 const attack = (state: GameState, rng: Rng, enemy: Enemy): GameState =>
@@ -21,7 +22,7 @@ export type MoveResult =
   | { readonly acted: false; readonly state: GameState };
 
 /**
- * dir の方向へ動く。先に敵がいて角をまたがずに届けば攻撃、動ければ移動して足元の道具を拾う。
+ * dir の方向へ動く。先に敵がいて角をまたがずに届けば攻撃（怒っていない店主なら話しかける）、動ければ移動して足元の道具を拾う。
  * どちらでもなければ向きだけ変えて手番を使わない
  */
 export const playerMove = (
@@ -37,6 +38,8 @@ export const playerMove = (
   if (enemy) {
     if (!reaches(state.map, from, target))
       return { acted: false, state: faced };
+    // 怒っていない店主には話しかける（殴らない）
+    if (isCalmKeeper(state, enemy)) return { acted: true, state: greet(faced) };
     return { acted: true, state: attack(faced, rng, enemy) };
   }
   if (!canStep(state.map, from, delta)) return { acted: false, state: faced };

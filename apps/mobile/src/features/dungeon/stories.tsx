@@ -135,6 +135,34 @@ export const Traps: Story = withSave({
   log: ["罠を見つけた。"],
 });
 
+/** 店主の隣で売り物とお金が並び、未払いのパンを持っている */
+export const Shop: Story = withSave({
+  ...start,
+  gold: 120,
+  enemies: [
+    {
+      id: 850,
+      kind: "shopkeeper",
+      pos: { x: start.player.pos.x + 1, y: start.player.pos.y - 1 },
+      hp: 80,
+      maxHp: 80,
+      atk: 14,
+      def: 6,
+      energy: 0,
+    },
+  ],
+  items: [-1, 0, 1].map((dx, i) => ({
+    pos: { x: start.player.pos.x + dx, y: start.player.pos.y + 1 },
+    item: { id: 860 + i, kind: "potion-heal" as const, count: 1, plus: 0 },
+    price: 50,
+  })),
+  goldPiles: [
+    { pos: { x: start.player.pos.x - 1, y: start.player.pos.y }, amount: 40 },
+  ],
+  inventory: [{ id: 870, kind: "bread", count: 1, plus: 0, unpaid: 35 }],
+  log: ["パン（35 ゴールド）を拾った。"],
+});
+
 /** 特技を持つ敵 */
 export const Monsters: Story = withSave(withMonsters(start));
 

@@ -1,4 +1,4 @@
-import { ENEMY_STATS } from "../../domain/enemy/enemies.ts";
+import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import {
   createKnowledge,
@@ -96,7 +96,7 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 10,
+    version: 11,
     seed: 1,
     rngState: 1,
     depth: 1,
@@ -109,6 +109,8 @@ export const fixture = (
     enemies,
     items,
     traps: [],
+    gold: 0,
+    goldPiles: [],
     // 壁の内側をまるごと 1 つの明るい部屋とみなす
     rooms: [{ x: 1, y: 1, w: width - 2, h: rows.length - 2 }],
     inventory: overrides.inventory ?? [],

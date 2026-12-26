@@ -46,6 +46,8 @@ export const fixture = (
     visible: tiles.map(() => true),
     items: [],
     traps: [],
+    gold: 0,
+    goldPiles: [],
     rooms: [{ x: 1, y: 1, w: width - 2, h: rows.length - 2 }],
     inventory: [],
     equipment: {},

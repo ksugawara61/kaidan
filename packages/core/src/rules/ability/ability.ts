@@ -2,7 +2,7 @@ import {
   hasCondition,
   removeCondition,
 } from "../../domain/condition/conditions.ts";
-import { type Ability, ENEMY_STATS } from "../../domain/enemy/enemies.ts";
+import { type Ability, ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import {
   add,
   canStep,

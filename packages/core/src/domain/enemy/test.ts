@@ -1,13 +1,8 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import {
-  actionsThisTurn,
-  ENEMY_STATS,
-  enemiesPerRoomAt,
-  enemyStatsAt,
-  type Speed,
-} from "./enemies.ts";
+import { actionsThisTurn, enemiesPerRoomAt, enemyStatsAt } from "./enemies.ts";
 import { spec } from "./spec.ts";
+import { ENEMY_STATS, type Speed } from "./stats.ts";
 
 /** 力 0 から turns ターン過ごしたときの、ターンごとの動ける回数 */
 const actionsOver = (speed: Speed, turns: number): number[] => {

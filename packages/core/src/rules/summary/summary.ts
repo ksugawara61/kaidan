@@ -27,6 +27,8 @@ export type GameSummary = {
   readonly def: number;
   readonly fullness: number;
   readonly maxFullness: number;
+  /** 持っているお金（ゴールド） */
+  readonly gold: number;
   /** プレイヤーにかかっている状態異常の名前 */
   readonly conditions: readonly string[];
   readonly log: readonly string[];
@@ -54,6 +56,7 @@ export const summarizeGame = (state: GameState): GameSummary => {
     def,
     fullness: state.fullness,
     maxFullness: state.maxFullness,
+    gold: state.gold,
     conditions: conditionNames(player),
     log: state.log,
     status: state.status,

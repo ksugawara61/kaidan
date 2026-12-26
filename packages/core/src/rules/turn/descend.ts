@@ -46,6 +46,8 @@ export const goDown = (
     traps: floor.traps,
     rooms: floor.rooms,
     monsterHouse: floor.monsterHouse,
+    goldPiles: floor.goldPiles,
+    shop: floor.shop,
     // 前の階の探索済みを持ち越さない
     explored: undefined,
     nextId: floor.nextId,

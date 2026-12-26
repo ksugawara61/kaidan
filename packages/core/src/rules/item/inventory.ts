@@ -11,6 +11,7 @@ import { displayName } from "../../domain/knowledge/knowledge.ts";
 import type { GameState, Item, Pos } from "../../domain/state/types.ts";
 import { withLog } from "../combat/combat.ts";
 import { isStuck } from "../identify/identify.ts";
+import { shelve } from "../shop/shop.ts";
 
 /** 持ち物から 1 つ（束なら 1 本）減らす。なくなったら装備も外す。減らした 1 つを返す */
 export const takeOne = (
@@ -49,7 +50,15 @@ const addToInventory = (
       : undefined;
   if (bundle)
     return inventory.map((i) =>
-      i.id === bundle.id ? { ...i, count: i.count + item.count } : i,
+      i.id === bundle.id
+        ? {
+            ...i,
+            count: i.count + item.count,
+            ...(i.unpaid || item.unpaid
+              ? { unpaid: (i.unpaid ?? 0) + (item.unpaid ?? 0) }
+              : {}),
+          }
+        : i,
     );
   return inventory.length < INVENTORY_LIMIT ? [...inventory, item] : undefined;
 };
@@ -58,8 +67,11 @@ const addToInventory = (
 export const pickUp = (state: GameState): GameState => {
   const here = state.items.find((f) => samePos(f.pos, state.player.pos));
   if (!here) return state;
-  const inventory = addToInventory(state.inventory, here.item);
+  const item =
+    here.price === undefined ? here.item : { ...here.item, unpaid: here.price };
+  const inventory = addToInventory(state.inventory, item);
   const name = displayName(state.knowledge, here.item);
+  const price = here.price === undefined ? "" : `（${here.price} ゴールド）`;
   if (!inventory)
     return {
       ...state,
@@ -69,7 +81,7 @@ export const pickUp = (state: GameState): GameState => {
     ...state,
     inventory,
     items: state.items.filter((f) => f !== here),
-    log: withLog(state.log, `${name}を拾った。`),
+    log: withLog(state.log, `${name}${price}を拾った。`),
   };
 };
 
@@ -108,7 +120,6 @@ export const dropItem = (
       ...(weapon === id ? {} : { weapon }),
       ...(shield === id ? {} : { shield }),
     },
-    items: [...state.items, { pos: state.player.pos, item }],
-    log: withLog(state.log, `${displayName(state.knowledge, item)}を置いた。`),
+    ...shelve(state, item),
   };
 };

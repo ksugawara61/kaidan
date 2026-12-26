@@ -4,7 +4,7 @@ import {
   hasCondition,
   tickConditions,
 } from "../../domain/condition/conditions.ts";
-import { ENEMY_STATS } from "../../domain/enemy/enemies.ts";
+import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import { ALL_DIRS } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type {

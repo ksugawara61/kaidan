@@ -3,7 +3,8 @@ import {
   shiftSpeed,
   tickConditions,
 } from "../../domain/condition/conditions.ts";
-import { actionsThisTurn, ENEMY_STATS } from "../../domain/enemy/enemies.ts";
+import { actionsThisTurn } from "../../domain/enemy/enemies.ts";
+import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import {
   ALL_DIRS,
   add,
@@ -25,6 +26,7 @@ import {
   wakeIfNear,
 } from "../ability/ability.ts";
 import { damage, withLog } from "../combat/combat.ts";
+import { isCalmKeeper } from "../shop/shop.ts";
 
 export type EnemyTurnContext = {
   readonly rng: Rng;
@@ -111,7 +113,7 @@ const actEnemy = (
   const woke = wakeIfNear(start, tickConditions(before).actor);
   const enemy = woke.enemies.find((e) => e.id === id);
   if (!enemy || !isVisible(woke, ctx.visible, enemy)) return woke;
-  if (hasCondition(enemy, "sleep")) return woke;
+  if (hasCondition(enemy, "sleep") || isCalmKeeper(woke, enemy)) return woke;
   const speed = shiftSpeed(ENEMY_STATS[enemy.kind].speed, enemy);
   const turn = actionsThisTurn(enemy.energy, speed);
   let state = replaceEnemy(woke, { ...enemy, energy: turn.energy });

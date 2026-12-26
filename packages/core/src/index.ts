@@ -3,7 +3,7 @@
  * アプリはここから import する。値の再 export は file-contract が報告するので、
  * `export const a = aOf` の形で公開する。
  */
-import { ENEMY_STATS as ENEMY_STATS_OF } from "./domain/enemy/enemies.ts";
+import { ENEMY_STATS as ENEMY_STATS_OF } from "./domain/enemy/stats.ts";
 import { index as indexOf, tileAt as tileAtOf } from "./domain/grid/grid.ts";
 import { HUNGER as HUNGER_OF } from "./domain/hunger/hunger.ts";
 import { ITEM_DEFS as ITEM_DEFS_OF } from "./domain/item/defs.ts";
@@ -95,6 +95,7 @@ export type {
   EnemyKind,
   Equipment,
   FloorItem,
+  GoldPile,
   FloorMap,
   GameState,
   Appearance,

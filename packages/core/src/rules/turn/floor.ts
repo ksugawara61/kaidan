@@ -5,16 +5,20 @@ import {
   pickItemKind,
 } from "../../domain/item/items.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
+import { SHOP } from "../../domain/shop/shop.ts";
 import type {
   Actor,
   Enemy,
   FloorItem,
   FloorMap,
+  GoldPile,
   Pos,
   RoomRect,
+  Shop,
   Trap,
 } from "../../domain/state/types.ts";
 import { trapKindsAt, trapsPerFloorAt } from "../../domain/trap/traps.ts";
+import { roomAt } from "../../systems/fov/vision.ts";
 import {
   DEFAULT_MAPGEN,
   type GeneratedFloor,
@@ -22,6 +26,7 @@ import {
   type Room,
 } from "../../systems/map/mapgen.ts";
 import { HOUSE_ITEMS } from "../room/room.ts";
+import { pocketGold, scatterGold, stockShop } from "../shop/stock.ts";
 import { populate } from "./spawn.ts";
 
 export type BuiltFloor = {
@@ -32,6 +37,8 @@ export type BuiltFloor = {
   readonly traps: Trap[];
   readonly rooms: readonly RoomRect[];
   readonly monsterHouse?: number;
+  readonly goldPiles: GoldPile[];
+  readonly shop?: Shop;
   readonly nextId: number;
 };
 
@@ -115,7 +122,56 @@ const placeItems = (
   return items;
 };
 
-/** 深さ depth のフロアを作り、プレイヤーを開始地点に置く。開始の部屋には敵を置かない。道具はどの部屋にも落ちている */
+type Contents = {
+  readonly enemies: Enemy[];
+  readonly items: FloorItem[];
+  readonly house?: number;
+  readonly shop?: Shop;
+  /** 店でない部屋（罠・お金を置く） */
+  readonly openRooms: Room[];
+  readonly nextId: number;
+};
+
+/** 敵・道具・店を置く。店の部屋には敵と落とし物を置かない */
+const furnish = (
+  rng: Rng,
+  floor: GeneratedFloor,
+  options: { depth: number; firstId: number },
+): Contents => {
+  const { depth } = options;
+  const { enemies, nextId, house } = populate(rng, floor, options);
+  const houseRoom = house === undefined ? undefined : floor.rooms[house];
+  const items = placeItems(rng, floor, {
+    depth,
+    firstId: nextId,
+    ...(houseRoom ? { houseRoom } : {}),
+  });
+  const firstShopId = nextId + ITEMS_PER_FLOOR.max + HOUSE_ITEMS;
+  const stock = stockShop(rng, floor, {
+    depth,
+    firstId: firstShopId,
+    ...(house === undefined ? {} : { avoid: house }),
+  });
+  const shopRoom = stock.shop && floor.rooms[stock.shop.room];
+  const outside = (p: Pos): boolean => !shopRoom || !roomAt([shopRoom], p);
+  const wanderers = enemies.filter((e) => outside(e.pos));
+  return {
+    enemies: [
+      ...pocketGold(rng, wanderers, depth),
+      ...(stock.keeper ? [stock.keeper] : []),
+    ],
+    items: [...items.filter((f) => outside(f.pos)), ...stock.items],
+    ...(house === undefined ? {} : { house }),
+    ...(stock.shop ? { shop: stock.shop } : {}),
+    openRooms: floor.rooms.filter((r) => r !== shopRoom),
+    nextId: firstShopId + SHOP.maxItems + 1,
+  };
+};
+
+/**
+ * 深さ depth のフロアを作り、プレイヤーを開始地点に置く。開始の部屋には敵を置かない。
+ * 道具はどの部屋にも落ちていて、店が開いていることもある
+ */
 export const buildFloor = (
   rng: Rng,
   depth: number,
@@ -123,25 +179,23 @@ export const buildFloor = (
   firstId: number,
 ): BuiltFloor => {
   const floor = generateFloor(rng, DEFAULT_MAPGEN);
-  const { enemies, nextId, house } = populate(rng, floor, { depth, firstId });
-  const houseRoom = house === undefined ? undefined : floor.rooms[house];
-  const items = placeItems(rng, floor, {
+  const { openRooms, house, shop, ...contents } = furnish(rng, floor, {
     depth,
-    firstId: nextId,
-    ...(houseRoom ? { houseRoom } : {}),
+    firstId,
   });
-  const traps = scatterTraps(rng, floor.rooms, {
-    depth,
-    taken: [floor.stairs, floor.start, ...items.map((f) => f.pos)],
-  });
+  const taken = [
+    floor.stairs,
+    floor.start,
+    ...contents.items.map((f) => f.pos),
+  ];
   return {
     map: floor.map,
     player: { ...player, pos: floor.start },
-    enemies,
-    items,
-    traps,
+    ...contents,
+    traps: scatterTraps(rng, openRooms, { depth, taken }),
     rooms: floor.rooms,
+    goldPiles: scatterGold(rng, openRooms, { depth, taken }),
     ...(house === undefined ? {} : { monsterHouse: house }),
-    nextId: nextId + ITEMS_PER_FLOOR.max + HOUSE_ITEMS,
+    ...(shop ? { shop } : {}),
   };
 };

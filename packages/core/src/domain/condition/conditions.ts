@@ -1,4 +1,4 @@
-import type { Speed } from "../enemy/enemies.ts";
+import type { Speed } from "../enemy/stats.ts";
 import type { Actor, Condition, Conditions } from "../state/types.ts";
 
 export type ConditionDef = {

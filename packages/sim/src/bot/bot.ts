@@ -6,7 +6,7 @@ import {
   tileAt,
   tileIndex,
 } from "@kaidan/core";
-import { canStep, firstStepTo, occupied, STEPS, walkable } from "./grid.ts";
+import { canStep, firstStepTo, STEPS, walkable } from "./grid.ts";
 import { chooseItemAction } from "./items.ts";
 
 /** 満腹度がこれ以上なら、階段へ向かう前に階を見て回る */
@@ -28,20 +28,27 @@ const isFrontier = (state: GameState, p: Pos): boolean =>
 /** 隣にいて角をまたがずに殴れる敵の向き */
 const adjacentEnemy = (state: GameState): Dir | undefined => {
   const p = state.player.pos;
-  return STEPS.find(
-    (s) =>
-      occupied(state, { x: p.x + s.x, y: p.y + s.y }) && canStep(state, p, s),
-  )?.dir;
+  const calm = state.shop && !state.shop.angry ? state.shop.keeper : -1;
+  return STEPS.find((s) => {
+    const n = { x: p.x + s.x, y: p.y + s.y };
+    const hostile = state.enemies.some(
+      (e) => e.id !== calm && e.pos.x === n.x && e.pos.y === n.y,
+    );
+    return hostile && canStep(state, p, s);
+  })?.dir;
 };
 
 const move = (dir: Dir | undefined): Action | undefined =>
   dir && { type: "move", dir };
 
-/** 見えている床の道具か、まだ見ていない所へ歩く */
+/** 見えている床の道具（売り物は除く）・お金か、まだ見ていない所へ歩く */
 const wander = (state: GameState): Action | undefined =>
   move(
     firstStepTo(state, (p) =>
-      state.items.some((f) => f.pos.x === p.x && f.pos.y === p.y),
+      [
+        ...state.items.filter((f) => f.price === undefined),
+        ...state.goldPiles,
+      ].some((f) => f.pos.x === p.x && f.pos.y === p.y),
     ),
   ) ??
   move(firstStepTo(state, (p) => walkable(state, p) && isFrontier(state, p)));
