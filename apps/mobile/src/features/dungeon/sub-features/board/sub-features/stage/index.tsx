@@ -1,14 +1,19 @@
 import type { FC } from "react";
 import { type Params as Props, useService } from "./service";
 import { Actor } from "./sub-features/actor";
+import { Arrival } from "./sub-features/arrival";
 import { CameraRig } from "./sub-features/camera-rig";
 import { Effects } from "./sub-features/effects";
 import { FloorItem } from "./sub-features/floor-item";
 import { Terrain } from "./sub-features/terrain";
 
-/** 画像を読み込み、マス・キャラクター・演出・光とカメラを並べる */
+/**
+ * 画像を読み込み、マス・キャラクター・演出・光とカメラを並べる。
+ * キャラクター・カメラは階ごとに作り直し、前の階の位置から滑ってこないようにする。新しい階は闇から明るくして見せる
+ */
 export const Stage: FC<Props> = (props) => {
-  const { sheets, scene, effects, state, textures, place } = useService(props);
+  const { sheets, scene, effects, state, textures, place, depth } =
+    useService(props);
 
   if (!sheets) return null;
 
@@ -16,21 +21,28 @@ export const Stage: FC<Props> = (props) => {
     <>
       <ambientLight color="#7a80b0" intensity={0.7} />
       <hemisphereLight args={["#8c96d8", "#1a1420", 0.5]} />
-      <CameraRig focus={scene.focus} camera={scene.camera} effects={effects} />
       <Terrain state={state} floor={scene.floor} textures={textures} />
-      {scene.items.map((i) => (
-        <FloorItem key={i.key} item={i} sheets={sheets} {...place} />
-      ))}
-      {scene.actors.map((a) => (
-        <Actor
-          key={a.key}
-          actor={a}
+      <group key={depth}>
+        <Arrival />
+        <CameraRig
+          focus={scene.focus}
+          camera={scene.camera}
           effects={effects}
-          sheets={sheets}
-          {...place}
         />
-      ))}
-      <Effects effects={effects} sheets={sheets} {...place} />
+        {scene.items.map((i) => (
+          <FloorItem key={i.key} item={i} sheets={sheets} {...place} />
+        ))}
+        {scene.actors.map((a) => (
+          <Actor
+            key={a.key}
+            actor={a}
+            effects={effects}
+            sheets={sheets}
+            {...place}
+          />
+        ))}
+        <Effects effects={effects} sheets={sheets} {...place} />
+      </group>
     </>
   );
 };

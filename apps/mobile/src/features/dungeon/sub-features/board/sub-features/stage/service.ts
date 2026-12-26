@@ -42,5 +42,7 @@ export const useService = ({ state, previous, action, textures }: Params) => {
     state,
     textures,
     place: { pitch: scene.camera.pitch, floor: scene.floor },
+    /** 今の階。キャラクター・カメラを階ごとに作り直す key にする */
+    depth: state.depth,
   };
 };

@@ -21,7 +21,6 @@ export const Board: FC<Props> = (props) => {
       style={s.style}
     >
       <color attach="background" args={["#07060c"]} />
-      <fog attach="fog" args={["#07060c", 11, 24]} />
       <Suspense fallback={null}>
         <Stage {...s.game} textures={s.textures} />
         <Lens />
