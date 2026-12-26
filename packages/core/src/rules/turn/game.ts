@@ -15,9 +15,10 @@ import { dropItem, pickUp, pickUpHere } from "../item/inventory.ts";
 import { useItem } from "../item/use.ts";
 import { playerAttack, playerMove } from "../move/move.ts";
 import { enterHouse } from "../room/room.ts";
-import { collectGold, isUnpaid, watchShop } from "../shop/shop.ts";
+import { collectGold, watchShop } from "../shop/shop.ts";
 import { throwItem } from "../throw/throw.ts";
 import { searchAround, stepOnTrap } from "../trap/trap.ts";
+import { fromUnderfoot, refuseUse, swapItem } from "../underfoot/underfoot.ts";
 import {
   descend,
   FOV_RADIUS,
@@ -132,21 +133,27 @@ const walk = (
 
 /** 持ち物を使う行動。手番を使わなかった（持っていない・置けない）ときは undefined */
 const ITEM_ACTIONS = {
-  use: useItem,
-  throw: throwItem,
+  use: fromUnderfoot(useItem),
+  throw: fromUnderfoot(throwItem),
   drop: (state: GameState, _rng: Rng, id: number) => dropItem(state, id),
+  swap: (state: GameState, _rng: Rng, id: number) => swapItem(state, id),
 } as const;
 
 type ItemAction = Extract<Action, { type: keyof typeof ITEM_ACTIONS }>;
 
-/** 持ち物を使う・投げる・置く。払っていない物は置くことしかできない */
+/**
+ * 持ち物（か足元の道具）を使う・投げる、持ち物を置く・足元と交換する。
+ * 払っていない物は置くか交換することしかできない
+ */
 const itemAction = (
   state: GameState,
   rng: Rng,
   action: ItemAction,
 ): GameState => {
-  if (action.type !== "drop" && isUnpaid(state, action.item))
-    return { ...state, log: withLog(state.log, "まだ払っていない。") };
+  const refusal =
+    (action.type === "use" || action.type === "throw") &&
+    refuseUse(state, action);
+  if (refusal) return { ...state, log: withLog(state.log, refusal) };
   const acted = ITEM_ACTIONS[action.type](state, rng, action.item);
   return acted ? endTurn(acted, rng) : state;
 };

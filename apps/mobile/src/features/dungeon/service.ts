@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { type LayoutChangeEvent, Platform } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { getSaveData, setSaveData } from "./datasources/save-data";
+import { transformInventory } from "./inventory/transform";
 import { transformMinimap } from "./minimap/transform";
 import { transformEffects } from "./scene/effects";
 import { transformScene } from "./scene/transform";
@@ -48,7 +49,14 @@ export type Params = {
 type Game = { state: GameState; previous?: GameState; action?: Action };
 
 /** 持ち物の画面のボタン。閉じるのは画面の中だけで、ほかは行動になる（label は名前を付ける） */
-type InventoryCommand = "close" | "label" | "use" | "throw" | "drop";
+type InventoryCommand =
+  | "close"
+  | "label"
+  | "use"
+  | "throw"
+  | "drop"
+  | "swap"
+  | "pickup";
 
 /** パッドの右側のボタン */
 type Command = "attack" | "descend" | "pickup";
@@ -103,9 +111,10 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
   const [turning, setTurning] = useState(false);
   // 持ち物の画面。閉じていれば undefined
   const [panel, setPanel] = useState<Panel>();
-  // 盤面に重ねるミニマップも、HUD などと一緒に読み込めたら出す
+  // 持ち物の画面・盤面に重ねるミニマップも、HUD などと一緒に読み込めたら出す
   const view = game && {
-    ...transformDungeon(summarizeGame(game.state), { ...panel }),
+    ...transformDungeon(summarizeGame(game.state)),
+    inventory: transformInventory(summarizeGame(game.state), { ...panel }),
     minimap: transformMinimap(game.state),
   };
 
@@ -136,14 +145,14 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
     /** 持ち物の画面を開く。位置を渡せばその持ち物を選び、labeling なら名前の入力欄を開く */
     handleSelectItem: (i?: number, labeling = false) =>
       setPanel({ selected: i, labeling }),
-    /** 使う・投げる・置くと画面を閉じる。名前を付けた（label）ときは開いたまま */
+    /** 使う・投げる・置く・交換・拾うと画面を閉じる。名前を付けた（label）ときは開いたまま */
     handleInventory: (type: InventoryCommand, text = "") => {
-      const id = game?.state.inventory[panel?.selected ?? -1]?.id;
+      const id = view?.inventory.ids[panel?.selected ?? -1];
       setPanel(
         type === "label" ? panel && { ...panel, labeling: false } : undefined,
       );
       if (id !== undefined && type !== "close")
-        handleAction({ type, item: id, text });
+        handleAction(type === "pickup" ? { type } : { type, item: id, text });
     },
   };
 };

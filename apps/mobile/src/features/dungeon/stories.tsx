@@ -58,7 +58,7 @@ export const Explored: Story = withSave(
   ]),
 );
 
-/** 周りに道具が落ちている。パン・薬・剣・盾・矢を、プレイヤーの近くの床に置く */
+/** 道具が落ちている。パンを足元に、薬・剣・盾・矢をプレイヤーの近くの床に置く */
 const withItems = (state: GameState): GameState => {
   const kinds = [
     "bread",
@@ -69,7 +69,7 @@ const withItems = (state: GameState): GameState => {
   ] as const;
   const { x, y } = state.player.pos;
   const floors = [
-    { x: x + 1, y },
+    { x, y },
     { x: x - 1, y: y + 1 },
     { x, y: y - 1 },
     { x: x + 1, y: y + 1 },
@@ -163,7 +163,7 @@ export const DeepMonsters: Story = withSave({
   depth: 20,
 });
 
-/** 足元の周りに道具が落ちている */
+/** 足元と周りに道具が落ちている（足元のパンで「拾う」が出る） */
 export const Items: Story = withSave(withItems(start));
 
 /**
@@ -190,9 +190,9 @@ const withGear = (state: GameState): GameState => ({
   equipment: { weapon: 910, shield: 914 },
 });
 
-/** 持ち物の画面を開き、パンを選んだところ。「食べる・投げる・置く」が出る */
+/** 持ち物の画面を開き、パンを選んだところ。足元にもパンがあり、先頭に足元の行が出て「置く」の代わりに「交換」が出る */
 export const Inventory: Story = {
-  ...withSave(withGear(start)),
+  ...withSave(withGear(withItems(start))),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByText("持ち物"));
     await userEvent.click(await canvas.findByText("パン"));
