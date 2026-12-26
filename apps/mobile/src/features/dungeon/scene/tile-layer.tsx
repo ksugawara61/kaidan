@@ -1,5 +1,13 @@
-import { type FC, useLayoutEffect, useRef } from "react";
-import { Color, type InstancedMesh, Matrix4 } from "three";
+import { type ComponentProps, type FC, useLayoutEffect, useRef } from "react";
+import {
+  Color,
+  type InstancedMesh,
+  Matrix4,
+  Quaternion,
+  type Texture,
+  Vector3,
+} from "three";
+import { TileBox } from "./tile-box";
 import type { SceneView } from "./transform";
 
 type Props = {
@@ -8,23 +16,33 @@ type Props = {
   capacity: number;
   /** 箱の高さ（マス）。下端を 0 に置く */
   height: number;
-  /** 見えているマスの色と、探索済みで今は見えていないマスの色 */
+  /** 見えているマスの色と、探索済みで今は見えていないマスの色。質感の画像に掛け合わせる */
   color: string;
   remembered: string;
-  /** 市松にわずかに色を変える（床） */
-  checker?: boolean;
+  /** 質感の画像（色と凹凸）と、上面・側面に貼る範囲 */
+  maps: { color: Texture; normal: Texture };
+  faces: ComponentProps<typeof TileBox>["faces"];
+  /** マスごとに turn（90° 単位）だけ回して、同じ絵の繰り返しを目立たなくする（床） */
+  turn?: boolean;
   /** 影を落とす（壁） */
   castShadow?: boolean;
 };
 
-/** 同じ形のマスを 1 回の描画で並べる（InstancedMesh）。マスごとに位置と色だけを変える */
+const UP = new Vector3(0, 1, 0);
+
+/**
+ * 同じ形のマスを 1 回の描画で並べる（InstancedMesh）。マスごとに位置・向き・色だけを変える。
+ * 箱の形と、上面・側面に貼る質感の画像の範囲は TileBox
+ */
 export const TileLayer: FC<Props> = ({
   tiles,
   capacity,
   height,
   color,
   remembered,
-  checker,
+  maps,
+  faces,
+  turn,
   castShadow,
 }) => {
   const mesh = useRef<InstancedMesh>(null);
@@ -32,17 +50,21 @@ export const TileLayer: FC<Props> = ({
     const m = mesh.current;
     if (!m) return;
     const matrix = new Matrix4();
+    const rotation = new Quaternion();
     const c = new Color();
     tiles.forEach((t, i) => {
-      m.setMatrixAt(i, matrix.makeTranslation(t.x, height / 2, t.y));
-      c.set(t.lit ? color : remembered);
-      if (checker && (t.x + t.y) % 2 === 1) c.multiplyScalar(0.88);
-      m.setColorAt(i, c);
+      rotation.setFromAxisAngle(UP, turn ? (t.turn * Math.PI) / 2 : 0);
+      const at = new Vector3(t.x, height / 2, t.y);
+      m.setMatrixAt(i, matrix.compose(at, rotation, new Vector3(1, 1, 1)));
+      m.setColorAt(
+        i,
+        c.set(t.lit ? color : remembered).multiplyScalar(t.shade),
+      );
     });
     m.count = tiles.length;
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
-  }, [tiles, height, color, remembered, checker]);
+  }, [tiles, height, color, remembered, turn]);
   return (
     <instancedMesh
       ref={mesh}
@@ -51,8 +73,12 @@ export const TileLayer: FC<Props> = ({
       receiveShadow
       frustumCulled={false}
     >
-      <boxGeometry args={[1, height, 1]} />
-      <meshStandardMaterial roughness={0.92} />
+      <TileBox height={height} faces={faces} />
+      <meshStandardMaterial
+        map={maps.color}
+        normalMap={maps.normal}
+        roughness={0.9}
+      />
     </instancedMesh>
   );
 };

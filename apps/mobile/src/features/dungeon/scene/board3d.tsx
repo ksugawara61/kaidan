@@ -9,8 +9,16 @@ type Props = {
   view: SceneView;
   /** transformEffects で前後の状態の差から組み立てた演出 */
   effects: EffectsView;
-  /** キャラクターの絵が並んだ画像（Tiny Dungeon）と、ダメージの数字（0〜9 が横に並ぶ）の画像の URI */
-  textures: { sprites: string; digits: string };
+  /**
+   * 画像の URI。キャラクターの絵が並んだ画像（Tiny Dungeon）、ダメージの数字（0〜9 が横に並ぶ）、
+   * 壁と床の石の質感（色と凹凸）
+   */
+  textures: {
+    sprites: string;
+    digits: string;
+    stone: string;
+    stoneNormal: string;
+  };
 };
 
 /**
