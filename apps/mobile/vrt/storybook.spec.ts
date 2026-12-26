@@ -23,14 +23,15 @@ type StorybookWindow = {
  */
 const BOARD_TEXTURES = ["tiny-dungeon"];
 
-/** Storybook が描き終え、画像・フォントの読み込みも終わるまで待つ */
-const waitForStory = async (page: Page): Promise<void> => {
+/** Storybook が描き終え、画像・フォントの読み込みも終わるまで待つ。board が false なら盤面の画像は待たない */
+const waitForStory = async (page: Page, board: boolean): Promise<void> => {
   await page.waitForFunction(() => {
     const { __STORYBOOK_ADDONS_CHANNEL__: channel } = window as StorybookWindow;
     return channel?.last("storyRendered") !== undefined;
   });
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
+  if (!board) return;
   // 盤面は画像を読み終えてから描くので、画像の読み込みと、そのあとの数フレームを待つ
   await page.waitForFunction(
     (names) =>
@@ -58,7 +59,8 @@ const saveActual = (testInfo: TestInfo, path: string): void => {
 for (const story of readStories()) {
   test(`${story.title} - ${story.name}`, async ({ page }, testInfo) => {
     await page.goto(`/iframe.html?id=${story.id}&viewMode=story`);
-    await waitForStory(page);
+    // 盤面のない画面（タイトルなど）には no-board タグを付ける
+    await waitForStory(page, !story.tags?.includes("no-board"));
     const path = snapshotPath(story);
     try {
       // toHaveScreenshot は 2 回続けて同じ絵になるまで撮り直すので、three.js の描画（画像の読み込みとカメラ・キャラクターの補間）が止まるのも待てる
