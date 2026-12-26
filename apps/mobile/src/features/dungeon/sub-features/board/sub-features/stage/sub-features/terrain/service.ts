@@ -54,6 +54,9 @@ export const useService = ({ state, floor, textures }: Params) => {
   const maps = useMemo(() => {
     const [color, normal] = loaded.map((source, i) => {
       const t = source.clone();
+      // iOS（R3F の native 版）は読んだ絵に isDataTexture を付けて expo-gl に渡すが、clone は写さないので付け直す
+      if ("isDataTexture" in source)
+        Object.assign(t, { isDataTexture: source.isDataTexture });
       t.magFilter = NearestFilter;
       t.minFilter = LinearFilter;
       t.generateMipmaps = false;
