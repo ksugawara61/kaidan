@@ -14,7 +14,12 @@ import type { SceneView } from "./transform";
 type Props = {
   view: SceneView;
   effects: EffectsView;
-  textures: { sprites: string; digits: string };
+  textures: {
+    sprites: string;
+    digits: string;
+    stone: string;
+    stoneNormal: string;
+  };
 };
 
 /** 画像を読み込み、マス・キャラクター・演出・光とカメラを並べる */
@@ -29,7 +34,7 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
       <ambientLight color="#7a80b0" intensity={0.7} />
       <hemisphereLight args={["#8c96d8", "#1a1420", 0.5]} />
       <CameraRig focus={view.focus} camera={view.camera} effects={effects} />
-      <Terrain tiles={view.tiles} capacity={view.capacity} floor={view.floor} />
+      <Terrain view={view} textures={textures} />
       {view.items.map((i) => (
         <FloorItem
           key={i.key}

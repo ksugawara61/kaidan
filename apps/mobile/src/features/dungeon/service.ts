@@ -21,10 +21,15 @@ import { transformDungeon, transformSwipe } from "./transform";
 const SPRITE_SHEET = require("../../../assets/sprites/tiny-dungeon.png");
 /** ダメージの数字（0〜9 を横に並べた自作のドット絵） */
 const DIGITS = require("../../../assets/sprites/digits.png");
+/** 壁と床の石の質感（色と凹凸。scripts/terrain-textures.mjs で作る自作の画像） */
+const STONE = require("../../../assets/terrain/stone.png");
+const STONE_NORMAL = require("../../../assets/terrain/stone-normal.png");
 /** 盤面（three.js）が読む画像の URI */
 const TEXTURES = {
   sprites: Asset.fromModule(SPRITE_SHEET).uri,
   digits: Asset.fromModule(DIGITS).uri,
+  stone: Asset.fromModule(STONE).uri,
+  stoneNormal: Asset.fromModule(STONE_NORMAL).uri,
 };
 
 /**

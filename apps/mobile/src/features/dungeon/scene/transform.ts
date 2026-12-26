@@ -5,6 +5,9 @@ import { type SpriteUvView, transformSpriteUv } from "../transform";
 /** 床の箱の上面の高さ。キャラクター・道具はこの上に立てる */
 const FLOOR_HEIGHT = 0.08;
 
+/** マスごとの明るさのゆらぎの幅（shade は 1 ± この半分） */
+const SHADE_JITTER = 0.12;
+
 const CAMERA = { pitch: (65 * Math.PI) / 180, distance: 16 } as const;
 
 /**
@@ -39,6 +42,9 @@ export const transformTint = (actor: Pick<Actor, "conditions">): string =>
 /** 絵の並んだ画像の、どの絵を貼るかを UV のずらしと倍率にする（transform.ts の transformSpriteUv） */
 export type UvView = SpriteUvView;
 
+/** 3D に並べるマス（SceneView の tiles） */
+export type TilesView = SceneView["tiles"];
+
 /** HD-2D 風の 3D 盤面。座標はマス単位で、マップの x を 3D の x、y を 3D の z に置く */
 export type SceneView = {
   /** 3D を描く領域（px） */
@@ -46,8 +52,18 @@ export type SceneView = {
   height: number;
   /** マップのマスの数。マスの箱はこの数だけ用意して使い回す */
   capacity: number;
-  /** 探索済みのマス。lit は今見えているか */
-  tiles: { x: number; y: number; tile: Tile; lit: boolean }[];
+  /**
+   * 探索済みのマス。lit は今見えているか。
+   * turn（0〜3、90° 単位の向き）と shade（質感に掛ける明るさ）はマスの位置で決まり、同じ石の絵の繰り返しを目立たなくする
+   */
+  tiles: {
+    x: number;
+    y: number;
+    tile: Tile;
+    lit: boolean;
+    turn: number;
+    shade: number;
+  }[];
   /** 探索済みのマスに落ちている道具 */
   items: FloorThingsView;
   /**
@@ -108,6 +124,36 @@ export const transformFloorItems = (
     .map((t) => ({ key: t.key, ...t.pos, uv: transformSpriteUv(t.look) }));
 };
 
+/**
+ * 探索済みのマスを並べる。向き（turn）と明るさ（shade）はマスの位置で決め、
+ * 同じ石の絵の繰り返しを目立たなくする
+ */
+export const transformTiles = (
+  game: Pick<GameState, "map" | "visible" | "explored">,
+): TilesView => {
+  const { map, visible, explored } = game;
+  const tiles: SceneView["tiles"] = [];
+  map.tiles.forEach((tile, i) => {
+    if (!explored[i]) return;
+    const x = i % map.width;
+    const y = Math.floor(i / map.width);
+    // 位置から決まる 0〜1 の値を 2 つ（毎回同じになる簡単なハッシュ）
+    const [a, b] = [1, 2].map((salt) => {
+      const n = Math.sin(x * 127.1 + y * 311.7 + salt * 74.7) * 43758.5453;
+      return n - Math.floor(n);
+    });
+    tiles.push({
+      x,
+      y,
+      tile,
+      lit: visible[i] ?? false,
+      turn: Math.floor((a ?? 0) * 4),
+      shade: 1 - SHADE_JITTER / 2 + (b ?? 0) * SHADE_JITTER,
+    });
+  });
+  return tiles;
+};
+
 /** 状態から、探索済みのマスと見えているキャラクターを 3D に並べる形にする */
 export const transformScene = (
   game: Pick<
@@ -125,17 +171,7 @@ export const transformScene = (
   >,
   area: { width: number; height: number },
 ): SceneView => {
-  const { map, visible, explored } = game;
-  const tiles: SceneView["tiles"] = [];
-  map.tiles.forEach((tile, i) => {
-    if (!explored[i]) return;
-    tiles.push({
-      x: i % map.width,
-      y: Math.floor(i / map.width),
-      tile,
-      lit: visible[i] ?? false,
-    });
-  });
+  const { map, visible } = game;
   const enemies = game.enemies
     .filter((e) => visible[e.pos.y * map.width + e.pos.x])
     .map((e) => ({
@@ -154,7 +190,7 @@ export const transformScene = (
   return {
     ...area,
     capacity: map.width * map.height,
-    tiles,
+    tiles: transformTiles(game),
     items: transformFloorItems(game),
     actors: [...enemies, player],
     focus: game.player.pos,

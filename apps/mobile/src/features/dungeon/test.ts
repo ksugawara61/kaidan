@@ -1,7 +1,11 @@
 import type { GameSummary } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { transformTint } from "./scene/transform";
+import {
+  type TilesView,
+  transformTiles,
+  transformTint,
+} from "./scene/transform";
 import { spec } from "./spec";
 import { transformDungeon, transformSwipe } from "./transform";
 
@@ -246,5 +250,30 @@ describe("dungeon", () => {
         },
       },
     ],
+  });
+
+  specIt(spec, "terrain.variation", {
+    given: {
+      desc: "床が横に 3 マス並んでいる",
+      run: () =>
+        ({
+          map: { width: 3, height: 1, tiles: ["floor", "floor", "floor"] },
+          visible: [true, true, true],
+          explored: [true, true, true],
+        }) satisfies Parameters<typeof transformTiles>[0],
+    },
+    when: {
+      desc: "3D に並べるマスの向きと明るさを 2 回決める",
+      run: (game) => [transformTiles(game), transformTiles(game)] as const,
+    },
+    yields: {
+      desc: "同じマスは毎回同じ向き（0〜3）と明るさ（1 ± 0.06）になり、マスによって向きが違う",
+      run: ([first, second]: readonly TilesView[]) => {
+        expect(first).toEqual(second);
+        expect(first?.every((t) => [0, 1, 2, 3].includes(t.turn))).toBe(true);
+        expect(first?.every((t) => Math.abs(t.shade - 1) <= 0.06)).toBe(true);
+        expect(new Set(first?.map((t) => t.turn)).size).toBeGreaterThan(1);
+      },
+    },
   });
 });
