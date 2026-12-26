@@ -1,0 +1,18 @@
+{
+  "components": {
+    "home": {
+      "id": "home",
+      "path": "./src/features/home/stories.tsx",
+      "name": "Home",
+      "description": "タイトルと記録の画面。記録は保存しておいたものを読む",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Home",
+        "exportName": "Home",
+        "filePath": "src/features/home/index.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

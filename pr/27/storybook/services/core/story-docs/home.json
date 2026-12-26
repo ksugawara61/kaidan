@@ -1,0 +1,49 @@
+{
+  "components": {
+    "home": {
+      "id": "home",
+      "name": "Home",
+      "path": "./src/features/home/stories.tsx",
+      "import": "import { Home } from '@kaidan/mobile';",
+      "stories": {
+        "home--title": {
+          "id": "home--title",
+          "name": "Title",
+          "snippet": "const Title = () => <Home />;",
+          "template": [
+            "const Title = () => <Home",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "タイトル画面（続きのセーブがないとき）"
+        },
+        "home--records": {
+          "id": "home--records",
+          "name": "Records",
+          "snippet": "const Records = () => <Home />;",
+          "template": [
+            "const Records = () => <Home",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "タイトルから「記録」を開いたところ"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

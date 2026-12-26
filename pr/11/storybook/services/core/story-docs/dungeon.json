@@ -1,0 +1,53 @@
+{
+  "components": {
+    "dungeon": {
+      "id": "dungeon",
+      "name": "Dungeon",
+      "path": "./src/features/dungeon/stories.tsx",
+      "import": "import { Dungeon } from '@kaidan/mobile';",
+      "stories": {
+        "dungeon--start": {
+          "id": "dungeon--start",
+          "name": "Start",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (40:28)\n> 40 | export const Start: Story = withSave(start);\n     |                             ^"
+          }
+        },
+        "dungeon--explored": {
+          "id": "dungeon--explored",
+          "name": "Explored",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (43:31)\n> 43 | export const Explored: Story = withSave(\n     |                                ^"
+          }
+        },
+        "dungeon--on-stairs": {
+          "id": "dungeon--on-stairs",
+          "name": "On Stairs",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (55:31)\n> 55 | export const OnStairs: Story = withSave(onStairs(start));\n     |                                ^"
+          }
+        },
+        "dungeon--deeper": {
+          "id": "dungeon--deeper",
+          "name": "Deeper",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (58:29)\n> 58 | export const Deeper: Story = withSave({\n     |                              ^"
+          }
+        },
+        "dungeon--dead": {
+          "id": "dungeon--dead",
+          "name": "Dead",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (65:27)\n> 65 | export const Dead: Story = withSave({\n     |                            ^"
+          }
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

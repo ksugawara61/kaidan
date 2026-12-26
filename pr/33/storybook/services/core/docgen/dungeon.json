@@ -1,0 +1,85 @@
+{
+  "components": {
+    "dungeon": {
+      "id": "dungeon",
+      "path": "./src/features/dungeon/stories.tsx",
+      "name": "Dungeon",
+      "description": "ダンジョンの画面を、セーブを置いてから描く。\n画面は useService がセーブを読んで始めるので、決まった状態を保存しておけば毎回同じ画面になる\n（web の AsyncStorage は localStorage）。",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Dungeon",
+        "exportName": "Dungeon",
+        "filePath": "src/features/dungeon/index.tsx",
+        "props": {
+          "seed": {
+            "name": "seed",
+            "required": false,
+            "type": {
+              "name": "number"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/service.ts"
+              }
+            ]
+          },
+          "onFinish": {
+            "name": "onFinish",
+            "required": false,
+            "type": {
+              "name": "(record: RunRecord) => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/service.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "seed": {
+          "name": "seed",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            }
+          }
+        },
+        "onFinish": {
+          "name": "onFinish",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "function",
+            "value": "(record: RunRecord) => void"
+          },
+          "table": {
+            "type": {
+              "summary": "(record: RunRecord) => void"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "components": {
+    "dungeon": {
+      "id": "dungeon",
+      "name": "Dungeon",
+      "path": "./src/features/dungeon/stories.tsx",
+      "import": "import { Dungeon } from '@kaidan/mobile';",
+      "stories": {
+        "dungeon--start": {
+          "id": "dungeon--start",
+          "name": "Start",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (46:28)\n> 46 | export const Start: Story = withSave(start);\n     |                             ^"
+          }
+        },
+        "dungeon--explored": {
+          "id": "dungeon--explored",
+          "name": "Explored",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (49:31)\n> 49 | export const Explored: Story = withSave(\n     |                                ^"
+          }
+        },
+        "dungeon--traps": {
+          "id": "dungeon--traps",
+          "name": "Traps",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (121:28)\n> 121 | export const Traps: Story = withSave({\n      |                             ^"
+          }
+        },
+        "dungeon--monsters": {
+          "id": "dungeon--monsters",
+          "name": "Monsters",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (139:31)\n> 139 | export const Monsters: Story = withSave(withMonsters(start));\n      |                                ^"
+          }
+        },
+        "dungeon--items": {
+          "id": "dungeon--items",
+          "name": "Items",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (142:28)\n> 142 | export const Items: Story = withSave(withItems(start));\n      |                             ^"
+          }
+        },
+        "dungeon--inventory": {
+          "id": "dungeon--inventory",
+          "name": "Inventory",
+          "snippet": "const Inventory = () => <Dungeon />;",
+          "template": [
+            "const Inventory = () => <Dungeon",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "持ち物の画面を開き、パンを選んだところ。「食べる・投げる・置く」が出る",
+          "warning": "Incomplete snippet: `...withSave(withGear(start))` could not be resolved statically."
+        },
+        "dungeon--label": {
+          "id": "dungeon--label",
+          "name": "Label",
+          "snippet": "const Label = () => <Dungeon />;",
+          "template": [
+            "const Label = () => <Dungeon",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "分からない薬に「回復？」と名前を付けてあり、もう一度付け直そうと入力欄を開いたところ",
+          "warning": "Incomplete snippet: `...withSave({ ...withGear(start), knowledge: { ...start.knowledge, notes: { \"potion-heal\": \"回復？\" } }, })` could not be resolved statically."
+        },
+        "dungeon--conditions": {
+          "id": "dungeon--conditions",
+          "name": "Conditions",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (191:33)\n> 191 | export const Conditions: Story = withSave({\n      |                                  ^"
+          }
+        },
+        "dungeon--on-stairs": {
+          "id": "dungeon--on-stairs",
+          "name": "On Stairs",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (198:31)\n> 198 | export const OnStairs: Story = withSave(onStairs(start));\n      |                                ^"
+          }
+        },
+        "dungeon--deeper": {
+          "id": "dungeon--deeper",
+          "name": "Deeper",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (201:29)\n> 201 | export const Deeper: Story = withSave({\n      |                              ^"
+          }
+        },
+        "dungeon--cleared": {
+          "id": "dungeon--cleared",
+          "name": "Cleared",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (208:30)\n> 208 | export const Cleared: Story = withSave({\n      |                               ^"
+          }
+        },
+        "dungeon--dead": {
+          "id": "dungeon--dead",
+          "name": "Dead",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/dungeon/stories.tsx: (216:27)\n> 216 | export const Dead: Story = withSave({\n      |                            ^"
+          }
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-CL4G-K00.js";e();
