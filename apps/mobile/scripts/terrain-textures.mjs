@@ -1,7 +1,7 @@
 // 壁と床の質感の画像（assets/terrain/）を作る。手で描く代わりに、決まった乱数から毎回同じ絵を作る。
 //   node apps/mobile/scripts/terrain-textures.mjs
 //
-// どちらも 64x64 で、32px ごとに面の絵を置く（左上: 床、右上: 壁の側面、左下: 壁の上面、右下: 空き）。
+// どちらも 64x64 で、32px ごとに面の絵を置く（左上: 床、右上: 壁の側面、左下: 壁の上面、右下: 階段の段）。
 // - stone.png: 色。キャラクターのドット絵に合わせて、拡大は最近傍で貼る
 // - stone-normal.png: 凹凸（法線）。目地や石の縁がたいまつの光で陰になる
 import { writeFileSync } from "node:fs";
@@ -175,6 +175,18 @@ const faces = [
       contrast: 0.7,
     }),
     bump: 1.6,
+  },
+  {
+    at: [TILE, TILE],
+    pixels: surface({
+      seed: 4,
+      // 階段の段: 目地のない一枚の砂岩。段の幅に切り取って貼るので、縦の目地を入れない
+      stones: () => ({ id: 50, edge: 3, lit: false }),
+      palette: [hex("#c4b096")],
+      mortar: hex("#3d3436"),
+      contrast: 0.6,
+    }),
+    bump: 1,
   },
 ];
 

@@ -73,7 +73,7 @@ export const TileLayer: FC<Props> = ({
       receiveShadow
       frustumCulled={false}
     >
-      <TileBox height={height} faces={faces} />
+      <TileBox size={[1, height, 1]} faces={faces} />
       <meshStandardMaterial
         map={maps.color}
         normalMap={maps.normal}
