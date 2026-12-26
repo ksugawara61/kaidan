@@ -101,6 +101,7 @@ export type {
   FloorMap,
   GameState,
   Appearance,
+  Condition,
   Item,
   ItemKind,
   ItemLook,

@@ -11,7 +11,7 @@ type Props = {
   size: number;
   /** 光を受けず、壁より手前に描く（ダメージの数字） */
   overlay?: boolean;
-  /** overlay のときの色 */
+  /** 絵に掛け合わせる色（overlay の数字の色、状態異常の色） */
   color?: string;
 };
 
@@ -41,7 +41,12 @@ export const Sprite: FC<Props> = ({ texture, uv, size, overlay, color }) => {
           transparent
         />
       ) : (
-        <meshStandardMaterial map={map} alphaTest={0.5} side={DoubleSide} />
+        <meshStandardMaterial
+          map={map}
+          color={color}
+          alphaTest={0.5}
+          side={DoubleSide}
+        />
       )}
     </mesh>
   );

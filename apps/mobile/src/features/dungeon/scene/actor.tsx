@@ -1,8 +1,9 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { type FC, useEffect, useRef } from "react";
 import type { Group, Texture } from "three";
+import type { EffectsView } from "./effects";
 import { Sprite } from "./sprite";
-import type { EffectsView, SceneView } from "./transform";
+import type { SceneView } from "./transform";
 
 type Props = {
   actor: SceneView["actors"][number];
@@ -79,7 +80,12 @@ export const Actor: FC<Props> = ({ actor, effects, sprites, pitch, floor }) => {
       </mesh>
       <group ref={body}>
         <group rotation-x={-pitch}>
-          <Sprite texture={sprites} uv={actor.uv} size={0.9} />
+          <Sprite
+            texture={sprites}
+            uv={actor.uv}
+            size={0.9}
+            color={actor.tint}
+          />
         </group>
       </group>
     </group>

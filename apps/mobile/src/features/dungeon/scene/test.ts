@@ -1,14 +1,9 @@
 import type { Enemy, GameState } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
+import { type EffectsView, transformEffects, transformHit } from "./effects";
 import { spec } from "./spec";
-import {
-  type EffectsView,
-  type SceneView,
-  transformEffects,
-  transformHit,
-  transformScene,
-} from "./transform";
+import { type SceneView, transformScene } from "./transform";
 
 const area = { width: 390, height: 600 };
 
@@ -25,12 +20,7 @@ const enemy = (id: number, x: number, y: number, hp = 5): Enemy => ({
 
 /** 横 4 マス × 縦 1 マスの床にプレイヤー（x=1）と敵を置いた状態 */
 const game = (
-  overrides: Partial<
-    Pick<
-      GameState,
-      "enemies" | "turn" | "depth" | "items" | "traps" | "goldPiles"
-    >
-  > & {
+  overrides: Partial<GameState> & {
     hp?: number;
   } = {},
 ): Pick<
@@ -46,6 +36,8 @@ const game = (
   | "knowledge"
   | "traps"
   | "goldPiles"
+  | "facing"
+  | "inventory"
 > => ({
   map: { width: 4, height: 1, tiles: ["floor", "floor", "floor", "floor"] },
   visible: [true, true, true, false],
@@ -62,6 +54,8 @@ const game = (
   items: overrides.items ?? [],
   traps: overrides.traps ?? [],
   goldPiles: overrides.goldPiles ?? [],
+  facing: "right",
+  inventory: overrides.inventory ?? [],
   turn: overrides.turn ?? 1,
   depth: overrides.depth ?? 1,
   knowledge: {
@@ -256,6 +250,7 @@ describe("dungeon-scene", () => {
           lunges: [],
           hits: [],
           fallen: [],
+          projectiles: [],
           shake: false,
         }),
     },
@@ -276,5 +271,43 @@ describe("dungeon-scene", () => {
           { x: 0.5, offsetX: 0.2 },
         ]),
     },
+  });
+  specIt(spec, "effects.projectile", {
+    given: {
+      desc: "右を向き、右隣に敵がいて、矢と杖を持っている",
+      run: () =>
+        game({
+          inventory: [
+            { id: 30, kind: "arrow", count: 5, plus: 0 },
+            { id: 31, kind: "staff-bolt", count: 3, plus: 0 },
+          ],
+        }),
+    },
+    when: {
+      desc: "矢を投げる・杖を振る手の演出をそれぞれ組み立てる",
+      run: (g) => ({
+        arrow: transformEffects(g, g, { type: "throw", item: 30 }),
+        zap: transformEffects(g, g, { type: "use", item: 31 }),
+      }),
+    },
+    yields: [
+      {
+        desc: "矢はプレイヤーから最初の敵のマスまで、矢の絵で飛ぶ",
+        run: ({ arrow }) => {
+          expect(arrow.projectiles[0]).toMatchObject({
+            from: { x: 1, y: 0 },
+            to: { x: 2, y: 0 },
+          });
+          expect(arrow.projectiles[0]?.uv).toBeDefined();
+        },
+      },
+      {
+        desc: "杖は絵のない光の玉で飛ぶ",
+        run: ({ zap }) => {
+          expect(zap.projectiles).toHaveLength(1);
+          expect(zap.projectiles[0]?.uv).toBeUndefined();
+        },
+      },
+    ],
   });
 });

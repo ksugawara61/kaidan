@@ -4,10 +4,12 @@ import { TextureLoader } from "three";
 import { Actor } from "./actor";
 import { CameraRig } from "./camera-rig";
 import { Damage } from "./damage";
+import type { EffectsView } from "./effects";
 import { Fallen } from "./fallen";
 import { FloorItem } from "./floor-item";
+import { Projectile } from "./projectile";
 import { Terrain } from "./terrain";
-import type { EffectsView, SceneView } from "./transform";
+import type { SceneView } from "./transform";
 
 type Props = {
   view: SceneView;
@@ -51,6 +53,15 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
         <Fallen
           key={`${effects.nonce}:${f.key}`}
           fallen={f}
+          sprites={sprites}
+          pitch={view.camera.pitch}
+          floor={view.floor}
+        />
+      ))}
+      {effects.projectiles.map((p) => (
+        <Projectile
+          key={`${effects.nonce}:${p.key}`}
+          projectile={p}
           sprites={sprites}
           pitch={view.camera.pitch}
           floor={view.floor}

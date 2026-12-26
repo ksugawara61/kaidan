@@ -13,7 +13,8 @@ import { useCallback, useEffect, useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { getSaveData, setSaveData } from "./datasources/save-data";
-import { transformEffects, transformScene } from "./scene/transform";
+import { transformEffects } from "./scene/effects";
+import { transformScene } from "./scene/transform";
 import { transformDungeon, transformSwipe } from "./transform";
 
 /** キャラクターの絵（Kenney「Tiny Dungeon」、CC0） */
@@ -35,8 +36,8 @@ export type Params = {
   onFinish?: (record: RunRecord) => void;
 };
 
-/** 今の状態と 1 手前の状態。演出（踏み込み・被弾の数字）は前後の差から組み立てる */
-type Game = { state: GameState; previous?: GameState };
+/** 今の状態と 1 手前の状態とその手。演出（踏み込み・被弾の数字・飛ぶ矢）は前後の差と手から組み立てる */
+type Game = { state: GameState; previous?: GameState; action?: Action };
 
 /** 持ち物の画面のボタン。閉じるのは画面の中だけで、ほかは行動になる（label は名前を付ける） */
 type InventoryCommand = "close" | "label" | "use" | "throw" | "drop";
@@ -47,17 +48,13 @@ type Panel = { selected: number | undefined; labeling: boolean };
 /** ゲームの状態を持ち、行動を 1 手ずつ core の step に渡す。画面に出す形にして返す */
 export const useService = ({ seed, onFinish }: Params = {}) => {
   const [game, setGame] = useState<Game>();
-  // シードがなければセーブを読み、なければ新しく始める
+  // シードがなければセーブを読み、なければ新しく始める（シードは作り直すまで変わらない）
   useEffect(() => {
-    let active = true;
     const load =
       seed === undefined ? getSaveData() : Promise.resolve(undefined);
-    void load.then((saved) => {
-      if (active) setGame({ state: saved ?? newGame(seed ?? Date.now()) });
-    });
-    return () => {
-      active = false;
-    };
+    void load.then((saved) =>
+      setGame({ state: saved ?? newGame(seed ?? Date.now()) }),
+    );
   }, [seed]);
   // 状態が変わるたびに保存し、この手で冒険が終わったら記録を渡す
   useEffect(() => {
@@ -71,7 +68,9 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
   const [area, setArea] = useState<{ width: number; height: number }>();
   const handleAction = useCallback(
     (action: Action) =>
-      setGame((g) => g && { state: step(g.state, action), previous: g.state }),
+      setGame(
+        (g) => g && { state: step(g.state, action), previous: g.state, action },
+      ),
     [],
   );
 
@@ -82,7 +81,7 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
 
   return {
     scene: game && area && transformScene(game.state, area),
-    effects: game && transformEffects(game.state, game.previous),
+    effects: game && transformEffects(game.state, game.previous, game.action),
     textures: TEXTURES,
     gesture: Gesture.Pan()
       .runOnJS(true)
