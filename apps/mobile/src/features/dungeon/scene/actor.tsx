@@ -2,6 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { type FC, useEffect, useRef } from "react";
 import type { Group, Texture } from "three";
 import type { EffectsView } from "./effects";
+import { Footing } from "./footing";
 import { Sprite } from "./sprite";
 import type { SceneView } from "./transform";
 
@@ -23,12 +24,14 @@ const HOP = 0.18;
 const LUNGE = { duration: 0.22, depth: 0.38 };
 /** 踏み込み・点滅をまだしていない状態（始まった時刻を十分前にしておく） */
 const IDLE = { lungeAt: -9, flashAt: -9, dx: 0, dz: 0 };
+/** 壁より手前に重ねる描き順。道具（1〜）より後に描き、奥のキャラクターほど先に描く */
+const LAYER = 2;
 /** 被弾したときに点滅する長さ（秒） */
 const FLASH = 0.3;
 
 /**
  * 敵やプレイヤーの板。マスの位置へ補間しながら跳ねて進み、攻撃では相手のほうへ踏み込み、被弾すると点滅する。
- * 足元には丸い影を落とす
+ * 足元には丸い影を落とし、プレイヤーなら向きの印を置く
  */
 export const Actor: FC<Props> = ({ actor, effects, sprites, pitch, floor }) => {
   const group = useRef<Group>(null);
@@ -69,15 +72,7 @@ export const Actor: FC<Props> = ({ actor, effects, sprites, pitch, floor }) => {
   });
   return (
     <group ref={group} position={[actor.x, floor, actor.y]}>
-      <mesh rotation-x={-Math.PI / 2} position-y={0.005}>
-        <circleGeometry args={[0.3, 16]} />
-        <meshBasicMaterial
-          color="#000000"
-          transparent
-          opacity={0.45}
-          depthWrite={false}
-        />
-      </mesh>
+      <Footing facing={actor.facing} />
       <group ref={body}>
         <group rotation-x={-pitch}>
           <Sprite
@@ -85,6 +80,7 @@ export const Actor: FC<Props> = ({ actor, effects, sprites, pitch, floor }) => {
             uv={actor.uv}
             size={0.9}
             color={actor.tint}
+            layer={LAYER + actor.y * 0.001}
           />
         </group>
       </group>

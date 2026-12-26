@@ -62,8 +62,8 @@ describe("move", () => {
       run: () => fixture(["#####", "#@..#", "#.r.#", "#####"], { enemyHp: 1 }),
     },
     when: {
-      desc: "敵の方向へ移動する",
-      run: (s) => step(s, { type: "move", dir: "down-right" }),
+      desc: "敵の方向を攻撃する",
+      run: (s) => step(s, { type: "attack", dir: "down-right" }),
     },
     yields: {
       desc: "敵を倒す",
@@ -77,16 +77,47 @@ describe("move", () => {
       run: () => fixture(["#####", "#@#.#", "#.r.#", "#####"], { enemyHp: 1 }),
     },
     when: {
-      desc: "敵の方向へ移動する",
-      run: (s) => step(s, { type: "move", dir: "down-right" }),
+      desc: "敵の方向を攻撃する",
+      run: (s) => step(s, { type: "attack", dir: "down-right" }),
     },
-    yields: {
-      desc: "攻撃できず、ターンが進まない",
-      run: (next: GameState) => {
-        expect(next.enemies).toHaveLength(1);
-        expect(next.turn).toBe(0);
+    yields: [
+      {
+        desc: "攻撃は届かず、敵は倒れない",
+        run: (next: GameState) => expect(next.enemies).toHaveLength(1),
       },
+      {
+        desc: "空振りでもターンは進む",
+        run: (next: GameState) => expect(next.turn).toBe(1),
+      },
+    ],
+  });
+
+  specIt(spec, "move.enemy", {
+    given: {
+      desc: "隣に体力の少ない敵がいる",
+      run: () => fixture(["#####", "#@r.#", "#...#", "#####"], { enemyHp: 1 }),
     },
+    when: {
+      desc: "敵の方向へ移動する",
+      run: (s) => step(s, { type: "move", dir: "right" }),
+    },
+    yields: [
+      {
+        desc: "殴らずに向きだけ変わる",
+        run: (next: GameState) => {
+          expect(next.enemies).toHaveLength(1);
+          expect(next.player.pos).toEqual({ x: 1, y: 1 });
+          expect(next.facing).toBe("right");
+        },
+      },
+      {
+        desc: "ターンが進まず、敵も動かない",
+        run: (next: GameState, s: GameState) => {
+          expect(next.turn).toBe(0);
+          expect(next.enemies).toEqual(s.enemies);
+        },
+      },
+    ],
   });
 
   specIt(spec, "face", {

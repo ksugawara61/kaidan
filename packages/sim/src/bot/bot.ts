@@ -77,7 +77,7 @@ export const chooseAction = (state: GameState): Action => {
   const item = chooseItemAction(state);
   if (item) return item;
   const enemy = adjacentEnemy(state);
-  if (enemy) return { type: "move", dir: enemy };
+  if (enemy) return { type: "attack", dir: enemy };
   const full = state.fullness >= EXPLORE_WHILE_FULL;
   const next = full
     ? (wander(state) ?? toStairs(state))

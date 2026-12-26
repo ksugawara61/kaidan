@@ -8,7 +8,7 @@ import { spec } from "./spec.ts";
 const WAIT: Action = { type: "wait" };
 const waits = (state: GameState, n: number) =>
   Array.from({ length: n }).reduce<GameState>((s) => step(s, WAIT), state);
-const hit = (state: GameState, dir: Action & { type: "move" }) =>
+const hit = (state: GameState, dir: Action & { type: "attack" }) =>
   step(state, dir);
 
 describe("ability", () => {
@@ -30,8 +30,8 @@ describe("ability", () => {
     when: {
       desc: "それぞれを倒しきれない強さで殴る",
       run: (s) => ({
-        plain: hit(s, { type: "move", dir: "left" }),
-        sealed: hit(s, { type: "move", dir: "right" }),
+        plain: hit(s, { type: "attack", dir: "left" }),
+        sealed: hit(s, { type: "attack", dir: "right" }),
       }),
     },
     yields: [
@@ -75,7 +75,7 @@ describe("ability", () => {
             ? [{ ...thief, hp: 1, pos: { x: 2, y: 1 }, energy: 0 }]
             : [],
         };
-        return { robbed, beaten: hit(near, { type: "move", dir: "right" }) };
+        return { robbed, beaten: hit(near, { type: "attack", dir: "right" }) };
       },
     },
     yields: [

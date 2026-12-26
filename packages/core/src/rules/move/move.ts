@@ -16,14 +16,15 @@ const attack = (state: GameState, rng: Rng, enemy: Enemy): GameState =>
   hurtEnemy(state, enemy, damage(rng, armed(state), enemy));
 
 export type MoveResult =
-  /** 手番を使った（移動か攻撃） */
+  /** 手番を使った（移動か、店主に話しかけた） */
   | { readonly acted: true; readonly state: GameState }
-  /** 壁や角に阻まれた。向きだけ変わり、手番は使わない */
+  /** 壁や角・敵に阻まれた。向きだけ変わり、手番は使わない */
   | { readonly acted: false; readonly state: GameState };
 
 /**
- * dir の方向へ動く。先に敵がいて角をまたがずに届けば攻撃（怒っていない店主なら話しかける）、動ければ移動して足元の道具を拾う。
- * どちらでもなければ向きだけ変えて手番を使わない
+ * dir の方向へ動く。動ければ移動して足元の道具を拾う。先に敵がいれば殴らずに向きだけ変える
+ * （攻撃は attack 行動だけ。怒っていない店主なら話しかける）。
+ * 壁や角に阻まれたときも向きだけ変えて手番を使わない
  */
 export const playerMove = (
   state: GameState,
@@ -36,11 +37,11 @@ export const playerMove = (
   const target = add(from, delta);
   const enemy = state.enemies.find((e) => samePos(e.pos, target));
   if (enemy) {
-    if (!reaches(state.map, from, target))
-      return { acted: false, state: faced };
-    // 怒っていない店主には話しかける（殴らない）
-    if (isCalmKeeper(state, enemy)) return { acted: true, state: greet(faced) };
-    return { acted: true, state: attack(faced, rng, enemy) };
+    const talks =
+      reaches(state.map, from, target) && isCalmKeeper(state, enemy);
+    return talks
+      ? { acted: true, state: greet(faced) }
+      : { acted: false, state: faced };
   }
   if (!canStep(state.map, from, delta)) return { acted: false, state: faced };
   return {

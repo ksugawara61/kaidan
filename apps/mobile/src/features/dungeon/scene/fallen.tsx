@@ -11,6 +11,8 @@ type Props = {
   floor: number;
 };
 
+/** 壁より手前に重ねる描き順。キャラクター（2〜）より後に描く */
+const LAYER = 5;
 /** 倒れて消えるまでの長さ（秒） */
 const DURATION = 0.45;
 
@@ -30,7 +32,7 @@ export const Fallen: FC<Props> = ({ fallen, sprites, pitch, floor }) => {
   return (
     <group position={[fallen.x, floor, fallen.y]} rotation-x={-pitch}>
       <group ref={group}>
-        <Sprite texture={sprites} uv={fallen.uv} size={0.9} />
+        <Sprite texture={sprites} uv={fallen.uv} size={0.9} layer={LAYER} />
       </group>
     </group>
   );

@@ -12,9 +12,9 @@ describe("bot", () => {
     },
     when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },
     yields: {
-      desc: "敵の方向へ動いて殴る",
+      desc: "敵の方向を殴る",
       run: (action) =>
-        expect(action).toEqual({ type: "move", dir: "down-right" }),
+        expect(action).toEqual({ type: "attack", dir: "down-right" }),
     },
   });
 

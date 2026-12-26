@@ -11,7 +11,7 @@ import { Board3D } from "./scene/board3d";
 import { type Params as Props, useService } from "./service";
 
 /**
- * ダンジョンの画面。8 方向パッドかスワイプで 1 マス移動（敵がいれば攻撃）、攻撃のボタンで向いている方向を攻撃、
+ * ダンジョンの画面。8 方向パッドかスワイプで 1 マス移動（敵がいれば向くだけ）、攻撃は攻撃のボタンだけで向いている方向を攻撃、
  * 「向き」かパッドの長押しで向きだけ変え、中央で 1 ターン待つ。ログは盤面に重ねる
  */
 export const Dungeon: FC<Props> = ({ seed, onFinish }) => {

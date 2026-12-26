@@ -4,7 +4,7 @@ export const spec = defineSpec("bot", {
   attack: {
     given: "斜め隣に敵がいる",
     when: "ボットが手を選ぶ",
-    yields: "敵の方向へ動いて殴る",
+    yields: "敵の方向を殴る",
   },
   descend: {
     given: "階段の上にいる",

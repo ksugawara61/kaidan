@@ -1,4 +1,4 @@
-import type { Actor, Condition, GameState, Pos, Tile } from "@kaidan/core";
+import type { Actor, Condition, Dir, GameState, Pos, Tile } from "@kaidan/core";
 import { type SpriteUvView, transformSpriteUv } from "../transform";
 
 /** 斜め上から見下ろすカメラ。HD-2D 風に、やや浅めの角度で奥行きを見せる */
@@ -6,6 +6,21 @@ import { type SpriteUvView, transformSpriteUv } from "../transform";
 const FLOOR_HEIGHT = 0.08;
 
 const CAMERA = { pitch: (65 * Math.PI) / 180, distance: 16 } as const;
+
+/**
+ * 向きの印を床に置く角度（ラジアン、右が 0 で反時計回り）。
+ * マップの y は下が正、3D では奥（上）を向くほど角度が増える
+ */
+const FACING_ANGLES: Readonly<Record<Dir, number>> = {
+  right: 0,
+  "up-right": Math.PI / 4,
+  up: Math.PI / 2,
+  "up-left": (3 * Math.PI) / 4,
+  left: Math.PI,
+  "down-left": (-3 * Math.PI) / 4,
+  down: -Math.PI / 2,
+  "down-right": -Math.PI / 4,
+};
 
 /** 状態異常ごとのキャラクターの色（絵に掛け合わせる）。いくつもかかっていれば先に書いたもの */
 const CONDITION_TINTS: readonly (readonly [Condition, string])[] = [
@@ -35,8 +50,18 @@ export type SceneView = {
   tiles: { x: number; y: number; tile: Tile; lit: boolean }[];
   /** 探索済みのマスに落ちている道具 */
   items: FloorThingsView;
-  /** 見えている敵とプレイヤー。uv は Tiny Dungeon の画像のどの絵を貼るか */
-  actors: { key: string; x: number; y: number; uv: UvView; tint: string }[];
+  /**
+   * 見えている敵とプレイヤー。uv は Tiny Dungeon の画像のどの絵を貼るか。
+   * facing はプレイヤーだけが持つ、足元に置く向きの印の角度
+   */
+  actors: {
+    key: string;
+    x: number;
+    y: number;
+    uv: UvView;
+    tint: string;
+    facing?: number;
+  }[];
   /** カメラが追うマス（プレイヤーの位置） */
   focus: Pos;
   /** カメラの見下ろす角度（ラジアン）と注視点からの距離（マス）。キャラクターの板もこの角度でカメラに向ける */
@@ -96,6 +121,7 @@ export const transformScene = (
     | "knowledge"
     | "traps"
     | "goldPiles"
+    | "facing"
   >,
   area: { width: number; height: number },
 ): SceneView => {
@@ -123,6 +149,7 @@ export const transformScene = (
     ...game.player.pos,
     uv: transformSpriteUv(undefined),
     tint: transformTint(game.player),
+    facing: FACING_ANGLES[game.facing],
   };
   return {
     ...area,

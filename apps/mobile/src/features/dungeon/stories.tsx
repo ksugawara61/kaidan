@@ -46,15 +46,15 @@ const start = newGame(SEED);
 /** 始めたばかり。地下 1 階・Lv 1 */
 export const Start: Story = withSave(start);
 
-/** 何手か歩いたあと。見えたマスが広がり、ログが流れる */
+const UP = { type: "move", dir: "up" } as const;
+
+/** 何手か歩き、奥の壁に突き当たって左を向いた。壁に食い込まず、足元の印が左を指す */
 export const Explored: Story = withSave(
   replay(SEED, [
     { type: "move", dir: "right" },
     { type: "move", dir: "right" },
-    { type: "move", dir: "down" },
-    { type: "move", dir: "down" },
-    { type: "move", dir: "left" },
-    { type: "wait" },
+    ...Array.from({ length: 8 }, () => UP),
+    { type: "face", dir: "left" },
   ]),
 );
 
