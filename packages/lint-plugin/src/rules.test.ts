@@ -1,5 +1,7 @@
 import { noHandlerInComponent } from "./no-handler-in-component.ts";
 import { noInlineHandlerLogic } from "./no-inline-handler-logic.ts";
+import { noMultipleFeatureExports } from "./no-multiple-feature-exports.ts";
+import { noRedundantSubFeatureName } from "./no-redundant-sub-feature-name.ts";
 import { onlyUseServiceHooks } from "./only-use-service-hooks.ts";
 import { ruleTester } from "./rule-tester.ts";
 
@@ -78,6 +80,61 @@ ruleTester.run("no-inline-handler-logic", noInlineHandlerLogic, {
     {
       code: "const A = () => <B onPress={() => go(1)} />;",
       name: "式本体の関数は許す",
+    },
+  ],
+});
+
+const component = (name: string) => `export const ${name} = () => null;`;
+
+ruleTester.run("no-redundant-sub-feature-name", noRedundantSubFeatureName, {
+  invalid: [
+    {
+      code: component("DungeonMinimap"),
+      errors: 1,
+      filename:
+        "/repo/src/features/dungeon/sub-features/dungeon-minimap/index.tsx",
+      name: "親 feature の名前で始まる sub-feature は報告する",
+    },
+    {
+      code: component("BoardStage"),
+      errors: 1,
+      filename:
+        "/repo/src/features/dungeon/sub-features/board/sub-features/board-stage/index.tsx",
+      name: "上位の sub-feature の名前で始まる 2 段目の sub-feature も報告する",
+    },
+    {
+      code: component("Map"),
+      errors: 1,
+      filename: "/repo/src/features/dungeon/sub-features/minimap/index.tsx",
+      name: "component 名がディレクトリ名と違えば報告する",
+    },
+  ],
+  valid: [
+    {
+      code: component("Minimap"),
+      filename: "/repo/src/features/dungeon/sub-features/minimap/index.tsx",
+      name: "親の名前を繰り返さない sub-feature は許可する",
+    },
+    {
+      code: component("Dungeon"),
+      filename: "/repo/src/features/dungeon/index.tsx",
+      name: "sub-feature でない feature は対象外",
+    },
+  ],
+});
+
+ruleTester.run("no-multiple-feature-exports", noMultipleFeatureExports, {
+  invalid: [
+    {
+      code: "export const A = () => null; export type B = string;",
+      errors: 1,
+      name: "2 つ目の export（型も含む）は報告する",
+    },
+  ],
+  valid: [
+    {
+      code: "type Props = { a: string }; export const A = () => null;",
+      name: "component 1 つだけなら許可する",
     },
   ],
 });
