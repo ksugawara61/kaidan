@@ -6,82 +6,11 @@ import {
   tileAt,
   tileIndex,
 } from "@kaidan/core";
+import { canStep, firstStepTo, occupied, STEPS, walkable } from "./grid.ts";
+import { chooseItemAction } from "./items.ts";
 
-/** 8 方向の 1 歩。縦横を先に試す */
-const STEPS: readonly { dir: Dir; x: number; y: number }[] = [
-  { dir: "up", x: 0, y: -1 },
-  { dir: "down", x: 0, y: 1 },
-  { dir: "left", x: -1, y: 0 },
-  { dir: "right", x: 1, y: 0 },
-  { dir: "up-left", x: -1, y: -1 },
-  { dir: "up-right", x: 1, y: -1 },
-  { dir: "down-left", x: -1, y: 1 },
-  { dir: "down-right", x: 1, y: 1 },
-];
-
-/** 歩くことしか知らない探索の上限（マス） */
-const MAX_SEARCH = 4000;
-
-const walkable = (state: GameState, p: Pos): boolean =>
-  tileAt(state.map, p) !== "wall";
-
-/** p から step へ動けるか。斜めは縦横の隣が壁なら角をまたげない（core と同じ決まり） */
-const canStep = (state: GameState, p: Pos, d: Pos): boolean =>
-  walkable(state, { x: p.x + d.x, y: p.y + d.y }) &&
-  (d.x === 0 ||
-    d.y === 0 ||
-    (walkable(state, { x: p.x + d.x, y: p.y }) &&
-      walkable(state, { x: p.x, y: p.y + d.y })));
-
-const occupied = (state: GameState, p: Pos): boolean =>
-  state.enemies.some((e) => e.pos.x === p.x && e.pos.y === p.y);
-
-/** 探索済みで、p から角をまたがずに 1 歩で行けるマスと、その向き */
-const neighbors = (state: GameState, p: Pos) =>
-  STEPS.flatMap((s) => {
-    const n = { x: p.x + s.x, y: p.y + s.y };
-    const ok =
-      state.explored[tileIndex(state.map, n)] === true && canStep(state, p, s);
-    return ok ? [{ pos: n, dir: s.dir }] : [];
-  });
-
-type Step = { readonly pos: Pos; readonly dir: Dir };
-
-/** 幅優先探索の 1 段を広げる。goal に着いたら最初の 1 歩の向きを、着かなければ次の段を返す */
-const expandLevel = (
-  state: GameState,
-  frontier: readonly Step[],
-  seen: Set<number>,
-  goal: (p: Pos) => boolean,
-): Dir | Step[] => {
-  const next: Step[] = [];
-  for (const { pos, dir } of frontier) {
-    const key = tileIndex(state.map, pos);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    if (goal(pos)) return dir;
-    for (const n of neighbors(state, pos)) next.push({ pos: n.pos, dir });
-  }
-  return next;
-};
-
-/**
- * プレイヤーから、探索済みのマスだけを通って goal を満たすマスへの最短経路の 1 歩目の向き。
- * 敵のいるマスも通れるとみなす（そこへ向かうと殴って道をあける）。見つからなければ undefined
- */
-export const firstStepTo = (
-  state: GameState,
-  goal: (p: Pos) => boolean,
-): Dir | undefined => {
-  const seen = new Set([tileIndex(state.map, state.player.pos)]);
-  let frontier: Step[] = neighbors(state, state.player.pos);
-  while (frontier.length > 0 && seen.size < MAX_SEARCH) {
-    const expanded = expandLevel(state, frontier, seen, goal);
-    if (typeof expanded === "string") return expanded;
-    frontier = expanded;
-  }
-  return undefined;
-};
+/** 満腹度がこれ以上なら、階段へ向かう前に階を見て回る */
+const EXPLORE_WHILE_FULL = 40;
 
 /** 探索済みのマスのうち、隣にまだ見ていないマスがある床 */
 const isFrontier = (state: GameState, p: Pos): boolean =>
@@ -105,20 +34,38 @@ const adjacentEnemy = (state: GameState): Dir | undefined => {
   )?.dir;
 };
 
-/**
- * 決まった考え方で 1 手を選ぶボット。隣の敵を殴り、階段が見えていれば向かって降り、
- * そうでなければまだ見ていない所へ歩く。どれもできなければその場で待つ
- */
-export const chooseAction = (state: GameState): Action => {
-  const enemy = adjacentEnemy(state);
-  if (enemy) return { type: "move", dir: enemy };
+const move = (dir: Dir | undefined): Action | undefined =>
+  dir && { type: "move", dir };
+
+/** 見えている床の道具か、まだ見ていない所へ歩く */
+const wander = (state: GameState): Action | undefined =>
+  move(
+    firstStepTo(state, (p) =>
+      state.items.some((f) => f.pos.x === p.x && f.pos.y === p.y),
+    ),
+  ) ??
+  move(firstStepTo(state, (p) => walkable(state, p) && isFrontier(state, p)));
+
+/** 階段の上なら降り、見えていれば向かう */
+const toStairs = (state: GameState): Action | undefined => {
   if (tileAt(state.map, state.player.pos) === "stairs")
     return { type: "descend" };
-  const stairs = firstStepTo(state, (p) => tileAt(state.map, p) === "stairs");
-  if (stairs) return { type: "move", dir: stairs };
-  const explore = firstStepTo(
-    state,
-    (p) => walkable(state, p) && isFrontier(state, p),
-  );
-  return explore ? { type: "move", dir: explore } : { type: "wait" };
+  return move(firstStepTo(state, (p) => tileAt(state.map, p) === "stairs"));
+};
+
+/**
+ * 決まった考え方で 1 手を選ぶボット。持ち物を使うべきなら使い、隣の敵を殴る。
+ * お腹に余裕があるうちは道具を拾い階を見て回り、余裕がなくなったか見終えたら階段へ向かう。
+ * どれもできなければその場で待つ
+ */
+export const chooseAction = (state: GameState): Action => {
+  const item = chooseItemAction(state);
+  if (item) return item;
+  const enemy = adjacentEnemy(state);
+  if (enemy) return { type: "move", dir: enemy };
+  const full = state.fullness >= EXPLORE_WHILE_FULL;
+  const next = full
+    ? (wander(state) ?? toStairs(state))
+    : (toStairs(state) ?? wander(state));
+  return next ?? { type: "wait" };
 };

@@ -1,4 +1,4 @@
-import { type GameState, newGame, type Tile } from "@kaidan/core";
+import { type GameState, type Item, newGame, type Tile } from "@kaidan/core";
 
 const TILES: Readonly<Record<string, Tile>> = { "#": "wall", ">": "stairs" };
 
@@ -6,7 +6,10 @@ const TILES: Readonly<Record<string, Tile>> = { "#": "wall", ">": "stairs" };
  * テスト用に盤面の文字列から状態を作る。全部のマスを探索済み・見えているものとする。
  * "#" 壁、"." 床、">" 階段、"@" プレイヤー、"r" ネズミ
  */
-export const fixture = (rows: readonly string[]): GameState => {
+export const fixture = (
+  rows: readonly string[],
+  overrides: Partial<GameState> = {},
+): GameState => {
   const base = newGame(1);
   const width = rows[0]?.length ?? 0;
   const cells = rows.flatMap((row, y) =>
@@ -33,5 +36,17 @@ export const fixture = (rows: readonly string[]): GameState => {
     enemies,
     explored: tiles.map(() => true),
     visible: tiles.map(() => true),
+    items: [],
+    inventory: [],
+    equipment: {},
+    ...overrides,
   };
 };
+
+/** テスト用の持ち物 */
+export const item = (id: number, kind: Item["kind"], plus = 0): Item => ({
+  id,
+  kind,
+  count: kind === "arrow" ? 5 : 1,
+  plus,
+});
