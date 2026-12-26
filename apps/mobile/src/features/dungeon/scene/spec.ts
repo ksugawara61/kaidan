@@ -9,7 +9,8 @@ export const spec = defineSpec("dungeon-scene", {
   "scene.actors": {
     given: "見えている敵と見えていない敵がいる",
     when: "3D に並べるキャラクターを決める",
-    yields: "見えている敵とプレイヤーだけが並ぶ",
+    yields:
+      "見えている敵とプレイヤーだけが並び、右を向いたプレイヤーだけが向きの印の角度 0 を持つ",
   },
   "scene.items": {
     given:

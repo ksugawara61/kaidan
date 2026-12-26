@@ -17,7 +17,7 @@ export const spec = defineSpec("turn", {
   },
   "attack.kill": {
     given: "隣に体力の少ない敵がいる",
-    when: "敵の方向へ移動する",
+    when: "敵の方向を攻撃する",
     yields: ["敵を倒す", "倒したことがログに出る"],
   },
   "attack.xp": {

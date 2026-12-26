@@ -13,13 +13,18 @@ export const spec = defineSpec("move", {
   },
   "diagonal.attack": {
     given: "斜め隣に体力の少ない敵がいる",
-    when: "敵の方向へ移動する",
+    when: "敵の方向を攻撃する",
     yields: "敵を倒す",
   },
   "diagonal.attack-corner": {
     given: "斜め隣に敵がいるが、間の角が壁",
+    when: "敵の方向を攻撃する",
+    yields: ["攻撃は届かず、敵は倒れない", "空振りでもターンは進む"],
+  },
+  "move.enemy": {
+    given: "隣に体力の少ない敵がいる",
     when: "敵の方向へ移動する",
-    yields: "攻撃できず、ターンが進まない",
+    yields: ["殴らずに向きだけ変わる", "ターンが進まず、敵も動かない"],
   },
   face: {
     given: "見えている敵が離れた所にいる",

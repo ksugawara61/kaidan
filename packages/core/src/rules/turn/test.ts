@@ -56,8 +56,8 @@ describe("turn", () => {
       run: () => fixture(["#####", "#@r.#", "#####"], { enemyHp: 1 }),
     },
     when: {
-      desc: "敵の方向へ移動する",
-      run: (s) => step(s, { type: "move", dir: "right" }),
+      desc: "敵の方向を攻撃する",
+      run: (s) => step(s, { type: "attack", dir: "right" }),
     },
     yields: [
       { desc: "敵を倒す", run: (next) => expect(next.enemies).toHaveLength(0) },
@@ -78,7 +78,7 @@ describe("turn", () => {
     },
     when: {
       desc: "敵を倒す",
-      run: (s) => step(s, { type: "move", dir: "right" }),
+      run: (s) => step(s, { type: "attack", dir: "right" }),
     },
     yields: [
       {
@@ -100,7 +100,7 @@ describe("turn", () => {
     },
     when: {
       desc: "敵を倒す",
-      run: (s) => step(s, { type: "move", dir: "right" }),
+      run: (s) => step(s, { type: "attack", dir: "right" }),
     },
     yields: [
       {

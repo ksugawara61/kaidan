@@ -20,9 +20,7 @@ const enemy = (id: number, x: number, y: number, hp = 5): Enemy => ({
 
 /** 横 4 マス × 縦 1 マスの床にプレイヤー（x=1）と敵を置いた状態 */
 const game = (
-  overrides: Partial<GameState> & {
-    hp?: number;
-  } = {},
+  overrides: Partial<GameState> & { hp?: number } = {},
 ): Pick<
   GameState,
   | "map"
@@ -102,9 +100,11 @@ describe("dungeon-scene", () => {
       run: (g) => transformScene(g, area),
     },
     yields: {
-      desc: "見えている敵とプレイヤーだけが並ぶ",
-      run: (scene: SceneView) =>
-        expect(scene.actors.map((a) => a.key)).toEqual(["enemy-1", "player"]),
+      desc: "見えている敵とプレイヤーだけが並び、右を向いたプレイヤーだけが向きの印の角度 0 を持つ",
+      run: ({ actors }: SceneView) => {
+        expect(actors.map((a) => a.key)).toEqual(["enemy-1", "player"]);
+        expect(actors.map((a) => a.facing)).toEqual([undefined, 0]);
+      },
     },
   });
 

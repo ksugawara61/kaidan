@@ -14,6 +14,8 @@ type Props = {
 /** 1 マス飛ぶのにかかる長さ（秒）。遠くても 0.4 秒で着く */
 const SECONDS_PER_TILE = 0.08;
 const MAX_DURATION = 0.45;
+/** 壁より手前に重ねる描き順。キャラクター（2〜）より後に描く */
+const LAYER = 5;
 /** 飛ぶ高さ（床から） */
 const HEIGHT = 0.35;
 
@@ -48,7 +50,7 @@ export const Projectile: FC<Props> = ({
         <group rotation-x={-pitch}>
           <group rotation-z={angle}>
             <group position-y={-0.25}>
-              <Sprite texture={sprites} uv={uv} size={0.5} />
+              <Sprite texture={sprites} uv={uv} size={0.5} layer={LAYER} />
             </group>
           </group>
         </group>

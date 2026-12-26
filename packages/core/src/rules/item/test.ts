@@ -6,6 +6,7 @@ import { step } from "../../rules/turn/game.ts";
 import { spec } from "./spec.ts";
 
 const right = { type: "move", dir: "right" } as const;
+const hit = { type: "attack", dir: "right" } as const;
 const use = (item: number) => ({ type: "use", item }) as const;
 
 describe("item", () => {
@@ -169,7 +170,7 @@ describe("item", () => {
     },
     when: {
       desc: "剣を装備してから殴る",
-      run: (s) => [step(s, right), step(step(s, use(100)), right)] as const,
+      run: (s) => [step(s, hit), step(step(s, use(100)), hit)] as const,
     },
     yields: [
       {

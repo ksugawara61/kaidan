@@ -95,7 +95,7 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
     inventoryOpen: panel !== undefined,
     turning,
     handleBoardLayout: (e: LayoutChangeEvent) => setArea(e.nativeEvent.layout),
-    /** パッドを押した。face（向きを変えるだけのモードか長押し）なら向くだけ、そうでなければ歩く（敵がいれば殴る） */
+    /** パッドを押した。face（向きを変えるだけのモードか長押し）なら向くだけ、そうでなければ歩く（敵がいれば向くだけで、殴るのは攻撃のボタン） */
     handleMove: (dir: Dir, face = turning) =>
       handleAction({ type: face ? "face" : "move", dir }),
     handleTurn: () => setTurning((t) => !t),
