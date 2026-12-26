@@ -60,6 +60,9 @@ const scatterItems = (
   return items;
 };
 
+/** 眠った状態で出る敵の眠りの長さ（実質、起こされるまで） */
+const DORMANT_TURNS = 9999;
+
 /** 深い階ほど強い敵を作る */
 const createEnemy = (
   id: number,
@@ -77,6 +80,10 @@ const createEnemy = (
     atk: stats.atk,
     def: stats.def,
     energy: 0,
+    // 眠り蜘蛛は眠った状態で出る（隣に来ると起きる）
+    ...(stats.ability === "dormant"
+      ? { conditions: { sleep: DORMANT_TURNS } }
+      : {}),
   };
 };
 

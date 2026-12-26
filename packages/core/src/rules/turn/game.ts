@@ -40,7 +40,7 @@ export const newGame = (seed: number): GameState => {
   const rng = createRng(seedToState(seed));
   const floor = buildFloor(rng, 1, PLAYER_BASE, 1);
   return updateVision({
-    version: 7,
+    version: 8,
     seed,
     rngState: rng.state(),
     depth: 1,
@@ -110,9 +110,9 @@ const nextHp = (
 const endTurn = (state: GameState, rng: Rng): GameState => {
   const visible = computeFov(state.map, state.player.pos, FOV_RADIUS);
   const armor = equipmentBonus(state.inventory, state.equipment).def;
-  let acted = { player: state.player, enemies: state.enemies, log: state.log };
+  let acted = state;
   for (let r = enemyRounds(state); r > 0 && acted.player.hp > 0; r--)
-    acted = enemiesAct({ ...state, ...acted, rng, visible, armor });
+    acted = enemiesAct(acted, { rng, visible, armor });
   const turn = state.turn + 1;
   const hunger = digest(state.fullness, turn);
   const hp = nextHp(acted.player, turn, hunger.starving);
@@ -120,7 +120,7 @@ const endTurn = (state: GameState, rng: Rng): GameState => {
   if (hp <= 0) lines.push(`地下 ${state.depth} 階で力尽きた……`);
   return updateVision(
     tickPlayer({
-      ...state,
+      ...acted,
       rngState: rng.state(),
       turn,
       player: { ...acted.player, hp },
