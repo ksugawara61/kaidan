@@ -54,7 +54,7 @@ export type TurnAction = Exclude<Action, { type: "face" | "label" }>;
 
 /**
  * 状態異常で行動が変わる。眠っていれば何をしても待つだけ、
- * 混乱していれば歩く向きがでたらめになる
+ * 混乱していれば歩く向き・攻撃する向きがでたらめになる
  */
 export const disturbAction = (
   state: GameState,
@@ -62,10 +62,11 @@ export const disturbAction = (
   action: TurnAction,
 ): TurnAction => {
   if (hasCondition(state.player, "sleep")) return { type: "wait" };
-  if (action.type === "move" && hasCondition(state.player, "confused"))
+  const swings = action.type === "move" || action.type === "attack";
+  if (swings && hasCondition(state.player, "confused"))
     return {
-      type: "move",
-      dir: ALL_DIRS[rng.int(0, ALL_DIRS.length - 1)] ?? action.dir,
+      type: action.type,
+      dir: ALL_DIRS[rng.int(0, ALL_DIRS.length - 1)] ?? state.facing,
     };
   return action;
 };

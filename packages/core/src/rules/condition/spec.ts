@@ -11,6 +11,11 @@ export const spec = defineSpec("condition-rules", {
     when: "歩こうとする",
     yields: "壁によろけても手番を使う",
   },
+  "player.confused-attack": {
+    given: "混乱したプレイヤーが広い部屋にいる",
+    when: "上を指定して何度も攻撃する",
+    yields: "攻撃する向きがでたらめになる",
+  },
   "player.fast": {
     given: "プレイヤーが倍速で、離れた所に敵がいる",
     when: "2 ターン待つ",

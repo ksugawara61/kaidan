@@ -60,6 +60,32 @@ describe("condition-rules", () => {
     },
   });
 
+  specIt(spec, "player.confused-attack", {
+    given: {
+      desc: "混乱したプレイヤーが広い部屋にいる",
+      run: () => {
+        const s = fixture(["#####", "#...#", "#.@.#", "#...#", "#####"]);
+        return { ...s, player: { ...s.player, conditions: { confused: 20 } } };
+      },
+    },
+    when: {
+      desc: "上を指定して何度も攻撃する",
+      run: (s) =>
+        Array.from({ length: 8 }).reduce<GameState[]>(
+          (states) => [
+            ...states,
+            step(states.at(-1) ?? s, { type: "attack", dir: "up" }),
+          ],
+          [],
+        ),
+    },
+    yields: {
+      desc: "攻撃する向きがでたらめになる",
+      run: (states: GameState[]) =>
+        expect(new Set(states.map((s) => s.facing)).size).toBeGreaterThan(1),
+    },
+  });
+
   specIt(spec, "player.fast", {
     given: {
       desc: "プレイヤーが倍速で、離れた所に敵がいる",

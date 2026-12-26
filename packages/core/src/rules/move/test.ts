@@ -113,6 +113,77 @@ describe("move", () => {
     ],
   });
 
+  specIt(spec, "attack.facing", {
+    given: {
+      desc: "向いている方向の斜め隣に体力の少ない敵がいる",
+      run: () =>
+        step(fixture(["#####", "#@..#", "#.r.#", "#####"], { enemyHp: 1 }), {
+          type: "face",
+          dir: "down-right",
+        }),
+    },
+    when: {
+      desc: "その場で攻撃する",
+      run: (s) => step(s, { type: "attack" }),
+    },
+    yields: [
+      {
+        desc: "敵を倒す",
+        run: (next: GameState) => expect(next.enemies).toHaveLength(0),
+      },
+      {
+        desc: "その場から動かない",
+        run: (next: GameState) =>
+          expect(next.player.pos).toEqual({ x: 1, y: 1 }),
+      },
+    ],
+  });
+
+  specIt(spec, "attack.air", {
+    given: {
+      desc: "向いている方向の隣が空の床",
+      run: () => fixture(["#####", "#@..#", "#...#", "#####"]),
+    },
+    when: {
+      desc: "その場で攻撃する",
+      run: (s) => step(s, { type: "attack" }),
+    },
+    yields: [
+      {
+        desc: "空を切り、その場から動かない",
+        run: (next: GameState) => {
+          expect(next.player.pos).toEqual({ x: 1, y: 1 });
+          expect(next.log.at(-1)).toBe("空を切った。");
+        },
+      },
+      {
+        desc: "ターンが進む",
+        run: (next: GameState) => expect(next.turn).toBe(1),
+      },
+    ],
+  });
+
+  specIt(spec, "attack.dir", {
+    given: {
+      desc: "下を向いていて、右隣に体力の少ない敵がいる",
+      run: () => fixture(["#####", "#@r.#", "#...#", "#####"], { enemyHp: 1 }),
+    },
+    when: {
+      desc: "右を指定して攻撃する",
+      run: (s) => step(s, { type: "attack", dir: "right" }),
+    },
+    yields: [
+      {
+        desc: "右を向く",
+        run: (next: GameState) => expect(next.facing).toBe("right"),
+      },
+      {
+        desc: "敵を倒す",
+        run: (next: GameState) => expect(next.enemies).toHaveLength(0),
+      },
+    ],
+  });
+
   specIt(spec, "enemy.diagonal-attack", {
     given: {
       desc: "斜め隣に敵がいる",

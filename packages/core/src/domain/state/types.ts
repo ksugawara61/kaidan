@@ -232,6 +232,8 @@ export type Action =
   /** 手番を使わずに向きだけ変える */
   | { readonly type: "face"; readonly dir: Dir }
   | { readonly type: "wait" }
+  /** その場で向いている方向（dir があればその方向）を攻撃する。敵がいなくても手番を使う */
+  | { readonly type: "attack"; readonly dir?: Dir }
   /** 持ち物を使う。食べる・飲む・読む・装備する（外す）・矢を撃つ */
   | { readonly type: "use"; readonly item: number }
   /** 持ち物を向いている方向へ投げる */

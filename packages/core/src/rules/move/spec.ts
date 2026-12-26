@@ -26,6 +26,21 @@ export const spec = defineSpec("move", {
     when: "向きだけ変える",
     yields: ["その方向を向く", "ターンが進まず、敵も動かない"],
   },
+  "attack.facing": {
+    given: "向いている方向の斜め隣に体力の少ない敵がいる",
+    when: "その場で攻撃する",
+    yields: ["敵を倒す", "その場から動かない"],
+  },
+  "attack.air": {
+    given: "向いている方向の隣が空の床",
+    when: "その場で攻撃する",
+    yields: ["空を切り、その場から動かない", "ターンが進む"],
+  },
+  "attack.dir": {
+    given: "下を向いていて、右隣に体力の少ない敵がいる",
+    when: "右を指定して攻撃する",
+    yields: ["右を向く", "敵を倒す"],
+  },
   "enemy.diagonal-attack": {
     given: "斜め隣に敵がいる",
     when: "その場で待つ",

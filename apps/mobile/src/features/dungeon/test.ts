@@ -70,6 +70,29 @@ describe("dungeon", () => {
     ],
   });
 
+  specIt(spec, "log.recent", {
+    given: {
+      desc: "ログが 5 行たまり、混乱している",
+      run: () =>
+        summary({ log: ["1", "2", "3", "4", "5"], conditions: ["混乱"] }),
+    },
+    when: {
+      desc: "盤面に重ねるログを取り出す",
+      run: (s) =>
+        transformDungeon(s, { selected: undefined, labeling: false }).log,
+    },
+    yields: [
+      {
+        desc: "直近の 3 行だけが古い順に並ぶ",
+        run: (log) => expect(log.log).toEqual(["3", "4", "5"]),
+      },
+      {
+        desc: "状態異常の名前が並ぶ",
+        run: (log) => expect(log.conditions).toEqual(["混乱"]),
+      },
+    ],
+  });
+
   specIt(spec, "inventory.selected", {
     given: {
       desc: "剣を装備し、パンを持っている",
