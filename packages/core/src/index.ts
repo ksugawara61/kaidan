@@ -6,9 +6,9 @@
 import { ENEMY_STATS as ENEMY_STATS_OF } from "./domain/enemy/enemies.ts";
 import { index as indexOf, tileAt as tileAtOf } from "./domain/grid/grid.ts";
 import { HUNGER as HUNGER_OF } from "./domain/hunger/hunger.ts";
+import { ITEM_DEFS as ITEM_DEFS_OF } from "./domain/item/defs.ts";
 import {
   INVENTORY_LIMIT as INVENTORY_LIMIT_OF,
-  ITEM_DEFS as ITEM_DEFS_OF,
   itemName as itemNameOf,
 } from "./domain/item/items.ts";
 import {

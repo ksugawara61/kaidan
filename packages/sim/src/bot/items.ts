@@ -77,9 +77,19 @@ const enemyInLine = (state: GameState, dir: Dir): boolean => {
   return false;
 };
 
-/** 離れた敵が一直線上にいて矢があれば、向き直ってから撃つ */
+/** 一直線上の敵に向けて振る杖。回数が残っていて種類が分かっているもの（封印は特技を持つ敵向けなので使わない） */
+const staffFor = (state: GameState): Item | undefined =>
+  state.inventory.find(
+    (i) =>
+      ITEM_DEFS[i.kind].category === "staff" &&
+      i.kind !== "staff-seal" &&
+      i.count > 0 &&
+      isIdentified(state.knowledge, i.kind),
+  );
+
+/** 離れた敵が一直線上にいて杖か矢があれば、向き直ってから振る・撃つ */
 const shoot = (state: GameState): Action | undefined => {
-  const arrows = find(state, ["arrow"]);
+  const arrows = staffFor(state) ?? find(state, ["arrow"]);
   if (!arrows) return undefined;
   const dir = STEPS.map((s) => s.dir).find((d) => enemyInLine(state, d));
   if (!dir) return undefined;

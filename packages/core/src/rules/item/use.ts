@@ -1,5 +1,5 @@
 import { eat } from "../../domain/hunger/hunger.ts";
-import { ITEM_DEFS } from "../../domain/item/items.ts";
+import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { GameState, Item } from "../../domain/state/types.ts";
 import { hurtEnemy, withLog } from "../combat/combat.ts";
@@ -16,6 +16,7 @@ import {
   purify,
   wearGear,
 } from "../identify/identify.ts";
+import { zapStaff } from "../staff/staff.ts";
 import { throwItem } from "../throw/throw.ts";
 import { takeOne } from "./inventory.ts";
 
@@ -114,7 +115,7 @@ const toggleEquip = (state: GameState, item: Item): GameState => {
 
 /**
  * 持ち物を使う。食べ物は食べ、薬は飲み、石板は読み、武器・盾は装備し（外し）、
- * 矢は向いている方向へ撃つ。持っていなければ undefined
+ * 矢は向いている方向へ撃ち、杖は向いている方向へ振る。持っていなければ undefined
  */
 export const useItem = (
   state: GameState,
@@ -138,5 +139,7 @@ export const useItem = (
       return toggleEquip(state, item);
     case "arrow":
       return throwItem(state, rng, id);
+    case "staff":
+      return zapStaff(state, item);
   }
 };

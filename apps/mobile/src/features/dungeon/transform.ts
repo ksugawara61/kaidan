@@ -37,6 +37,11 @@ const ITEM_SPRITES: Readonly<Record<ItemKind, number>> = {
   "tablet-purify": 64,
   "tablet-hunger": 65,
   "tablet-sleep": 64,
+  "staff-sleep": 129,
+  "staff-slow": 130,
+  "staff-seal": 129,
+  "staff-knock": 130,
+  "staff-bolt": 129,
   arrow: 131,
   dagger: 103,
   sword: 104,
@@ -45,7 +50,7 @@ const ITEM_SPRITES: Readonly<Record<ItemKind, number>> = {
   "iron-shield": 102,
 };
 
-/** 薬・石板の見た目（冒険ごとに種類へ割り当てられる）の絵 */
+/** 薬・石板・杖の見た目（冒険ごとに種類へ割り当てられる）の絵 */
 const LOOK_SPRITES: Readonly<Record<ItemLook, number>> = {
   "gray-flask": 113,
   "green-flask": 114,
@@ -57,6 +62,8 @@ const LOOK_SPRITES: Readonly<Record<ItemLook, number>> = {
   "blue-vial": 128,
   tomb: 64,
   tablet: 65,
+  "violet-staff": 129,
+  "crooked-staff": 130,
 };
 
 /** HUD に出す数値とログ */

@@ -5,7 +5,8 @@ import {
   isWalkable,
   samePos,
 } from "../../domain/grid/grid.ts";
-import { INVENTORY_LIMIT, ITEM_DEFS } from "../../domain/item/items.ts";
+import { ITEM_DEFS } from "../../domain/item/defs.ts";
+import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
 import { displayName } from "../../domain/knowledge/knowledge.ts";
 import type { GameState, Item, Pos } from "../../domain/state/types.ts";
 import { withLog } from "../combat/combat.ts";

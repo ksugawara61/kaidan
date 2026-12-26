@@ -63,6 +63,11 @@ export type ItemKind =
   | "tablet-purify"
   | "tablet-hunger"
   | "tablet-sleep"
+  | "staff-sleep"
+  | "staff-slow"
+  | "staff-seal"
+  | "staff-knock"
+  | "staff-bolt"
   | "arrow"
   | "dagger"
   | "sword"
@@ -73,7 +78,7 @@ export type ItemKind =
 export type Item = {
   readonly id: number;
   readonly kind: ItemKind;
-  /** 束の本数（矢）。束にならない道具は 1 */
+  /** 束の本数（矢）か、残りの回数（杖）。どちらでもない道具は 1 */
   readonly count: number;
   /** 武器・盾の強さの上乗せ（+1 など）。ほかの道具は 0 */
   readonly plus: number;
@@ -83,7 +88,7 @@ export type Item = {
   readonly known?: boolean;
 };
 
-/** 薬・石板の見た目。look はアプリが絵を選ぶための鍵 */
+/** 薬・石板・杖の見た目。look はアプリが絵を選ぶための鍵 */
 export type ItemLook =
   | "red-flask"
   | "green-flask"
@@ -94,7 +99,9 @@ export type ItemLook =
   | "blue-vial"
   | "gray-vial"
   | "tablet"
-  | "tomb";
+  | "tomb"
+  | "violet-staff"
+  | "crooked-staff";
 
 export type Appearance = { readonly name: string; readonly look: ItemLook };
 

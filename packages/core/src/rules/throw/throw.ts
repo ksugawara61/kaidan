@@ -1,5 +1,5 @@
 import { add, canStep, DIRS, samePos } from "../../domain/grid/grid.ts";
-import { ITEM_DEFS } from "../../domain/item/items.ts";
+import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type {
   Dir,

@@ -32,8 +32,8 @@ describe("knowledge", () => {
         desc: "薬・石板の種類ごとに違う見た目の名前が付く",
         run: ([a]) => {
           const all = names(a as Knowledge);
-          expect(all).toHaveLength(13);
-          expect(new Set(all).size).toBe(13);
+          expect(all).toHaveLength(18);
+          expect(new Set(all).size).toBe(18);
           expect(a?.appearances.bread).toBeUndefined();
         },
       },
