@@ -30,10 +30,10 @@ describe("save", () => {
 
   specIt(spec, "old-version", {
     given: {
-      desc: "向きが入る前（版 2）のセーブがある",
+      desc: "ひとつ前の版のセーブがある",
       run: () => {
-        const { facing: _facing, ...rest } = replay(3, [{ type: "wait" }]);
-        return JSON.stringify({ ...rest, version: 2 });
+        const state = replay(3, [{ type: "wait" }]);
+        return JSON.stringify({ ...state, version: state.version - 1 });
       },
     },
     when: { desc: "そのセーブを読む", run: (json) => deserialize(json) },

@@ -1,7 +1,23 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { ENEMY_STATS, enemiesPerRoomAt, enemyStatsAt } from "./enemies.ts";
+import {
+  actionsThisTurn,
+  ENEMY_STATS,
+  enemiesPerRoomAt,
+  enemyStatsAt,
+  type Speed,
+} from "./enemies.ts";
 import { spec } from "./spec.ts";
+
+/** 力 0 から turns ターン過ごしたときの、ターンごとの動ける回数 */
+const actionsOver = (speed: Speed, turns: number): number[] => {
+  let energy = 0;
+  return Array.from({ length: turns }, () => {
+    const next = actionsThisTurn(energy, speed);
+    energy = next.energy;
+    return next.actions;
+  });
+};
 
 describe("enemy", () => {
   specIt(spec, "depth.first", {
@@ -48,5 +64,38 @@ describe("enemy", () => {
         run: (counts) => expect(counts.slice(5)).toEqual([3, 3]),
       },
     ],
+  });
+
+  specIt(spec, "speed.normal", {
+    when: {
+      desc: "ふつうの速さの敵が何ターンか過ごす",
+      run: () => actionsOver("normal", 3),
+    },
+    yields: {
+      desc: "毎ターン 1 回動ける",
+      run: (actions) => expect(actions).toEqual([1, 1, 1]),
+    },
+  });
+
+  specIt(spec, "speed.fast", {
+    when: {
+      desc: "速い敵が 1 ターン過ごす",
+      run: () => actionsOver("fast", 1),
+    },
+    yields: {
+      desc: "2 回動ける",
+      run: (actions) => expect(actions).toEqual([2]),
+    },
+  });
+
+  specIt(spec, "speed.slow", {
+    when: {
+      desc: "遅い敵が何ターンか過ごす",
+      run: () => actionsOver("slow", 4),
+    },
+    yields: {
+      desc: "2 ターンに 1 回だけ動ける",
+      run: (actions) => expect(actions).toEqual([0, 1, 0, 1]),
+    },
   });
 });

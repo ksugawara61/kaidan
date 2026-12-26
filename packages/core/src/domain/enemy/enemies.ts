@@ -1,5 +1,16 @@
 import type { EnemyKind } from "../state/types.ts";
 
+/** 速さ。ふつうは 1 ターンに 1 回、速いと 2 回、遅いと 2 ターンに 1 回動く */
+export type Speed = "slow" | "normal" | "fast";
+
+/** 1 ターンにたまる力。ACTION_COST たまるごとに 1 回動く */
+export const SPEED_POINTS: Readonly<Record<Speed, number>> = {
+  slow: 1,
+  normal: 2,
+  fast: 4,
+};
+export const ACTION_COST = 2;
+
 export type EnemyStats = {
   readonly name: string;
   readonly hp: number;
@@ -9,12 +20,47 @@ export type EnemyStats = {
   readonly xp: number;
   /** この深さから出る */
   readonly minDepth: number;
+  readonly speed: Speed;
 };
 
 export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
-  rat: { name: "ネズミ", hp: 3, atk: 2, def: 0, xp: 2, minDepth: 1 },
-  goblin: { name: "ゴブリン", hp: 6, atk: 3, def: 1, xp: 4, minDepth: 1 },
-  orc: { name: "オーク", hp: 12, atk: 5, def: 2, xp: 9, minDepth: 3 },
+  rat: {
+    name: "ネズミ",
+    hp: 3,
+    atk: 2,
+    def: 0,
+    xp: 2,
+    minDepth: 1,
+    speed: "normal",
+  },
+  goblin: {
+    name: "ゴブリン",
+    hp: 6,
+    atk: 3,
+    def: 1,
+    xp: 4,
+    minDepth: 1,
+    speed: "normal",
+  },
+  /** 弱いが 1 ターンに 2 回動く。逃げても追いつかれる */
+  bat: {
+    name: "コウモリ",
+    hp: 4,
+    atk: 2,
+    def: 0,
+    xp: 5,
+    minDepth: 2,
+    speed: "fast",
+  },
+  orc: {
+    name: "オーク",
+    hp: 12,
+    atk: 5,
+    def: 2,
+    xp: 9,
+    minDepth: 3,
+    speed: "normal",
+  },
 };
 
 /**
@@ -54,3 +100,15 @@ export const enemyStatsAt = (kind: EnemyKind, depth: number): EnemyStats => {
 /** 深さ depth の 1 部屋に出る敵の数の上限（0 体からこの数までのどれか） */
 export const enemiesPerRoomAt = (depth: number): number =>
   Math.min(MAX_ENEMIES_PER_ROOM, 1 + Math.floor(Math.max(0, depth - 1) / 2));
+
+/** このターンに動ける回数と、余った力。力は次のターンに持ち越す */
+export const actionsThisTurn = (
+  energy: number,
+  speed: Speed,
+): { actions: number; energy: number } => {
+  const total = energy + SPEED_POINTS[speed];
+  return {
+    actions: Math.floor(total / ACTION_COST),
+    energy: total % ACTION_COST,
+  };
+};
