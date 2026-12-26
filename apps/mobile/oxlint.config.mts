@@ -16,10 +16,12 @@ import { defineConfig } from "oxlint";
  * - features/<feature>/scene/transform.ts: 3D の盤面のための純粋な計算（transform.ts と同じ決まり）
  * - features/<feature>/scene/effects.ts: 1 手の前後の差から組み立てる演出の純粋な計算（同じ決まり）
  * - features/<feature>/scene/projectiles.ts: 矢・投げた物・杖の魔法が飛ぶ線の純粋な計算（effects.ts と同じ決まり）
- * - features/<feature>/minimap/transform.ts: 盤面に重ねるミニマップのための純粋な計算（transform.ts と同じ決まり）
- * - features/<feature>/inventory/transform.ts: 持ち物の画面のための純粋な計算（transform.ts と同じ決まり）
  * - features/<feature>/datasources/<name>/index.ts: 端末への保存（get*Data・set*Data）
  * - features/<feature>/stories.tsx: 画面の Storybook。セーブを置いてから画面を描く（VRT もこれを撮る）
+ * - features/<feature>/sub-features/<name>/: 画面の一部（curio の sub-features と同じ）。
+ *   feature 直下と同じ名前のファイル（index.tsx・service.ts・transform.ts・spec.ts・test.ts など）だけを置き、
+ *   その中にさらに sub-features を入れ子にできる。components は feature 直下にだけ置き、sub-feature はそれを使う。
+ *   sub-feature は親から props で値を受け、祖先のファイル（components を除く）を import しない
  *
  * ゲームのルールは @kaidan/core に置き、アプリには書かない。
  */
@@ -44,7 +46,12 @@ const contract = (
   },
 ];
 
-const feature = (file: string) => [`src/features/*/${file}`];
+/** feature 直下のファイル */
+const root = (file: string) => [`src/features/*/${file}`];
+/** sub-feature（何段入れ子でも）の中のファイル */
+const sub = (file: string) => [`src/features/*/**/sub-features/*/${file}`];
+/** feature 直下と sub-feature のどちらにもある決まった名前のファイル */
+const feature = (file: string) => [...root(file), ...sub(file)];
 
 /** transform.ts と scene/transform.ts の共通の決まり */
 const TRANSFORM = {
@@ -93,7 +100,7 @@ const roleOverrides = [
     },
   },
   {
-    files: feature("index.tsx"),
+    files: root("index.tsx"),
     rules: {
       "file-contract/file-contract": contract({
         declarations: ["constant"],
@@ -113,6 +120,7 @@ const roleOverrides = [
           { from: "react-native-gesture-handler", names: ["GestureDetector"] },
           { from: "./components/*" },
           { from: "./scene/board3d", names: ["Board3D"] },
+          { from: "./sub-features/*" },
           // 画面を切り替える feature は、ほかの feature の画面を子として置ける
           { from: "../*" },
           // 状態・hook・ジェスチャーはすべて useService から受け取る
@@ -123,7 +131,31 @@ const roleOverrides = [
     },
   },
   {
-    files: feature("components/*.tsx"),
+    files: sub("index.tsx"),
+    rules: {
+      "file-contract/file-contract": contract({
+        declarations: ["constant"],
+        exports: [
+          {
+            annotation: ["FC", "FC<Props>"],
+            kind: "function",
+            propFunctions: ["on*"],
+          },
+        ],
+        imports: [
+          { from: "react", typeOnly: true },
+          { from: "react-native", names: ["StyleSheet", "View"] },
+          // 祖先の feature の components（sub-feature どうしで共有する部品）だけを使える
+          { from: "../**/components/*", not: ["**/*/components/*"] },
+          { from: "./sub-features/*" },
+          { from: "./service", names: ["useService"] },
+        ],
+        role: "sub-feature の画面（sub-features/*/index.tsx）",
+      }),
+    },
+  },
+  {
+    files: root("components/*.tsx"),
     rules: {
       "file-contract/file-contract": contract({
         declarations: ["constant", "type"],
@@ -158,7 +190,7 @@ const roleOverrides = [
     },
   },
   {
-    files: feature("service.ts"),
+    files: root("service.ts"),
     rules: {
       "file-contract/file-contract": contract({
         declarations: ["constant", "type"],
@@ -188,10 +220,30 @@ const roleOverrides = [
           { from: "./transform", names: ["transform*"] },
           { from: "./scene/transform", names: ["transform*"] },
           { from: "./scene/effects", names: ["transform*"] },
-          { from: "./minimap/transform", names: ["transform*"] },
-          { from: "./inventory/transform", names: ["transform*"] },
         ],
         role: "feature の service.ts",
+      }),
+    },
+  },
+  {
+    files: sub("service.ts"),
+    rules: {
+      "file-contract/file-contract": contract({
+        declarations: ["constant", "type"],
+        exports: [
+          {
+            kind: "function",
+            name: "useService",
+            returnFunctions: ["handle*"],
+          },
+          { kind: "type", name: "Params" },
+        ],
+        imports: [
+          { from: "react" },
+          { from: "@kaidan/core", typeOnly: true },
+          { from: "./transform", names: ["transform*"] },
+        ],
+        role: "sub-feature の service.ts",
       }),
     },
   },
@@ -204,12 +256,12 @@ const roleOverrides = [
           { from: "@kaidan/core", typeOnly: true },
           { from: "react-native-gesture-handler", typeOnly: true },
         ],
-        role: "feature の transform.ts（描画のための純粋な計算）",
+        role: "transform.ts（描画のための純粋な計算）",
       }),
     },
   },
   {
-    files: feature("scene/transform.ts"),
+    files: root("scene/transform.ts"),
     rules: {
       "file-contract/file-contract": contract({
         ...TRANSFORM,
@@ -223,27 +275,7 @@ const roleOverrides = [
     },
   },
   {
-    files: feature("minimap/transform.ts"),
-    rules: {
-      "file-contract/file-contract": contract({
-        ...TRANSFORM,
-        imports: [{ from: "@kaidan/core", typeOnly: true }],
-        role: "feature の minimap/transform.ts（ミニマップのための純粋な計算）",
-      }),
-    },
-  },
-  {
-    files: feature("inventory/transform.ts"),
-    rules: {
-      "file-contract/file-contract": contract({
-        ...TRANSFORM,
-        imports: [{ from: "@kaidan/core", typeOnly: true }],
-        role: "feature の inventory/transform.ts（持ち物の画面のための純粋な計算）",
-      }),
-    },
-  },
-  {
-    files: [...feature("scene/effects.ts"), ...feature("scene/projectiles.ts")],
+    files: [...root("scene/effects.ts"), ...root("scene/projectiles.ts")],
     rules: {
       "file-contract/file-contract": contract({
         ...TRANSFORM,
@@ -259,7 +291,7 @@ const roleOverrides = [
     },
   },
   {
-    files: feature("scene/*.tsx"),
+    files: root("scene/*.tsx"),
     rules: {
       "file-contract/file-contract": contract({
         declarations: ["constant", "type"],
@@ -329,12 +361,7 @@ const roleOverrides = [
     },
   },
   {
-    files: [
-      ...feature("spec.ts"),
-      ...feature("scene/spec.ts"),
-      ...feature("minimap/spec.ts"),
-      ...feature("inventory/spec.ts"),
-    ],
+    files: [...feature("spec.ts"), ...root("scene/spec.ts")],
     rules: {
       "file-contract/file-contract": contract({
         declarations: ["constant"],
@@ -345,12 +372,7 @@ const roleOverrides = [
     },
   },
   {
-    files: [
-      ...feature("test.ts"),
-      ...feature("scene/test.ts"),
-      ...feature("minimap/test.ts"),
-      ...feature("inventory/test.ts"),
-    ],
+    files: [...feature("test.ts"), ...root("scene/test.ts")],
     rules: {
       "file-contract/file-contract": contract({
         cognitiveComplexity: undefined,
@@ -389,12 +411,15 @@ export default defineConfig({
           {
             allowed: [
               "app.tsx",
-              "features/*/index.tsx",
-              "features/*/service.ts",
-              "features/*/transform.ts",
-              "features/*/spec.ts",
-              "features/*/test.ts",
-              "features/*/stories.tsx",
+              // feature 直下と sub-features（何段でも）に、同じ名前のファイルだけを置ける
+              "features/*/*(sub-features/*/)index.tsx",
+              "features/*/*(sub-features/*/)service.ts",
+              "features/*/*(sub-features/*/)transform.ts",
+              "features/*/*(sub-features/*/)spec.ts",
+              "features/*/*(sub-features/*/)test.ts",
+              "features/*/*(sub-features/*/)stories.tsx",
+              "features/*/*(sub-features/*/)datasources/*/index.ts",
+              // 部品は feature 直下にだけ置き、sub-features で共有する
               "features/*/components/*.tsx",
               "features/*/scene/*.tsx",
               "features/*/scene/transform.ts",
@@ -402,13 +427,6 @@ export default defineConfig({
               "features/*/scene/projectiles.ts",
               "features/*/scene/spec.ts",
               "features/*/scene/test.ts",
-              "features/*/minimap/transform.ts",
-              "features/*/minimap/spec.ts",
-              "features/*/minimap/test.ts",
-              "features/*/inventory/transform.ts",
-              "features/*/inventory/spec.ts",
-              "features/*/inventory/test.ts",
-              "features/*/datasources/*/index.ts",
             ],
             locale: "ja",
             scope: "src",
@@ -418,7 +436,7 @@ export default defineConfig({
     },
     {
       // 画面は useService を 1 回呼んで描くだけにする（hook・ハンドラーは service.ts へ）
-      files: ["src/features/*/index.tsx", "src/features/*/components/*.tsx"],
+      files: [...feature("index.tsx"), ...root("components/*.tsx")],
       rules: {
         "kaidan/no-handler-in-component": "error",
         "kaidan/no-inline-handler-logic": "error",
@@ -426,13 +444,17 @@ export default defineConfig({
       },
     },
     {
-      files: [
-        ...feature("test.ts"),
-        ...feature("scene/test.ts"),
-        ...feature("minimap/test.ts"),
-        ...feature("inventory/test.ts"),
-        ...feature("inventory/test.ts"),
-      ],
+      // feature・sub-feature の index.tsx は 1 つの component だけを export する
+      files: feature("index.tsx"),
+      rules: { "kaidan/no-multiple-feature-exports": "error" },
+    },
+    {
+      // sub-feature の名前に親の名前を繰り返さず、component 名をディレクトリ名に揃える
+      files: sub("index.tsx"),
+      rules: { "kaidan/no-redundant-sub-feature-name": "error" },
+    },
+    {
+      files: [...feature("test.ts"), ...root("scene/test.ts")],
       rules: {
         "vitest/no-standalone-expect": [
           "error",

@@ -5,11 +5,11 @@ import { Actions } from "./components/actions";
 import { Controls } from "./components/controls";
 import { DPad } from "./components/dpad";
 import { Hud } from "./components/hud";
-import { Inventory } from "./components/inventory";
 import { LogOverlay } from "./components/log-overlay";
-import { Minimap } from "./components/minimap";
 import { Board3D } from "./scene/board3d";
 import { type Params as Props, useService } from "./service";
+import { Inventory } from "./sub-features/inventory";
+import { Minimap } from "./sub-features/minimap";
 
 /**
  * ダンジョンの画面。8 方向パッドかスワイプで 1 マス移動（敵がいれば向くだけ）、攻撃は攻撃のボタンだけで向いている方向を攻撃、
@@ -38,7 +38,7 @@ export const Dungeon: FC<Props> = ({ seed, onFinish }) => {
         </GestureDetector>
         <View style={styles.top}>
           <LogOverlay {...s.log} />
-          <Minimap {...s.minimap} />
+          <Minimap state={s.state} />
         </View>
         <View style={styles.pad}>
           <DPad
@@ -59,11 +59,13 @@ export const Dungeon: FC<Props> = ({ seed, onFinish }) => {
           </View>
         </View>
       </View>
-      {s.inventoryOpen && (
+      {s.panel && (
         <Inventory
-          {...s.inventory}
+          summary={s.summary}
+          {...s.panel}
           onSelect={s.handleSelectItem}
-          onAction={s.handleInventory}
+          onClose={s.handleClosePanel}
+          onAction={s.handleAction}
         />
       )}
     </View>
