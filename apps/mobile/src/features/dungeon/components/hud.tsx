@@ -1,5 +1,8 @@
 import type { FC } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Frame } from "./frame";
+import { GameText } from "./game-text";
+import { GaugeRow } from "./gauge-row";
 
 type Props = {
   depth: number;
@@ -19,67 +22,75 @@ type Props = {
   gold: number;
 };
 
-/** 階・体力・満腹度、レベルと経験値（バー付き）・攻撃力・防御力を出す。ログは盤面に重ねる（LogOverlay） */
-export const Hud: FC<Props> = ({
-  depth,
-  goalDepth,
-  hp,
-  maxHp,
-  level,
-  xp,
-  nextXp,
-  atk,
-  def,
-  fullness,
-  maxFullness,
-  gold,
-}) => (
+const WHITE = "#f4f1e6";
+const DIM = "#b9b6c8";
+
+/**
+ * 画面の上のステータス。RPG のウィンドウ風の枠に、階・レベル・攻防・お金と、
+ * 体力・満腹度・経験値のバーを並べる。体力のバーは半分以下で黄、4 分の 1 以下で赤になる。ログは盤面に重ねる（LogOverlay）
+ */
+export const Hud: FC<Props> = (p) => (
   <View style={styles.root}>
-    <View style={styles.row}>
-      <Text style={styles.stat}>
-        地下 {depth} / {goalDepth} 階
-      </Text>
-      <Text style={styles.stat}>
-        HP {hp} / {maxHp}
-      </Text>
-      <Text style={[styles.stat, fullness === 0 && styles.starving]}>
-        満腹 {Math.round((fullness / maxFullness) * 100)}%
-      </Text>
-    </View>
-    <View style={styles.row}>
-      <Text style={styles.stat}>Lv {level}</Text>
-      <Text style={styles.sub}>
-        経験値 {xp} / {nextXp}
-      </Text>
-      <Text style={styles.sub}>
-        攻撃 {atk}　防御 {def}
-      </Text>
-      <Text style={styles.sub}>{gold} G</Text>
-    </View>
-    <View style={styles.xpBar}>
-      <View style={[styles.xpFill, { flex: xp }]} />
-      <View style={{ flex: nextXp - xp }} />
-    </View>
+    <Frame translucent={false}>
+      <View style={styles.row}>
+        <GameText size={16} color={WHITE}>
+          地下 {p.depth}
+          <GameText size={12} color={DIM}>
+            {` / ${p.goalDepth} 階`}
+          </GameText>
+        </GameText>
+        <GameText size={16} color={WHITE}>
+          Lv {p.level}
+        </GameText>
+        <GameText size={12} color={DIM}>
+          攻 {p.atk}　防 {p.def}
+        </GameText>
+        <GameText size={16} color="#f2c94c">
+          {p.gold} G
+        </GameText>
+      </View>
+      <GaugeRow
+        label="HP"
+        value={p.hp}
+        max={p.maxHp}
+        tone={
+          p.hp * 2 > p.maxHp ? "good" : p.hp * 4 > p.maxHp ? "warn" : "danger"
+        }
+        height={12}
+        text={`${p.hp}/${p.maxHp}`}
+        textSize={16}
+        textColor={WHITE}
+      />
+      <GaugeRow
+        label="満腹"
+        value={p.fullness}
+        max={p.maxFullness}
+        tone="food"
+        height={8}
+        text={`${Math.round((p.fullness / p.maxFullness) * 100)}%`}
+        textSize={12}
+        textColor={p.fullness === 0 ? "#ff7a6a" : WHITE}
+      />
+      <GaugeRow
+        label="EXP"
+        value={p.xp}
+        max={p.nextXp}
+        tone="xp"
+        height={6}
+        text={`${p.xp}/${p.nextXp}`}
+        textSize={12}
+        textColor={DIM}
+      />
+    </Frame>
   </View>
 );
 
 const styles = StyleSheet.create({
-  root: { paddingHorizontal: 12, paddingTop: 8 },
+  root: { paddingHorizontal: 8, paddingTop: 6 },
   row: {
-    alignItems: "baseline",
+    alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 4,
+    minHeight: 20,
   },
-  stat: { color: "#e8e8f0", fontSize: 16, fontWeight: "600" },
-  sub: { color: "#c8cad8", fontSize: 14 },
-  starving: { color: "#f07a6a" },
-  xpBar: {
-    backgroundColor: "#262833",
-    borderRadius: 2,
-    flexDirection: "row",
-    height: 4,
-    overflow: "hidden",
-  },
-  xpFill: { backgroundColor: "#7fc8f8" },
 });

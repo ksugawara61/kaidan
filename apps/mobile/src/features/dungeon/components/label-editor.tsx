@@ -38,9 +38,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     color: "#e8e8f0",
     flex: 1,
+    fontFamily: "DotGothic16",
     fontSize: 16,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  cancel: { color: "#7fc8f8", fontSize: 15, padding: 8 },
+  cancel: {
+    color: "#7fc8f8",
+    fontFamily: "DotGothic16",
+    fontSize: 15,
+    padding: 8,
+  },
 });

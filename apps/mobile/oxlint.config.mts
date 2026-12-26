@@ -78,6 +78,7 @@ const roleOverrides = [
           { from: "react", typeOnly: true },
           { from: "react-native", names: ["StyleSheet"] },
           { from: "expo-status-bar" },
+          { from: "expo-font", names: ["useFonts"] },
           {
             from: "react-native-gesture-handler",
             names: ["GestureHandlerRootView"],
@@ -145,6 +146,8 @@ const roleOverrides = [
               "View",
             ],
           },
+          // バーの縮みやボタンの沈み込みを、hook を使わずに CSS トランジションで動かす
+          { from: "react-native-reanimated", names: ["default"] },
           { from: "./*" },
         ],
         role: "feature の部品（components/*.tsx）",
@@ -167,7 +170,10 @@ const roleOverrides = [
         imports: [
           { from: "react" },
           { from: "react-native", typeOnly: true },
+          // web では手応え（expo-haptics）を鳴らさないので、動いている環境を見る
+          { from: "react-native", names: ["Platform"] },
           { from: "react-native-gesture-handler", names: ["Gesture"] },
+          { from: "expo-haptics" },
           // three.js に渡す画像の URI を、同梱の画像から引く
           { from: "expo-asset", names: ["Asset"] },
           {

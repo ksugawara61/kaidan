@@ -89,14 +89,21 @@ export const Inventory: FC<Props> = ({
 );
 
 const styles = StyleSheet.create({
+  // RPG のウィンドウ風の枠（components/frame.tsx と同じ色）。画面いっぱいに開く
   root: {
-    backgroundColor: "rgba(11, 11, 16, 0.94)",
-    bottom: 0,
-    left: 0,
+    backgroundColor: "rgba(20, 24, 58, 0.97)",
+    borderColor: "#e9e2c8",
+    borderRadius: 6,
+    borderWidth: 2,
+    bottom: 8,
+    left: 8,
+    outlineColor: "#000000",
+    outlineStyle: "solid",
+    outlineWidth: 2,
     padding: 12,
     position: "absolute",
-    right: 0,
-    top: 0,
+    right: 8,
+    top: 8,
   },
   header: {
     alignItems: "center",
@@ -104,9 +111,19 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 8,
   },
-  title: { color: "#e8e8f0", fontSize: 17, fontWeight: "700" },
-  close: { color: "#7fc8f8", fontSize: 15, padding: 4 },
+  title: { color: "#e8e8f0", fontFamily: "DotGothic16", fontSize: 17 },
+  close: {
+    color: "#7fc8f8",
+    fontFamily: "DotGothic16",
+    fontSize: 15,
+    padding: 4,
+  },
   list: { flex: 1 },
-  empty: { color: "#8a8da0", fontSize: 14, padding: 8 },
+  empty: {
+    color: "#8a8da0",
+    fontFamily: "DotGothic16",
+    fontSize: 14,
+    padding: 8,
+  },
   actions: { justifyContent: "center", minHeight: 56 },
 });

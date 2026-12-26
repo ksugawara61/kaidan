@@ -44,16 +44,20 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   button: {
-    backgroundColor: "#e0b84f",
+    backgroundColor: "#d6a434",
+    borderBottomColor: "#603e08",
+    borderBottomWidth: 4,
+    borderColor: "#000000",
     borderRadius: 8,
+    borderWidth: 2,
     minWidth: 72,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
   label: {
     color: "#0b0b10",
+    fontFamily: "DotGothic16",
     fontSize: 16,
-    fontWeight: "700",
     textAlign: "center",
   },
 });

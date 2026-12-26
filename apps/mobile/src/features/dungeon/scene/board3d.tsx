@@ -1,6 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import { type FC, Suspense } from "react";
 import type { EffectsView } from "./effects";
+import { Lens } from "./lens";
 import { Stage } from "./stage";
 import type { SceneView } from "./transform";
 
@@ -38,6 +39,7 @@ export const Board3D: FC<Props> = ({ view, effects, textures }) => (
     <fog attach="fog" args={["#07060c", 11, 24]} />
     <Suspense fallback={null}>
       <Stage view={view} effects={effects} textures={textures} />
+      <Lens />
     </Suspense>
   </Canvas>
 );

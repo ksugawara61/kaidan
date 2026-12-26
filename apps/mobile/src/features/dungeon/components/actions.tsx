@@ -1,5 +1,6 @@
 import type { FC } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { GameButton } from "./game-button";
 
 type Props = {
   /** 冒険が終わった（押せなくする） */
@@ -11,72 +12,60 @@ type Props = {
 };
 
 /**
- * パッドの右側。攻撃のボタンと、階段の上なら「降りる」、足元に道具があれば「拾う」。
+ * 右下の攻撃のボタンと、階段の上なら「降りる」、足元に道具があれば「拾う」。
  * その場所はどちらでもなくても空けておき、出ても攻撃のボタンがずれないようにする
  */
 export const Actions: FC<Props> = ({ over, spot, onCommand }) => (
   <View style={[styles.root, over && styles.disabled]}>
     <View style={styles.slot}>
       {spot === "stairs" && !over && (
-        <Pressable
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.descend, pressed && styles.pressed]}
+        <GameButton
+          label="降りる"
+          accessibilityLabel="降りる"
+          size={40}
+          wide
+          tone="gold"
+          active={false}
+          disabled={false}
+          fontSize={16}
           onPress={() => onCommand("descend")}
-        >
-          <Text style={styles.descendLabel}>降りる</Text>
-        </Pressable>
+        />
       )}
       {spot === "item" && !over && (
-        <Pressable
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.pickup, pressed && styles.pressed]}
+        <GameButton
+          label="拾う"
+          accessibilityLabel="拾う"
+          size={40}
+          wide
+          tone="gold"
+          active={false}
+          disabled={false}
+          fontSize={16}
           onPress={() => onCommand("pickup")}
-        >
-          <Text style={styles.pickupLabel}>拾う</Text>
-        </Pressable>
+        />
       )}
     </View>
-    <Pressable
+    <GameButton
+      label="攻撃"
       accessibilityLabel="向いている方向を攻撃する"
-      accessibilityRole="button"
+      size={80}
+      wide={false}
+      tone="attack"
+      active={false}
       disabled={over}
-      style={({ pressed }) => [styles.attack, pressed && styles.pressed]}
+      fontSize={20}
       onPress={() => onCommand("attack")}
-    >
-      <Text style={styles.attackLabel}>攻撃</Text>
-    </Pressable>
+    />
   </View>
 );
 
 const styles = StyleSheet.create({
-  root: { alignItems: "center", gap: 12, justifyContent: "center", width: 76 },
+  root: { alignItems: "flex-end", gap: 6 },
   disabled: { opacity: 0.4 },
-  slot: { height: 40, justifyContent: "center", width: 76 },
-  descend: {
-    alignItems: "center",
-    backgroundColor: "#e0b84f",
-    borderRadius: 8,
-    height: 40,
+  slot: {
+    alignItems: "flex-end",
+    height: 44,
     justifyContent: "center",
+    width: 80,
   },
-  pickup: {
-    alignItems: "center",
-    borderColor: "#e0b84f",
-    borderRadius: 8,
-    borderWidth: 1,
-    height: 40,
-    justifyContent: "center",
-  },
-  pickupLabel: { color: "#e0b84f", fontSize: 15, fontWeight: "700" },
-  descendLabel: { color: "#0b0b10", fontSize: 15, fontWeight: "700" },
-  attack: {
-    alignItems: "center",
-    backgroundColor: "#b8453a",
-    borderRadius: 38,
-    height: 76,
-    justifyContent: "center",
-    width: 76,
-  },
-  attackLabel: { color: "#fff4ee", fontSize: 18, fontWeight: "700" },
-  pressed: { opacity: 0.7 },
 });

@@ -37,7 +37,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 6,
   },
-  selected: { backgroundColor: "#3a3d4f" },
-  mark: { color: "#e0b84f", fontSize: 13, fontWeight: "800", width: 12 },
-  name: { color: "#e8e8f0", fontSize: 15 },
+  selected: { backgroundColor: "rgba(233, 226, 200, 0.16)" },
+  mark: {
+    color: "#e0b84f",
+    fontFamily: "DotGothic16",
+    fontSize: 13,
+    width: 12,
+  },
+  name: { color: "#e8e8f0", fontFamily: "DotGothic16", fontSize: 15 },
 });

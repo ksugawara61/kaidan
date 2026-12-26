@@ -92,7 +92,7 @@ export const DPad: FC<Props> = ({
 );
 
 const styles = StyleSheet.create({
-  root: { alignItems: "center", gap: 4, paddingVertical: 4 },
+  root: { alignItems: "center", gap: 2 },
   disabled: { opacity: 0.4 },
   row: { flexDirection: "row", gap: 4 },
 });

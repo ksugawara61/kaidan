@@ -17,7 +17,7 @@ type Props = {
 };
 
 /** 1 マスの大きさ（px） */
-const CELL = 4;
+const CELL = 3;
 
 /** 印の色 */
 const MARK_COLORS: Readonly<Record<string, string>> = {
@@ -28,7 +28,7 @@ const MARK_COLORS: Readonly<Record<string, string>> = {
 };
 
 /**
- * 盤面の右下に重ねる半透明のミニマップ。探索済みの部屋と通路、階段・道具・見えている敵・自分を出す。
+ * 盤面の右上に重ねる半透明のミニマップ。探索済みの部屋と通路、階段・道具・見えている敵・自分を出す。
  * 3D の盤面とは別の View なので、three.js の描画回数は増えない。触れても下の盤面のスワイプを邪魔しない
  */
 export const Minimap: FC<Props> = ({
@@ -75,13 +75,13 @@ export const Minimap: FC<Props> = ({
 
 const styles = StyleSheet.create({
   root: {
-    backgroundColor: "rgba(11, 11, 16, 0.55)",
-    borderRadius: 4,
-    bottom: 8,
-    opacity: 0.85,
+    backgroundColor: "rgba(16, 20, 48, 0.6)",
+    borderColor: "rgba(233, 226, 200, 0.7)",
+    borderRadius: 3,
+    borderWidth: 1,
+    boxSizing: "content-box",
+    opacity: 0.9,
     pointerEvents: "none",
-    position: "absolute",
-    right: 8,
   },
   area: { backgroundColor: "rgba(150, 158, 190, 0.5)", position: "absolute" },
   mark: { height: CELL, position: "absolute", width: CELL },
