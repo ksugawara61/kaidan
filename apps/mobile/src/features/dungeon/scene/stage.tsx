@@ -3,11 +3,9 @@ import type { FC } from "react";
 import { TextureLoader } from "three";
 import { Actor } from "./actor";
 import { CameraRig } from "./camera-rig";
-import { Damage } from "./damage";
 import type { EffectsView } from "./effects";
-import { Fallen } from "./fallen";
+import { Effects } from "./effects-layer";
 import { FloorItem } from "./floor-item";
-import { Projectile } from "./projectile";
 import { Terrain } from "./terrain";
 import type { SceneView } from "./transform";
 
@@ -53,30 +51,7 @@ export const Stage: FC<Props> = ({ view, effects, textures }) => {
           {...place}
         />
       ))}
-      {effects.fallen.map((f) => (
-        <Fallen
-          key={`${effects.nonce}:${f.key}`}
-          fallen={f}
-          sheets={sheets}
-          {...place}
-        />
-      ))}
-      {effects.projectiles.map((p) => (
-        <Projectile
-          key={`${effects.nonce}:${p.key}`}
-          projectile={p}
-          sheets={sheets}
-          {...place}
-        />
-      ))}
-      {effects.hits.map((h) => (
-        <Damage
-          key={`${effects.nonce}:${h.key}`}
-          hit={h}
-          digits={digits}
-          pitch={view.camera.pitch}
-        />
-      ))}
+      <Effects effects={effects} sheets={sheets} {...place} />
     </>
   );
 };

@@ -1,5 +1,11 @@
-import type { Action, Actor, GameState, Item, Pos } from "@kaidan/core";
+import type { Action, Actor, GameState, Pos } from "@kaidan/core";
 import { transformSpriteUv } from "../transform";
+import {
+  type DirectionView,
+  type ProjectileView,
+  transformFacing,
+  transformProjectiles,
+} from "./projectiles";
 import type { SceneView, UvView } from "./transform";
 
 /** ダメージの数字の画像（0〜9 が 1 行に並ぶ） */
@@ -37,16 +43,18 @@ export type EffectsView = AttacksView & {
   nonce: number;
   shake: boolean;
   projectiles: ProjectileView[];
+  /** 空振り。剣を振った先のマス（x, y）と向き。当たったときは出さない */
+  swing: SwingView | undefined;
 };
+
+/** 空振りした先のマスと、振った向き（-1・0・1） */
+export type SwingView = { x: number; y: number; dx: number; dy: number };
 
 /** 演出を組み立てるのに使う、1 手前の状態 */
 type EffectsBefore = Pick<
   GameState,
   "depth" | "player" | "enemies" | "map" | "facing" | "inventory" | "knowledge"
 >;
-
-/** 1 マス分の向き（-1・0・1） */
-export type DirectionView = { dx: number; dy: number };
 
 /** 被弾したキャラクターの上に出す数字を、1 桁ずつの絵に分ける */
 export const transformHit = (
@@ -102,6 +110,25 @@ export const transformPlayerAttacks = (
   return effects;
 };
 
+/**
+ * 攻撃の手で、誰の体力も減らなかったときの空振り。振った向きは攻撃したあとの向き（混乱でずれた向きも含む）。
+ * 怒っていない店主に話しかけた手は空振りにしない
+ */
+export const transformSwing = (
+  next: Pick<GameState, "player" | "facing">,
+  previous: Pick<GameState, "enemies">,
+  action: Action | undefined,
+): SwingView | undefined => {
+  if (action?.type !== "attack") return undefined;
+  const { dx, dy } = transformFacing(next.facing);
+  const x = next.player.pos.x + dx;
+  const y = next.player.pos.y + dy;
+  const greeted = previous.enemies.some(
+    (e) => e.kind === "shopkeeper" && e.pos.x === x && e.pos.y === y,
+  );
+  return greeted ? undefined : { x, y, dx, dy };
+};
+
 /** プレイヤーを殴った敵の踏み込み。隣にいて、この手で動かなかった敵が殴ったとみなす */
 export const transformCounterLunges = (
   next: Pick<GameState, "player" | "enemies">,
@@ -125,7 +152,7 @@ export const transformCounterLunges = (
  * 体力の減り方から誰が誰を殴ったかを推し量る。矢・杖が飛ぶ線は、この手の行動（action）から引く。階が変わった直後や前の状態がないときは何も出さない
  */
 export const transformEffects = (
-  next: Pick<GameState, "turn" | "depth" | "player" | "enemies">,
+  next: Pick<GameState, "turn" | "depth" | "player" | "enemies" | "facing">,
   previous: EffectsBefore | undefined,
   action?: Action,
 ): EffectsView => {
@@ -138,14 +165,24 @@ export const transformEffects = (
       fallen: [],
       projectiles: [],
       shake: false,
+      swing: undefined,
     };
-  const attacks = transformPlayerAttacks(next, previous);
+  const hit = transformPlayerAttacks(next, previous);
+  // 空振りでも剣を振って踏み込む（当たったときと違い、数字も点滅も出ない）
+  const swing = hit.lunges.length
+    ? undefined
+    : transformSwing(next, previous, action);
+  const attacks = swing
+    ? { ...hit, lunges: [{ actor: "player", dx: swing.dx, dy: swing.dy }] }
+    : hit;
   const projectiles = transformProjectiles(previous, action);
   const taken = previous.player.hp - next.player.hp;
-  if (taken <= 0) return { nonce, ...attacks, projectiles, shake: false };
+  if (taken <= 0)
+    return { nonce, ...attacks, projectiles, swing, shake: false };
   return {
     nonce,
     projectiles,
+    swing,
     lunges: [...attacks.lunges, ...transformCounterLunges(next, previous)],
     hits: [
       ...attacks.hits,
@@ -154,83 +191,4 @@ export const transformEffects = (
     fallen: attacks.fallen,
     shake: true,
   };
-};
-
-/** 矢・投げた物・杖の魔法が飛ぶ線。uv がなければ杖の魔法（光の玉）で描く */
-export type ProjectileView = {
-  key: string;
-  from: Pos;
-  to: Pos;
-  uv: UvView | undefined;
-  /** 絵を画面の上で回す角度（ラジアン、反時計回り） */
-  angle: number;
-};
-
-/** 投げた物・杖が届くマス数（core の THROW_RANGE と同じ） */
-const RANGE = 10;
-
-/** from から dir の方向へ、壁の手前か最初の敵のマスまで進んだマス */
-export const transformFlight = (
-  state: Pick<GameState, "map" | "enemies">,
-  from: Pos,
-  dir: DirectionView,
-): Pos => {
-  let pos = from;
-  for (let n = 0; n < RANGE; n++) {
-    const next = { x: pos.x + dir.dx, y: pos.y + dir.dy };
-    const tile = state.map.tiles[next.y * state.map.width + next.x];
-    if (tile === undefined || tile === "wall") return pos;
-    pos = next;
-    if (state.enemies.some((e) => e.pos.x === pos.x && e.pos.y === pos.y))
-      return pos;
-  }
-  return pos;
-};
-
-/** 向きの名前を 1 マス分の向きにする */
-export const transformFacing = (
-  facing: GameState["facing"],
-): DirectionView => ({
-  dx: facing.includes("left") ? -1 : facing.includes("right") ? 1 : 0,
-  dy: facing.includes("up") ? -1 : facing.includes("down") ? 1 : 0,
-});
-
-/** 矢・投げた物・杖の魔法が飛ぶ線の並び */
-export type ProjectilesView = ProjectileView[];
-
-/** 投げた物の絵。薬・石板・杖は冒険ごとの見た目で描く */
-export const transformThrownUv = (
-  knowledge: GameState["knowledge"],
-  item: Item,
-): UvView =>
-  transformSpriteUv(knowledge.appearances[item.kind]?.look ?? item.kind);
-
-/** この手で飛ばした物（投げた物・撃った矢・振った杖）。飛ばしていなければ undefined */
-export const transformLaunched = (
-  previous: Pick<GameState, "inventory">,
-  action: Action | undefined,
-): Item | undefined => {
-  if (action?.type !== "throw" && action?.type !== "use") return undefined;
-  const item = previous.inventory.find((i) => i.id === action.item);
-  if (action.type === "throw") return item;
-  // 使う手で飛ぶのは、矢を撃つか杖を振るときだけ
-  const flies = item?.kind === "arrow" || item?.kind.startsWith("staff-");
-  return flies ? item : undefined;
-};
-
-/** この手で投げた物・撃った矢・振った杖が飛ぶ線。どれでもなければ空 */
-export const transformProjectiles = (
-  previous: EffectsBefore,
-  action: Action | undefined,
-): ProjectilesView => {
-  const item = transformLaunched(previous, action);
-  if (!item) return [];
-  const dir = transformFacing(previous.facing);
-  const from = previous.player.pos;
-  const to = transformFlight(previous, from, dir);
-  const zap = action?.type === "use" && item.kind.startsWith("staff-");
-  // 矢の絵は上向きなので、飛ぶ向きに回す
-  const angle = item.kind === "arrow" ? -Math.atan2(dir.dx, -dir.dy) : 0;
-  const uv = zap ? undefined : transformThrownUv(previous.knowledge, item);
-  return [{ key: `projectile-${item.id}`, from, to, uv, angle }];
 };

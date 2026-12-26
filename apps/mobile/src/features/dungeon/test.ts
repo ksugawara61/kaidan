@@ -1,6 +1,7 @@
 import type { GameSummary } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
+import { type EffectsView, transformEffects } from "./scene/effects";
 import {
   type FramesView,
   type TilesView,
@@ -39,6 +40,18 @@ const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
 
 const swipe = (translationX: number, translationY: number) =>
   transformSwipe({ translationX, translationY });
+
+/** 右隣（3, 2）にいる敵 */
+const neighbor = (kind: "rat" | "shopkeeper", hp: number) => ({
+  id: 1,
+  kind,
+  pos: { x: 3, y: 2 },
+  hp,
+  maxHp: 5,
+  atk: 1,
+  def: 0,
+  energy: 0,
+});
 
 describe("dungeon", () => {
   specIt(spec, "hud.level", {
@@ -230,5 +243,69 @@ describe("dungeon", () => {
         expect(right?.idle[0]?.repeatX).toBeGreaterThan(0);
       },
     },
+  });
+
+  specIt(spec, "effects.swing", {
+    given: {
+      desc: "右を向き、右隣に敵がいない・敵がいる・怒っていない店主がいる",
+      run: () => {
+        const before = {
+          depth: 1,
+          turn: 1,
+          facing: "right" as const,
+          player: {
+            id: 0,
+            pos: { x: 2, y: 2 },
+            hp: 10,
+            maxHp: 10,
+            atk: 3,
+            def: 0,
+          },
+          map: { width: 5, height: 5, tiles: [] },
+          inventory: [],
+          knowledge: { appearances: {}, identified: [], notes: {} },
+        };
+        return [
+          [{ ...before, enemies: [] }, []],
+          [{ ...before, enemies: [neighbor("rat", 5)] }, [neighbor("rat", 2)]],
+          [
+            { ...before, enemies: [neighbor("shopkeeper", 5)] },
+            [neighbor("shopkeeper", 5)],
+          ],
+        ] as const;
+      },
+    },
+    when: {
+      desc: "攻撃した手の前後の差から演出を組み立てる",
+      run: (cases) =>
+        cases.map(([before, after]) =>
+          transformEffects(
+            { ...before, turn: 2, enemies: [...after] },
+            before as never,
+            { type: "attack" },
+          ),
+        ),
+    },
+    yields: [
+      {
+        desc: "敵がいなければ右隣のマスに空振りの軌跡を出し、プレイヤーが右へ踏み込む",
+        run: ([air]: EffectsView[]) => {
+          expect(air?.swing).toEqual({ x: 3, y: 2, dx: 1, dy: 0 });
+          expect(air?.lunges).toEqual([{ actor: "player", dx: 1, dy: 0 }]);
+          expect(air?.hits).toEqual([]);
+        },
+      },
+      {
+        desc: "敵に当たれば空振りの軌跡は出さず、ダメージの数字を出す",
+        run: ([, hit]: EffectsView[]) => {
+          expect(hit?.swing).toBeUndefined();
+          expect(hit?.hits.map((h) => h.key)).toEqual(["enemy-1"]);
+        },
+      },
+      {
+        desc: "店主に話しかけた手では空振りの軌跡を出さない",
+        run: ([, , talk]: EffectsView[]) => expect(talk?.swing).toBeUndefined(),
+      },
+    ],
   });
 });
