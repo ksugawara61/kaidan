@@ -1,9 +1,8 @@
-import { tileAt } from "../../domain/grid/grid.ts";
 import { digest, HUNGER } from "../../domain/hunger/hunger.ts";
 import { createItem, equipmentBonus } from "../../domain/item/items.ts";
 import { createKnowledge } from "../../domain/knowledge/knowledge.ts";
 import { createRng, type Rng, seedToState } from "../../domain/rng/rng.ts";
-import type { Action, GameState } from "../../domain/state/types.ts";
+import type { Action, Dir, GameState } from "../../domain/state/types.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
 import { withLog } from "../combat/combat.ts";
 import {
@@ -16,31 +15,27 @@ import { dropItem } from "../item/inventory.ts";
 import { useItem } from "../item/use.ts";
 import { playerMove } from "../move/move.ts";
 import { throwItem } from "../throw/throw.ts";
+import { searchAround, stepOnTrap } from "../trap/trap.ts";
+import {
+  descend,
+  FOV_RADIUS,
+  GOAL_DEPTH,
+  goDown,
+  updateVision,
+} from "./descend.ts";
 import { enemiesAct } from "./enemy-turn.ts";
 import { buildFloor } from "./floor.ts";
 
-export const FOV_RADIUS = 8;
-/** この階の階段を降りると冒険をやり遂げる（ロードマップ段階 0 の仮の深さ） */
-export const GOAL_DEPTH = 10;
 const REGEN_INTERVAL = 10;
+/** 落とし穴に落ちたときのダメージ */
+const PIT_DAMAGE = 3;
 const PLAYER_BASE = { id: 0, hp: 20, maxHp: 20, atk: 4, def: 1 } as const;
-
-type Unseen = Omit<GameState, "visible" | "explored"> & {
-  readonly explored?: readonly boolean[];
-};
-
-/** 視界を計算し直し、見えたマスを探索済みに足す */
-const updateVision = (state: Unseen): GameState => {
-  const visible = computeFov(state.map, state.player.pos, FOV_RADIUS);
-  const explored = visible.map((v, i) => v || (state.explored?.[i] ?? false));
-  return { ...state, visible, explored };
-};
 
 export const newGame = (seed: number): GameState => {
   const rng = createRng(seedToState(seed));
   const floor = buildFloor(rng, 1, PLAYER_BASE, 1);
   return updateVision({
-    version: 8,
+    version: 9,
     seed,
     rngState: rng.state(),
     depth: 1,
@@ -52,6 +47,7 @@ export const newGame = (seed: number): GameState => {
     xp: 0,
     enemies: floor.enemies,
     items: floor.items,
+    traps: floor.traps,
     // パンを 1 つ持って始める
     inventory: [createItem(rng, floor.nextId, "bread")],
     equipment: {},
@@ -61,36 +57,6 @@ export const newGame = (seed: number): GameState => {
     log: ["地下 1 階に降り立った。"],
     status: "playing",
     nextId: floor.nextId + 1,
-  });
-};
-
-/** 階段の上なら次の階へ。体力を最大の 4 分の 1 回復する。目標の階なら冒険をやり遂げる */
-const descend = (state: GameState, rng: Rng): GameState | undefined => {
-  const { player } = state;
-  if (tileAt(state.map, player.pos) !== "stairs") return undefined;
-  if (state.depth >= GOAL_DEPTH)
-    return {
-      ...state,
-      turn: state.turn + 1,
-      status: "cleared",
-      log: withLog(state.log, `地下 ${state.depth} 階の奥にたどり着いた！`),
-    };
-  const depth = state.depth + 1;
-  const hp = Math.min(player.maxHp, player.hp + Math.floor(player.maxHp / 4));
-  const floor = buildFloor(rng, depth, { ...player, hp }, state.nextId);
-  return updateVision({
-    ...state,
-    rngState: rng.state(),
-    depth,
-    turn: state.turn + 1,
-    map: floor.map,
-    player: floor.player,
-    enemies: floor.enemies,
-    items: floor.items,
-    // 前の階の探索済みを持ち越さない
-    explored: undefined,
-    nextId: floor.nextId,
-    log: withLog(state.log, `地下 ${depth} 階に降りた。`),
   });
 };
 
@@ -132,6 +98,30 @@ const endTurn = (state: GameState, rng: Rng): GameState => {
   );
 };
 
+/** 歩いたあと。罠を踏み、落とし穴なら次の階へ落ちる（目標の階には落とし穴がない） */
+const afterMove = (state: GameState, rng: Rng): GameState => {
+  const trapped = stepOnTrap(state, rng);
+  if (!trapped.fell || state.depth >= GOAL_DEPTH)
+    return endTurn(trapped.state, rng);
+  return goDown(trapped.state, rng, {
+    hpChange: -PIT_DAMAGE,
+    line: "地下 {depth} 階に落ちた。",
+  });
+};
+
+/**
+ * dir の方向へ歩くか殴る。壁に阻まれたら向きだけ変えて手番を使わないが、
+ * 混乱してよろけた（stumble）ときは手番を使う（同じ乱数で同じ向きに転び続けないように）
+ */
+const walk = (
+  state: GameState,
+  rng: Rng,
+  how: { dir: Dir; stumble: boolean },
+): GameState => {
+  const moved = playerMove(state, rng, how.dir);
+  return moved.acted || how.stumble ? afterMove(moved.state, rng) : moved.state;
+};
+
 /** 持ち物を使う行動。手番を使わなかった（持っていない・置けない）ときは undefined */
 const ITEM_ACTIONS = {
   use: useItem,
@@ -164,12 +154,13 @@ export const step = (state: GameState, action: Action): GameState => {
       return descend(state, rng) ?? state;
     case "wait":
       return endTurn(state, rng);
-    case "move": {
-      const moved = playerMove(state, rng, disturbed.dir);
-      // 混乱してよろけた先が壁でも手番は使う（同じ乱数で同じ向きに転び続けないように）
-      const acted = moved.acted || disturbed !== action;
-      return acted ? endTurn(moved.state, rng) : moved.state;
-    }
+    case "search":
+      return endTurn(searchAround(state), rng);
+    case "move":
+      return walk(state, rng, {
+        dir: disturbed.dir,
+        stumble: disturbed !== action,
+      });
     default: {
       const acted = ITEM_ACTIONS[disturbed.type](state, rng, disturbed.item);
       return acted ? endTurn(acted, rng) : state;

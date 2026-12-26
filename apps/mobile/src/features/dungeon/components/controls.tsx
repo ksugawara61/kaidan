@@ -43,7 +43,9 @@ export const Controls: FC<Props> = ({
             <Text style={styles.label}>階段を降りる</Text>
           </Pressable>
         ) : (
-          <Text style={styles.hint}>タップで移動・攻撃、長押しで向き</Text>
+          <Text style={styles.hint}>
+            タップで移動、長押しで向き・罠探し
+          </Text>
         )}
       </View>
     )}

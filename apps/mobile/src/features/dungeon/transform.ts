@@ -4,6 +4,7 @@ import type {
   GameSummary,
   ItemKind,
   ItemLook,
+  TrapKind,
 } from "@kaidan/core";
 import type { PanGestureHandlerEventPayload } from "react-native-gesture-handler";
 
@@ -27,6 +28,16 @@ const ENEMY_SPRITES: Readonly<Record<EnemyKind, number>> = {
   wraith: 121,
 };
 const PLAYER_SPRITE = 96;
+/** 見つかった罠（種類によらず同じ絵） */
+const TRAP_SPRITE = 41;
+const TRAP_KINDS: readonly TrapKind[] = [
+  "pit",
+  "poison",
+  "warp",
+  "hunger",
+  "rust",
+  "sleep",
+];
 const ITEM_SPRITES: Readonly<Record<ItemKind, number>> = {
   bread: 66,
   "big-bread": 66,
@@ -70,6 +81,17 @@ const LOOK_SPRITES: Readonly<Record<ItemLook, number>> = {
   tablet: 65,
   "violet-staff": 129,
   "crooked-staff": 130,
+};
+
+/** Tiny Dungeon の画像（16px のマスが 12 列×11 行） */
+const SPRITE_SHEET = { cols: 12, rows: 11 } as const;
+
+/** 絵の並んだ画像の、どの絵を貼るかを UV のずらしと倍率にする（three の Texture の offset・repeat） */
+export type SpriteUvView = {
+  offsetX: number;
+  offsetY: number;
+  repeatX: number;
+  repeatY: number;
 };
 
 /** HUD に出す数値とログ */
@@ -182,13 +204,31 @@ export const transformSwipe = (
 
 /**
  * キャラクターか道具の絵が Tiny Dungeon の何番目のマスか。
- * 敵・道具の種類か薬・石板の見た目で引き、undefined ならプレイヤー
+ * 敵・道具・罠の種類か薬・石板・杖の見た目で引き、undefined ならプレイヤー
  */
 export const transformSprite = (
-  kind: EnemyKind | ItemKind | ItemLook | undefined,
+  kind: EnemyKind | ItemKind | ItemLook | TrapKind | undefined,
 ): number => {
   if (kind === undefined) return PLAYER_SPRITE;
+  if (TRAP_KINDS.includes(kind as TrapKind)) return TRAP_SPRITE;
   if (kind in ENEMY_SPRITES) return ENEMY_SPRITES[kind as EnemyKind];
   if (kind in LOOK_SPRITES) return LOOK_SPRITES[kind as ItemLook];
   return ITEM_SPRITES[kind as ItemKind];
+};
+
+/**
+ * 敵・道具の種類か薬・石板の見た目（undefined ならプレイヤー）の絵の UV。
+ * three の UV は左下が原点なので、行は下から数え直す
+ */
+export const transformSpriteUv = (
+  kind: EnemyKind | ItemKind | ItemLook | TrapKind | undefined,
+): SpriteUvView => {
+  const index = transformSprite(kind);
+  return {
+    offsetX: (index % SPRITE_SHEET.cols) / SPRITE_SHEET.cols,
+    offsetY:
+      1 - (Math.floor(index / SPRITE_SHEET.cols) + 1) / SPRITE_SHEET.rows,
+    repeatX: 1 / SPRITE_SHEET.cols,
+    repeatY: 1 / SPRITE_SHEET.rows,
+  };
 };

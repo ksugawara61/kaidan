@@ -33,7 +33,7 @@ export const replaceEnemy = (state: GameState, enemy: Enemy): GameState => ({
 });
 
 /** 誰もいない床のうち 1 つ */
-const randomFloor = (state: GameState, rng: Rng): Pos | undefined => {
+export const randomFloor = (state: GameState, rng: Rng): Pos | undefined => {
   const taken = [state.player.pos, ...state.enemies.map((e) => e.pos)];
   const free: Pos[] = [];
   for (let y = 0; y < state.map.height; y++)
@@ -70,7 +70,7 @@ export const steal = (
 };
 
 /** 装備している武器か盾の +値が 1 下がる */
-const rust = (state: GameState, rng: Rng): GameState => {
+export const rustGear = (state: GameState, rng: Rng): GameState => {
   const { weapon, shield } = state.equipment;
   const worn = state.inventory.filter(
     (i) => i.id === weapon || i.id === shield,
@@ -112,7 +112,7 @@ export const afterHit = (
   enemy: Enemy,
 ): GameState => {
   const ability = abilityOf(enemy);
-  if (ability === "rust" && rng.int(1, 3) === 1) return rust(state, rng);
+  if (ability === "rust" && rng.int(1, 3) === 1) return rustGear(state, rng);
   if (ability === "drain" && rng.int(1, 4) === 1) return drain(state);
   return state;
 };

@@ -8,7 +8,7 @@ import {
 import { xpToNext } from "../../domain/level/level.ts";
 import type { Dir, GameState, Status } from "../../domain/state/types.ts";
 import { armed } from "../combat/combat.ts";
-import { GOAL_DEPTH } from "../turn/game.ts";
+import { GOAL_DEPTH } from "../turn/descend.ts";
 
 /** 画面（HUD・ボタン・持ち物）に出すための、状態から導いた値 */
 export type GameSummary = {

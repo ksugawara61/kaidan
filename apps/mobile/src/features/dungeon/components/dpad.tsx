@@ -22,8 +22,8 @@ type Props = {
   onMove: (dir: Dir) => void;
   /** 長押しした向きに、手番を使わずに向き直る */
   onFace: (dir: Dir) => void;
-  /** 中央のボタン。その場で 1 ターン待つ */
-  onWait: () => void;
+  /** 中央のボタン。その場で 1 ターン待つ。長押しなら search が true で、周りの罠を探す */
+  onWait: (search: boolean) => void;
 };
 
 /** 3×3 に並べる向きのボタン。中央は「待つ」 */
@@ -45,7 +45,7 @@ const ROWS = [
   ],
 ] as const;
 
-/** 画面上の 8 方向パッド。押した向きに 1 マス進み、長押しで向きだけ変え、中央でその場で待つ */
+/** 画面上の 8 方向パッド。押した向きに 1 マス進み、長押しで向きだけ変え、中央でその場で待つ（長押しで罠を探す） */
 export const DPad: FC<Props> = ({
   disabled,
   facing,
@@ -74,7 +74,8 @@ export const DPad: FC<Props> = ({
               accessibilityLabel="その場で待つ"
               active={false}
               disabled={disabled}
-              onPress={onWait}
+              onPress={() => onWait(false)}
+              onLongPress={() => onWait(true)}
             />
           ),
         )}

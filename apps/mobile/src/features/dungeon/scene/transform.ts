@@ -1,16 +1,5 @@
-import type {
-  Actor,
-  EnemyKind,
-  GameState,
-  ItemKind,
-  ItemLook,
-  Pos,
-  Tile,
-} from "@kaidan/core";
-import { transformSprite } from "../transform";
-
-/** Tiny Dungeon の画像（16px のマスが 12 列×11 行） */
-const SPRITE_SHEET = { cols: 12, rows: 11 } as const;
+import type { Actor, GameState, Pos, Tile } from "@kaidan/core";
+import { type SpriteUvView, transformSpriteUv } from "../transform";
 
 /** ダメージの数字の画像（0〜9 が 1 行に並ぶ） */
 const DIGIT_COLS = 10;
@@ -21,13 +10,8 @@ const FLOOR_HEIGHT = 0.08;
 
 const CAMERA = { pitch: (65 * Math.PI) / 180, distance: 16 } as const;
 
-/** 絵の並んだ画像の、どの絵を貼るかを UV のずらしと倍率にする（three の Texture の offset・repeat） */
-export type UvView = {
-  offsetX: number;
-  offsetY: number;
-  repeatX: number;
-  repeatY: number;
-};
+/** 絵の並んだ画像の、どの絵を貼るかを UV のずらしと倍率にする（transform.ts の transformSpriteUv） */
+export type UvView = SpriteUvView;
 
 /** HD-2D 風の 3D 盤面。座標はマス単位で、マップの x を 3D の x、y を 3D の z に置く */
 export type SceneView = {
@@ -65,7 +49,7 @@ export type HitView = {
 };
 
 /** 倒れて消える敵の絵 */
-export type FallenView = { key: string; x: number; y: number; uv: UvView };
+export type FallenView = SceneView["actors"][number];
 
 /** プレイヤーの攻撃から出る演出 */
 export type AttacksView = {
@@ -83,23 +67,6 @@ export type EffectsView = AttacksView & { nonce: number; shake: boolean };
 /** 1 マス分の向き（-1・0・1） */
 export type DirectionView = { dx: number; dy: number };
 
-/**
- * 敵・道具の種類か薬・石板の見た目（undefined ならプレイヤー）の絵の UV。
- * three の UV は左下が原点なので、行は下から数え直す
- */
-export const transformSpriteUv = (
-  kind: EnemyKind | ItemKind | ItemLook | undefined,
-): UvView => {
-  const index = transformSprite(kind);
-  return {
-    offsetX: (index % SPRITE_SHEET.cols) / SPRITE_SHEET.cols,
-    offsetY:
-      1 - (Math.floor(index / SPRITE_SHEET.cols) + 1) / SPRITE_SHEET.rows,
-    repeatX: 1 / SPRITE_SHEET.cols,
-    repeatY: 1 / SPRITE_SHEET.rows,
-  };
-};
-
 /** 状態から、探索済みのマスと見えているキャラクターを 3D に並べる形にする */
 export const transformScene = (
   game: Pick<
@@ -111,6 +78,7 @@ export const transformScene = (
     | "enemies"
     | "items"
     | "knowledge"
+    | "traps"
   >,
   area: { width: number; height: number },
 ): SceneView => {
@@ -141,16 +109,19 @@ export const transformScene = (
     ...area,
     capacity: map.width * map.height,
     tiles,
-    items: game.items
-      .filter((f) => explored[f.pos.y * map.width + f.pos.x])
-      .map((f) => ({
+    // 見つかった罠は床の道具と同じように描く。薬・石板・杖は冒険ごとの見た目で描く
+    items: [
+      ...game.traps
+        .filter((t) => t.found)
+        .map((t, i) => ({ key: `trap-${i}`, pos: t.pos, look: t.kind })),
+      ...game.items.map((f) => ({
         key: `item-${f.item.id}`,
-        ...f.pos,
-        // 薬・石板は冒険ごとの見た目で描く（種類が分かる絵にしない）
-        uv: transformSpriteUv(
-          game.knowledge.appearances[f.item.kind]?.look ?? f.item.kind,
-        ),
+        pos: f.pos,
+        look: game.knowledge.appearances[f.item.kind]?.look ?? f.item.kind,
       })),
+    ]
+      .filter((t) => explored[t.pos.y * map.width + t.pos.x])
+      .map((t) => ({ key: t.key, ...t.pos, uv: transformSpriteUv(t.look) })),
     actors: [...enemies, player],
     focus: game.player.pos,
     camera: CAMERA,

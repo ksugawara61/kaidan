@@ -83,7 +83,9 @@ export const useService = (_params: Params = {}) => {
     handleBoardLayout,
     handleMove: (dir: Dir) => handleAction({ type: "move", dir }),
     handleFace: (dir: Dir) => handleAction({ type: "face", dir }),
-    handleWait: () => handleAction({ type: "wait" }),
+    /** 待つ。search なら 1 ターン使って周りの罠を探す */
+    handleWait: (search = false) =>
+      handleAction({ type: search ? "search" : "wait" }),
     handleDescend: () => handleAction({ type: "descend" }),
     handleRestart: () => setGame({ state: newGame(Date.now()) }),
     /** 持ち物の画面を開く。位置を渡せばその持ち物を選び、labeling なら名前の入力欄を開く */

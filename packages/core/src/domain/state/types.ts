@@ -135,11 +135,21 @@ export type Equipment = {
   readonly shield?: number;
 };
 
+/** 罠の種類。名前と効き目は domain/trap・rules/trap に書く */
+export type TrapKind = "pit" | "poison" | "warp" | "hunger" | "rust" | "sleep";
+
+/** 床に仕掛けられた罠。found になるまでプレイヤーには見えない */
+export type Trap = {
+  readonly pos: Pos;
+  readonly kind: TrapKind;
+  readonly found: boolean;
+};
+
 export type Status = "playing" | "dead" | "cleared";
 
 export type GameState = {
-  /** 8 で特技を持つ敵（Enemy.carrying）が入った。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 8;
+  /** 9 で罠（traps）が入った。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 9;
   readonly seed: number;
   /** 乱数の内部状態。step のたびに進む */
   readonly rngState: number;
@@ -156,6 +166,8 @@ export type GameState = {
   readonly enemies: readonly Enemy[];
   /** 床に落ちている道具 */
   readonly items: readonly FloorItem[];
+  /** この階の罠 */
+  readonly traps: readonly Trap[];
   /** 持ち物。並びは拾った順 */
   readonly inventory: readonly Item[];
   readonly equipment: Equipment;
@@ -185,4 +197,6 @@ export type Action =
   | { readonly type: "drop"; readonly item: number }
   /** 持ち物の種類に名前を付ける（空にすると消す）。手番を使わない */
   | { readonly type: "label"; readonly item: number; readonly text: string }
+  /** 周り 8 マスの罠を探す */
+  | { readonly type: "search" }
   | { readonly type: "descend" };

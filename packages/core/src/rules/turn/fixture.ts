@@ -96,7 +96,7 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 8,
+    version: 9,
     seed: 1,
     rngState: 1,
     depth: 1,
@@ -108,6 +108,7 @@ export const fixture = (
     xp: overrides.xp ?? 0,
     enemies,
     items,
+    traps: [],
     inventory: overrides.inventory ?? [],
     equipment: overrides.equipment ?? {},
     knowledge: overrides.knowledge ?? testKnowledge(),
