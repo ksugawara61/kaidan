@@ -1,8 +1,3 @@
-import {
-  enemiesPerRoomAt,
-  enemyKindsAt,
-  enemyStatsAt,
-} from "../../domain/enemy/enemies.ts";
 import { samePos } from "../../domain/grid/grid.ts";
 import {
   createItem,
@@ -13,19 +8,21 @@ import type { Rng } from "../../domain/rng/rng.ts";
 import type {
   Actor,
   Enemy,
-  EnemyKind,
   FloorItem,
   FloorMap,
   Pos,
+  RoomRect,
   Trap,
 } from "../../domain/state/types.ts";
 import { trapKindsAt, trapsPerFloorAt } from "../../domain/trap/traps.ts";
 import {
   DEFAULT_MAPGEN,
+  type GeneratedFloor,
   generateFloor,
   type Room,
-  roomCenter,
 } from "../../systems/map/mapgen.ts";
+import { HOUSE_ITEMS } from "../room/room.ts";
+import { populate } from "./spawn.ts";
 
 export type BuiltFloor = {
   readonly map: FloorMap;
@@ -33,6 +30,8 @@ export type BuiltFloor = {
   readonly enemies: Enemy[];
   readonly items: FloorItem[];
   readonly traps: Trap[];
+  readonly rooms: readonly RoomRect[];
+  readonly monsterHouse?: number;
   readonly nextId: number;
 };
 
@@ -49,22 +48,30 @@ const randomCell = (rng: Rng, rooms: readonly Room[]): Pos => {
 const scatterItems = (
   rng: Rng,
   rooms: readonly Room[],
-  options: { depth: number; stairs: Pos; firstId: number },
+  options: {
+    depth: number;
+    stairs: Pos;
+    firstId: number;
+    count?: number;
+    taken?: readonly Pos[];
+  },
 ): FloorItem[] => {
   const items: FloorItem[] = [];
-  const count = rng.int(ITEMS_PER_FLOOR.min, ITEMS_PER_FLOOR.max);
+  const count =
+    options.count ?? rng.int(ITEMS_PER_FLOOR.min, ITEMS_PER_FLOOR.max);
   for (let i = 0; i < count; i++) {
     const pos = randomCell(rng, rooms);
-    const taken = [options.stairs, ...items.map((f) => f.pos)];
+    const taken = [
+      options.stairs,
+      ...(options.taken ?? []),
+      ...items.map((f) => f.pos),
+    ];
     if (taken.some((p) => samePos(p, pos))) continue;
     const kind = pickItemKind(rng, options.depth);
     items.push({ pos, item: createItem(rng, options.firstId + i, kind) });
   }
   return items;
 };
-
-/** 眠った状態で出る敵の眠りの長さ（実質、起こされるまで） */
-const DORMANT_TURNS = 9999;
 
 /** 部屋のどこかに罠を仕掛ける。階段・道具・開始地点・ほかの罠とは重ねない */
 const scatterTraps = (
@@ -84,50 +91,28 @@ const scatterTraps = (
   return traps;
 };
 
-/** 深い階ほど強い敵を作る */
-const createEnemy = (
-  id: number,
-  spawn: { kind: EnemyKind; pos: Pos },
-  depth: number,
-): Enemy => {
-  const { kind, pos } = spawn;
-  const stats = enemyStatsAt(kind, depth);
-  return {
-    id,
-    kind,
-    pos,
-    hp: stats.hp,
-    maxHp: stats.hp,
-    atk: stats.atk,
-    def: stats.def,
-    energy: 0,
-    // 眠り蜘蛛は眠った状態で出る（隣に来ると起きる）
-    ...(stats.ability === "dormant"
-      ? { conditions: { sleep: DORMANT_TURNS } }
-      : {}),
-  };
-};
-
-/** 部屋の中のランダムなマスに敵を置く。深い階ほど数が増える。階段・部屋の中心・ほかの敵とは重ねない */
-const spawnInRoom = (
+/** 道具を置く。モンスターハウスには道具も多めに落ちている */
+const placeItems = (
   rng: Rng,
-  room: Room,
-  depth: number,
-  occupied: readonly Pos[],
-): { pos: Pos; kind: EnemyKind }[] => {
-  const kinds = enemyKindsAt(depth);
-  const count = rng.int(0, enemiesPerRoomAt(depth));
-  const spawned: { pos: Pos; kind: EnemyKind }[] = [];
-  for (let i = 0; i < count; i++) {
-    const pos = {
-      x: rng.int(room.x, room.x + room.w - 1),
-      y: rng.int(room.y, room.y + room.h - 1),
-    };
-    const kind = rng.pick(kinds);
-    const taken = [...occupied, ...spawned.map((s) => s.pos), roomCenter(room)];
-    if (!taken.some((p) => samePos(p, pos))) spawned.push({ pos, kind });
-  }
-  return spawned;
+  floor: GeneratedFloor,
+  options: { depth: number; firstId: number; houseRoom?: Room },
+): FloorItem[] => {
+  const { depth, houseRoom } = options;
+  const items = scatterItems(rng, houseRoom ? [houseRoom] : [], {
+    depth,
+    stairs: floor.stairs,
+    firstId: options.firstId,
+    count: houseRoom ? HOUSE_ITEMS : 0,
+  });
+  items.push(
+    ...scatterItems(rng, floor.rooms, {
+      depth,
+      stairs: floor.stairs,
+      firstId: options.firstId + items.length,
+      taken: items.map((f) => f.pos),
+    }),
+  );
+  return items;
 };
 
 /** 深さ depth のフロアを作り、プレイヤーを開始地点に置く。開始の部屋には敵を置かない。道具はどの部屋にも落ちている */
@@ -138,18 +123,12 @@ export const buildFloor = (
   firstId: number,
 ): BuiltFloor => {
   const floor = generateFloor(rng, DEFAULT_MAPGEN);
-  const enemies: Enemy[] = [];
-  let nextId = firstId;
-  for (const room of floor.rooms.slice(1)) {
-    const occupied = [floor.stairs, ...enemies.map((e) => e.pos)];
-    for (const spawn of spawnInRoom(rng, room, depth, occupied)) {
-      enemies.push(createEnemy(nextId++, spawn, depth));
-    }
-  }
-  const items = scatterItems(rng, floor.rooms, {
+  const { enemies, nextId, house } = populate(rng, floor, { depth, firstId });
+  const houseRoom = house === undefined ? undefined : floor.rooms[house];
+  const items = placeItems(rng, floor, {
     depth,
-    stairs: floor.stairs,
     firstId: nextId,
+    ...(houseRoom ? { houseRoom } : {}),
   });
   const traps = scatterTraps(rng, floor.rooms, {
     depth,
@@ -161,6 +140,8 @@ export const buildFloor = (
     enemies,
     items,
     traps,
-    nextId: nextId + ITEMS_PER_FLOOR.max,
+    rooms: floor.rooms,
+    ...(house === undefined ? {} : { monsterHouse: house }),
+    nextId: nextId + ITEMS_PER_FLOOR.max + HOUSE_ITEMS,
   };
 };

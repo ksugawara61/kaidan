@@ -96,7 +96,7 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 9,
+    version: 10,
     seed: 1,
     rngState: 1,
     depth: 1,
@@ -109,6 +109,8 @@ export const fixture = (
     enemies,
     items,
     traps: [],
+    // 壁の内側をまるごと 1 つの明るい部屋とみなす
+    rooms: [{ x: 1, y: 1, w: width - 2, h: rows.length - 2 }],
     inventory: overrides.inventory ?? [],
     equipment: overrides.equipment ?? {},
     knowledge: overrides.knowledge ?? testKnowledge(),

@@ -13,6 +13,14 @@ export type Dir =
   | "down-left"
   | "down-right";
 
+/** 部屋の範囲（壁を含まない床の矩形） */
+export type RoomRect = {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+};
+
 export type FloorMap = {
   readonly width: number;
   readonly height: number;
@@ -148,8 +156,8 @@ export type Trap = {
 export type Status = "playing" | "dead" | "cleared";
 
 export type GameState = {
-  /** 9 で罠（traps）が入った。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 9;
+  /** 10 で明るい部屋（rooms）とモンスターハウスが入った。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 10;
   readonly seed: number;
   /** 乱数の内部状態。step のたびに進む */
   readonly rngState: number;
@@ -168,6 +176,10 @@ export type GameState = {
   readonly items: readonly FloorItem[];
   /** この階の罠 */
   readonly traps: readonly Trap[];
+  /** この階の部屋。部屋の中にいると部屋全体が見え、通路では周り 1 マスだけ見える */
+  readonly rooms: readonly RoomRect[];
+  /** まだ入っていないモンスターハウスの部屋（rooms の位置）。入ると敵が起きて消える */
+  readonly monsterHouse?: number;
   /** 持ち物。並びは拾った順 */
   readonly inventory: readonly Item[];
   readonly equipment: Equipment;
