@@ -31,7 +31,7 @@ const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
   status: "playing",
   facing: "down",
   onStairs: false,
-  underfoot: false,
+  underfoot: undefined,
   inventory: [],
   inventoryLimit: 20,
   ...overrides,
@@ -39,9 +39,6 @@ const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
 
 const swipe = (translationX: number, translationY: number) =>
   transformSwipe({ translationX, translationY });
-
-/** 持ち物の 1 行の既定値 */
-const row = { equipped: false, nameable: false, note: "" } as const;
 
 describe("dungeon", () => {
   specIt(spec, "hud.level", {
@@ -51,8 +48,7 @@ describe("dungeon", () => {
     },
     when: {
       desc: "HUD に出す数値を取り出す",
-      run: (s) =>
-        transformDungeon(s, { selected: undefined, labeling: false }).hud,
+      run: (s) => transformDungeon(s).hud,
     },
     yields: [
       {
@@ -85,8 +81,7 @@ describe("dungeon", () => {
     },
     when: {
       desc: "盤面に重ねるログを取り出す",
-      run: (s) =>
-        transformDungeon(s, { selected: undefined, labeling: false }).log,
+      run: (s) => transformDungeon(s).log,
     },
     yields: [
       {
@@ -98,103 +93,6 @@ describe("dungeon", () => {
         run: (log) => expect(log.conditions).toEqual(["混乱"]),
       },
     ],
-  });
-
-  specIt(spec, "inventory.selected", {
-    given: {
-      desc: "剣を装備し、パンを持っている",
-      run: () =>
-        summary({
-          inventory: [
-            { ...row, id: 7, name: "剣", verb: "外す", equipped: true },
-            { ...row, id: 9, name: "パン", verb: "食べる" },
-          ],
-        }),
-    },
-    when: {
-      desc: "パンを選んで持ち物の画面に出す形にする",
-      run: (s) =>
-        transformDungeon(s, { selected: 1, labeling: false }).inventory,
-    },
-    yields: [
-      {
-        desc: "見出しに数と上限が出る",
-        run: (inv) => expect(inv.title).toBe("持ち物 2 / 20"),
-      },
-      {
-        desc: "名前と装備中かが並ぶ",
-        run: (inv) => {
-          expect(inv.names).toEqual(["剣", "パン"]);
-          expect(inv.equipped).toEqual([true, false]);
-        },
-      },
-      {
-        desc: "選んだパンの動詞が出る",
-        run: (inv) =>
-          expect(inv).toMatchObject({ selected: 1, verb: "食べる" }),
-      },
-    ],
-  });
-
-  specIt(spec, "inventory.label", {
-    given: {
-      desc: "まだ分からない薬と、パンを持っている",
-      run: () =>
-        summary({
-          inventory: [
-            {
-              ...row,
-              id: 3,
-              name: "赤い小瓶（回復？）",
-              verb: "飲む",
-              nameable: true,
-              note: "回復？",
-            },
-            { ...row, id: 4, name: "パン", verb: "食べる" },
-          ],
-        }),
-    },
-    when: {
-      desc: "名前を入力しているところで、それぞれを選ぶ",
-      run: (s) =>
-        [0, 1].map(
-          (selected) =>
-            transformDungeon(s, { selected, labeling: true }).inventory,
-        ),
-    },
-    yields: [
-      {
-        desc: "薬は名前を付けられ、入力欄に今の名前が出る",
-        run: ([potion]) =>
-          expect(potion).toMatchObject({
-            nameable: true,
-            labeling: true,
-            note: "回復？",
-          }),
-      },
-      {
-        desc: "パンは名前を付けられず、入力欄も出ない",
-        run: ([, bread]) =>
-          expect(bread).toMatchObject({ nameable: false, labeling: false }),
-      },
-    ],
-  });
-
-  specIt(spec, "inventory.gone", {
-    given: {
-      desc: "選んでいた持ち物を使い切った",
-      run: () => summary({ inventory: [] }),
-    },
-    when: {
-      desc: "持ち物の画面に出す形にする",
-      run: (s) =>
-        transformDungeon(s, { selected: 0, labeling: false }).inventory,
-    },
-    yields: {
-      desc: "何も選んでいないことになる",
-      run: (inv) =>
-        expect(inv).toMatchObject({ selected: undefined, verb: undefined }),
-    },
   });
 
   specIt(spec, "swipe.direction", {

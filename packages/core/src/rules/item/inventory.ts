@@ -68,10 +68,12 @@ const addToInventory = (
   return inventory.length < INVENTORY_LIMIT ? [...inventory, item] : undefined;
 };
 
-/** 足元に道具があれば拾う。持ち物がいっぱいなら乗っただけになる。店の売り物は払っていない物になる */
-export const pickUp = (state: GameState): GameState => {
-  const here = state.items.find((f) => samePos(f.pos, state.player.pos));
-  if (!here) return state;
+/** 足元の道具。なければ undefined */
+export const underfoot = (state: GameState): FloorItem | undefined =>
+  state.items.find((f) => samePos(f.pos, state.player.pos));
+
+/** 床の道具 here を拾う。持ち物がいっぱいなら乗っただけになる。店の売り物は払っていない物になる */
+export const take = (state: GameState, here: FloorItem): GameState => {
   const item =
     here.price === undefined ? here.item : { ...here.item, unpaid: here.price };
   const inventory = addToInventory(state.inventory, item);
@@ -90,6 +92,12 @@ export const pickUp = (state: GameState): GameState => {
   };
 };
 
+/** 足元に道具があれば拾う */
+export const pickUp = (state: GameState): GameState => {
+  const here = underfoot(state);
+  return here ? take(state, here) : state;
+};
+
 /** pickup 行動。拾えたら手番を使う。足元に何もないか持ち物がいっぱいなら undefined（ログは残す） */
 export const pickUpHere = (state: GameState): GameState | undefined => {
   const picked = pickUp(state);
@@ -105,7 +113,7 @@ const isOnSale = (f: FloorItem): boolean =>
  * 足元にあると知らせるだけ（拾うのは pickup 行動）
  */
 export const stepOnItem = (state: GameState): GameState => {
-  const here = state.items.find((f) => samePos(f.pos, state.player.pos));
+  const here = underfoot(state);
   if (!here || !isOnSale(here)) return pickUp(state);
   const name = displayName(state.knowledge, here.item);
   const line =

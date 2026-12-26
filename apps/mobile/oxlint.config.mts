@@ -16,6 +16,7 @@ import { defineConfig } from "oxlint";
  * - features/<feature>/scene/transform.ts: 3D の盤面のための純粋な計算（transform.ts と同じ決まり）
  * - features/<feature>/scene/effects.ts: 1 手の前後の差から組み立てる演出の純粋な計算（同じ決まり）
  * - features/<feature>/minimap/transform.ts: 盤面に重ねるミニマップのための純粋な計算（transform.ts と同じ決まり）
+ * - features/<feature>/inventory/transform.ts: 持ち物の画面のための純粋な計算（transform.ts と同じ決まり）
  * - features/<feature>/datasources/<name>/index.ts: 端末への保存（get*Data・set*Data）
  * - features/<feature>/stories.tsx: 画面の Storybook。セーブを置いてから画面を描く（VRT もこれを撮る）
  *
@@ -138,6 +139,7 @@ const roleOverrides = [
           {
             from: "react-native",
             names: [
+              "Image",
               "Pressable",
               "ScrollView",
               "StyleSheet",
@@ -186,6 +188,7 @@ const roleOverrides = [
           { from: "./scene/transform", names: ["transform*"] },
           { from: "./scene/effects", names: ["transform*"] },
           { from: "./minimap/transform", names: ["transform*"] },
+          { from: "./inventory/transform", names: ["transform*"] },
         ],
         role: "feature の service.ts",
       }),
@@ -225,6 +228,16 @@ const roleOverrides = [
         ...TRANSFORM,
         imports: [{ from: "@kaidan/core", typeOnly: true }],
         role: "feature の minimap/transform.ts（ミニマップのための純粋な計算）",
+      }),
+    },
+  },
+  {
+    files: feature("inventory/transform.ts"),
+    rules: {
+      "file-contract/file-contract": contract({
+        ...TRANSFORM,
+        imports: [{ from: "@kaidan/core", typeOnly: true }],
+        role: "feature の inventory/transform.ts（持ち物の画面のための純粋な計算）",
       }),
     },
   },
@@ -317,6 +330,7 @@ const roleOverrides = [
       ...feature("spec.ts"),
       ...feature("scene/spec.ts"),
       ...feature("minimap/spec.ts"),
+      ...feature("inventory/spec.ts"),
     ],
     rules: {
       "file-contract/file-contract": contract({
@@ -332,6 +346,7 @@ const roleOverrides = [
       ...feature("test.ts"),
       ...feature("scene/test.ts"),
       ...feature("minimap/test.ts"),
+      ...feature("inventory/test.ts"),
     ],
     rules: {
       "file-contract/file-contract": contract({
@@ -385,6 +400,9 @@ export default defineConfig({
               "features/*/minimap/transform.ts",
               "features/*/minimap/spec.ts",
               "features/*/minimap/test.ts",
+              "features/*/inventory/transform.ts",
+              "features/*/inventory/spec.ts",
+              "features/*/inventory/test.ts",
               "features/*/datasources/*/index.ts",
             ],
             locale: "ja",
@@ -407,6 +425,8 @@ export default defineConfig({
         ...feature("test.ts"),
         ...feature("scene/test.ts"),
         ...feature("minimap/test.ts"),
+        ...feature("inventory/test.ts"),
+        ...feature("inventory/test.ts"),
       ],
       rules: {
         "vitest/no-standalone-expect": [

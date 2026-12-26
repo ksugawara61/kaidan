@@ -1,5 +1,6 @@
 import { conditionNames } from "../../domain/condition/conditions.ts";
-import { samePos, tileAt } from "../../domain/grid/grid.ts";
+import { tileAt } from "../../domain/grid/grid.ts";
+import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
 import {
   type ItemSummary,
@@ -8,6 +9,7 @@ import {
 import { xpToNext } from "../../domain/level/level.ts";
 import type { Dir, GameState, Status } from "../../domain/state/types.ts";
 import { armed } from "../combat/combat.ts";
+import { underfoot } from "../item/inventory.ts";
 import { GOAL_DEPTH } from "../turn/descend.ts";
 
 /** 画面（HUD・ボタン・持ち物）に出すための、状態から導いた値 */
@@ -35,10 +37,30 @@ export type GameSummary = {
   readonly status: Status;
   readonly facing: Dir;
   readonly onStairs: boolean;
-  /** 足元に道具がある（「拾う」の出し分け） */
-  readonly underfoot: boolean;
+  /**
+   * 足元の道具（「拾う」の出し分けと、持ち物の画面の足元の行）。店の売り物は値段を添え、
+   * 拾わないと装備できない武器・盾は verb が空。名前は拾ってから付ける（nameable は false）
+   */
+  readonly underfoot: ItemSummary | undefined;
   readonly inventory: readonly ItemSummary[];
   readonly inventoryLimit: number;
+};
+
+/** 足元の道具を、持ち物の画面の 1 行にまとめる */
+const summarizeUnderfoot = (state: GameState): ItemSummary | undefined => {
+  const here = underfoot(state);
+  if (!here) return undefined;
+  const summary = summarizeItem(here.item, state);
+  const { category } = ITEM_DEFS[here.item.kind];
+  return {
+    ...summary,
+    name:
+      here.price === undefined
+        ? summary.name
+        : `${summary.name}（${here.price} G）`,
+    verb: category === "weapon" || category === "shield" ? "" : summary.verb,
+    nameable: false,
+  };
 };
 
 /** 状態から画面に出す値をまとめる */
@@ -64,7 +86,7 @@ export const summarizeGame = (state: GameState): GameSummary => {
     status: state.status,
     facing: state.facing,
     onStairs: tileAt(state.map, player.pos) === "stairs",
-    underfoot: state.items.some((f) => samePos(f.pos, player.pos)),
+    underfoot: summarizeUnderfoot(state),
     inventory: state.inventory.map((i) => summarizeItem(i, state)),
     inventoryLimit: INVENTORY_LIMIT,
   };

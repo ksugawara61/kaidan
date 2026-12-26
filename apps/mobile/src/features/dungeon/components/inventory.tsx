@@ -7,11 +7,13 @@ import { LabelEditor } from "./label-editor";
 type Props = {
   /** 「持ち物 3 / 20」 */
   title: string;
-  /** 持ち物の名前。並びは拾った順 */
+  /** 選んだ物の 3 つ目のボタン（置く・交換・拾う） */
+  place: "drop" | "swap" | "pickup";
+  /** 行の名前。足元の道具（あれば先頭）と、拾った順の持ち物 */
   names: readonly string[];
   /** 装備している武器・盾か（names と同じ並び） */
   equipped: readonly boolean[];
-  /** 選んでいる持ち物の位置。選んでいなければ undefined */
+  /** 選んでいる行の位置。選んでいなければ undefined */
   selected: number | undefined;
   /** 選んでいる持ち物を使うときの動詞（食べる・飲む・装備する・外す など） */
   verb: string | undefined;
@@ -24,21 +26,23 @@ type Props = {
   /** 持ち物を選ぶ。labeling なら名前の入力欄を開き、false なら閉じる */
   onSelect: (index: number, labeling?: boolean) => void;
   /**
-   * 選んでいる持ち物を使う・投げる・置く、画面を閉じる、
+   * 選んでいる物を使う・投げる・置く・足元と交換する・足元から拾う、画面を閉じる、
    * 名前を付ける（label。text が付ける名前で、空なら消す）
    */
   onAction: (
-    action: "use" | "throw" | "drop" | "close" | "label",
+    action: "use" | "throw" | "drop" | "swap" | "pickup" | "close" | "label",
     text?: string,
   ) => void;
 };
 
 /**
- * 持ち物の画面。1 つ選ぶと、使う・投げる・置くのボタンが出る。
+ * 持ち物の画面。1 つ選ぶと、使う・投げる・置くのボタンが出る。足元に道具があれば一覧の先頭の行に出し、
+ * 選ぶと拾わずに使う・投げる・拾うができる。足元に道具があるときの持ち物は「置く」の代わりに「交換」。
  * まだ分からない道具には「名前」も出て、押すと付ける名前の入力欄に替わる
  */
 export const Inventory: FC<Props> = ({
   title,
+  place,
   names,
   equipped,
   selected,
@@ -80,6 +84,7 @@ export const Inventory: FC<Props> = ({
         <ItemActions
           verb={verb}
           nameable={nameable}
+          place={place}
           onAction={onAction}
           onName={() => onSelect(selected ?? 0, true)}
         />
