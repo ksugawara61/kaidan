@@ -3,6 +3,7 @@
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "noUncheckedIndexedAccess": true,
+    "paths": { "@/*": ["./src/*"] },
     "strict": true,
     "types": []
   },

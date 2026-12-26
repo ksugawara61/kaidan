@@ -8,38 +8,12 @@ import {
   step,
   summarizeGame,
 } from "@kaidan/core";
-import { Asset } from "expo-asset";
 import { ImpactFeedbackStyle, impactAsync, selectionAsync } from "expo-haptics";
 import { useEffect, useState } from "react";
 import { type LayoutChangeEvent, Platform } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { getSaveData, setSaveData } from "./datasources/save-data";
-import { transformEffects } from "./scene/effects";
-import { transformScene } from "./scene/transform";
 import { transformDungeon, transformSwipe } from "./transform";
-
-/**
- * プレイヤー・敵・床に置く物の絵（scripts/{hero,enemy,item}-sprites.mjs で作る自作のドット絵）。
- * プレイヤーと敵は待機・歩き・攻撃のコマを並べている
- */
-const HERO = require("../../../assets/sprites/hero.png");
-const ENEMIES = require("../../../assets/sprites/enemies.png");
-const ITEMS = require("../../../assets/sprites/items.png");
-/** ダメージの数字（0〜9 を横に並べた自作のドット絵） */
-const DIGITS = require("../../../assets/sprites/digits.png");
-/** 壁と床の石の質感（色と凹凸。scripts/terrain-textures.mjs で作る自作の画像） */
-const STONE = require("../../../assets/terrain/stone.png");
-const STONE_NORMAL = require("../../../assets/terrain/stone-normal.png");
-
-/** 盤面（three.js）が読む画像の URI */
-const TEXTURES = {
-  hero: Asset.fromModule(HERO).uri,
-  enemies: Asset.fromModule(ENEMIES).uri,
-  items: Asset.fromModule(ITEMS).uri,
-  digits: Asset.fromModule(DIGITS).uri,
-  stone: Asset.fromModule(STONE).uri,
-  stoneNormal: Asset.fromModule(STONE_NORMAL).uri,
-};
 
 /**
  * seed を渡すとそのシードで新しく始め、なければセーブの続きから（なければ新しく）始める。
@@ -114,9 +88,14 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
   };
 
   return {
-    scene: game && area && transformScene(game.state, area),
-    effects: game && transformEffects(game.state, game.previous, game.action),
-    textures: TEXTURES,
+    // 盤面（sub-features/board）には、領域を測れてから今と 1 手前の状態とその手を渡す
+    board: game &&
+      area && {
+        state: game.state,
+        previous: game.previous,
+        action: game.action,
+        area,
+      },
     gesture: Gesture.Pan()
       .runOnJS(true)
       .onEnd((e) => {
