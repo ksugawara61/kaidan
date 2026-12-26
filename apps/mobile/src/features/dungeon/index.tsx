@@ -7,7 +7,7 @@ import { Hud } from "./components/hud";
 import { Board3D } from "./scene/board3d";
 import { useService } from "./service";
 
-/** ダンジョンの画面。十字キーかスワイプで 1 マス移動（敵がいれば攻撃）、十字キーの中央で 1 ターン待つ */
+/** ダンジョンの画面。8 方向パッドかスワイプで 1 マス移動（敵がいれば攻撃）、長押しで向きだけ変え、中央で 1 ターン待つ */
 export const Dungeon: FC = () => {
   const {
     scene,
@@ -17,11 +17,10 @@ export const Dungeon: FC = () => {
     hud,
     onStairs,
     dead,
+    facing,
     handleBoardLayout,
-    handleUp,
-    handleDown,
-    handleLeft,
-    handleRight,
+    handleMove,
+    handleFace,
     handleWait,
     handleDescend,
     handleRestart,
@@ -47,10 +46,9 @@ export const Dungeon: FC = () => {
       />
       <DPad
         disabled={dead}
-        onUp={handleUp}
-        onDown={handleDown}
-        onLeft={handleLeft}
-        onRight={handleRight}
+        facing={facing}
+        onMove={handleMove}
+        onFace={handleFace}
         onWait={handleWait}
       />
     </View>

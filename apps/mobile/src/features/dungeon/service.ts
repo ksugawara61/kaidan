@@ -58,7 +58,6 @@ export const useService = (_params: Params = {}) => {
       setGame((g) => g && { state: step(g.state, action), previous: g.state }),
     [],
   );
-  const move = (dir: Dir) => () => handleAction({ type: "move", dir });
 
   return {
     scene: game && area && transformScene(game.state, area),
@@ -76,11 +75,10 @@ export const useService = (_params: Params = {}) => {
       ? tileAt(game.state.map, game.state.player.pos) === "stairs"
       : false,
     dead: game?.state.status === "dead",
+    facing: game?.state.facing ?? "down",
     handleBoardLayout,
-    handleUp: move("up"),
-    handleDown: move("down"),
-    handleLeft: move("left"),
-    handleRight: move("right"),
+    handleMove: (dir: Dir) => handleAction({ type: "move", dir }),
+    handleFace: (dir: Dir) => handleAction({ type: "face", dir }),
     handleWait: () => handleAction({ type: "wait" }),
     handleDescend: () => handleAction({ type: "descend" }),
     handleRestart: () => setGame({ state: newGame(Date.now()) }),

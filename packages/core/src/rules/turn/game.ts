@@ -1,21 +1,9 @@
-import { ENEMY_STATS, enemyStatsAt } from "../../domain/enemy/enemies.ts";
-import {
-  add,
-  DIRS,
-  isWalkable,
-  samePos,
-  tileAt,
-} from "../../domain/grid/grid.ts";
-import { gainXp } from "../../domain/level/level.ts";
+import { tileAt } from "../../domain/grid/grid.ts";
 import { createRng, type Rng, seedToState } from "../../domain/rng/rng.ts";
-import type {
-  Action,
-  Dir,
-  Enemy,
-  GameState,
-} from "../../domain/state/types.ts";
+import type { Action, GameState } from "../../domain/state/types.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
-import { damage, withLog } from "./combat.ts";
+import { playerMove } from "../move/move.ts";
+import { withLog } from "./combat.ts";
 import { enemiesAct } from "./enemy-turn.ts";
 import { buildFloor } from "./floor.ts";
 
@@ -38,13 +26,14 @@ export const newGame = (seed: number): GameState => {
   const rng = createRng(seedToState(seed));
   const floor = buildFloor(rng, 1, PLAYER_BASE, 1);
   return updateVision({
-    version: 2,
+    version: 3,
     seed,
     rngState: rng.state(),
     depth: 1,
     turn: 0,
     map: floor.map,
     player: floor.player,
+    facing: "down",
     level: 1,
     xp: 0,
     enemies: floor.enemies,
@@ -52,49 +41,6 @@ export const newGame = (seed: number): GameState => {
     status: "playing",
     nextId: floor.nextId,
   });
-};
-
-/** 敵を倒して経験値を得る。深い階の敵ほど多くもらえ、たまればレベルが上がる */
-const defeat = (state: GameState, enemy: Enemy): GameState => {
-  const { name, xp } = enemyStatsAt(enemy.kind, state.depth);
-  const gained = gainXp(state, xp);
-  const levelLogs = gained.levelUps.map(
-    (level) => `レベル ${level} に上がった！`,
-  );
-  return {
-    ...state,
-    player: gained.player,
-    level: gained.level,
-    xp: gained.xp,
-    enemies: state.enemies.filter((e) => e.id !== enemy.id),
-    log: withLog(state.log, `${name}を倒した。経験値 ${xp}。`, ...levelLogs),
-  };
-};
-
-/** 移動先に敵がいれば攻撃、床なら移動、壁なら undefined（手番を使わない） */
-const playerMove = (
-  state: GameState,
-  rng: Rng,
-  dir: Dir,
-): GameState | undefined => {
-  const target = add(state.player.pos, DIRS[dir]);
-  const enemy = state.enemies.find((e) => samePos(e.pos, target));
-  if (!enemy) {
-    if (!isWalkable(state.map, target)) return undefined;
-    return { ...state, player: { ...state.player, pos: target } };
-  }
-  const dmg = damage(rng, state.player, enemy);
-  const hp = enemy.hp - dmg;
-  const name = ENEMY_STATS[enemy.kind].name;
-  if (hp <= 0) return defeat(state, enemy);
-  const enemies = state.enemies.map((e) =>
-    e.id === enemy.id ? { ...e, hp } : e,
-  );
-  return {
-    ...state,
-    enemies,
-    log: withLog(state.log, `${name}に ${dmg} のダメージ。`),
-  };
 };
 
 /** 階段の上なら次の階へ。体力を最大の 4 分の 1 回復する */
@@ -140,14 +86,25 @@ const endTurn = (state: GameState, rng: Rng): GameState => {
   });
 };
 
-/** 1 手進める。手番を使わない行動（壁に向かって歩くなど）は同じ state を返す */
+/**
+ * 1 手進める。向きを変える・壁に向かって歩くといった手番を使わない行動は、
+ * 向きだけ変えてターンを進めない
+ */
 export const step = (state: GameState, action: Action): GameState => {
   if (state.status !== "playing") return state;
   const rng = createRng(state.rngState);
-  if (action.type === "descend") return descend(state, rng) ?? state;
-  const acted =
-    action.type === "move" ? playerMove(state, rng, action.dir) : state;
-  return acted ? endTurn(acted, rng) : state;
+  switch (action.type) {
+    case "descend":
+      return descend(state, rng) ?? state;
+    case "face":
+      return { ...state, facing: action.dir };
+    case "wait":
+      return endTurn(state, rng);
+    case "move": {
+      const moved = playerMove(state, rng, action.dir);
+      return moved.acted ? endTurn(moved.state, rng) : moved.state;
+    }
+  }
 };
 
 /** 同じシードと同じ行動列なら必ず同じ結果になる */

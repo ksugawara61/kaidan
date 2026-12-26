@@ -10,10 +10,10 @@ export const spec = defineSpec("save", {
     when: "壊れた文字列を読む",
     yields: "セーブなしとして扱う",
   },
-  "migrate.v1": {
-    given: "レベルが入る前（版 1）のセーブがある",
+  "old-version": {
+    given: "向きが入る前（版 2）のセーブがある",
     when: "そのセーブを読む",
-    yields: ["Lv 1・経験値 0 として読める", "そのまま続きを遊べる"],
+    yields: "セーブなしとして扱う（新しい冒険になる）",
   },
   "other-version": {
     when: "版の違うセーブを読む",

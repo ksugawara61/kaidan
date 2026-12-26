@@ -13,7 +13,7 @@ export const spec = defineSpec("turn", {
   "move.wall": {
     given: "隣が壁",
     when: "壁の方向へ移動する",
-    yields: "状態が変わらず手番も使わない",
+    yields: ["向きだけ変わる", "ターンが進まない"],
   },
   "attack.kill": {
     given: "隣に体力の少ない敵がいる",

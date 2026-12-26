@@ -1,6 +1,6 @@
 # kaidan
 
-iOS 向けのターン制ローグライク。1 マスずつ歩いて敵を倒し、階段で下の階へ進む。
+iOS 向けのターン制ローグライク。8 方向に 1 マスずつ歩いて敵を倒し、階段で下の階へ進む。
 
 ## これからの計画
 
@@ -40,7 +40,7 @@ curio の feature の role と同じ名前で、`oxlint.config.mts` に契約を
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | `src/app.tsx`                              | Provider を並べて画面を置く                                                                                                  |
 | `features/<f>/index.tsx`                   | 画面。`./service` から `useService` だけを import し、その結果を部品に渡す                                                   |
-| `features/<f>/components/*.tsx`            | props だけで描く部品（HUD・ボタン・十字キー）                                                                                |
+| `features/<f>/components/*.tsx`            | props だけで描く部品（HUD・ボタン・8 方向パッド）                                                                            |
 | `features/<f>/service.ts`                  | `useService`。状態・hook・ジェスチャーを持ち、`step` と `transform*` を呼ぶ。返す関数は `handle*`                            |
 | `features/<f>/transform.ts`                | 描画のための純粋な計算。export は `transform*` 関数（引数は `@kaidan/core` などの型、戻り値の型注釈が必須）と `*View` 型だけ |
 | `features/<f>/scene/*.tsx`                 | three.js で描く 3D の盤面の部品。毎フレームの補間・演出は `useFrame` と ref で動かすので hook を呼べる                       |

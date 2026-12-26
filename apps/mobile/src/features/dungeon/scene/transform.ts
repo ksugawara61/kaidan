@@ -178,7 +178,8 @@ export const transformCounterLunges = (
   const p = next.player.pos;
   return next.enemies
     .filter((e) => {
-      const adjacent = Math.abs(e.pos.x - p.x) + Math.abs(e.pos.y - p.y) === 1;
+      const adjacent =
+        Math.max(Math.abs(e.pos.x - p.x), Math.abs(e.pos.y - p.y)) === 1;
       const stayed = previous.enemies.some(
         (b) => b.id === e.id && b.pos.x === e.pos.x && b.pos.y === e.pos.y,
       );

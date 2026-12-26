@@ -2,8 +2,11 @@ import type { GameState } from "../state/types.ts";
 
 export const serialize = (state: GameState): string => JSON.stringify(state);
 
-/** いまの版。版を上げたら、前の版から直す処理を migrate に足す */
-const CURRENT_VERSION = 2;
+/**
+ * いまの版。開発中（ロードマップの段階 5 まで）は版を上げても古いセーブを直さず、
+ * 読めないセーブとして新しい冒険を始める
+ */
+const CURRENT_VERSION = 3;
 
 const isSaveShape = (
   value: unknown,
@@ -14,23 +17,12 @@ const isSaveShape = (
   "map" in value &&
   "player" in value;
 
-/**
- * 古い版のセーブを今の形に直す。
- * 版 1 はレベルと経験値がないので、Lv 1・経験値 0 として続きから遊べるようにする
- */
-const migrate = (value: { version: unknown }): unknown => {
-  if (value.version === 1) return { ...value, version: 2, level: 1, xp: 0 };
-  return value;
-};
-
-/** 形が合わない、または読めない版のセーブは undefined を返す。古い版は今の形に直して返す */
+/** 形が合わない、または今と違う版のセーブは undefined を返す */
 export const deserialize = (json: string): GameState | undefined => {
   try {
     const value: unknown = JSON.parse(json);
-    if (!isSaveShape(value)) return undefined;
-    const migrated = migrate(value);
-    if (isSaveShape(migrated) && migrated.version === CURRENT_VERSION) {
-      return migrated as GameState;
+    if (isSaveShape(value) && value.version === CURRENT_VERSION) {
+      return value as unknown as GameState;
     }
   } catch {
     // 壊れたセーブは捨てる

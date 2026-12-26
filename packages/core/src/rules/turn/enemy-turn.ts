@@ -1,5 +1,5 @@
 import { ENEMY_STATS } from "../../domain/enemy/enemies.ts";
-import { index, manhattan, samePos } from "../../domain/grid/grid.ts";
+import { index, reaches, samePos } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { Actor, Enemy, FloorMap, Pos } from "../../domain/state/types.ts";
 import { nextStepToward } from "../../systems/path/path.ts";
@@ -21,7 +21,7 @@ export type EnemyTurnResult = {
   readonly log: string[];
 };
 
-/** 敵が 1 体ずつ順に動く。隣にいれば攻撃し、そうでなければ最短経路で 1 歩近づく */
+/** 敵が 1 体ずつ順に動く。隣（斜めを含む、角はまたがない）にいれば攻撃し、そうでなければ最短経路で 1 歩近づく */
 export const enemiesAct = (input: EnemyTurnInput): EnemyTurnResult => {
   const { rng, map, visible, enemies } = input;
   let player = input.player;
@@ -32,7 +32,7 @@ export const enemiesAct = (input: EnemyTurnInput): EnemyTurnResult => {
       moved.push(enemy);
       return;
     }
-    if (manhattan(enemy.pos, player.pos) === 1) {
+    if (reaches(map, enemy.pos, player.pos)) {
       const dmg = damage(rng, enemy, player);
       player = { ...player, hp: player.hp - dmg };
       log = withLog(

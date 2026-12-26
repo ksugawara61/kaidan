@@ -10,8 +10,8 @@ export const spec = defineSpec("dungeon", {
     ],
   },
   "swipe.direction": {
-    when: "縦か横にスワイプする",
-    yields: "移動量の大きい向きに 1 マス進む操作になる",
+    when: "縦・横・斜めにスワイプする",
+    yields: "いちばん近い 8 方向のどれかに 1 マス進む操作になる",
   },
   "swipe.short": {
     when: "ごく短くスワイプする",
