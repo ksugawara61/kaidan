@@ -117,6 +117,24 @@ const withMonsters = (state: GameState): GameState => {
   };
 };
 
+/** 見つかった罠が周りにある */
+export const Traps: Story = withSave({
+  ...start,
+  traps: [
+    {
+      pos: { x: start.player.pos.x + 1, y: start.player.pos.y },
+      kind: "pit",
+      found: true,
+    },
+    {
+      pos: { x: start.player.pos.x - 1, y: start.player.pos.y + 1 },
+      kind: "warp",
+      found: true,
+    },
+  ],
+  log: ["罠を見つけた。"],
+});
+
 /** 特技を持つ敵 */
 export const Monsters: Story = withSave(withMonsters(start));
 

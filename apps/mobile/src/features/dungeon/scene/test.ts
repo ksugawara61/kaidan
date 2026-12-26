@@ -8,7 +8,6 @@ import {
   transformEffects,
   transformHit,
   transformScene,
-  transformSpriteUv,
 } from "./transform";
 
 const area = { width: 390, height: 600 };
@@ -27,7 +26,7 @@ const enemy = (id: number, x: number, y: number, hp = 5): Enemy => ({
 /** 横 4 マス × 縦 1 マスの床にプレイヤー（x=1）と敵を置いた状態 */
 const game = (
   overrides: Partial<
-    Pick<GameState, "enemies" | "turn" | "depth" | "items">
+    Pick<GameState, "enemies" | "turn" | "depth" | "items" | "traps">
   > & {
     hp?: number;
   } = {},
@@ -42,6 +41,7 @@ const game = (
   | "depth"
   | "items"
   | "knowledge"
+  | "traps"
 > => ({
   map: { width: 4, height: 1, tiles: ["floor", "floor", "floor", "floor"] },
   visible: [true, true, true, false],
@@ -56,6 +56,7 @@ const game = (
   },
   enemies: overrides.enemies ?? [enemy(1, 2, 0)],
   items: overrides.items ?? [],
+  traps: overrides.traps ?? [],
   turn: overrides.turn ?? 1,
   depth: overrides.depth ?? 1,
   knowledge: {
@@ -110,7 +111,7 @@ describe("dungeon-scene", () => {
 
   specIt(spec, "scene.items", {
     given: {
-      desc: "探索済みのマスと、まだ見ていないマスに道具が落ちている",
+      desc: "探索済みのマスと、まだ見ていないマスに道具が落ちていて、見つかった罠と見つかっていない罠がある",
       run: () =>
         game({
           items: [
@@ -123,6 +124,10 @@ describe("dungeon-scene", () => {
               item: { id: 20, kind: "potion-heal", count: 1, plus: 0 },
             },
           ],
+          traps: [
+            { pos: { x: 0, y: 0 }, kind: "warp", found: true },
+            { pos: { x: 2, y: 0 }, kind: "pit", found: false },
+          ],
         }),
     },
     when: {
@@ -131,14 +136,19 @@ describe("dungeon-scene", () => {
     },
     yields: [
       {
-        desc: "探索済みのマスの道具だけが並ぶ",
+        desc: "探索済みのマスの道具と、見つかった罠だけが並ぶ",
         run: (scene: SceneView) =>
-          expect(scene.items.map((i) => i.key)).toEqual(["item-10", "item-20"]),
+          expect(scene.items.map((i) => i.key)).toEqual([
+            "trap-0",
+            "item-10",
+            "item-20",
+          ]),
       },
       {
         desc: "薬は冒険ごとの見た目の絵で描く",
         run: (scene: SceneView) =>
-          expect(scene.items[1]?.uv).toEqual(transformSpriteUv("blue-flask")),
+          // 青い薬は Tiny Dungeon の 116 番（12 列の 8 列目）
+          expect(scene.items[2]?.uv.offsetX).toBeCloseTo(8 / 12),
       },
     ],
   });

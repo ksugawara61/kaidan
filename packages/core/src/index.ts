@@ -26,6 +26,8 @@ import { summarizeGame as summarizeGameOf } from "./rules/summary/summary.ts";
 import {
   FOV_RADIUS as FOV_RADIUS_OF,
   GOAL_DEPTH as GOAL_DEPTH_OF,
+} from "./rules/turn/descend.ts";
+import {
   newGame as newGameOf,
   replay as replayOf,
   step as stepOf,
@@ -100,6 +102,8 @@ export type {
   ItemKind,
   ItemLook,
   Knowledge,
+  Trap,
+  TrapKind,
   Pos,
   Status,
   Tile,

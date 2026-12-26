@@ -17,7 +17,9 @@ import type {
   FloorItem,
   FloorMap,
   Pos,
+  Trap,
 } from "../../domain/state/types.ts";
+import { trapKindsAt, trapsPerFloorAt } from "../../domain/trap/traps.ts";
 import {
   DEFAULT_MAPGEN,
   generateFloor,
@@ -30,6 +32,7 @@ export type BuiltFloor = {
   readonly player: Actor;
   readonly enemies: Enemy[];
   readonly items: FloorItem[];
+  readonly traps: Trap[];
   readonly nextId: number;
 };
 
@@ -62,6 +65,24 @@ const scatterItems = (
 
 /** 眠った状態で出る敵の眠りの長さ（実質、起こされるまで） */
 const DORMANT_TURNS = 9999;
+
+/** 部屋のどこかに罠を仕掛ける。階段・道具・開始地点・ほかの罠とは重ねない */
+const scatterTraps = (
+  rng: Rng,
+  rooms: readonly Room[],
+  options: { depth: number; taken: readonly Pos[] },
+): Trap[] => {
+  const traps: Trap[] = [];
+  const kinds = trapKindsAt(options.depth);
+  const count = rng.int(0, trapsPerFloorAt(options.depth));
+  for (let i = 0; i < count; i++) {
+    const pos = randomCell(rng, rooms);
+    const taken = [...options.taken, ...traps.map((t) => t.pos)];
+    if (taken.some((p) => samePos(p, pos))) continue;
+    traps.push({ pos, kind: rng.pick(kinds), found: false });
+  }
+  return traps;
+};
 
 /** 深い階ほど強い敵を作る */
 const createEnemy = (
@@ -130,11 +151,16 @@ export const buildFloor = (
     stairs: floor.stairs,
     firstId: nextId,
   });
+  const traps = scatterTraps(rng, floor.rooms, {
+    depth,
+    taken: [floor.stairs, floor.start, ...items.map((f) => f.pos)],
+  });
   return {
     map: floor.map,
     player: { ...player, pos: floor.start },
     enemies,
     items,
+    traps,
     nextId: nextId + ITEMS_PER_FLOOR.max,
   };
 };
