@@ -9,10 +9,11 @@ import {
   summarizeGame,
 } from "@kaidan/core";
 import { Asset } from "expo-asset";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { getSaveData, setSaveData } from "./datasources/save-data";
+import { transformMinimap } from "./minimap/transform";
 import { transformEffects } from "./scene/effects";
 import { transformScene } from "./scene/transform";
 import { transformDungeon, transformSwipe } from "./transform";
@@ -74,20 +75,20 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
   }, [game, onFinish]);
   // 盤面に使える領域。測れるまでは盤面を描かない
   const [area, setArea] = useState<{ width: number; height: number }>();
-  const handleAction = useCallback(
-    (action: Action) =>
-      setGame(
-        (g) => g && { state: step(g.state, action), previous: g.state, action },
-      ),
-    [],
-  );
+  const handleAction = (action: Action) =>
+    setGame(
+      (g) => g && { state: step(g.state, action), previous: g.state, action },
+    );
 
   // 向きを変えるだけのモード。パッドで歩かず、その方向を向く
   const [turning, setTurning] = useState(false);
   // 持ち物の画面。閉じていれば undefined
   const [panel, setPanel] = useState<Panel>();
-  const view =
-    game && transformDungeon(summarizeGame(game.state), { ...panel });
+  // 盤面に重ねるミニマップも、HUD などと一緒に読み込めたら出す
+  const view = game && {
+    ...transformDungeon(summarizeGame(game.state), { ...panel }),
+    minimap: transformMinimap(game.state),
+  };
 
   return {
     scene: game && area && transformScene(game.state, area),
@@ -99,7 +100,8 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
         const dir = transformSwipe(e);
         if (dir) handleAction({ type: "move", dir });
       }),
-    ...view,
+    // 読み込むまでは HUD などの代わりに loading を持つ（画面はこれで読み込み中かを見分ける）
+    ...(view ?? { loading: true as const }),
     inventoryOpen: panel !== undefined,
     turning,
     handleBoardLayout: (e: LayoutChangeEvent) => setArea(e.nativeEvent.layout),
