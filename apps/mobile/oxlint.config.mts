@@ -15,6 +15,7 @@ import { defineConfig } from "oxlint";
  *   毎フレームの補間や演出は React を再描画せず useFrame と ref で動かすので、components と違い hook を呼べる
  * - features/<feature>/scene/transform.ts: 3D の盤面のための純粋な計算（transform.ts と同じ決まり）
  * - features/<feature>/scene/effects.ts: 1 手の前後の差から組み立てる演出の純粋な計算（同じ決まり）
+ * - features/<feature>/minimap/transform.ts: 盤面に重ねるミニマップのための純粋な計算（transform.ts と同じ決まり）
  * - features/<feature>/datasources/<name>/index.ts: 端末への保存（get*Data・set*Data）
  * - features/<feature>/stories.tsx: 画面の Storybook。セーブを置いてから画面を描く（VRT もこれを撮る）
  *
@@ -178,6 +179,7 @@ const roleOverrides = [
           { from: "./transform", names: ["transform*"] },
           { from: "./scene/transform", names: ["transform*"] },
           { from: "./scene/effects", names: ["transform*"] },
+          { from: "./minimap/transform", names: ["transform*"] },
         ],
         role: "feature の service.ts",
       }),
@@ -207,6 +209,16 @@ const roleOverrides = [
           { from: "../transform", names: ["transform*"] },
         ],
         role: "feature の scene/transform.ts（3D の盤面と演出のための純粋な計算）",
+      }),
+    },
+  },
+  {
+    files: feature("minimap/transform.ts"),
+    rules: {
+      "file-contract/file-contract": contract({
+        ...TRANSFORM,
+        imports: [{ from: "@kaidan/core", typeOnly: true }],
+        role: "feature の minimap/transform.ts（ミニマップのための純粋な計算）",
       }),
     },
   },
@@ -293,7 +305,11 @@ const roleOverrides = [
     },
   },
   {
-    files: [...feature("spec.ts"), ...feature("scene/spec.ts")],
+    files: [
+      ...feature("spec.ts"),
+      ...feature("scene/spec.ts"),
+      ...feature("minimap/spec.ts"),
+    ],
     rules: {
       "file-contract/file-contract": contract({
         declarations: ["constant"],
@@ -304,7 +320,11 @@ const roleOverrides = [
     },
   },
   {
-    files: [...feature("test.ts"), ...feature("scene/test.ts")],
+    files: [
+      ...feature("test.ts"),
+      ...feature("scene/test.ts"),
+      ...feature("minimap/test.ts"),
+    ],
     rules: {
       "file-contract/file-contract": contract({
         cognitiveComplexity: undefined,
@@ -354,6 +374,9 @@ export default defineConfig({
               "features/*/scene/effects.ts",
               "features/*/scene/spec.ts",
               "features/*/scene/test.ts",
+              "features/*/minimap/transform.ts",
+              "features/*/minimap/spec.ts",
+              "features/*/minimap/test.ts",
               "features/*/datasources/*/index.ts",
             ],
             locale: "ja",
@@ -372,7 +395,11 @@ export default defineConfig({
       },
     },
     {
-      files: [...feature("test.ts"), ...feature("scene/test.ts")],
+      files: [
+        ...feature("test.ts"),
+        ...feature("scene/test.ts"),
+        ...feature("minimap/test.ts"),
+      ],
       rules: {
         "vitest/no-standalone-expect": [
           "error",

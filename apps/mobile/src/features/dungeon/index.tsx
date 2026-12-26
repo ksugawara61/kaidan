@@ -7,18 +7,18 @@ import { DPad } from "./components/dpad";
 import { Hud } from "./components/hud";
 import { Inventory } from "./components/inventory";
 import { LogOverlay } from "./components/log-overlay";
+import { Minimap } from "./components/minimap";
 import { Board3D } from "./scene/board3d";
 import { type Params as Props, useService } from "./service";
 
 /**
  * ダンジョンの画面。8 方向パッドかスワイプで 1 マス移動（敵がいれば向くだけ）、攻撃は攻撃のボタンだけで向いている方向を攻撃、
- * 「向き」かパッドの長押しで向きだけ変え、中央で 1 ターン待つ。ログは盤面に重ねる
+ * 「向き」かパッドの長押しで向きだけ変え、中央で 1 ターン待つ。ログ（左上）とミニマップ（右下）は盤面に重ねる
  */
 export const Dungeon: FC<Props> = ({ seed, onFinish }) => {
   const s = useService({ seed, onFinish });
 
-  if (!s.hud || !s.log || !s.inventory || !s.facing || s.over === undefined)
-    return <ActivityIndicator style={styles.loading} />;
+  if ("loading" in s) return <ActivityIndicator style={styles.loading} />;
 
   return (
     <View style={styles.root}>
@@ -29,6 +29,7 @@ export const Dungeon: FC<Props> = ({ seed, onFinish }) => {
             <Board3D view={s.scene} effects={s.effects} textures={s.textures} />
           )}
           <LogOverlay {...s.log} />
+          <Minimap {...s.minimap} />
         </View>
       </GestureDetector>
       <View style={styles.pad}>
@@ -45,11 +46,7 @@ export const Dungeon: FC<Props> = ({ seed, onFinish }) => {
           onMove={s.handleMove}
           onWait={s.handleWait}
         />
-        <Actions
-          over={s.over}
-          spot={s.spot ?? "none"}
-          onCommand={s.handleCommand}
-        />
+        <Actions over={s.over} spot={s.spot} onCommand={s.handleCommand} />
       </View>
       {s.inventoryOpen && (
         <Inventory
