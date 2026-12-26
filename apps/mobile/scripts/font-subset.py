@@ -3,7 +3,7 @@
 #   curl -sSLo /tmp/DotGothic16-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/dotgothic16/DotGothic16-Regular.ttf
 #   python3 apps/mobile/scripts/font-subset.py /tmp/DotGothic16-Regular.ttf
 #
-# 元のフォントは約 2MB あり、web では読み込みが重い。packages/core と apps/mobile/src に書かれている
+# 元のフォントは約 2MB あり、web では読み込みが重い。アプリごとに、そのアプリと core に書かれている
 # 日本語の文字（ログ・道具の名前・画面の文字）と、ASCII・かな・全角記号だけを残す（約 260KB）。
 # プレイヤーが付ける名前などで含まれない漢字が出たときは、端末の標準のフォントで描かれる。
 # 文字を足したら（新しい道具の名前など）このスクリプトを流し直す。
@@ -13,8 +13,17 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-OUT = ROOT / "apps/mobile/assets/fonts/DotGothic16-subset.ttf"
-SOURCES = [ROOT / "packages/core/src", ROOT / "apps/mobile/src"]
+# アプリごとに、そのアプリと core に書かれている文字だけを残す（kaidan と道中）
+TARGETS = {
+    ROOT / "apps/mobile/assets/fonts/DotGothic16-subset.ttf": [
+        ROOT / "packages/core/src",
+        ROOT / "apps/mobile/src",
+    ],
+    ROOT / "apps/dochu/assets/fonts/DotGothic16-subset.ttf": [
+        ROOT / "packages/dochu-core/src",
+        ROOT / "apps/dochu/src",
+    ],
+}
 
 # ASCII・全角の記号とかな・カタカナ・全角英数と、パッドなどで使う記号
 BASE = (
@@ -24,16 +33,16 @@ BASE = (
 )
 
 
-def used_chars() -> set[str]:
+def used_chars(sources: list[pathlib.Path]) -> set[str]:
     chars: set[str] = set()
-    for src in SOURCES:
+    for src in sources:
         for path in src.rglob("*.ts*"):
             chars |= {c for c in path.read_text(encoding="utf-8") if ord(c) >= 0x3000}
     return chars
 
 
-def main() -> None:
-    text = "".join(map(chr, BASE)) + "".join(sorted(used_chars()))
+def subset(out: pathlib.Path, sources: list[pathlib.Path]) -> None:
+    text = "".join(map(chr, BASE)) + "".join(sorted(used_chars(sources)))
     with tempfile.NamedTemporaryFile("w", suffix=".txt", encoding="utf-8") as f:
         f.write(text)
         f.flush()
@@ -42,14 +51,19 @@ def main() -> None:
                 "pyftsubset",
                 sys.argv[1],
                 f"--text-file={f.name}",
-                f"--output-file={OUT}",
+                f"--output-file={out}",
                 "--layout-features=*",
                 "--no-hinting",
                 "--desubroutinize",
             ],
             check=True,
         )
-    print(f"{OUT.relative_to(ROOT)}: {OUT.stat().st_size} bytes")
+    print(f"{out.relative_to(ROOT)}: {out.stat().st_size} bytes")
+
+
+def main() -> None:
+    for out, sources in TARGETS.items():
+        subset(out, sources)
 
 
 if __name__ == "__main__":

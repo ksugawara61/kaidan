@@ -13,7 +13,13 @@ packages/core   ゲームのロジック（純粋な TS、外部依存なし）
 apps/mobile     Expo＋three.js（react-three-fiber）のアプリ（描画・操作・保存）
 packages/lint-plugin  oxlint の JS プラグイン（画面と useService の規約）
 packages/sim    自動プレイ。ボットに何千回も冒険させ、倒れた階と死因を数える
+packages/dochu-core  道中（和風の横スクロールアクションの試作）のロジック
+apps/dochu      道中の Expo＋react-native-skia のアプリ
 ```
+
+道中は kaidan とは別の遊び（横スクロールで走る・跳ぶ・斬る・投げる）で、同じリポジトリに 2 つ目のアプリとして置いている。
+core の層の分け方・file-contract と spec-contract・`@kaidan/lint-plugin`・DotGothic16 は kaidan と共有する。
+詳しくは [apps/dochu/README.md](apps/dochu/README.md)。
 
 ルールはすべて `@kaidan/core` に置き、アプリは描画と入力だけを持つ。
 `step(state, action)` が次の状態を返す純粋な関数で、乱数の内部状態も `GameState` に入っているので、

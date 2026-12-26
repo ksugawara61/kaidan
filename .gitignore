@@ -11,3 +11,5 @@ playwright-report/
 test-results/
 vrt-actuals/
 apps/mobile/vrt/.stories.json
+# 道中の web 版が Skia に使う WASM（`pnpm web` / `pnpm build:web` が setup-skia-web でコピーする）
+apps/dochu/public/canvaskit.wasm
