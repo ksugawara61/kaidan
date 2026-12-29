@@ -2,7 +2,7 @@ import { eat } from "../../domain/hunger/hunger.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { GameState, Item } from "../../domain/state/types.ts";
-import { hurtEnemy, withLog } from "../combat/combat.ts";
+import { hurtEnemy, setPlayerHp, withLog } from "../combat/combat.ts";
 import {
   afflictPlayer,
   afflictVisible,
@@ -40,13 +40,10 @@ const drink = (state: GameState, item: Item): GameState => {
     case "potion-strength":
       return { ...drunk, player: { ...player, atk: player.atk + power } };
     case "potion-poison":
+      const poisoned = setPlayerHp(drunk, Math.max(1, player.hp - power));
       return {
-        ...drunk,
-        player: {
-          ...player,
-          hp: Math.max(1, player.hp - power),
-          atk: Math.max(1, player.atk - 1),
-        },
+        ...poisoned,
+        player: { ...poisoned.player, atk: Math.max(1, player.atk - 1) },
         log: withLog(drunk.log, "毒だ！ 力が抜けた。"),
       };
     default: {

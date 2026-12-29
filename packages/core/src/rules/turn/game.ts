@@ -2,9 +2,14 @@ import { digest, HUNGER } from "../../domain/hunger/hunger.ts";
 import { createItem, equipmentBonus } from "../../domain/item/items.ts";
 import { createKnowledge } from "../../domain/knowledge/knowledge.ts";
 import { createRng, type Rng, seedToState } from "../../domain/rng/rng.ts";
-import type { Action, Dir, GameState } from "../../domain/state/types.ts";
+import type {
+  Action,
+  Dir,
+  GameEvent,
+  GameState,
+} from "../../domain/state/types.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
-import { withLog } from "../combat/combat.ts";
+import { setPlayerHp, withLog } from "../combat/combat.ts";
 import {
   disturbAction,
   enemyRounds,
@@ -63,6 +68,7 @@ export const newGame = (seed: number): GameState => {
     fullness: HUNGER.max,
     maxFullness: HUNGER.max,
     log: ["地下 1 階に降り立った。"],
+    events: [],
     status: "playing",
     nextId: floor.nextId + 1,
   });
@@ -95,11 +101,9 @@ const endTurn = (before: GameState, rng: Rng): GameState => {
   if (hp <= 0) lines.push(`地下 ${state.depth} 階で力尽きた……`);
   return updateVision(
     tickPlayer({
-      ...acted,
+      ...setPlayerHp(acted, hp),
       rngState: rng.state(),
       turn,
-      player: { ...acted.player, hp },
-      enemies: acted.enemies,
       fullness: hunger.fullness,
       log: withLog(acted.log, ...lines),
       status: hp <= 0 ? "dead" : "playing",
@@ -181,12 +185,8 @@ const freeAction = (state: GameState, action: FreeAction): GameState =>
     ? { ...state, facing: action.dir }
     : (labelItem(state, action.item, action.text) ?? state);
 
-/**
- * 1 手進める。向きを変える・壁に向かって歩くといった手番を使わない行動は、
- * 向きだけ変えてターンを進めない
- */
-export const step = (state: GameState, action: Action): GameState => {
-  if (state.status !== "playing") return state;
+/** 1 手進めた状態。起きたことは state.events にたまっている */
+const advance = (state: GameState, action: Action): GameState => {
   if (isFree(action)) return freeAction(state, action);
   const rng = createRng(state.rngState);
   const disturbed = disturbAction(state, rng, action);
@@ -210,6 +210,26 @@ export const step = (state: GameState, action: Action): GameState => {
   }
 };
 
+/** 1 手の結果。次の状態と、その手で起きたこと（起きた順） */
+export type StepResult = {
+  readonly state: GameState;
+  readonly events: readonly GameEvent[];
+};
+
+/**
+ * 1 手進める（reducer）。向きを変える・壁に向かって歩くといった手番を使わない行動は、
+ * 向きだけ変えてターンを進めない。冒険が終わっていれば同じ状態を返す。
+ * 敵の手番・罠・空腹もこの 1 手の中で進み、その手で起きたことを events に並べて返す
+ */
+export const step = (state: GameState, action: Action): StepResult => {
+  if (state.status !== "playing") return { state, events: [] };
+  // step の外では events は空。何も起きなければ同じ状態をそのまま返す
+  const start = state.events.length ? { ...state, events: [] } : state;
+  const next = advance(start, action);
+  if (!next.events.length) return { state: next, events: [] };
+  return { state: { ...next, events: [] }, events: next.events };
+};
+
 /** 同じシードと同じ行動列なら必ず同じ結果になる */
 export const replay = (seed: number, actions: readonly Action[]): GameState =>
-  actions.reduce(step, newGame(seed));
+  actions.reduce((state, action) => step(state, action).state, newGame(seed));

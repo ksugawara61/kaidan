@@ -22,7 +22,8 @@ export const deserialize = (json: string): GameState | undefined => {
   try {
     const value: unknown = JSON.parse(json);
     if (isSaveShape(value) && value.version === CURRENT_VERSION) {
-      return value as unknown as GameState;
+      // 起きたこと（events）は 1 手の中だけのものなのでセーブに要らない
+      return { ...(value as unknown as GameState), events: [] };
     }
   } catch {
     // 壊れたセーブは捨てる

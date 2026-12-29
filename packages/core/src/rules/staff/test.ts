@@ -2,11 +2,15 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { CONDITIONS } from "../../domain/condition/conditions.ts";
 import type { GameState } from "../../domain/state/types.ts";
-import { fixture, testItem, testKnowledge } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import {
+  fixture,
+  testItem,
+  testKnowledge,
+  advance,
+} from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
-const zap = (s: GameState, item = 100) => step(s, { type: "use", item });
+const zap = (s: GameState, item = 100) => advance(s, { type: "use", item });
 const right = (s: GameState): GameState => ({ ...s, facing: "right" });
 
 describe("staff", () => {

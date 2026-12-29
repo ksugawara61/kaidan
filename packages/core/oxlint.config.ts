@@ -6,6 +6,7 @@ import { defineConfig } from "oxlint";
  * spec-contract（ksugawara61/spec-contract）の oxlint.config.ts と同じ書き方にしている。
  *
  * - 入口: src/index.ts。アプリが import する公開 API。下の層の値を公開名で export するだけ
+ * - store: 状態を 1 つ持ち、行動（action）を rules の step（reducer）に通して入れ替え、購読側に知らせる（flux の store）
  * - rules: 1 手ずつのターン処理（行動 → 次の状態）。systems と domain を使う
  * - systems: マップ生成・視界・経路探索。domain だけを使う
  * - domain: 型・乱数・座標・セーブなど、ほかに依存しない部品
@@ -18,6 +19,7 @@ import { defineConfig } from "oxlint";
 const sameLayer = [{ from: "./*.ts" }, { from: "../*/*.ts" }];
 const domain = [{ from: "../../domain/*/*.ts" }];
 const systems = [{ from: "../../systems/*/*.ts" }];
+const rules = [{ from: "../../rules/*/*.ts" }];
 
 /** サイズの上限。空行とコメントは数えない（コメントを削って収める方向に働かせないため） */
 const MAX_LINES = { max: 200, skipBlankLines: true, skipComments: true };
@@ -82,6 +84,16 @@ const layerOverrides = [
       }),
     },
   },
+  {
+    excludeFiles: notLayerCode,
+    files: ["src/store/**"],
+    rules: {
+      "file-contract/file-contract": contract({
+        imports: [...sameLayer, ...domain, ...rules],
+        role: "store（状態の入れ物）",
+      }),
+    },
+  },
 ];
 
 const entryOverrides = [
@@ -91,7 +103,11 @@ const entryOverrides = [
       "file-contract/file-contract": contract({
         declarations: ["constant", "type"],
         exports: [{ kind: "constant" }, { kind: "type" }],
-        imports: [{ from: "./domain/*/*.ts" }, { from: "./rules/*/*.ts" }],
+        imports: [
+          { from: "./domain/*/*.ts" },
+          { from: "./rules/*/*.ts" },
+          { from: "./store/*/*.ts" },
+        ],
         role: "公開 API の入口（index.ts）",
       }),
     },
@@ -178,6 +194,7 @@ export default defineConfig({
               "domain/*/*.ts",
               "systems/*/*.ts",
               "rules/*/*.ts",
+              "store/*/*.ts",
             ],
             locale: "ja",
             scope: "src",

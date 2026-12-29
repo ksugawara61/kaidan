@@ -14,7 +14,13 @@ import {
 import { equipmentBonus } from "../../domain/item/items.ts";
 import { gainXp } from "../../domain/level/level.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
-import type { Actor, Enemy, GameState, Pos } from "../../domain/state/types.ts";
+import type {
+  Actor,
+  Enemy,
+  GameEvent,
+  GameState,
+  Pos,
+} from "../../domain/state/types.ts";
 
 export const LOG_LIMIT = 5;
 
@@ -24,6 +30,27 @@ export const damage = (rng: Rng, attacker: Actor, defender: Actor): number =>
 
 export const withLog = (log: readonly string[], ...lines: string[]): string[] =>
   [...log, ...lines].slice(-LOG_LIMIT);
+
+/** この手で起きたことを足す */
+export const withEvents = (
+  state: GameState,
+  ...events: GameEvent[]
+): GameState => ({ ...state, events: [...state.events, ...events] });
+
+/** プレイヤーの体力を hp にする。減ったなら、減った分を起きたこととして残す */
+export const setPlayerHp = (state: GameState, hp: number): GameState => {
+  const { player } = state;
+  const next = { ...state, player: { ...player, hp } };
+  const amount = player.hp - hp;
+  return amount > 0
+    ? withEvents(next, {
+        type: "damage",
+        target: player.id,
+        pos: player.pos,
+        amount,
+      })
+    : next;
+};
 
 /** 装備の上乗せを足したプレイヤーの攻撃力・防御力 */
 export const armed = (
@@ -87,6 +114,12 @@ const defeat = (before: GameState, enemy: Enemy): GameState => {
   const state = dropCarried(before, enemy);
   const { name, xp } = enemyStatsAt(enemy.kind, state.depth);
   const gained = gainXp(state, xp);
+  const fell: GameEvent = {
+    type: "defeat",
+    target: enemy.id,
+    kind: enemy.kind,
+    pos: enemy.pos,
+  };
   const levelLogs = gained.levelUps.map(
     (level) => `レベル ${level} に上がった！`,
   );
@@ -97,16 +130,23 @@ const defeat = (before: GameState, enemy: Enemy): GameState => {
     xp: gained.xp,
     enemies: state.enemies.filter((e) => e.id !== enemy.id),
     log: withLog(state.log, `${name}を倒した。経験値 ${xp}。`, ...levelLogs),
+    events: [...state.events, fell],
   };
 };
 
 /** 敵に dmg のダメージを与える。体力が尽きれば倒す */
 export const hurtEnemy = (
-  state: GameState,
+  before: GameState,
   enemy: Enemy,
   dmg: number,
 ): GameState => {
   const hp = enemy.hp - dmg;
+  const state = withEvents(before, {
+    type: "damage",
+    target: enemy.id,
+    pos: enemy.pos,
+    amount: Math.min(dmg, enemy.hp),
+  });
   if (hp <= 0) return defeat(state, enemy);
   const hurt = {
     ...state,

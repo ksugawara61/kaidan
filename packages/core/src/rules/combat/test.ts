@@ -1,0 +1,161 @@
+import { specIt } from "spec-contract/vitest";
+import { describe, expect } from "vitest";
+import type { GameState } from "../../domain/state/types.ts";
+import { fixture } from "../../rules/turn/fixture.ts";
+import { type StepResult, step } from "../../rules/turn/game.ts";
+import { spec } from "./spec.ts";
+
+const wait = { type: "wait" } as const;
+const attackRight = { type: "attack", dir: "right" } as const;
+
+describe("combat", () => {
+  specIt(spec, "events.attack", {
+    given: {
+      desc: "隣に体力の多い敵がいる",
+      run: () => fixture(["#####", "#@r.#", "#####"], { enemyHp: 50 }),
+    },
+    when: {
+      desc: "敵の方向を攻撃する",
+      run: (s) => ({ s, ...step(s, attackRight) }),
+    },
+    yields: [
+      {
+        desc: "プレイヤーが敵を攻撃したことが、起きたことに並ぶ",
+        run: ({ events }) =>
+          expect(events[0]).toEqual({
+            type: "attack",
+            attacker: 0,
+            from: { x: 1, y: 1 },
+            to: { x: 2, y: 1 },
+            target: 1,
+          }),
+      },
+      {
+        desc: "敵の体力が減った分が、起きたことに並ぶ",
+        run: ({ s, state, events }) => {
+          const hurt = (s.enemies[0]?.hp ?? 0) - (state.enemies[0]?.hp ?? 0);
+          expect(events).toContainEqual({
+            type: "damage",
+            target: 1,
+            pos: { x: 2, y: 1 },
+            amount: hurt,
+          });
+        },
+      },
+      {
+        desc: "次の状態には起きたことを持ち越さない",
+        run: ({ state }) => expect(state.events).toEqual([]),
+      },
+    ],
+  });
+
+  specIt(spec, "events.defeat", {
+    given: {
+      desc: "隣に体力の少ない敵がいる",
+      run: () => fixture(["#####", "#@r.#", "#####"], { enemyHp: 1 }),
+    },
+    when: { desc: "敵を倒す", run: (s) => step(s, attackRight).events },
+    yields: {
+      desc: "敵が倒れたことが、その敵の種類と位置つきで並ぶ",
+      run: (events) =>
+        expect(events).toContainEqual({
+          type: "defeat",
+          target: 1,
+          kind: "rat",
+          pos: { x: 2, y: 1 },
+        }),
+    },
+  });
+
+  specIt(spec, "events.swing", {
+    given: {
+      desc: "向いている方向に敵がいない",
+      run: () => fixture(["#####", "#@..#", "#####"]),
+    },
+    when: { desc: "攻撃する", run: (s) => step(s, attackRight).events },
+    yields: {
+      desc: "相手のいない攻撃（空を切った）が並ぶ",
+      run: (events) =>
+        expect(events).toEqual([
+          {
+            type: "attack",
+            attacker: 0,
+            from: { x: 1, y: 1 },
+            to: { x: 2, y: 1 },
+          },
+        ]),
+    },
+  });
+
+  specIt(spec, "events.greet", {
+    given: {
+      desc: "隣に怒っていない店主がいる",
+      run: (): GameState => ({
+        ...fixture(["#####", "#@o.#", "#####"]),
+        shop: { room: 0, keeper: 1, angry: false },
+      }),
+    },
+    when: { desc: "店主の方向を攻撃する", run: (s) => step(s, attackRight) },
+    yields: {
+      desc: "攻撃は並ばない（話しかけただけで、空を切ってもいない）",
+      run: ({ state, events }: StepResult) => {
+        expect(state.log.at(-1)).toContain("「");
+        expect(events.filter((e) => e.type === "attack")).toEqual([]);
+      },
+    },
+  });
+
+  specIt(spec, "events.enemy", {
+    given: {
+      desc: "隣に起きている敵がいる",
+      run: () => fixture(["#####", "#@o.#", "#####"]),
+    },
+    when: { desc: "その場で待つ", run: (s) => step(s, wait) },
+    yields: [
+      {
+        desc: "敵がプレイヤーを攻撃したことが並ぶ",
+        run: ({ events }) =>
+          expect(events).toContainEqual({
+            type: "attack",
+            attacker: 1,
+            from: { x: 2, y: 1 },
+            to: { x: 1, y: 1 },
+            target: 0,
+          }),
+      },
+      {
+        desc: "プレイヤーの体力が減った分が並ぶ",
+        run: ({ state, events }) =>
+          expect(events).toContainEqual({
+            type: "damage",
+            target: 0,
+            pos: { x: 1, y: 1 },
+            amount: 20 - state.player.hp,
+          }),
+      },
+    ],
+  });
+
+  specIt(spec, "events.asleep", {
+    given: {
+      desc: "隣の敵が眠っていて、この手で体力が自然に回復する",
+      run: (): GameState => {
+        const s = fixture(["#####", "#@o.#", "#####"], { playerHp: 10 });
+        return {
+          ...s,
+          // 10 ターンごとに 1 回復する。次の手が 10 ターン目
+          turn: 9,
+          enemies: s.enemies.map((e) => ({ ...e, conditions: { sleep: 5 } })),
+        };
+      },
+    },
+    when: { desc: "その場で待つ", run: (s) => step(s, wait) },
+    yields: {
+      desc: "起きたことは何もない（眠っている敵は殴らず、回復は被弾に数えない）",
+      run: ({ state, events }) => {
+        expect(state.player.hp).toBe(11);
+        expect(events).toEqual([]);
+      },
+    },
+  });
+});

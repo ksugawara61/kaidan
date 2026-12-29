@@ -1,8 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { Action, GameState } from "../../domain/state/types.ts";
-import { fixture } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import { fixture, advance } from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const wait: Action = { type: "wait" };
@@ -15,7 +14,7 @@ describe("move", () => {
     },
     when: {
       desc: "斜めに移動する",
-      run: (s) => step(s, { type: "move", dir: "down-right" }),
+      run: (s) => advance(s, { type: "move", dir: "down-right" }),
     },
     yields: [
       {
@@ -39,7 +38,7 @@ describe("move", () => {
     },
     when: {
       desc: "斜めに移動する",
-      run: (s) => step(s, { type: "move", dir: "down-right" }),
+      run: (s) => advance(s, { type: "move", dir: "down-right" }),
     },
     yields: [
       {
@@ -63,7 +62,7 @@ describe("move", () => {
     },
     when: {
       desc: "敵の方向を攻撃する",
-      run: (s) => step(s, { type: "attack", dir: "down-right" }),
+      run: (s) => advance(s, { type: "attack", dir: "down-right" }),
     },
     yields: {
       desc: "敵を倒す",
@@ -78,7 +77,7 @@ describe("move", () => {
     },
     when: {
       desc: "敵の方向を攻撃する",
-      run: (s) => step(s, { type: "attack", dir: "down-right" }),
+      run: (s) => advance(s, { type: "attack", dir: "down-right" }),
     },
     yields: [
       {
@@ -99,7 +98,7 @@ describe("move", () => {
     },
     when: {
       desc: "敵の方向へ移動する",
-      run: (s) => step(s, { type: "move", dir: "right" }),
+      run: (s) => advance(s, { type: "move", dir: "right" }),
     },
     yields: [
       {
@@ -127,7 +126,7 @@ describe("move", () => {
     },
     when: {
       desc: "向きだけ変える",
-      run: (s) => step(s, { type: "face", dir: "up-left" }),
+      run: (s) => advance(s, { type: "face", dir: "up-left" }),
     },
     yields: [
       {
@@ -148,14 +147,14 @@ describe("move", () => {
     given: {
       desc: "向いている方向の斜め隣に体力の少ない敵がいる",
       run: () =>
-        step(fixture(["#####", "#@..#", "#.r.#", "#####"], { enemyHp: 1 }), {
+        advance(fixture(["#####", "#@..#", "#.r.#", "#####"], { enemyHp: 1 }), {
           type: "face",
           dir: "down-right",
         }),
     },
     when: {
       desc: "その場で攻撃する",
-      run: (s) => step(s, { type: "attack" }),
+      run: (s) => advance(s, { type: "attack" }),
     },
     yields: [
       {
@@ -177,7 +176,7 @@ describe("move", () => {
     },
     when: {
       desc: "その場で攻撃する",
-      run: (s) => step(s, { type: "attack" }),
+      run: (s) => advance(s, { type: "attack" }),
     },
     yields: [
       {
@@ -201,7 +200,7 @@ describe("move", () => {
     },
     when: {
       desc: "右を指定して攻撃する",
-      run: (s) => step(s, { type: "attack", dir: "right" }),
+      run: (s) => advance(s, { type: "attack", dir: "right" }),
     },
     yields: [
       {
@@ -220,7 +219,7 @@ describe("move", () => {
       desc: "斜め隣に敵がいる",
       run: () => fixture(["#####", "#@..#", "#.r.#", "#####"]),
     },
-    when: { desc: "その場で待つ", run: (s) => step(s, wait) },
+    when: { desc: "その場で待つ", run: (s) => advance(s, wait) },
     yields: {
       desc: "敵が斜めから攻撃してくる",
       run: (next: GameState, s: GameState) =>
@@ -233,7 +232,7 @@ describe("move", () => {
       desc: "斜め隣に敵がいるが、間の角が壁",
       run: () => fixture(["#####", "#@#.#", "#.r.#", "#####"]),
     },
-    when: { desc: "その場で待つ", run: (s) => step(s, wait) },
+    when: { desc: "その場で待つ", run: (s) => advance(s, wait) },
     yields: [
       {
         desc: "敵は攻撃してこない",
@@ -261,7 +260,7 @@ describe("move", () => {
           "#######",
         ]),
     },
-    when: { desc: "その場で待つ", run: (s) => step(s, wait) },
+    when: { desc: "その場で待つ", run: (s) => advance(s, wait) },
     yields: {
       desc: "敵が斜めに 1 歩近づく",
       run: (next: GameState) =>
@@ -274,7 +273,7 @@ describe("move", () => {
       desc: "速い敵が 3 マス先にいる",
       run: () => fixture(["########", "#@...b.#", "########"]),
     },
-    when: { desc: "その場で待つ", run: (s) => step(s, wait) },
+    when: { desc: "その場で待つ", run: (s) => advance(s, wait) },
     yields: [
       {
         desc: "敵が 1 ターンで 2 歩近づく",

@@ -225,9 +225,42 @@ export type GameState = {
   /** 今見えているマス */
   readonly visible: readonly boolean[];
   readonly log: readonly string[];
+  /**
+   * この手で起きたこと。1 手の途中でたまり、step が取り出して空に戻す（step の外では空）。
+   * 画面の演出は状態の差から推し量らず、これから組み立てる
+   */
+  readonly events: readonly GameEvent[];
   readonly status: Status;
   readonly nextId: number;
 };
+
+/**
+ * 1 手のあいだに起きたこと。id はキャラクターの id（プレイヤーは player.id）。
+ * 位置はそのことが起きたときの位置
+ */
+export type GameEvent =
+  /** 隣への攻撃（盗みも含む）。target がなければ空を切った */
+  | {
+      readonly type: "attack";
+      readonly attacker: number;
+      readonly from: Pos;
+      readonly to: Pos;
+      readonly target?: number;
+    }
+  /** 体力が減った（攻撃・魔法・罠・毒・空腹）。amount は実際に減った分 */
+  | {
+      readonly type: "damage";
+      readonly target: number;
+      readonly pos: Pos;
+      readonly amount: number;
+    }
+  /** 敵が倒れた */
+  | {
+      readonly type: "defeat";
+      readonly target: number;
+      readonly kind: EnemyKind;
+      readonly pos: Pos;
+    };
 
 export type Action =
   | { readonly type: "move"; readonly dir: Dir }

@@ -1,14 +1,18 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { Action, GameState } from "../../domain/state/types.ts";
-import { fixture, testItem, testKnowledge } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import {
+  fixture,
+  testItem,
+  testKnowledge,
+  advance,
+} from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const ROOM = ["#####", "#@..#", "#####"];
 const use = (item: number): Action => ({ type: "use", item });
 const run = (state: GameState, actions: readonly Action[]) =>
-  actions.reduce(step, state);
+  actions.reduce(advance, state);
 
 describe("identify", () => {
   specIt(spec, "use.unknown", {
@@ -23,7 +27,7 @@ describe("identify", () => {
     },
     when: {
       desc: "飲む",
-      run: (s) => ({ s, next: step(s, use(100)) }),
+      run: (s) => ({ s, next: advance(s, use(100)) }),
     },
     yields: [
       {
@@ -56,7 +60,7 @@ describe("identify", () => {
     when: {
       desc: "装備してから外そうとし、置こうとし、投げようとする",
       run: (s) => {
-        const worn = step(s, use(100));
+        const worn = advance(s, use(100));
         const tried = run(worn, [
           use(100),
           { type: "drop", item: 100 },
@@ -95,7 +99,7 @@ describe("identify", () => {
           ],
         }),
     },
-    when: { desc: "石板を読む", run: (s) => step(s, use(2)) },
+    when: { desc: "石板を読む", run: (s) => advance(s, use(2)) },
     yields: {
       desc: "剣の +値が分かる",
       run: (next: GameState) => {
@@ -170,7 +174,7 @@ describe("identify", () => {
     },
     when: {
       desc: "名前を付ける",
-      run: (s) => step(s, { type: "label", item: 100, text: " 回復？ " }),
+      run: (s) => advance(s, { type: "label", item: 100, text: " 回復？ " }),
     },
     yields: [
       {

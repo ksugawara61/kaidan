@@ -6,6 +6,7 @@ import {
 } from "../../domain/knowledge/knowledge.ts";
 import { createRng } from "../../domain/rng/rng.ts";
 import type {
+  Action,
   Enemy,
   EnemyKind,
   Equipment,
@@ -18,6 +19,7 @@ import type {
   Tile,
 } from "../../domain/state/types.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
+import { step } from "./game.ts";
 
 const ENEMY_CHARS: Readonly<Record<string, EnemyKind>> = {
   r: "rat",
@@ -121,7 +123,12 @@ export const fixture = (
     explored: visible,
     visible,
     log: [],
+    events: [],
     status: "playing",
     nextId: enemies.length + 1,
   };
 };
+
+/** テスト用に 1 手進めた状態だけを返す（起きたことを見ないテスト向け） */
+export const advance = (state: GameState, action: Action): GameState =>
+  step(state, action).state;

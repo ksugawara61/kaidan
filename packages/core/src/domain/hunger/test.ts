@@ -1,14 +1,13 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { GameState } from "../../domain/state/types.ts";
-import { fixture } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import { fixture, advance } from "../../rules/turn/fixture.ts";
 import { digest, eat, HUNGER } from "./hunger.ts";
 import { spec } from "./spec.ts";
 
 const wait = { type: "wait" } as const;
 const waitTimes = (s: GameState, n: number): GameState =>
-  Array.from({ length: n }).reduce<GameState>((acc) => step(acc, wait), s);
+  Array.from({ length: n }).reduce<GameState>((acc) => advance(acc, wait), s);
 
 describe("hunger", () => {
   specIt(spec, "digest", {

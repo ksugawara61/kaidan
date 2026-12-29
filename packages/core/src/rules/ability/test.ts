@@ -1,15 +1,14 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { Action, GameState } from "../../domain/state/types.ts";
-import { fixture, testItem } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const WAIT: Action = { type: "wait" };
 const waits = (state: GameState, n: number) =>
-  Array.from({ length: n }).reduce<GameState>((s) => step(s, WAIT), state);
+  Array.from({ length: n }).reduce<GameState>((s) => advance(s, WAIT), state);
 const hit = (state: GameState, dir: Action & { type: "attack" }) =>
-  step(state, dir);
+  advance(state, dir);
 
 describe("ability", () => {
   specIt(spec, "split", {
@@ -67,7 +66,7 @@ describe("ability", () => {
     when: {
       desc: "待ってから、逃げたこそ泥を倒す",
       run: (s) => {
-        const robbed = step(s, WAIT);
+        const robbed = advance(s, WAIT);
         const thief = robbed.enemies[0];
         const near = {
           ...robbed,
@@ -143,8 +142,11 @@ describe("ability", () => {
     when: {
       desc: "待ってから、隣へ歩く",
       run: (s) => {
-        const waited = step(s, WAIT);
-        return { waited, near: step(waited, { type: "move", dir: "right" }) };
+        const waited = advance(s, WAIT);
+        return {
+          waited,
+          near: advance(waited, { type: "move", dir: "right" }),
+        };
       },
     },
     yields: [

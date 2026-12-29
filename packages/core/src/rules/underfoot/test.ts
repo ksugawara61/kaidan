@@ -1,8 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { GameState, Item } from "../../domain/state/types.ts";
-import { fixture, testItem } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const HERE = { x: 1, y: 1 };
@@ -48,7 +47,10 @@ describe("underfoot", () => {
     },
     when: {
       desc: "薬と足元のパンを交換する",
-      run: (state) => ({ state, next: step(state, { type: "swap", item: 5 }) }),
+      run: (state) => ({
+        state,
+        next: advance(state, { type: "swap", item: 5 }),
+      }),
     },
     yields: [
       {
@@ -72,7 +74,7 @@ describe("underfoot", () => {
     },
     when: {
       desc: "足元のパンを拾わずに食べる",
-      run: (state) => step(state, { type: "use", item: 6 }),
+      run: (state) => advance(state, { type: "use", item: 6 }),
     },
     yields: {
       desc: "満腹度が戻り、パンは足元からなくなり、持ち物は変わらない",
@@ -92,7 +94,7 @@ describe("underfoot", () => {
     },
     when: {
       desc: "足元の矢を拾わずに撃つ",
-      run: (state) => step(state, { type: "use", item: 7 }),
+      run: (state) => advance(state, { type: "use", item: 7 }),
     },
     yields: {
       desc: "残りの 4 本は足元に残る",
@@ -111,7 +113,10 @@ describe("underfoot", () => {
     },
     when: {
       desc: "足元の剣を拾わずに使う",
-      run: (state) => ({ state, next: step(state, { type: "use", item: 8 }) }),
+      run: (state) => ({
+        state,
+        next: advance(state, { type: "use", item: 8 }),
+      }),
     },
     yields: {
       desc: "装備できず、ターンも進まない",
@@ -130,7 +135,7 @@ describe("underfoot", () => {
     },
     when: {
       desc: "足元のパンを拾わずに食べる",
-      run: (state) => step(state, { type: "use", item: 6 }),
+      run: (state) => advance(state, { type: "use", item: 6 }),
     },
     yields: {
       desc: "まだ払っていないので食べられず、ターンも進まない",
@@ -149,7 +154,7 @@ describe("underfoot", () => {
     },
     when: {
       desc: "薬と足元のパンを交換する",
-      run: (state) => step(state, { type: "swap", item: 5 }),
+      run: (state) => advance(state, { type: "swap", item: 5 }),
     },
     yields: [
       {
