@@ -2,12 +2,11 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { CONDITIONS } from "../../domain/condition/conditions.ts";
 import type { Action, GameState } from "../../domain/state/types.ts";
-import { fixture, testItem } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const run = (state: GameState, actions: readonly Action[]) =>
-  actions.reduce(step, state);
+  actions.reduce(advance, state);
 const WAIT: Action = { type: "wait" };
 
 describe("condition-rules", () => {
@@ -21,7 +20,7 @@ describe("condition-rules", () => {
     },
     when: {
       desc: "敵のほうへ歩こうとする",
-      run: (s) => step(s, { type: "move", dir: "right" }),
+      run: (s) => advance(s, { type: "move", dir: "right" }),
     },
     yields: [
       {
@@ -49,7 +48,7 @@ describe("condition-rules", () => {
     },
     when: {
       desc: "歩こうとする",
-      run: (s) => step(s, { type: "move", dir: "up" }),
+      run: (s) => advance(s, { type: "move", dir: "up" }),
     },
     yields: {
       desc: "壁によろけても手番を使う",
@@ -74,7 +73,7 @@ describe("condition-rules", () => {
         Array.from({ length: 8 }).reduce<GameState[]>(
           (states) => [
             ...states,
-            step(states.at(-1) ?? s, { type: "attack", dir: "up" }),
+            advance(states.at(-1) ?? s, { type: "attack", dir: "up" }),
           ],
           [],
         ),
@@ -119,7 +118,7 @@ describe("condition-rules", () => {
       desc: "眠り薬を投げてから、もう 1 ターン待ち、矢を撃つ",
       run: (s) => {
         const asleep = run(s, [{ type: "throw", item: 1 }, WAIT]);
-        return { asleep, shot: step(asleep, { type: "use", item: 2 }) };
+        return { asleep, shot: advance(asleep, { type: "use", item: 2 }) };
       },
     },
     yields: [
@@ -148,7 +147,7 @@ describe("condition-rules", () => {
     },
     when: {
       desc: "石板を読む",
-      run: (s) => step(s, { type: "use", item: 100 }),
+      run: (s) => advance(s, { type: "use", item: 100 }),
     },
     yields: {
       desc: "見えている敵がすべて眠る",
@@ -167,7 +166,7 @@ describe("condition-rules", () => {
           inventory: [testItem("potion-haste")],
         }),
     },
-    when: { desc: "飲む", run: (s) => step(s, { type: "use", item: 100 }) },
+    when: { desc: "飲む", run: (s) => advance(s, { type: "use", item: 100 }) },
     yields: {
       desc: "プレイヤーが倍速になる",
       run: (next: GameState) =>

@@ -1,4 +1,4 @@
-import type { Action, GameState } from "@kaidan/core";
+import type { GameState, LastStep } from "@kaidan/core";
 import { Asset } from "expo-asset";
 
 /**
@@ -25,19 +25,18 @@ const TEXTURES = {
 };
 
 /**
- * 今の状態と、演出（踏み込み・被弾の数字・飛ぶ矢）を組み立てるための 1 手前の状態とその手。
+ * 今の状態と、演出（踏み込み・被弾の数字・飛ぶ矢）を組み立てるための最後の 1 手。
  * area は盤面に使える領域（px）
  */
 export type Params = {
   state: GameState;
-  previous: GameState | undefined;
-  action: Action | undefined;
+  last: LastStep | undefined;
   area: { width: number; height: number };
 };
 
 /** 盤面を描く大きさと、盤面が読む画像を返す。状態はそのまま盤面の中へ渡す */
-export const useService = ({ state, previous, action, area }: Params) => ({
+export const useService = ({ state, last, area }: Params) => ({
   style: { width: area.width, height: area.height },
   textures: TEXTURES,
-  game: { state, previous, action },
+  game: { state, last },
 });

@@ -9,7 +9,7 @@ import { defineConfig } from "oxlint";
  * - features/<feature>/index.tsx: 画面。useService だけを import し、その結果を components に渡す。
  *   画面を切り替える feature（home）は、ほかの feature の画面も子として置く
  * - features/<feature>/components/*.tsx: props だけで描く部品。状態を持たない
- * - features/<feature>/service.ts: useService。状態を持ち、@kaidan/core の step を呼ぶ
+ * - features/<feature>/service.ts: useService。@kaidan/core の store を作って行動を dispatch し、購読側（保存・手応え・記録）を置く
  * - features/<feature>/transform.ts: 描画のための純粋な計算。React Native に依存しないのでテストできる
  * - features/<feature>/datasources/<name>/index.ts: 端末への保存（get*Data・set*Data）
  * - features/<feature>/stories.tsx: 画面の Storybook。セーブを置いてから画面を描く（VRT もこれを撮る）
@@ -219,7 +219,8 @@ const roleOverrides = [
           { from: "expo-haptics" },
           {
             from: "@kaidan/core",
-            names: ["newGame", "recordRun", "step", "summarizeGame"],
+            // 状態は store に持たせ、step は store の中から呼ぶ
+            names: ["createGameStore", "newGame", "recordRun", "summarizeGame"],
           },
           { from: "@kaidan/core", typeOnly: true },
           { from: "./datasources/*" },

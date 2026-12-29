@@ -1,4 +1,4 @@
-import type { Action, Actor, GameState, Pos } from "@kaidan/core";
+import type { Actor, GameEvent, GameState, LastStep, Pos } from "@kaidan/core";
 import {
   type SpriteUvView,
   transformSpriteUv,
@@ -6,7 +6,6 @@ import {
 import {
   type DirectionView,
   type ProjectileView,
-  transformFacing,
   transformProjectiles,
 } from "./sub-features/projectile/transform";
 
@@ -27,6 +26,8 @@ export type HitView = {
   digits: { key: string; uv: SpriteUvView; x: number }[];
 };
 
+export type HitsView = HitView[];
+
 /** 倒れて消える敵の絵 */
 export type FallenView = {
   key: string;
@@ -36,18 +37,16 @@ export type FallenView = {
   tint: string;
 };
 
-/** プレイヤーの攻撃から出る演出 */
-export type AttacksView = {
+export type FallenListView = FallenView[];
+
+/**
+ * 1 手の演出。nonce（ターン）が変わるたびに 1 回だけ再生する。
+ * プレイヤーが被弾したら shake で画面を揺らす
+ */
+export type EffectsView = {
   lunges: LungeView[];
   hits: HitView[];
   fallen: FallenView[];
-};
-
-/**
- * 1 手の前後の状態の差から組み立てる演出。nonce（ターン）が変わるたびに 1 回だけ再生する。
- * プレイヤーが被弾したら shake で画面を揺らす
- */
-export type EffectsView = AttacksView & {
   nonce: number;
   shake: boolean;
   projectiles: ProjectileView[];
@@ -57,12 +56,6 @@ export type EffectsView = AttacksView & {
 
 /** 空振りした先のマスと、振った向き（-1・0・1） */
 export type SwingView = { x: number; y: number; dx: number; dy: number };
-
-/** 演出を組み立てるのに使う、1 手前の状態 */
-type EffectsBefore = Pick<
-  GameState,
-  "depth" | "player" | "enemies" | "map" | "facing" | "inventory" | "knowledge"
->;
 
 /** 被弾したキャラクターの上に出す数字を、1 桁ずつの絵に分ける */
 export const transformHit = (
@@ -94,78 +87,81 @@ export const transformToward = (from: Pos, to: Pos): DirectionView => ({
   dy: Math.sign(to.y - from.y),
 });
 
-/** プレイヤーの攻撃。体力が減った敵ごとに、踏み込み・数字と、倒れたなら消える絵を出す */
-export const transformPlayerAttacks = (
-  next: Pick<GameState, "player" | "enemies">,
-  previous: Pick<GameState, "enemies">,
-): AttacksView => {
-  const effects: AttacksView = { lunges: [], hits: [], fallen: [] };
-  for (const before of previous.enemies) {
-    const after = next.enemies.find((e) => e.id === before.id);
-    const amount = before.hp - (after?.hp ?? 0);
-    if (amount <= 0) continue;
-    const dir = transformToward(next.player.pos, before.pos);
-    effects.lunges.push({ actor: "player", ...dir });
-    effects.hits.push(transformHit(before, { amount, player: false }));
-    if (!after)
-      effects.fallen.push({
-        key: `enemy-${before.id}`,
-        ...before.pos,
-        uv: transformSpriteUv(before.kind),
-        tint: "#ffffff",
-      });
-  }
-  return effects;
-};
-
-/**
- * 攻撃の手で、誰の体力も減らなかったときの空振り。振った向きは攻撃したあとの向き（混乱でずれた向きも含む）。
- * 怒っていない店主に話しかけた手は空振りにしない
- */
-export const transformSwing = (
-  next: Pick<GameState, "player" | "facing">,
-  previous: Pick<GameState, "enemies">,
-  action: Action | undefined,
-): SwingView | undefined => {
-  if (action?.type !== "attack") return undefined;
-  const { dx, dy } = transformFacing(next.facing);
-  const x = next.player.pos.x + dx;
-  const y = next.player.pos.y + dy;
-  const greeted = previous.enemies.some(
-    (e) => e.kind === "shopkeeper" && e.pos.x === x && e.pos.y === y,
-  );
-  return greeted ? undefined : { x, y, dx, dy };
-};
-
-/** プレイヤーを殴った敵の踏み込み。隣にいて、この手で動かなかった敵が殴ったとみなす */
-export const transformCounterLunges = (
-  next: Pick<GameState, "player" | "enemies">,
-  previous: Pick<GameState, "enemies">,
+/** この手の攻撃ごとに、攻撃した側が相手のほうへ踏み込む。同じキャラクターが 2 回殴っても踏み込みは 1 回 */
+export const transformLunges = (
+  next: Pick<GameState, "player">,
+  events: readonly GameEvent[],
 ): LungesView => {
-  const p = next.player.pos;
-  return next.enemies
-    .filter((e) => {
-      const adjacent =
-        Math.max(Math.abs(e.pos.x - p.x), Math.abs(e.pos.y - p.y)) === 1;
-      const stayed = previous.enemies.some(
-        (b) => b.id === e.id && b.pos.x === e.pos.x && b.pos.y === e.pos.y,
-      );
-      return adjacent && stayed;
-    })
-    .map((e) => ({ actor: `enemy-${e.id}`, ...transformToward(e.pos, p) }));
+  const lunges: LungesView = [];
+  for (const e of events) {
+    if (e.type !== "attack") continue;
+    const actor =
+      e.attacker === next.player.id ? "player" : `enemy-${e.attacker}`;
+    if (lunges.some((l) => l.actor === actor)) continue;
+    lunges.push({ actor, ...transformToward(e.from, e.to) });
+  }
+  return lunges;
+};
+
+/** この手で体力が減ったキャラクターごとに、減った分を合わせた数字を出す */
+export const transformHits = (
+  next: Pick<GameState, "player">,
+  events: readonly GameEvent[],
+): HitsView => {
+  const taken = new Map<number, { pos: Pos; amount: number }>();
+  for (const e of events) {
+    if (e.type !== "damage") continue;
+    const sum = taken.get(e.target);
+    taken.set(e.target, {
+      pos: sum?.pos ?? e.pos,
+      amount: (sum?.amount ?? 0) + e.amount,
+    });
+  }
+  return [...taken].map(([id, { pos, amount }]) =>
+    transformHit({ id, pos }, { amount, player: id === next.player.id }),
+  );
+};
+
+/** この手で倒れた敵の、消えていく絵 */
+export const transformFallen = (events: readonly GameEvent[]): FallenListView =>
+  events.flatMap((e) =>
+    e.type === "defeat"
+      ? [
+          {
+            key: `enemy-${e.target}`,
+            ...e.pos,
+            uv: transformSpriteUv(e.kind),
+            tint: "#ffffff",
+          },
+        ]
+      : [],
+  );
+
+/** プレイヤーが空を切った手（相手のいない攻撃）なら、振った先のマスと向き */
+export const transformSwing = (
+  next: Pick<GameState, "player">,
+  events: readonly GameEvent[],
+): SwingView | undefined => {
+  const air = events.find(
+    (e) =>
+      e.type === "attack" &&
+      e.attacker === next.player.id &&
+      e.target === undefined,
+  );
+  if (air?.type !== "attack") return undefined;
+  return { ...air.to, ...transformToward(air.from, air.to) };
 };
 
 /**
- * 1 手前の状態と今の状態の差から演出を組み立てる。core は状態しか返さないので、
- * 体力の減り方から誰が誰を殴ったかを推し量る。矢・杖が飛ぶ線は、この手の行動（action）から引く。階が変わった直後や前の状態がないときは何も出さない
+ * 最後の 1 手（last）で core が返した、起きたこと（events）から演出を組み立てる。
+ * 矢・杖が飛ぶ線は、1 手前の状態とその手の行動から引く。階が変わった直後やまだ 1 手も進めていないときは何も出さない
  */
 export const transformEffects = (
-  next: Pick<GameState, "turn" | "depth" | "player" | "enemies" | "facing">,
-  previous: EffectsBefore | undefined,
-  action?: Action,
+  next: Pick<GameState, "turn" | "depth" | "player">,
+  last: LastStep | undefined,
 ): EffectsView => {
   const nonce = next.turn;
-  if (!previous || previous.depth !== next.depth)
+  if (!last || last.previous.depth !== next.depth)
     return {
       nonce,
       lunges: [],
@@ -175,28 +171,15 @@ export const transformEffects = (
       shake: false,
       swing: undefined,
     };
-  const hit = transformPlayerAttacks(next, previous);
-  // 空振りでも剣を振って踏み込む（当たったときと違い、数字も点滅も出ない）
-  const swing = hit.lunges.length
-    ? undefined
-    : transformSwing(next, previous, action);
-  const attacks = swing
-    ? { ...hit, lunges: [{ actor: "player", dx: swing.dx, dy: swing.dy }] }
-    : hit;
-  const projectiles = transformProjectiles(previous, action);
-  const taken = previous.player.hp - next.player.hp;
-  if (taken <= 0)
-    return { nonce, ...attacks, projectiles, swing, shake: false };
+  const { events } = last;
+  const hits = transformHits(next, events);
   return {
     nonce,
-    projectiles,
-    swing,
-    lunges: [...attacks.lunges, ...transformCounterLunges(next, previous)],
-    hits: [
-      ...attacks.hits,
-      transformHit(next.player, { amount: taken, player: true }),
-    ],
-    fallen: attacks.fallen,
-    shake: true,
+    lunges: transformLunges(next, events),
+    hits,
+    fallen: transformFallen(events),
+    projectiles: transformProjectiles(last.previous, last.action),
+    swing: transformSwing(next, events),
+    shake: hits.some((h) => h.player),
   };
 };

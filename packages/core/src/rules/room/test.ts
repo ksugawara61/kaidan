@@ -2,8 +2,7 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { createRng } from "../../domain/rng/rng.ts";
 import type { GameState } from "../../domain/state/types.ts";
-import { fixture } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import { fixture, advance } from "../../rules/turn/fixture.ts";
 import { planHouse } from "./room.ts";
 import { spec } from "./spec.ts";
 
@@ -61,8 +60,8 @@ describe("room", () => {
     when: {
       desc: "部屋に入る",
       run: (s) => {
-        const entered = step(s, { type: "move", dir: "right" });
-        return { entered, again: step(entered, { type: "wait" }) };
+        const entered = advance(s, { type: "move", dir: "right" });
+        return { entered, again: advance(entered, { type: "wait" }) };
       },
     },
     yields: [

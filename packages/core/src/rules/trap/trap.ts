@@ -7,7 +7,7 @@ import {
   TRAP_DEFS,
 } from "../../domain/trap/traps.ts";
 import { randomFloor, rustGear } from "../ability/ability.ts";
-import { withLog } from "../combat/combat.ts";
+import { setPlayerHp, withLog } from "../combat/combat.ts";
 import { afflictPlayer } from "../condition/condition.ts";
 
 /** 罠を踏んだ結果。fell なら落とし穴で次の階へ落ちる */
@@ -22,16 +22,17 @@ const reveal = (state: GameState, trap: Trap): GameState => ({
 const spring = (state: GameState, rng: Rng, trap: Trap): GameState => {
   const { player } = state;
   switch (trap.kind) {
-    case "poison":
+    case "poison": {
+      const hurt = setPlayerHp(
+        state,
+        Math.max(1, player.hp - POISON_TRAP_DAMAGE),
+      );
       return {
-        ...state,
-        player: {
-          ...player,
-          hp: Math.max(1, player.hp - POISON_TRAP_DAMAGE),
-          atk: Math.max(1, player.atk - 1),
-        },
+        ...hurt,
+        player: { ...hurt.player, atk: Math.max(1, player.atk - 1) },
         log: withLog(state.log, "毒矢が刺さった。力が抜けた。"),
       };
+    }
     case "warp": {
       const to = randomFloor(state, rng) ?? player.pos;
       return { ...state, player: { ...player, pos: to } };

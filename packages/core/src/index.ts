@@ -33,12 +33,16 @@ import {
   replay as replayOf,
   step as stepOf,
 } from "./rules/turn/game.ts";
+import { createGameStore as createGameStoreOf } from "./store/game/store.ts";
 
 /** シードから新しいゲームを始める */
 export const newGame = newGameOf;
 
-/** 状態と行動から次の状態を返す */
+/** 状態と行動から、次の状態とその手で起きたこと（events）を返す（reducer） */
 export const step = stepOf;
+
+/** 状態を 1 つ持ち、dispatch した行動を step に通して購読側に知らせる store を作る */
+export const createGameStore = createGameStoreOf;
 
 /** シードと行動列から状態を再現する */
 export const replay = replayOf;
@@ -100,6 +104,7 @@ export type {
   GoldPile,
   FloorMap,
   GameState,
+  GameEvent,
   Appearance,
   Condition,
   Item,
@@ -115,3 +120,10 @@ export type {
 export type { ItemSummary } from "./domain/knowledge/knowledge.ts";
 export type { GameSummary } from "./rules/summary/summary.ts";
 export type { RunRecord } from "./rules/record/record.ts";
+export type { StepResult } from "./rules/turn/game.ts";
+export type {
+  GameStore,
+  LastStep,
+  StoreListener,
+  StoreState,
+} from "./store/game/store.ts";

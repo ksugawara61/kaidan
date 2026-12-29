@@ -25,7 +25,7 @@ import {
   steal,
   wakeIfNear,
 } from "../ability/ability.ts";
-import { damage, withLog } from "../combat/combat.ts";
+import { damage, setPlayerHp, withEvents, withLog } from "../combat/combat.ts";
 import { isCalmKeeper } from "../shop/shop.ts";
 
 export type EnemyTurnContext = {
@@ -56,19 +56,26 @@ const melee = (
   ctx: EnemyTurnContext,
   enemy: Enemy,
 ): GameState => {
+  const { player } = state;
+  const lunged = withEvents(state, {
+    type: "attack",
+    attacker: enemy.id,
+    from: enemy.pos,
+    to: player.pos,
+    target: player.id,
+  });
   const stolen =
     abilityOf(enemy) === "steal" && !enemy.carrying
-      ? steal(state, ctx.rng, enemy)
+      ? steal(lunged, ctx.rng, enemy)
       : undefined;
   if (stolen) return stolen;
-  const { player } = state;
   const dmg = damage(ctx.rng, enemy, {
     ...player,
     def: player.def + ctx.armor,
   });
+  const hurt = setPlayerHp(lunged, player.hp - dmg);
   const hit = {
-    ...state,
-    player: { ...player, hp: player.hp - dmg },
+    ...hurt,
     log: withLog(
       state.log,
       `${ENEMY_STATS[enemy.kind].name}の攻撃。${dmg} のダメージ。`,

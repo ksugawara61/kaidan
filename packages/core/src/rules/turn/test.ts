@@ -2,8 +2,8 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { Action, GameState } from "../../domain/state/types.ts";
 import { GOAL_DEPTH } from "./descend.ts";
-import { fixture } from "./fixture.ts";
-import { newGame, replay, step } from "./game.ts";
+import { fixture, advance } from "./fixture.ts";
+import { newGame, replay } from "./game.ts";
 import { spec } from "./spec.ts";
 
 const wait: Action = { type: "wait" };
@@ -27,7 +27,7 @@ describe("turn", () => {
     given: { desc: "隣が床", run: () => fixture(["#####", "#@..#", "#####"]) },
     when: {
       desc: "床の方向へ移動する",
-      run: (s) => step(s, { type: "move", dir: "right" }),
+      run: (s) => advance(s, { type: "move", dir: "right" }),
     },
     yields: [
       {
@@ -42,7 +42,7 @@ describe("turn", () => {
     given: { desc: "隣が壁", run: () => fixture(["####", "#@.#", "####"]) },
     when: {
       desc: "壁の方向へ移動する",
-      run: (s) => step(s, { type: "move", dir: "up" }),
+      run: (s) => advance(s, { type: "move", dir: "up" }),
     },
     yields: [
       { desc: "向きだけ変わる", run: (next) => expect(next.facing).toBe("up") },
@@ -57,7 +57,7 @@ describe("turn", () => {
     },
     when: {
       desc: "敵の方向を攻撃する",
-      run: (s) => step(s, { type: "attack", dir: "right" }),
+      run: (s) => advance(s, { type: "attack", dir: "right" }),
     },
     yields: [
       { desc: "敵を倒す", run: (next) => expect(next.enemies).toHaveLength(0) },
@@ -78,7 +78,7 @@ describe("turn", () => {
     },
     when: {
       desc: "敵を倒す",
-      run: (s) => step(s, { type: "attack", dir: "right" }),
+      run: (s) => advance(s, { type: "attack", dir: "right" }),
     },
     yields: [
       {
@@ -100,7 +100,7 @@ describe("turn", () => {
     },
     when: {
       desc: "敵を倒す",
-      run: (s) => step(s, { type: "attack", dir: "right" }),
+      run: (s) => advance(s, { type: "attack", dir: "right" }),
     },
     yields: [
       {
@@ -124,7 +124,7 @@ describe("turn", () => {
       desc: "見えている敵が離れた所にいる",
       run: () => fixture(["#######", "#@...r#", "#######"]),
     },
-    when: { desc: "その場で待つ", run: (s) => step(s, wait) },
+    when: { desc: "その場で待つ", run: (s) => advance(s, wait) },
     yields: {
       desc: "敵が 1 歩近づく",
       run: (next: GameState) =>
@@ -137,7 +137,7 @@ describe("turn", () => {
       desc: "壁の向こうに敵がいる",
       run: () => fixture(["#######", "#@.#.r#", "#######"]),
     },
-    when: { desc: "その場で待つ", run: (s) => step(s, wait) },
+    when: { desc: "その場で待つ", run: (s) => advance(s, wait) },
     yields: {
       desc: "敵は動かない",
       run: (next: GameState) =>
@@ -150,7 +150,7 @@ describe("turn", () => {
       desc: "隣に敵がいる",
       run: () => fixture(["#####", "#@r.#", "#####"]),
     },
-    when: { desc: "その場で待つ", run: (s) => step(s, wait) },
+    when: { desc: "その場で待つ", run: (s) => advance(s, wait) },
     yields: {
       desc: "プレイヤーの体力が減る",
       run: (next: GameState, s: GameState) =>
@@ -175,7 +175,7 @@ describe("turn", () => {
             ),
           },
         };
-        return step({ ...onStairs, level: 3, xp: 7 }, { type: "descend" });
+        return advance({ ...onStairs, level: 3, xp: 7 }, { type: "descend" });
       },
     },
     yields: [
@@ -209,7 +209,9 @@ describe("turn", () => {
     when: {
       desc: "階段を降りる",
       run: (s) =>
-        step(step(s, { type: "move", dir: "right" }), { type: "descend" }),
+        advance(advance(s, { type: "move", dir: "right" }), {
+          type: "descend",
+        }),
     },
     yields: [
       {
@@ -225,7 +227,7 @@ describe("turn", () => {
       },
       {
         desc: "それ以降の行動を受け付けない",
-        run: (next) => expect(step(next, wait)).toBe(next),
+        run: (next) => expect(advance(next, wait)).toBe(next),
       },
     ],
   });
@@ -235,7 +237,7 @@ describe("turn", () => {
       desc: "階段の上にいない",
       run: () => fixture(["####", "#@>#", "####"]),
     },
-    when: { desc: "階段を降りる", run: (s) => step(s, { type: "descend" }) },
+    when: { desc: "階段を降りる", run: (s) => advance(s, { type: "descend" }) },
     yields: {
       desc: "状態が変わらない",
       run: (next, s) => expect(next).toBe(s),
@@ -247,12 +249,12 @@ describe("turn", () => {
       desc: "体力が 1 で隣に敵がいる",
       run: () => fixture(["#####", "#@o.#", "#####"], { playerHp: 1 }),
     },
-    when: { desc: "その場で待つ", run: (s) => step(s, wait) },
+    when: { desc: "その場で待つ", run: (s) => advance(s, wait) },
     yields: [
       { desc: "力尽きる", run: (next) => expect(next.status).toBe("dead") },
       {
         desc: "それ以降の行動を受け付けない",
-        run: (next) => expect(step(next, wait)).toBe(next),
+        run: (next) => expect(advance(next, wait)).toBe(next),
       },
     ],
   });
@@ -266,7 +268,7 @@ describe("turn", () => {
           type: "move",
           dir: dirs[(i * 7) % 4] ?? "up",
         }));
-        return { actions, played: actions.reduce(step, newGame(11)) };
+        return { actions, played: actions.reduce(advance, newGame(11)) };
       },
     },
     when: {

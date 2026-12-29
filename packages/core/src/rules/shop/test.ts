@@ -2,8 +2,7 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { createRng } from "../../domain/rng/rng.ts";
 import type { GameState } from "../../domain/state/types.ts";
-import { fixture, testItem } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 import { stockShop } from "./stock.ts";
 
@@ -54,11 +53,11 @@ const inShop = (gold: number, over: Partial<GameState> = {}): GameState => {
 
 /** 売り物の上に歩き、足元から拾って、左へ歩いて店を出る */
 const takeOut = (state: GameState) => {
-  const on = step(state, { type: "move", dir: "right" });
-  const picked = step(on, { type: "pickup" });
-  const used = step(picked, { type: "use", item: 100 });
+  const on = advance(state, { type: "move", dir: "right" });
+  const picked = advance(on, { type: "pickup" });
+  const used = advance(picked, { type: "use", item: 100 });
   const out = [1, 2, 3].reduce(
-    (s) => step(s, { type: "move", dir: "left" }),
+    (s) => advance(s, { type: "move", dir: "left" }),
     picked,
   );
   return { on, picked, used, out };
@@ -175,8 +174,8 @@ describe("shop", () => {
     when: {
       desc: "店の床に置いてから店を出る",
       run: (state) => {
-        const placed = step(state, { type: "drop", item: 100 });
-        return { placed, out: step(placed, { type: "move", dir: "left" }) };
+        const placed = advance(state, { type: "drop", item: 100 });
+        return { placed, out: advance(placed, { type: "move", dir: "left" }) };
       },
     },
     yields: [
@@ -211,7 +210,7 @@ describe("shop", () => {
     },
     when: {
       desc: "店主のほうへ歩く",
-      run: (state) => step(state, { type: "move", dir: "right" }),
+      run: (state) => advance(state, { type: "move", dir: "right" }),
     },
     yields: [
       {
@@ -232,7 +231,7 @@ describe("shop", () => {
     },
     when: {
       desc: "店主のほうへ歩く",
-      run: (state) => step(state, { type: "move", dir: "right" }),
+      run: (state) => advance(state, { type: "move", dir: "right" }),
     },
     yields: [
       {
@@ -258,7 +257,7 @@ describe("shop", () => {
     },
     when: {
       desc: "店主に矢を投げる",
-      run: (state) => step(state, { type: "throw", item: 100 }),
+      run: (state) => advance(state, { type: "throw", item: 100 }),
     },
     yields: [
       {
@@ -281,7 +280,7 @@ describe("shop", () => {
     },
     when: {
       desc: "お金の上に歩く",
-      run: (state) => step(state, { type: "move", dir: "right" }),
+      run: (state) => advance(state, { type: "move", dir: "right" }),
     },
     yields: [
       {

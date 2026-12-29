@@ -1,8 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { GameState } from "../../domain/state/types.ts";
-import { fixture, testItem } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
 import { type RunRecord, recordRun } from "./record.ts";
 import { spec } from "./spec.ts";
 
@@ -10,7 +9,7 @@ const ENDED = 1_766_700_000_000;
 
 /** 1 ターン待って、終わっていれば記録にする */
 const waitAndRecord = (state: GameState) =>
-  recordRun(step(state, { type: "wait" }), ENDED);
+  recordRun(advance(state, { type: "wait" }), ENDED);
 
 describe("record", () => {
   specIt(spec, "dead", {

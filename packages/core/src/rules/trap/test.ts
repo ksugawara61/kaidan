@@ -1,8 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { GameState, Trap } from "../../domain/state/types.ts";
-import { fixture } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import { fixture, advance } from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const ROOM = ["#######", "#@....#", "#######"];
@@ -21,7 +20,7 @@ describe("trap-rules", () => {
           { pos: { x: 2, y: 1 }, kind: "poison", found: false },
         ]),
     },
-    when: { desc: "右へ歩く", run: (s) => step(s, right) },
+    when: { desc: "右へ歩く", run: (s) => advance(s, right) },
     yields: [
       {
         desc: "罠が見つかり、体力と攻撃力が下がる",
@@ -46,7 +45,7 @@ describe("trap-rules", () => {
           { pos: { x: 2, y: 1 }, kind: "pit", found: false },
         ]),
     },
-    when: { desc: "右へ歩く", run: (s) => step(s, right) },
+    when: { desc: "右へ歩く", run: (s) => advance(s, right) },
     yields: [
       {
         desc: "次の階へ落ちる",
@@ -71,7 +70,7 @@ describe("trap-rules", () => {
           { pos: { x: 3, y: 1 }, kind: "warp", found: false },
         ]),
     },
-    when: { desc: "周りを調べる", run: (s) => step(s, { type: "search" }) },
+    when: { desc: "周りを調べる", run: (s) => advance(s, { type: "search" }) },
     yields: [
       {
         desc: "隣の罠だけ見つかる",

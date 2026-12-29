@@ -1,15 +1,16 @@
 import {
   type Action,
+  createGameStore,
   type Dir,
-  type GameState,
+  type GameStore,
   newGame,
   type RunRecord,
   recordRun,
-  step,
+  type StoreListener,
   summarizeGame,
 } from "@kaidan/core";
 import { ImpactFeedbackStyle, impactAsync, selectionAsync } from "expo-haptics";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { type LayoutChangeEvent, Platform } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { getSaveData, setSaveData } from "./datasources/save-data";
@@ -23,9 +24,6 @@ export type Params = {
   seed?: number | undefined;
   onFinish?: (record: RunRecord) => void;
 };
-
-/** 今の状態と 1 手前の状態とその手。演出（踏み込み・被弾の数字・飛ぶ矢）は前後の差と手から組み立てる */
-type Game = { state: GameState; previous?: GameState; action?: Action };
 
 /** パッドの右側のボタン */
 type Command = "attack" | "descend" | "pickup";
@@ -50,31 +48,41 @@ const FEEL: Partial<Record<Action["type"], () => Promise<void>>> =
 /** 開いている持ち物の画面。selected は選んでいる持ち物の位置、labeling は名前を入力しているところ */
 type Panel = { selected: number | undefined; labeling: boolean };
 
-/** ゲームの状態を持ち、行動を 1 手ずつ core の step に渡す。画面に出す形にして返す */
+/**
+ * ゲームの状態は core の store（createGameStore）が持ち、行動は dispatch で渡す（状態を変えるのは core の step だけ）。
+ * 画面は store を useSyncExternalStore で読み、保存・手応え・記録は store の購読側で行う
+ */
 export const useService = ({ seed, onFinish }: Params = {}) => {
-  const [game, setGame] = useState<Game>();
+  const [store, setStore] = useState<GameStore>();
   // シードがなければセーブを読み、なければ新しく始める（シードは作り直すまで変わらない）
   useEffect(() => {
-    void Promise.resolve(seed === undefined && getSaveData()).then((saved) =>
-      setGame({ state: saved || newGame(seed ?? Date.now()) }),
-    );
+    void Promise.resolve(seed === undefined && getSaveData()).then((saved) => {
+      const state = saved || newGame(seed ?? Date.now());
+      void setSaveData(state);
+      setStore(createGameStore(state));
+    });
   }, [seed]);
-  // 状態が変わるたびに保存し、この手で冒険が終わったら記録を渡す
+  // 購読側。状態が変わるたびに保存し、その手の手応えを返し、この手で冒険が終わったら記録を渡す
   useEffect(() => {
-    if (!game) return;
-    void setSaveData(game.state);
-    const record =
-      game.previous?.status === "playing" && recordRun(game.state, Date.now());
-    if (record) onFinish?.(record);
-  }, [game, onFinish]);
+    const listener: StoreListener = ({ game, last }) => {
+      void setSaveData(game);
+      if (!last) return;
+      void FEEL[last.action.type]?.();
+      const record =
+        last.previous.status === "playing" && recordRun(game, Date.now());
+      if (record) onFinish?.(record);
+    };
+    return store?.subscribe(listener);
+  }, [store, onFinish]);
+  const subscribe = useCallback(
+    (notify: () => void) => store?.subscribe(notify) ?? (() => undefined),
+    [store],
+  );
+  const snapshot = useSyncExternalStore(subscribe, () => store?.getState());
+  const game = snapshot?.game;
   // 盤面に使える領域。測れるまでは盤面を描かない
   const [area, setArea] = useState<{ width: number; height: number }>();
-  const handleAction = (action: Action) => {
-    void FEEL[action.type]?.();
-    setGame(
-      (g) => g && { state: step(g.state, action), previous: g.state, action },
-    );
-  };
+  const handleAction = (action: Action) => store?.dispatch(action);
 
   // 向きを変えるだけのモード。パッドで歩かず、その方向を向く
   const [turning, setTurning] = useState(false);
@@ -82,20 +90,14 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
   const [panel, setPanel] = useState<Panel>();
   // 持ち物の画面・盤面に重ねるミニマップ（sub-features）にも、HUD などと一緒に読み込めたら状態を渡す
   const view = game && {
-    ...transformDungeon(summarizeGame(game.state)),
-    state: game.state,
-    summary: summarizeGame(game.state),
+    ...transformDungeon(summarizeGame(game)),
+    state: game,
+    summary: summarizeGame(game),
   };
 
   return {
-    // 盤面（sub-features/board）には、領域を測れてから今と 1 手前の状態とその手を渡す
-    board: game &&
-      area && {
-        state: game.state,
-        previous: game.previous,
-        action: game.action,
-        area,
-      },
+    // 盤面（sub-features/board）には、領域を測れてから今の状態と最後の 1 手を渡す
+    board: game && area && { state: game, last: snapshot?.last, area },
     gesture: Gesture.Pan()
       .runOnJS(true)
       .onEnd((e) => {

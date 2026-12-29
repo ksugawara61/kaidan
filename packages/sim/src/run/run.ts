@@ -57,7 +57,7 @@ export const playOnce = (
     const action = chooseAction(state);
     waits = action.type === "wait" ? waits + 1 : 0;
     if (waits > STUCK_WAITS) break;
-    state = step(state, action);
+    state = step(state, action).state;
     for (const v of checkInvariants(state)) violations.add(v);
   }
   const outcome: Outcome = state.status === "playing" ? "stuck" : state.status;

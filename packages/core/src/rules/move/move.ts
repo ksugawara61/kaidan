@@ -7,7 +7,13 @@ import {
 } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { Dir, Enemy, GameState } from "../../domain/state/types.ts";
-import { armed, damage, hurtEnemy, withLog } from "../combat/combat.ts";
+import {
+  armed,
+  damage,
+  hurtEnemy,
+  withEvents,
+  withLog,
+} from "../combat/combat.ts";
 import { stepOnItem } from "../item/inventory.ts";
 import { greet, isCalmKeeper } from "../shop/shop.ts";
 
@@ -63,8 +69,17 @@ export const playerAttack = (
   const from = state.player.pos;
   const target = add(from, DIRS[dir]);
   const enemy = state.enemies.find((e) => samePos(e.pos, target));
+  const swing = {
+    type: "attack",
+    attacker: state.player.id,
+    from,
+    to: target,
+  } as const;
   if (!enemy || !reaches(state.map, from, target))
-    return { ...faced, log: withLog(state.log, "空を切った。") };
+    return withEvents(
+      { ...faced, log: withLog(state.log, "空を切った。") },
+      swing,
+    );
   if (isCalmKeeper(state, enemy)) return greet(faced);
-  return attack(faced, rng, enemy);
+  return attack(withEvents(faced, { ...swing, target: enemy.id }), rng, enemy);
 };

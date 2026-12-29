@@ -15,7 +15,7 @@ import {
 } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { Enemy, GameState, Pos } from "../../domain/state/types.ts";
-import { damage, withLog } from "../combat/combat.ts";
+import { damage, setPlayerHp, withLog } from "../combat/combat.ts";
 import { nameOf } from "../identify/identify.ts";
 
 /** 影の術師の魔法が届くマス数 */
@@ -153,8 +153,7 @@ export const castMagic = (
     def: player.def + ctx.armor,
   });
   return {
-    ...state,
-    player: { ...player, hp: player.hp - dmg },
+    ...setPlayerHp(state, player.hp - dmg),
     log: withLog(
       state.log,
       `${nameOfEnemy(enemy)}の攻撃。魔法で ${dmg} のダメージ。`,

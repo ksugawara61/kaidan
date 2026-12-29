@@ -1,8 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { GameState } from "../../domain/state/types.ts";
-import { fixture, testItem } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const right = { type: "move", dir: "right" } as const;
@@ -15,7 +14,7 @@ describe("item", () => {
       desc: "隣の床に道具が落ちている",
       run: () => fixture(["#####", "#@!.#", "#####"]),
     },
-    when: { desc: "その床へ歩く", run: (s) => step(s, right) },
+    when: { desc: "その床へ歩く", run: (s) => advance(s, right) },
     yields: [
       {
         desc: "道具が持ち物に入る",
@@ -41,7 +40,7 @@ describe("item", () => {
           ),
         }),
     },
-    when: { desc: "その床へ歩く", run: (s) => step(s, right) },
+    when: { desc: "その床へ歩く", run: (s) => advance(s, right) },
     yields: {
       desc: "拾わずに乗るだけになる",
       run: (next: GameState) => {
@@ -66,7 +65,7 @@ describe("item", () => {
         };
       },
     },
-    when: { desc: "その床へ歩く", run: (s) => step(s, right) },
+    when: { desc: "その床へ歩く", run: (s) => advance(s, right) },
     yields: {
       desc: "持っている束に本数がまとまる",
       run: (next: GameState) =>
@@ -85,7 +84,7 @@ describe("item", () => {
           inventory: [testItem("bread")],
         }),
     },
-    when: { desc: "パンを使う", run: (s) => step(s, use(100)) },
+    when: { desc: "パンを使う", run: (s) => advance(s, use(100)) },
     yields: [
       { desc: "満腹度が戻る", run: (next) => expect(next.fullness).toBe(80) },
       {
@@ -110,7 +109,8 @@ describe("item", () => {
     },
     when: {
       desc: "順に飲む",
-      run: (s) => [step(s, use(1)), step(step(s, use(1)), use(2))] as const,
+      run: (s) =>
+        [advance(s, use(1)), advance(advance(s, use(1)), use(2))] as const,
     },
     yields: [
       {
@@ -134,7 +134,7 @@ describe("item", () => {
           inventory: [testItem("tablet-blast")],
         }),
     },
-    when: { desc: "雷の石板を読む", run: (s) => step(s, use(100)) },
+    when: { desc: "雷の石板を読む", run: (s) => advance(s, use(100)) },
     yields: {
       desc: "見えている敵がみなダメージを受ける",
       run: (next: GameState) =>
@@ -152,7 +152,7 @@ describe("item", () => {
         return { ...s, explored: s.explored.map(() => false) };
       },
     },
-    when: { desc: "地図の石板を読む", run: (s) => step(s, use(100)) },
+    when: { desc: "地図の石板を読む", run: (s) => advance(s, use(100)) },
     yields: {
       desc: "階全体を見たことになる",
       run: (next: GameState) => expect(next.explored.every(Boolean)).toBe(true),
@@ -170,7 +170,8 @@ describe("item", () => {
     },
     when: {
       desc: "剣を装備してから殴る",
-      run: (s) => [step(s, hit), step(step(s, use(100)), hit)] as const,
+      run: (s) =>
+        [advance(s, hit), advance(advance(s, use(100)), hit)] as const,
     },
     yields: [
       {
@@ -197,7 +198,7 @@ describe("item", () => {
           equipment: { shield: 100 },
         }),
     },
-    when: { desc: "その盾を使う", run: (s) => step(s, use(100)) },
+    when: { desc: "その盾を使う", run: (s) => advance(s, use(100)) },
     yields: {
       desc: "盾を外す",
       run: (next: GameState) => expect(next.equipment.shield).toBeUndefined(),
@@ -215,7 +216,7 @@ describe("item", () => {
     },
     when: {
       desc: "盾を足元に置く",
-      run: (s) => step(s, { type: "drop", item: 100 }),
+      run: (s) => advance(s, { type: "drop", item: 100 }),
     },
     yields: [
       {
@@ -245,7 +246,7 @@ describe("item", () => {
     },
     when: {
       desc: "持ち物を置く",
-      run: (s) => step(s, { type: "drop", item: 1 }),
+      run: (s) => advance(s, { type: "drop", item: 1 }),
     },
     yields: {
       desc: "置けず、ターンも進まない",

@@ -1,8 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { GameState } from "../../domain/state/types.ts";
-import { fixture, testItem } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const use = (item: number) => ({ type: "use", item }) as const;
@@ -21,7 +20,7 @@ describe("throw", () => {
     },
     when: {
       desc: "パンを投げる",
-      run: (s) => step(s, { type: "throw", item: 100 }),
+      run: (s) => advance(s, { type: "throw", item: 100 }),
     },
     yields: [
       {
@@ -50,7 +49,7 @@ describe("throw", () => {
     },
     when: {
       desc: "パンを投げる",
-      run: (s) => step(s, { type: "throw", item: 100 }),
+      run: (s) => advance(s, { type: "throw", item: 100 }),
     },
     yields: {
       desc: "パンが壁の手前に落ちる",
@@ -70,7 +69,7 @@ describe("throw", () => {
         facing: "right" as const,
       }),
     },
-    when: { desc: "矢を使う", run: (s) => step(s, use(100)) },
+    when: { desc: "矢を使う", run: (s) => advance(s, use(100)) },
     yields: [
       {
         desc: "敵がダメージを受ける",
