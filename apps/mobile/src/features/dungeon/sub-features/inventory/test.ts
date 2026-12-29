@@ -6,6 +6,9 @@ import { transformInventory } from "./transform";
 
 /** 地下 4 階・Lv 3 の、画面に出す値 */
 const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
+  job: "swordsman",
+  jobName: "剣士",
+  skills: [],
   depth: 4,
   goalDepth: 10,
   turn: 120,

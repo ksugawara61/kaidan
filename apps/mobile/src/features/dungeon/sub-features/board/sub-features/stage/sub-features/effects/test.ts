@@ -239,7 +239,7 @@ describe("dungeon-effects", () => {
         }),
     },
     when: {
-      desc: "矢を投げる・杖を振る手の演出をそれぞれ組み立てる",
+      desc: "矢を投げる・杖を振る・火の玉を唱える手の演出をそれぞれ組み立てる",
       run: (g) => ({
         arrow: transformEffects(
           g,
@@ -248,6 +248,13 @@ describe("dungeon-effects", () => {
         zap: transformEffects(
           g,
           lastStep([], { previous: g, action: { type: "use", item: 31 } }),
+        ),
+        cast: transformEffects(
+          g,
+          lastStep([], {
+            previous: g,
+            action: { type: "skill", skill: "fireball" },
+          }),
         ),
       }),
     },
@@ -263,10 +270,12 @@ describe("dungeon-effects", () => {
         },
       },
       {
-        desc: "杖は絵のない光の玉で飛ぶ",
-        run: ({ zap }) => {
+        desc: "杖と火の玉は絵のない光の玉で飛ぶ",
+        run: ({ zap, cast }) => {
           expect(zap.projectiles).toHaveLength(1);
           expect(zap.projectiles[0]?.uv).toBeUndefined();
+          expect(cast.projectiles[0]).toMatchObject({ to: { x: 2, y: 0 } });
+          expect(cast.projectiles[0]?.uv).toBeUndefined();
         },
       },
     ],

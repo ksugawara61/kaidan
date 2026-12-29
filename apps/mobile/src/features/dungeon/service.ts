@@ -3,6 +3,7 @@ import {
   createGameStore,
   type Dir,
   type GameStore,
+  type Job,
   newGame,
   type RunRecord,
   recordRun,
@@ -17,11 +18,12 @@ import { getSaveData, setSaveData } from "./datasources/save-data";
 import { transformDungeon, transformSwipe } from "./transform";
 
 /**
- * seed を渡すとそのシードで新しく始め、なければセーブの続きから（なければ新しく）始める。
+ * seed を渡すとそのシードと job の職業で新しく始め、なければセーブの続きから（なければ新しく）始める。
  * 冒険が終わると onFinish に記録を渡す（結果の画面は渡した先が出す）
  */
 export type Params = {
   seed?: number | undefined;
+  job?: Job;
   onFinish?: (record: RunRecord) => void;
 };
 
@@ -37,6 +39,7 @@ const FEEL: Partial<Record<Action["type"], () => Promise<void>>> =
     ? {}
     : {
         attack: () => impactAsync(ImpactFeedbackStyle.Medium),
+        skill: () => impactAsync(ImpactFeedbackStyle.Medium),
         move: selectionAsync,
         face: selectionAsync,
         wait: selectionAsync,
@@ -45,23 +48,26 @@ const FEEL: Partial<Record<Action["type"], () => Promise<void>>> =
         pickup: selectionAsync,
       };
 
-/** 開いている持ち物の画面。selected は選んでいる持ち物の位置、labeling は名前を入力しているところ */
-type Panel = { selected: number | undefined; labeling: boolean };
+/**
+ * 開いている画面。持ち物の画面なら selected は選んでいる持ち物の位置、labeling は名前を入力しているところ。
+ * "skills" は技の画面
+ */
+type Panel = { selected: number | undefined; labeling: boolean } | "skills";
 
 /**
  * ゲームの状態は core の store（createGameStore）が持ち、行動は dispatch で渡す（状態を変えるのは core の step だけ）。
  * 画面は store を useSyncExternalStore で読み、保存・手応え・記録は store の購読側で行う
  */
-export const useService = ({ seed, onFinish }: Params = {}) => {
+export const useService = ({ seed, job, onFinish }: Params = {}) => {
   const [store, setStore] = useState<GameStore>();
   // シードがなければセーブを読み、なければ新しく始める（シードは作り直すまで変わらない）
   useEffect(() => {
     void Promise.resolve(seed === undefined && getSaveData()).then((saved) => {
-      const state = saved || newGame(seed ?? Date.now());
+      const state = saved || newGame(seed ?? Date.now(), job);
       void setSaveData(state);
       setStore(createGameStore(state));
     });
-  }, [seed]);
+  }, [seed, job]);
   // 購読側。状態が変わるたびに保存し、その手の手応えを返し、この手で冒険が終わったら記録を渡す
   useEffect(() => {
     const listener: StoreListener = ({ game, last }) => {
@@ -86,7 +92,7 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
 
   // 向きを変えるだけのモード。パッドで歩かず、その方向を向く
   const [turning, setTurning] = useState(false);
-  // 持ち物の画面。閉じていれば undefined
+  // 持ち物か技の画面。閉じていれば undefined
   const [panel, setPanel] = useState<Panel>();
   // 持ち物の画面・盤面に重ねるミニマップ（sub-features）にも、HUD などと一緒に読み込めたら状態を渡す
   const view = game && {
@@ -122,6 +128,8 @@ export const useService = ({ seed, onFinish }: Params = {}) => {
     handleSelectItem: (i?: number, labeling = false) =>
       setPanel({ selected: i, labeling }),
     handleClosePanel: () => setPanel(undefined),
+    /** 技の画面を開く */
+    handleSkills: () => setPanel("skills"),
     /** 持ち物の画面で選んだ行動（使う・投げる・置く・交換・拾う） */
     handleAction,
   };

@@ -39,10 +39,10 @@ export const spec = defineSpec("dungeon-effects", {
   },
   "effects.projectile": {
     given: "右を向き、右隣に敵がいて、矢と杖を持っている",
-    when: "矢を投げる・杖を振る手の演出をそれぞれ組み立てる",
+    when: "矢を投げる・杖を振る・火の玉を唱える手の演出をそれぞれ組み立てる",
     yields: [
       "矢はプレイヤーから最初の敵のマスまで、矢の絵で飛ぶ",
-      "杖は絵のない光の玉で飛ぶ",
+      "杖と火の玉は絵のない光の玉で飛ぶ",
     ],
   },
   "effects.swing": {

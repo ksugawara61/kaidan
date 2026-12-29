@@ -27,7 +27,7 @@ export type HudView = Pick<
 /** 盤面に重ねて出す、かかっている状態異常と直近のログ（古い順） */
 export type LogView = Pick<GameSummary, "conditions" | "log">;
 
-/** HUD・盤面に重ねるログ・ボタンの出し分け・パッドの向き（持ち物の画面は inventory/transform.ts） */
+/** HUD・盤面に重ねるログ・ボタンの出し分け・パッドの向き（持ち物の画面は inventory/transform.ts、技の画面は skills/transform.ts） */
 export type DungeonView = {
   hud: HudView;
   log: LogView;
@@ -36,18 +36,23 @@ export type DungeonView = {
   /** 冒険が終わった（パッドを押せなくする） */
   over: boolean;
   facing: Dir;
+  /** 職業の技がある（「技」のボタンを出す） */
+  hasSkills: boolean;
 };
 
 /** core がまとめた値（summarizeGame）を、HUD・ログ・ボタンに出す形に分ける。ログは直近の数行だけ */
 export const transformDungeon = (summary: GameSummary): DungeonView => {
   const { inventory: _items, inventoryLimit: _limit, ...rest } = summary;
-  const { status, onStairs, underfoot, facing, conditions, log, ...hud } = rest;
+  const { job: _job, jobName: _name, skills, ...shown } = rest;
+  const { status, onStairs, underfoot, facing, conditions, log, ...hud } =
+    shown;
   return {
     hud,
     log: { conditions, log: log.slice(-LOG_LINES) },
     spot: onStairs ? "stairs" : underfoot !== undefined ? "item" : "none",
     over: status !== "playing",
     facing,
+    hasSkills: skills.length > 0,
   };
 };
 

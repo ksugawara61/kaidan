@@ -10,6 +10,7 @@ import { type Params as Props, useService } from "./service";
 import { Board } from "./sub-features/board";
 import { Inventory } from "./sub-features/inventory";
 import { Minimap } from "./sub-features/minimap";
+import { Skills } from "./sub-features/skills";
 
 /**
  * ダンジョンの画面。8 方向パッドかスワイプで 1 マス移動（敵がいれば向くだけ）、攻撃は攻撃のボタンだけで向いている方向を攻撃、
@@ -49,11 +50,24 @@ export const Dungeon: FC<Props> = ({ seed, onFinish }) => {
               onInventory={s.handleSelectItem}
               onTurn={s.handleTurn}
             />
-            <Actions over={s.over} spot={s.spot} onCommand={s.handleCommand} />
+            <Actions
+              over={s.over}
+              spot={s.spot}
+              onCommand={s.handleCommand}
+              skills={s.hasSkills}
+              onSkills={s.handleSkills}
+            />
           </View>
         </View>
       </View>
-      {s.panel && (
+      {s.panel === "skills" && (
+        <Skills
+          summary={s.summary}
+          onClose={s.handleClosePanel}
+          onAction={s.handleAction}
+        />
+      )}
+      {s.panel && s.panel !== "skills" && (
         <Inventory
           summary={s.summary}
           {...s.panel}
