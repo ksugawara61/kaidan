@@ -1,11 +1,11 @@
 import type {
-  Action,
   Actor,
   Condition,
   Dir,
   Enemy,
   EnemyKind,
   GameState,
+  LastStep,
   Pos,
 } from "@kaidan/core";
 import {
@@ -226,15 +226,14 @@ export const transformScene = (
   };
 };
 
-/** 盤面の中身（道具・キャラクター・カメラ）と、1 手前の状態との差から組み立てた演出 */
+/** 盤面の中身（道具・キャラクター・カメラ）と、最後の 1 手で起きたことから組み立てた演出 */
 export type StageView = { scene: SceneView; effects: EffectsView };
 
-/** 今の状態を盤面に並べ、1 手前の状態（previous）とその手（action）から演出を組み立てる */
+/** 今の状態を盤面に並べ、最後の 1 手（last）から演出を組み立てる */
 export const transformStage = (
   game: GameState,
-  previous: GameState | undefined,
-  action: Action | undefined,
+  last: LastStep | undefined,
 ): StageView => ({
   scene: transformScene(game),
-  effects: transformEffects(game, previous, action),
+  effects: transformEffects(game, last),
 });

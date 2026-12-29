@@ -38,7 +38,8 @@ const onStairs = (state: GameState): GameState => {
     x: stairs % state.map.width,
     y: Math.floor(stairs / state.map.width),
   };
-  return step({ ...state, player: { ...state.player, pos } }, { type: "wait" });
+  return step({ ...state, player: { ...state.player, pos } }, { type: "wait" })
+    .state;
 };
 
 const start = newGame(SEED);
@@ -232,7 +233,7 @@ export const OnStairs: Story = withSave(onStairs(start));
 
 /** 階段を降りて地下 2 階へ。レベルも上がっている */
 export const Deeper: Story = withSave({
-  ...step(onStairs(start), { type: "descend" }),
+  ...step(onStairs(start), { type: "descend" }).state,
   level: 4,
   xp: 17,
 });

@@ -1,4 +1,10 @@
-import type { Enemy, GameState } from "@kaidan/core";
+import type {
+  Action,
+  Enemy,
+  GameEvent,
+  GameState,
+  LastStep,
+} from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
@@ -16,25 +22,12 @@ const enemy = (id: number, x: number, y: number, hp = 5): Enemy => ({
 });
 
 /** 横 4 マス × 縦 1 マスの床にプレイヤー（x=1）と敵を置いた状態 */
-const game = (
-  overrides: Partial<GameState> & { hp?: number } = {},
-): Pick<
-  GameState,
-  | "map"
-  | "visible"
-  | "explored"
-  | "player"
-  | "enemies"
-  | "turn"
-  | "depth"
-  | "items"
-  | "knowledge"
-  | "traps"
-  | "goldPiles"
-  | "facing"
-  | "inventory"
-> => ({
-  map: { width: 4, height: 1, tiles: ["floor", "floor", "floor", "floor"] },
+const game = (overrides: Partial<GameState> & { hp?: number } = {}) => ({
+  map: {
+    width: 4,
+    height: 1,
+    tiles: ["floor", "floor", "floor", "floor"] as const,
+  },
   visible: [true, true, true, false],
   explored: [true, true, true, false],
   player: {
@@ -49,41 +42,63 @@ const game = (
   items: overrides.items ?? [],
   traps: overrides.traps ?? [],
   goldPiles: overrides.goldPiles ?? [],
-  facing: "right",
+  facing: "right" as const,
   inventory: overrides.inventory ?? [],
   turn: overrides.turn ?? 1,
   depth: overrides.depth ?? 1,
   knowledge: {
-    appearances: { "potion-heal": { name: "青い薬", look: "blue-flask" } },
+    appearances: {
+      "potion-heal": { name: "青い薬", look: "blue-flask" as const },
+    },
     identified: [],
     notes: {},
   },
 });
 
-/** 右隣（3, 2）にいる敵 */
-const neighbor = (kind: "rat" | "shopkeeper", hp: number) => ({
-  id: 1,
-  kind,
-  pos: { x: 3, y: 2 },
-  hp,
-  maxHp: 5,
-  atk: 1,
-  def: 0,
-  energy: 0,
+/** 1 手前の状態（previous）とその手（action）・起きたこと（events）を、最後の 1 手にする */
+const lastStep = (
+  events: readonly GameEvent[],
+  options: { previous?: ReturnType<typeof game>; action?: Action } = {},
+): LastStep => ({
+  action: options.action ?? { type: "wait" },
+  // 演出に要る分だけを持つ状態なので、GameState として渡す
+  previous: (options.previous ?? game()) as Partial<GameState> as GameState,
+  events,
+});
+
+const PLAYER = { x: 1, y: 0 };
+const GOBLIN = { x: 2, y: 0 };
+/** プレイヤーが右隣のゴブリン（id 1）を攻撃した。target を外すと空振り */
+const PLAYER_ATTACK = {
+  type: "attack",
+  attacker: 0,
+  from: PLAYER,
+  to: GOBLIN,
+  target: 1,
+} as const;
+const GOBLIN_ATTACK = {
+  type: "attack",
+  attacker: 1,
+  from: GOBLIN,
+  to: PLAYER,
+  target: 0,
+} as const;
+const hurt = (target: number, amount: number): GameEvent => ({
+  type: "damage",
+  target,
+  pos: target === 0 ? PLAYER : GOBLIN,
+  amount,
 });
 
 describe("dungeon-effects", () => {
   specIt(spec, "effects.attack", {
     given: {
       desc: "プレイヤーが隣の敵を殴って体力を減らした",
-      run: () => ({
-        previous: game(),
-        next: game({ enemies: [enemy(1, 2, 0, 2)], turn: 2 }),
-      }),
+      run: () => lastStep([PLAYER_ATTACK, hurt(1, 3)]),
     },
     when: {
-      desc: "前後の状態の差から演出を組み立てる",
-      run: ({ previous, next }) => transformEffects(next, previous),
+      desc: "起きたことから演出を組み立てる",
+      run: (last) => transformEffects(game({ turn: 2 }), last),
     },
     yields: [
       {
@@ -108,11 +123,15 @@ describe("dungeon-effects", () => {
   specIt(spec, "effects.defeat", {
     given: {
       desc: "プレイヤーが敵を倒した",
-      run: () => ({ previous: game(), next: game({ enemies: [], turn: 2 }) }),
+      run: () =>
+        lastStep([
+          hurt(1, 5),
+          { type: "defeat", target: 1, kind: "goblin", pos: GOBLIN },
+        ]),
     },
     when: {
-      desc: "前後の状態の差から演出を組み立てる",
-      run: ({ previous, next }) => transformEffects(next, previous),
+      desc: "起きたことから演出を組み立てる",
+      run: (last) => transformEffects(game({ enemies: [], turn: 2 }), last),
     },
     yields: {
       desc: "倒れて消える敵の絵が出る",
@@ -121,25 +140,46 @@ describe("dungeon-effects", () => {
     },
   });
 
-  specIt(spec, "effects.counter", {
+  specIt(spec, "effects.ranged", {
     given: {
-      desc: "隣で動かなかった敵にプレイヤーが殴られた",
-      run: () => ({ previous: game(), next: game({ hp: 16, turn: 2 }) }),
+      desc: "矢で離れた敵の体力を減らした（攻撃の踏み込みはない）",
+      run: () => lastStep([hurt(1, 2)]),
     },
     when: {
-      desc: "前後の状態の差から演出を組み立てる",
-      run: ({ previous, next }) => transformEffects(next, previous),
+      desc: "起きたことから演出を組み立てる",
+      run: (last) => transformEffects(game({ turn: 2 }), last),
+    },
+    yields: {
+      desc: "敵の上に数字は出るが、プレイヤーは踏み込まない",
+      run: (fx: EffectsView) => {
+        expect(fx.hits.map((h) => h.key)).toEqual(["enemy-1"]);
+        expect(fx.lunges).toEqual([]);
+      },
+    },
+  });
+
+  specIt(spec, "effects.counter", {
+    given: {
+      desc: "隣の敵に 2 回殴られた",
+      run: () =>
+        lastStep([GOBLIN_ATTACK, hurt(0, 2), GOBLIN_ATTACK, hurt(0, 2)]),
+    },
+    when: {
+      desc: "起きたことから演出を組み立てる",
+      run: (last) => transformEffects(game({ hp: 16, turn: 2 }), last),
     },
     yields: [
       {
-        desc: "その敵がプレイヤーのほうへ踏み込む",
+        desc: "その敵がプレイヤーのほうへ 1 回踏み込む",
         run: (fx) =>
           expect(fx.lunges).toEqual([{ actor: "enemy-1", dx: -1, dy: 0 }]),
       },
       {
-        desc: "プレイヤーの上に数字が出て、画面が揺れる",
+        desc: "プレイヤーの上に合わせた数字が 1 つ出て、画面が揺れる",
         run: (fx) => {
-          expect(fx.hits).toMatchObject([{ key: "player", player: true }]);
+          expect(fx.hits).toEqual([
+            transformHit({ id: 0, pos: PLAYER }, { amount: 4, player: true }),
+          ]);
           expect(fx.shake).toBe(true);
         },
       },
@@ -149,14 +189,12 @@ describe("dungeon-effects", () => {
   specIt(spec, "effects.floor", {
     given: {
       desc: "階段を降りて階が変わった",
-      run: () => ({
-        previous: game(),
-        next: game({ depth: 2, hp: 10, enemies: [], turn: 2 }),
-      }),
+      run: () => lastStep([], { action: { type: "descend" } }),
     },
     when: {
-      desc: "前後の状態の差から演出を組み立てる",
-      run: ({ previous, next }) => transformEffects(next, previous),
+      desc: "起きたことから演出を組み立てる",
+      run: (last) =>
+        transformEffects(game({ depth: 2, enemies: [], turn: 2 }), last),
     },
     yields: {
       desc: "演出を何も出さない",
@@ -168,6 +206,7 @@ describe("dungeon-effects", () => {
           fallen: [],
           projectiles: [],
           shake: false,
+          swing: undefined,
         }),
     },
   });
@@ -202,8 +241,14 @@ describe("dungeon-effects", () => {
     when: {
       desc: "矢を投げる・杖を振る手の演出をそれぞれ組み立てる",
       run: (g) => ({
-        arrow: transformEffects(g, g, { type: "throw", item: 30 }),
-        zap: transformEffects(g, g, { type: "use", item: 31 }),
+        arrow: transformEffects(
+          g,
+          lastStep([], { previous: g, action: { type: "throw", item: 30 } }),
+        ),
+        zap: transformEffects(
+          g,
+          lastStep([], { previous: g, action: { type: "use", item: 31 } }),
+        ),
       }),
     },
     yields: [
@@ -228,50 +273,22 @@ describe("dungeon-effects", () => {
   });
   specIt(spec, "effects.swing", {
     given: {
-      desc: "右を向き、右隣に敵がいない・敵がいる・怒っていない店主がいる",
+      desc: "右を向いて攻撃し、相手がいなかった・敵に当たった",
       run: () => {
-        const before = {
-          depth: 1,
-          turn: 1,
-          facing: "right" as const,
-          player: {
-            id: 0,
-            pos: { x: 2, y: 2 },
-            hp: 10,
-            maxHp: 10,
-            atk: 3,
-            def: 0,
-          },
-          map: { width: 5, height: 5, tiles: [] },
-          inventory: [],
-          knowledge: { appearances: {}, identified: [], notes: {} },
-        };
-        return [
-          [{ ...before, enemies: [] }, []],
-          [{ ...before, enemies: [neighbor("rat", 5)] }, [neighbor("rat", 2)]],
-          [
-            { ...before, enemies: [neighbor("shopkeeper", 5)] },
-            [neighbor("shopkeeper", 5)],
-          ],
-        ] as const;
+        const { target: _, ...swing } = PLAYER_ATTACK;
+        return [lastStep([swing]), lastStep([PLAYER_ATTACK, hurt(1, 3)])];
       },
     },
     when: {
-      desc: "攻撃した手の前後の差から演出を組み立てる",
+      desc: "起きたことから演出を組み立てる",
       run: (cases) =>
-        cases.map(([before, after]) =>
-          transformEffects(
-            { ...before, turn: 2, enemies: [...after] },
-            before as never,
-            { type: "attack" },
-          ),
-        ),
+        cases.map((last) => transformEffects(game({ turn: 2 }), last)),
     },
     yields: [
       {
-        desc: "敵がいなければ右隣のマスに空振りの軌跡を出し、プレイヤーが右へ踏み込む",
+        desc: "相手がいなければ右隣のマスに空振りの軌跡を出し、プレイヤーが右へ踏み込む",
         run: ([air]: EffectsView[]) => {
-          expect(air?.swing).toEqual({ x: 3, y: 2, dx: 1, dy: 0 });
+          expect(air?.swing).toEqual({ x: 2, y: 0, dx: 1, dy: 0 });
           expect(air?.lunges).toEqual([{ actor: "player", dx: 1, dy: 0 }]);
           expect(air?.hits).toEqual([]);
         },
@@ -282,10 +299,6 @@ describe("dungeon-effects", () => {
           expect(hit?.swing).toBeUndefined();
           expect(hit?.hits.map((h) => h.key)).toEqual(["enemy-1"]);
         },
-      },
-      {
-        desc: "店主に話しかけた手では空振りの軌跡を出さない",
-        run: ([, , talk]: EffectsView[]) => expect(talk?.swing).toBeUndefined(),
       },
     ],
   });
