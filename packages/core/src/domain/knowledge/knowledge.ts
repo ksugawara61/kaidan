@@ -93,15 +93,18 @@ export const isUnknownItem = (knowledge: Knowledge, item: Item): boolean =>
 
 /**
  * プレイヤーに見える名前。分からない薬・石板は見た目の名前に、付けた名前を添える。
- * 武器・盾は +値と呪いが分かるまで種類の名前だけ
+ * 武器・盾は +値と呪いが分かるまで種類の名前だけ（呪いを見抜ける職業なら呪いだけ添える）
  */
 export const displayName = (knowledge: Knowledge, item: Item): string => {
   const note = knowledge.notes[item.kind];
   const noted = (name: string) => (note ? `${name}（${note}）` : name);
   if (!isIdentified(knowledge, item.kind))
     return noted(knowledge.appearances[item.kind]?.name ?? "見知らぬ道具");
-  if (isGear(item.kind) && item.known === false)
-    return ITEM_DEFS[item.kind].name;
+  if (isGear(item.kind) && item.known === false) {
+    const { name } = ITEM_DEFS[item.kind];
+    // 僧侶は +値が分からなくても呪いは見抜ける
+    return knowledge.seesCurses && item.cursed ? `${name}（呪）` : name;
+  }
   return item.cursed ? `${itemName(item)}（呪）` : itemName(item);
 };
 

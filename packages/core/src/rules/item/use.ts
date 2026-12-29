@@ -2,7 +2,7 @@ import { eat } from "../../domain/hunger/hunger.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { GameState, Item } from "../../domain/state/types.ts";
-import { hurtEnemy, setPlayerHp, withLog } from "../combat/combat.ts";
+import { setPlayerHp, withLog } from "../combat/combat.ts";
 import {
   afflictPlayer,
   afflictVisible,
@@ -16,7 +16,7 @@ import {
   purify,
   wearGear,
 } from "../identify/identify.ts";
-import { zapStaff } from "../staff/staff.ts";
+import { blast, zapStaff } from "../staff/staff.ts";
 import { throwItem } from "../throw/throw.ts";
 import { takeOne } from "./inventory.ts";
 
@@ -52,17 +52,6 @@ const drink = (state: GameState, item: Item): GameState => {
       return { ...drunk, player: { ...player, hp, maxHp } };
     }
   }
-};
-
-/** 雷は見えている敵すべてに */
-const blast = (state: GameState, power: number): GameState => {
-  const seen = state.enemies.filter(
-    (e) => state.visible[e.pos.y * state.map.width + e.pos.x],
-  );
-  return seen.reduce((s, enemy) => {
-    const current = s.enemies.find((e) => e.id === enemy.id);
-    return current ? hurtEnemy(s, current, power) : s;
-  }, state);
 };
 
 const read = (state: GameState, rng: Rng, item: Item): GameState => {

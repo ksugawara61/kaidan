@@ -1,4 +1,5 @@
 import { isGear, itemName } from "../../domain/item/items.ts";
+import { JOB_DEFS } from "../../domain/job/jobs.ts";
 import {
   displayName,
   identify,
@@ -17,9 +18,10 @@ export const LABEL_LIMIT = 12;
 export const nameOf = (state: GameState, item: Item): string =>
   displayName(state.knowledge, item);
 
-/** 装備していて呪われているので、外す・置く・投げるができない */
+/** 装備していて呪われているので、外す・置く・投げるができない（呪いを見抜ける職業なら外せる） */
 export const isStuck = (state: GameState, item: Item): boolean => {
   const { weapon, shield } = state.equipment;
+  if (JOB_DEFS[state.job].wardsCurses) return false;
   return item.cursed === true && (weapon === item.id || shield === item.id);
 };
 

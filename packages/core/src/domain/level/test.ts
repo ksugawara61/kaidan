@@ -1,5 +1,6 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
+import { JOB_DEFS } from "../../domain/job/jobs.ts";
 import type { Actor } from "../../domain/state/types.ts";
 import {
   gainXp,
@@ -88,6 +89,22 @@ describe("level", () => {
           expect(r.player).toMatchObject({ maxHp: 28, atk: 6, def: 2 }),
       },
     ],
+  });
+
+  specIt(spec, "xp.growth", {
+    given: {
+      desc: "Lv 1 の魔法使い（攻撃は 2 レベルごと、最大 HP は 3 ずつ伸びる）",
+      run: () => start,
+    },
+    when: {
+      desc: "2 レベル分の経験値を一度に得る",
+      run: (p) => gainXp(p, xpToNext(1) + xpToNext(2), JOB_DEFS.mage.growth),
+    },
+    yields: {
+      desc: "攻撃力は Lv 2 でだけ伸び、最大 HP は 6 伸びる",
+      run: (r: LevelUpResult) =>
+        expect(r.player).toMatchObject({ maxHp: 26, atk: 5, def: 2 }),
+    },
   });
 
   specIt(spec, "xp.table", {

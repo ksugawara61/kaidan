@@ -1,5 +1,6 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
+import { displayName } from "../../domain/knowledge/knowledge.ts";
 import type { Action, GameState } from "../../domain/state/types.ts";
 import {
   fixture,
@@ -42,6 +43,41 @@ describe("identify", () => {
         run: ({ next }) => {
           expect(next.knowledge.identified).toEqual(["potion-heal"]);
           expect(next.log).toContain("回復の薬だった。");
+        },
+      },
+    ],
+  });
+
+  specIt(spec, "priest.curse", {
+    given: {
+      desc: "僧侶が、+値の分からない呪われた剣を持っている",
+      run: () => {
+        const s = fixture(ROOM, {
+          inventory: [
+            testItem("sword", { plus: -2, cursed: true, known: false }),
+          ],
+          progress: { job: "priest" },
+        });
+        return { ...s, knowledge: { ...s.knowledge, seesCurses: true } };
+      },
+    },
+    when: {
+      desc: "持ち物の名前を見てから、装備して外す",
+      run: (s) => ({
+        name: s.inventory.map((i) => displayName(s.knowledge, i)),
+        off: run(s, [use(100), use(100)]),
+      }),
+    },
+    yields: [
+      {
+        desc: "装備する前から呪われていると分かる（+値は分からない）",
+        run: ({ name }) => expect(name).toEqual(["剣（呪）"]),
+      },
+      {
+        desc: "呪われていても外せる",
+        run: ({ off }) => {
+          expect(off.equipment.weapon).toBeUndefined();
+          expect(off.log).toContain("剣-2（呪）を外した。");
         },
       },
     ],

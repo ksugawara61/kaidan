@@ -12,6 +12,12 @@ import {
   itemName as itemNameOf,
 } from "./domain/item/items.ts";
 import {
+  JOB_DEFS as JOB_DEFS_OF,
+  JOBS as JOBS_OF,
+  SKILL_DEFS as SKILL_DEFS_OF,
+  summarizeJobs as summarizeJobsOf,
+} from "./domain/job/jobs.ts";
+import {
   displayName as displayNameOf,
   isIdentified as isIdentifiedOf,
   summarizeItem as summarizeItemOf,
@@ -28,11 +34,8 @@ import {
   FOV_RADIUS as FOV_RADIUS_OF,
   GOAL_DEPTH as GOAL_DEPTH_OF,
 } from "./rules/turn/descend.ts";
-import {
-  newGame as newGameOf,
-  replay as replayOf,
-  step as stepOf,
-} from "./rules/turn/game.ts";
+import { replay as replayOf, step as stepOf } from "./rules/turn/game.ts";
+import { newGame as newGameOf } from "./rules/turn/start.ts";
 import { createGameStore as createGameStoreOf } from "./store/game/store.ts";
 
 /** シードから新しいゲームを始める */
@@ -87,6 +90,18 @@ export const armedPlayer = armedOf;
 export const summarizeGame = summarizeGameOf;
 export const recordRun = recordRunOf;
 
+/** 職業の名前・説明・能力・覚える技の表 */
+export const JOB_DEFS = JOB_DEFS_OF;
+
+/** 職業を選ぶ画面の並び */
+export const JOBS = JOBS_OF;
+
+/** 技の名前・覚えるレベル・使う満腹度の表 */
+export const SKILL_DEFS = SKILL_DEFS_OF;
+
+/** 職業を選ぶ画面に出す、職業ごとの名前・説明・覚える技 */
+export const summarizeJobs = summarizeJobsOf;
+
 /** 満腹度の最大・減る間隔・警告のしきい値 */
 export const HUNGER = HUNGER_OF;
 
@@ -110,7 +125,9 @@ export type {
   Item,
   ItemKind,
   ItemLook,
+  Job,
   Knowledge,
+  SkillKind,
   Trap,
   TrapKind,
   Pos,
@@ -118,7 +135,8 @@ export type {
   Tile,
 } from "./domain/state/types.ts";
 export type { ItemSummary } from "./domain/knowledge/knowledge.ts";
-export type { GameSummary } from "./rules/summary/summary.ts";
+export type { JobSummary } from "./domain/job/jobs.ts";
+export type { GameSummary, SkillSummary } from "./rules/summary/summary.ts";
 export type { RunRecord } from "./rules/record/record.ts";
 export type { StepResult } from "./rules/turn/game.ts";
 export type {

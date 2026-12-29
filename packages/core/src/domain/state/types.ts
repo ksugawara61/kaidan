@@ -14,12 +14,7 @@ export type Dir =
   | "down-right";
 
 /** 部屋の範囲（壁を含まない床の矩形） */
-export type RoomRect = {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-};
+export type RoomRect = Pos & { readonly w: number; readonly h: number };
 
 export type FloorMap = {
   readonly width: number;
@@ -141,6 +136,8 @@ export type Knowledge = {
   readonly identified: readonly ItemKind[];
   /** プレイヤーが付けた名前（「たぶん回復」など） */
   readonly notes: Readonly<Partial<Record<ItemKind, string>>>;
+  /** 武器・盾の呪いが、装備や鑑定の前から分かる（僧侶） */
+  readonly seesCurses?: boolean;
 };
 
 /** 床に落ちている道具。1 マスに 1 つまで */
@@ -182,10 +179,18 @@ export type Trap = {
 
 export type Status = "playing" | "dead" | "cleared";
 
+/** 職業。冒険を始めるときに選び、途中では変えない。能力と技は domain/job の表に書く */
+export type Job = "swordsman" | "mage" | "priest";
+
+/** 職業の技。満腹度を使って唱える（祈る）。名前・覚えるレベル・使う満腹度は domain/job の表に書く */
+export type SkillKind = "fireball" | "gust" | "lull" | "thunder" | "pray";
+
 export type GameState = {
-  /** 11 でお金（gold・goldPiles）と店（shop）が入った。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 11;
+  /** 12 で職業（job）が入った。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 12;
   readonly seed: number;
+  /** 職業。冒険のあいだ変わらない */
+  readonly job: Job;
   /** 乱数の内部状態。step のたびに進む */
   readonly rngState: number;
   readonly depth: number;
@@ -283,4 +288,6 @@ export type Action =
   | { readonly type: "label"; readonly item: number; readonly text: string }
   /** 周り 8 マスの罠を探す */
   | { readonly type: "search" }
+  /** 職業の技を使う。覚えていない・満腹度が足りないときは使えず、手番も使わない */
+  | { readonly type: "skill"; readonly skill: SkillKind }
   | { readonly type: "descend" };

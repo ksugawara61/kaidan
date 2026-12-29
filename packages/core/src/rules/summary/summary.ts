@@ -2,18 +2,39 @@ import { conditionNames } from "../../domain/condition/conditions.ts";
 import { tileAt } from "../../domain/grid/grid.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
+import { JOB_DEFS, learnedSkills, SKILL_DEFS } from "../../domain/job/jobs.ts";
 import {
   type ItemSummary,
   summarizeItem,
 } from "../../domain/knowledge/knowledge.ts";
 import { xpToNext } from "../../domain/level/level.ts";
-import type { Dir, GameState, Status } from "../../domain/state/types.ts";
+import type {
+  Dir,
+  GameState,
+  Job,
+  SkillKind,
+  Status,
+} from "../../domain/state/types.ts";
 import { armed } from "../combat/combat.ts";
 import { underfoot } from "../item/inventory.ts";
 import { GOAL_DEPTH } from "../turn/descend.ts";
 
+/** 技の画面の 1 行。usable は満腹度が足りていて今使える */
+export type SkillSummary = {
+  readonly kind: SkillKind;
+  readonly name: string;
+  readonly cost: number;
+  readonly description: string;
+  readonly usable: boolean;
+};
+
 /** 画面（HUD・ボタン・持ち物）に出すための、状態から導いた値 */
 export type GameSummary = {
+  readonly job: Job;
+  /** 職業の名前 */
+  readonly jobName: string;
+  /** 覚えている技（覚えた順）。技のない職業は空 */
+  readonly skills: readonly SkillSummary[];
   readonly depth: number;
   /** この階の階段を降りると冒険をやり遂げる */
   readonly goalDepth: number;
@@ -63,11 +84,21 @@ const summarizeUnderfoot = (state: GameState): ItemSummary | undefined => {
   };
 };
 
+/** 覚えている技を、技の画面の行にする */
+const summarizeSkills = (state: GameState): SkillSummary[] =>
+  learnedSkills(state.job, state.level).map((kind) => {
+    const { name, cost, description } = SKILL_DEFS[kind];
+    return { kind, name, cost, description, usable: state.fullness >= cost };
+  });
+
 /** 状態から画面に出す値をまとめる */
 export const summarizeGame = (state: GameState): GameSummary => {
   const { player } = state;
   const { atk, def } = armed(state);
   return {
+    job: state.job,
+    jobName: JOB_DEFS[state.job].name,
+    skills: summarizeSkills(state),
     depth: state.depth,
     goalDepth: GOAL_DEPTH,
     turn: state.turn,

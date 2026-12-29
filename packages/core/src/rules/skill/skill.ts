@@ -1,0 +1,76 @@
+import {
+  learnedSkills,
+  SKILL_DEFS,
+  skillPower,
+} from "../../domain/job/jobs.ts";
+import type { Enemy, GameState, SkillKind } from "../../domain/state/types.ts";
+import { hurtEnemy, withLog } from "../combat/combat.ts";
+import { afflictEnemy } from "../condition/condition.ts";
+import { blast, knock } from "../staff/staff.ts";
+import { flight } from "../throw/throw.ts";
+
+/** 向いている方向の最初の敵への効き目（火の玉・吹き飛ばし・眠り） */
+const AIMED: Readonly<
+  Partial<
+    Record<
+      SkillKind,
+      (state: GameState, enemy: Enemy, power: number) => GameState
+    >
+  >
+> = {
+  fireball: (state, enemy, power) => hurtEnemy(state, enemy, power),
+  gust: (state, enemy, power) => knock(state, enemy, state.facing, power),
+  lull: (state, enemy) => afflictEnemy(state, enemy, "sleep"),
+};
+
+/** 祈って、最大体力の power % を戻す */
+const pray = (state: GameState, power: number): GameState => {
+  const { player } = state;
+  const hp = Math.min(
+    player.maxHp,
+    player.hp + Math.ceil((player.maxHp * power) / 100),
+  );
+  return {
+    ...state,
+    player: { ...player, hp },
+    log: withLog(state.log, `体力が ${hp - player.hp} 戻った。`),
+  };
+};
+
+/** 唱えた技の効き目。向ける技は向いている方向へまっすぐ飛び、最初の敵に当たる */
+const effect = (state: GameState, kind: SkillKind): GameState => {
+  const power = skillPower(kind, state.level);
+  if (kind === "pray") return pray(state, power);
+  if (kind === "thunder") return blast(state, power);
+  const aimed = AIMED[kind];
+  const { enemy } = flight(state, state.player.pos, state.facing);
+  if (!aimed || !enemy)
+    return { ...state, log: withLog(state.log, "何にも当たらなかった。") };
+  return aimed(state, enemy, power);
+};
+
+/** 技を使えない理由。使えるなら undefined */
+export const refuseSkill = (
+  state: GameState,
+  kind: SkillKind,
+): string | undefined => {
+  const def = SKILL_DEFS[kind];
+  if (!learnedSkills(state.job, state.level).includes(kind))
+    return `${def.name}はまだ使えない。`;
+  if (state.fullness < def.cost) return "お腹が空いていて力が出ない。";
+  return undefined;
+};
+
+/** 技を使う。満腹度を使い、効き目を出す。使えるかは先に refuseSkill で確かめる */
+export const useSkill = (state: GameState, kind: SkillKind): GameState => {
+  const def = SKILL_DEFS[kind];
+  const verb = kind === "pray" ? "祈った" : `${def.name}を唱えた`;
+  return effect(
+    {
+      ...state,
+      fullness: state.fullness - def.cost,
+      log: withLog(state.log, `${verb}。`),
+    },
+    kind,
+  );
+};

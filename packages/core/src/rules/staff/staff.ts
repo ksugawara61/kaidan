@@ -24,7 +24,7 @@ const STAFF_CONDITIONS: Readonly<Partial<Record<ItemKind, Condition>>> = {
 };
 
 /** 敵を dir の方向へ壁かほかの敵の手前まで（最大 KNOCK_DISTANCE マス）飛ばし、ぶつけてダメージを与える */
-const knock = (
+export const knock = (
   state: GameState,
   enemy: Enemy,
   dir: Dir,
@@ -48,6 +48,17 @@ const knock = (
     moved,
     power,
   );
+};
+
+/** 見えている敵すべてに power のダメージ（雷の石板・雷の呪文） */
+export const blast = (state: GameState, power: number): GameState => {
+  const seen = state.enemies.filter(
+    (e) => state.visible[e.pos.y * state.map.width + e.pos.x],
+  );
+  return seen.reduce((s, enemy) => {
+    const current = s.enemies.find((e) => e.id === enemy.id);
+    return current ? hurtEnemy(s, current, power) : s;
+  }, state);
 };
 
 /** 当たった敵への効き目 */

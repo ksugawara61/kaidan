@@ -1,10 +1,12 @@
 import { displayName } from "../../domain/knowledge/knowledge.ts";
-import type { GameState } from "../../domain/state/types.ts";
+import type { GameState, Job } from "../../domain/state/types.ts";
 
 /** 終わった冒険 1 回の記録。端末に保存して一覧で見る */
 export type RunRecord = {
   /** 同じダンジョンにもう一度入るためのシード */
   readonly seed: number;
+  /** 職業。同じダンジョンにもう一度入るときも同じ職業で入る（職業が入る前の記録にはなく、剣士として扱う） */
+  readonly job?: Job;
   readonly status: "dead" | "cleared";
   /** たどり着いた階 */
   readonly depth: number;
@@ -38,6 +40,7 @@ export const recordRun = (
   if (state.status === "playing") return undefined;
   return {
     seed: state.seed,
+    job: state.job,
     status: state.status,
     depth: state.depth,
     turn: state.turn,

@@ -1,12 +1,13 @@
-import { digest, HUNGER } from "../../domain/hunger/hunger.ts";
-import { createItem, equipmentBonus } from "../../domain/item/items.ts";
-import { createKnowledge } from "../../domain/knowledge/knowledge.ts";
-import { createRng, type Rng, seedToState } from "../../domain/rng/rng.ts";
+import { digest } from "../../domain/hunger/hunger.ts";
+import { equipmentBonus } from "../../domain/item/items.ts";
+import { createRng, type Rng } from "../../domain/rng/rng.ts";
 import type {
   Action,
   Dir,
   GameEvent,
   GameState,
+  Job,
+  SkillKind,
 } from "../../domain/state/types.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
 import { setPlayerHp, withLog } from "../combat/combat.ts";
@@ -21,6 +22,7 @@ import { useItem } from "../item/use.ts";
 import { playerAttack, playerMove } from "../move/move.ts";
 import { enterHouse } from "../room/room.ts";
 import { collectGold, watchShop } from "../shop/shop.ts";
+import { refuseSkill, useSkill } from "../skill/skill.ts";
 import { throwItem } from "../throw/throw.ts";
 import { searchAround, stepOnTrap } from "../trap/trap.ts";
 import { fromUnderfoot, refuseUse, swapItem } from "../underfoot/underfoot.ts";
@@ -32,47 +34,11 @@ import {
   updateVision,
 } from "./descend.ts";
 import { enemiesAct } from "./enemy-turn.ts";
-import { buildFloor } from "./floor.ts";
+import { newGame } from "./start.ts";
 
 const REGEN_INTERVAL = 10;
 /** 落とし穴に落ちたときのダメージ */
 const PIT_DAMAGE = 3;
-const PLAYER_BASE = { id: 0, hp: 20, maxHp: 20, atk: 4, def: 1 } as const;
-
-export const newGame = (seed: number): GameState => {
-  const rng = createRng(seedToState(seed));
-  const floor = buildFloor(rng, 1, PLAYER_BASE, 1);
-  return updateVision({
-    version: 11,
-    seed,
-    rngState: rng.state(),
-    depth: 1,
-    turn: 0,
-    map: floor.map,
-    player: floor.player,
-    facing: "down",
-    level: 1,
-    xp: 0,
-    enemies: floor.enemies,
-    items: floor.items,
-    traps: floor.traps,
-    rooms: floor.rooms,
-    monsterHouse: floor.monsterHouse,
-    gold: 0,
-    goldPiles: floor.goldPiles,
-    shop: floor.shop,
-    // パンを 1 つ持って始める
-    inventory: [createItem(rng, floor.nextId, "bread")],
-    equipment: {},
-    knowledge: createKnowledge(rng),
-    fullness: HUNGER.max,
-    maxFullness: HUNGER.max,
-    log: ["地下 1 階に降り立った。"],
-    events: [],
-    status: "playing",
-    nextId: floor.nextId + 1,
-  });
-};
 
 /** 自然回復（満腹度があるときだけ）か、空腹で体力が減る */
 const nextHp = (
@@ -174,6 +140,13 @@ const standStill = (
   return picked ? endTurn(picked, rng) : pickUp(state);
 };
 
+/** 技を使う。使えなければ理由を記録に出し、手番を使わない */
+const cast = (state: GameState, rng: Rng, kind: SkillKind): GameState => {
+  const refusal = refuseSkill(state, kind);
+  if (refusal) return { ...state, log: withLog(state.log, refusal) };
+  return endTurn(useSkill(state, kind), rng);
+};
+
 type FreeAction = Extract<Action, { type: "face" | "label" }>;
 
 /** 向きを変える・名前を付けるのは手番を使わない */
@@ -203,6 +176,8 @@ const advance = (state: GameState, action: Action): GameState => {
         dir: disturbed.dir,
         stumble: disturbed !== action,
       });
+    case "skill":
+      return cast(state, rng, disturbed.skill);
     default:
       return "item" in disturbed
         ? itemAction(state, rng, disturbed)
@@ -230,6 +205,13 @@ export const step = (state: GameState, action: Action): StepResult => {
   return { state: { ...next, events: [] }, events: next.events };
 };
 
-/** 同じシードと同じ行動列なら必ず同じ結果になる */
-export const replay = (seed: number, actions: readonly Action[]): GameState =>
-  actions.reduce((state, action) => step(state, action).state, newGame(seed));
+/** 同じシード・職業と同じ行動列なら必ず同じ結果になる */
+export const replay = (
+  seed: number,
+  actions: readonly Action[],
+  job: Job = "swordsman",
+): GameState =>
+  actions.reduce(
+    (state, action) => step(state, action).state,
+    newGame(seed, job),
+  );
