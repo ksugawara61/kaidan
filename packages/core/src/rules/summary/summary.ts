@@ -19,10 +19,11 @@ import { armed } from "../combat/combat.ts";
 import { underfoot } from "../item/inventory.ts";
 import { GOAL_DEPTH } from "../turn/descend.ts";
 
-/** 技の画面の 1 行。usable は満腹度が足りていて今使える */
+/** 技の画面の 1 行。pays は満腹度か体力のどちらで払うか、usable は足りていて今使える */
 export type SkillSummary = {
   readonly kind: SkillKind;
   readonly name: string;
+  readonly pays: "fullness" | "hp";
   readonly cost: number;
   readonly description: string;
   readonly usable: boolean;
@@ -87,8 +88,11 @@ const summarizeUnderfoot = (state: GameState): ItemSummary | undefined => {
 /** 覚えている技を、技の画面の行にする */
 const summarizeSkills = (state: GameState): SkillSummary[] =>
   learnedSkills(state.job, state.level).map((kind) => {
-    const { name, cost, description } = SKILL_DEFS[kind];
-    return { kind, name, cost, description, usable: state.fullness >= cost };
+    const { name, pays, cost, description } = SKILL_DEFS[kind];
+    // 体力で払う技は、払ったあとに 1 以上残るときだけ使える
+    const usable =
+      pays === "hp" ? state.player.hp > cost : state.fullness >= cost;
+    return { kind, name, pays, cost, description, usable };
   });
 
 /** 状態から画面に出す値をまとめる */

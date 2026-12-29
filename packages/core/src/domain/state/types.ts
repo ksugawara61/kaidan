@@ -153,19 +153,13 @@ export type FloorItem = {
 /** 床に落ちているお金 */
 export type GoldPile = { readonly pos: Pos; readonly amount: number };
 
-/** この階の店。room は rooms の位置、keeper は店主の敵 id */
-export type Shop = {
-  readonly room: number;
-  readonly keeper: number;
-  /** 払わずに出たか、店主を殴った */
-  readonly angry: boolean;
-};
+/** この階の店。room は rooms の位置、keeper は店主の敵 id、angry は払わずに出たか店主を殴った */
+export type Shop = Readonly<
+  Record<"room" | "keeper", number> & { angry: boolean }
+>;
 
-/** 装備している持ち物の id */
-export type Equipment = {
-  readonly weapon?: number;
-  readonly shield?: number;
-};
+/** 装備している持ち物の id（weapon・shield） */
+export type Equipment = Readonly<Partial<Record<"weapon" | "shield", number>>>;
 
 /** 罠の種類。名前と効き目は domain/trap・rules/trap に書く */
 export type TrapKind = "pit" | "poison" | "warp" | "hunger" | "rust" | "sleep";
@@ -180,10 +174,18 @@ export type Trap = {
 export type Status = "playing" | "dead" | "cleared";
 
 /** 職業。冒険を始めるときに選び、途中では変えない。能力と技は domain/job の表に書く */
-export type Job = "swordsman" | "mage" | "priest";
+export type Job = "swordsman" | "warrior" | "mage" | "priest";
 
-/** 職業の技。満腹度を使って唱える（祈る）。名前・覚えるレベル・使う満腹度は domain/job の表に書く */
-export type SkillKind = "fireball" | "gust" | "lull" | "thunder" | "pray";
+/** 職業の技。満腹度か体力を使う。名前・覚えるレベル・払うものは domain/job の表に書く */
+export type SkillKind =
+  | "fireball"
+  | "gust"
+  | "lull"
+  | "thunder"
+  | "pray"
+  | "smash"
+  | "sweep"
+  | "roar";
 
 export type GameState = {
   /** 12 で職業（job）が入った。開発中は古い版のセーブを読まない（domain/save） */
@@ -288,6 +290,6 @@ export type Action =
   | { readonly type: "label"; readonly item: number; readonly text: string }
   /** 周り 8 マスの罠を探す */
   | { readonly type: "search" }
-  /** 職業の技を使う。覚えていない・満腹度が足りないときは使えず、手番も使わない */
+  /** 職業の技を使う。覚えていない・満腹度か体力が足りないときは使えず、手番も使わない */
   | { readonly type: "skill"; readonly skill: SkillKind }
   | { readonly type: "descend" };

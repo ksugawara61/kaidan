@@ -27,7 +27,7 @@ export type JobDef = {
   readonly wardsCurses: boolean;
 };
 
-/** 剣士は今までの主人公そのままで、ほかの職業を調整する基準 */
+/** 剣士は今までの主人公そのままで、ほかの職業を調整する基準。戦士は剣士と別の職業で、体力で技を出す */
 export const JOB_DEFS: Readonly<Record<Job, JobDef>> = {
   swordsman: {
     name: "剣士",
@@ -35,6 +35,14 @@ export const JOB_DEFS: Readonly<Record<Job, JobDef>> = {
     base: { hp: 20, atk: 4, def: 1 },
     growth: { maxHp: 4, atk: 1, defEvery: 2 },
     skills: [],
+    wardsCurses: false,
+  },
+  warrior: {
+    name: "戦士",
+    description: "体力を削って技を出す。体力は多いが、守りが弱い",
+    base: { hp: 24, atk: 4, def: 0 },
+    growth: { maxHp: 5, atk: 1, defEvery: 2 },
+    skills: ["smash", "sweep", "roar"],
     wardsCurses: false,
   },
   mage: {
@@ -56,18 +64,21 @@ export const JOB_DEFS: Readonly<Record<Job, JobDef>> = {
 };
 
 /** 職業を選ぶ画面の並び */
-export const JOBS: readonly Job[] = ["swordsman", "mage", "priest"];
+export const JOBS: readonly Job[] = ["swordsman", "warrior", "mage", "priest"];
 
 export type SkillDef = {
   readonly name: string;
   /** 覚えるレベル */
   readonly level: number;
-  /** 使う満腹度 */
+  /** 払うもの。満腹度（魔法使い・僧侶）か体力（戦士） */
+  readonly pays: "fullness" | "hp";
+  /** 使う満腹度か体力 */
   readonly cost: number;
   /** 技の画面に出す説明 */
   readonly description: string;
   /**
-   * 強さ。火の玉・吹き飛ばし・雷はダメージ、祈るは最大体力に対する回復の割合（%）。
+   * 強さ。火の玉・吹き飛ばし・雷はダメージ、祈るは最大体力に対する回復の割合（%）、
+   * 渾身の一撃（攻撃力の 2 倍）・なぎ払い（攻撃力）はそこへの上乗せ。
    * レベルが 1 上がるごとに perLevel 足す
    */
   readonly power: number;
@@ -79,6 +90,7 @@ export const SKILL_DEFS: Readonly<Record<SkillKind, SkillDef>> = {
   fireball: {
     name: "火の玉",
     level: 1,
+    pays: "fullness",
     cost: 4,
     description: "向いている方向の敵 1 体を焼く。レベルで強くなる",
     power: 5,
@@ -87,6 +99,7 @@ export const SKILL_DEFS: Readonly<Record<SkillKind, SkillDef>> = {
   gust: {
     name: "吹き飛ばし",
     level: 3,
+    pays: "fullness",
     cost: 8,
     description: "向いている方向の敵を遠くへ飛ばす",
     power: 5,
@@ -95,6 +108,7 @@ export const SKILL_DEFS: Readonly<Record<SkillKind, SkillDef>> = {
   lull: {
     name: "眠り",
     level: 5,
+    pays: "fullness",
     cost: 10,
     description: "向いている方向の敵 1 体を眠らせる",
     power: 0,
@@ -103,6 +117,7 @@ export const SKILL_DEFS: Readonly<Record<SkillKind, SkillDef>> = {
   thunder: {
     name: "雷",
     level: 8,
+    pays: "fullness",
     cost: 12,
     description: "見えている敵すべてに雷を落とす",
     power: 8,
@@ -111,9 +126,37 @@ export const SKILL_DEFS: Readonly<Record<SkillKind, SkillDef>> = {
   pray: {
     name: "祈る",
     level: 1,
+    pays: "fullness",
     cost: 10,
     description: "体力を最大の 4 割戻す",
     power: 40,
+    perLevel: 0,
+  },
+  smash: {
+    name: "渾身の一撃",
+    level: 1,
+    pays: "hp",
+    cost: 4,
+    description: "向いている隣の敵を、ふだんの 2 倍の力で殴る",
+    power: 0,
+    perLevel: 0,
+  },
+  sweep: {
+    name: "なぎ払い",
+    level: 4,
+    pays: "hp",
+    cost: 6,
+    description: "周りの敵すべてを殴る",
+    power: 0,
+    perLevel: 0,
+  },
+  roar: {
+    name: "雄叫び",
+    level: 7,
+    pays: "hp",
+    cost: 8,
+    description: "見えている敵をひるませ、動きを鈍らせる",
+    power: 0,
     perLevel: 0,
   },
 };

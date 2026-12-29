@@ -8,6 +8,7 @@ import { hurtEnemy, withLog } from "../combat/combat.ts";
 import { afflictEnemy } from "../condition/condition.ts";
 import { blast, knock } from "../staff/staff.ts";
 import { flight } from "../throw/throw.ts";
+import { roar, smash, sweep } from "./martial.ts";
 
 /** 向いている方向の最初の敵への効き目（火の玉・吹き飛ばし・眠り） */
 const AIMED: Readonly<
@@ -37,11 +38,22 @@ const pray = (state: GameState, power: number): GameState => {
   };
 };
 
-/** 唱えた技の効き目。向ける技は向いている方向へまっすぐ飛び、最初の敵に当たる */
+/** 向けずに効く技（祈る・雷・戦士の技） */
+const UNAIMED: Readonly<
+  Partial<Record<SkillKind, (state: GameState, power: number) => GameState>>
+> = {
+  pray,
+  thunder: blast,
+  smash,
+  sweep,
+  roar: (state) => roar(state),
+};
+
+/** 使った技の効き目。向ける技は向いている方向へまっすぐ飛び、最初の敵に当たる */
 const effect = (state: GameState, kind: SkillKind): GameState => {
   const power = skillPower(kind, state.level);
-  if (kind === "pray") return pray(state, power);
-  if (kind === "thunder") return blast(state, power);
+  const unaimed = UNAIMED[kind];
+  if (unaimed) return unaimed(state, power);
   const aimed = AIMED[kind];
   const { enemy } = flight(state, state.player.pos, state.facing);
   if (!aimed || !enemy)
@@ -57,20 +69,27 @@ export const refuseSkill = (
   const def = SKILL_DEFS[kind];
   if (!learnedSkills(state.job, state.level).includes(kind))
     return `${def.name}はまだ使えない。`;
+  // 体力で払う技は、払って倒れることのないよう払った後に 1 以上残す
+  if (def.pays === "hp")
+    return state.player.hp <= def.cost ? "体力が足りない。" : undefined;
   if (state.fullness < def.cost) return "お腹が空いていて力が出ない。";
   return undefined;
 };
 
-/** 技を使う。満腹度を使い、効き目を出す。使えるかは先に refuseSkill で確かめる */
-export const useSkill = (state: GameState, kind: SkillKind): GameState => {
+/** 技を使ったときの記録。祈る・戦士の技・呪文で言い方を変える */
+const usedLine = (kind: SkillKind): string => {
   const def = SKILL_DEFS[kind];
-  const verb = kind === "pray" ? "祈った" : `${def.name}を唱えた`;
-  return effect(
-    {
-      ...state,
-      fullness: state.fullness - def.cost,
-      log: withLog(state.log, `${verb}。`),
-    },
-    kind,
-  );
+  if (kind === "pray") return "祈った。";
+  return def.pays === "hp" ? `${def.name}！` : `${def.name}を唱えた。`;
+};
+
+/** 技を使う。満腹度か体力で払い、効き目を出す。使えるかは先に refuseSkill で確かめる */
+export const useSkill = (state: GameState, kind: SkillKind): GameState => {
+  const { pays, cost } = SKILL_DEFS[kind];
+  const { player } = state;
+  const paid =
+    pays === "hp"
+      ? { ...state, player: { ...player, hp: player.hp - cost } }
+      : { ...state, fullness: state.fullness - cost };
+  return effect({ ...paid, log: withLog(state.log, usedLine(kind)) }, kind);
 };

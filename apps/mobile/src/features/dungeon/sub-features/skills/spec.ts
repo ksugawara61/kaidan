@@ -10,4 +10,9 @@ export const spec = defineSpec("dungeon-skills", {
       "満腹度の足りない吹き飛ばしは使えない",
     ],
   },
+  "skills.hp": {
+    given: "体力 18 の戦士（渾身の一撃を覚えている）",
+    when: "技の画面に出す形にする",
+    yields: "見出しと技の名前に、満腹度ではなく体力が出る",
+  },
 });

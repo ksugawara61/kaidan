@@ -9,6 +9,7 @@ import {
 } from "@kaidan/core";
 import { canStep, firstStepTo, STEPS, walkable } from "./grid.ts";
 import { chooseItemAction, isJunk } from "./items.ts";
+import { chooseMartial } from "./martial.ts";
 import { chooseSkill } from "./skills.ts";
 
 /** 満腹度がこれ以上なら、階段へ向かう前に階を見て回る */
@@ -78,7 +79,8 @@ const toStairs = (state: GameState): Action | undefined => {
  * どれもできなければその場で待つ
  */
 export const chooseAction = (state: GameState): Action => {
-  const item = chooseSkill(state) ?? chooseItemAction(state);
+  const item =
+    chooseSkill(state) ?? chooseItemAction(state) ?? chooseMartial(state);
   if (item) return item;
   const enemy = adjacentEnemy(state);
   if (enemy) return { type: "attack", dir: enemy };

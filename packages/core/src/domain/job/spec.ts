@@ -17,7 +17,10 @@ export const spec = defineSpec("job", {
   },
   "summary.list": {
     when: "職業を選ぶ画面の並びを見る",
-    yields: ["剣士・魔法使い・僧侶の順", "覚える技を覚えるレベルと一緒に出す"],
+    yields: [
+      "剣士・戦士・魔法使い・僧侶の順",
+      "覚える技を覚えるレベルと一緒に出す",
+    ],
   },
   "power.level": {
     when: "火の玉の強さをレベルごとに見る",

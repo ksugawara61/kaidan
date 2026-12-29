@@ -257,4 +257,36 @@ describe("bot", () => {
       },
     ],
   });
+
+  specIt(spec, "skill.smash", {
+    given: {
+      desc: "体力の減っていない戦士で、隣に敵がいる",
+      run: () => ({
+        ...fixture(["#####", "#@r.#", "#####"], { job: "warrior" }),
+        facing: "right" as const,
+      }),
+    },
+    when: {
+      desc: "体力に余裕があるときとないときにボットが手を選ぶ",
+      run: (s) => ({
+        full: chooseAction(s),
+        hurt: chooseAction({
+          ...s,
+          player: { ...s.player, hp: s.player.maxHp - 2 },
+        }),
+      }),
+    },
+    yields: [
+      {
+        desc: "余裕があれば渾身の一撃",
+        run: ({ full }) =>
+          expect(full).toEqual({ type: "skill", skill: "smash" }),
+      },
+      {
+        desc: "なければふつうに殴る",
+        run: ({ hurt }) =>
+          expect(hurt).toEqual({ type: "attack", dir: "right" }),
+      },
+    ],
+  });
 });

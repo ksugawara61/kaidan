@@ -55,15 +55,20 @@ describe("job", () => {
     when: { desc: "職業を選ぶ画面の並びを見る", run: () => summarizeJobs() },
     yields: [
       {
-        desc: "剣士・魔法使い・僧侶の順",
+        desc: "剣士・戦士・魔法使い・僧侶の順",
         run: (jobs: JobSummary[]) =>
-          expect(jobs.map((j) => j.name)).toEqual(["剣士", "魔法使い", "僧侶"]),
+          expect(jobs.map((j) => j.name)).toEqual([
+            "剣士",
+            "戦士",
+            "魔法使い",
+            "僧侶",
+          ]),
       },
       {
         desc: "覚える技を覚えるレベルと一緒に出す",
         run: (jobs: JobSummary[]) => {
           expect(jobs[0]?.skills).toEqual([]);
-          expect(jobs[2]?.skills).toEqual(["祈る（Lv 1）"]);
+          expect(jobs[3]?.skills).toEqual(["祈る（Lv 1）"]);
         },
       },
     ],

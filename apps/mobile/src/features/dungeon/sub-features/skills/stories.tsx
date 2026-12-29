@@ -36,3 +36,12 @@ export const Priest: Story = {
     onAction: () => undefined,
   },
 };
+
+/** Lv 7 の戦士。技は体力で払い、見出しにも体力が出る */
+export const Warrior: Story = {
+  args: {
+    summary: summarizeGame({ ...newGame(SEED, "warrior"), level: 7 }),
+    onClose: () => undefined,
+    onAction: () => undefined,
+  },
+};
