@@ -109,7 +109,6 @@ export const HUNGER = HUNGER_OF;
 export const GOAL_DEPTH = GOAL_DEPTH_OF;
 
 export type {
-  Action,
   Actor,
   Dir,
   Enemy,
@@ -127,6 +126,8 @@ export type {
   ItemLook,
   Job,
   Knowledge,
+  RoomRect,
+  Shop,
   SkillKind,
   Trap,
   TrapKind,
@@ -134,9 +135,16 @@ export type {
   Status,
   Tile,
 } from "./domain/state/types.ts";
+export type { Action, ShopAnswer } from "./domain/state/action.ts";
 export type { ItemSummary } from "./domain/knowledge/knowledge.ts";
 export type { JobSummary } from "./domain/job/jobs.ts";
-export type { GameSummary, SkillSummary } from "./rules/summary/summary.ts";
+export type {
+  ArrowSummary,
+  CheckoutSummary,
+  GameSummary,
+  Shortcut,
+  SkillSummary,
+} from "./rules/summary/summary.ts";
 export type { RunRecord } from "./rules/record/record.ts";
 export type { StepResult } from "./rules/turn/game.ts";
 export type {

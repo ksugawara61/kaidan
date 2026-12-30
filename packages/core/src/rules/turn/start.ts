@@ -19,7 +19,7 @@ export const newGame = (seed: number, job: Job = "swordsman"): GameState => {
   const bread = createItem(rng, floor.nextId, "bread");
   const knowledge = createKnowledge(rng);
   return updateVision({
-    version: 12,
+    version: 13,
     seed,
     job,
     rngState,

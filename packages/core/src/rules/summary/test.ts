@@ -44,4 +44,51 @@ describe("summary", () => {
       },
     ],
   });
+
+  specIt(spec, "arrows", {
+    given: {
+      desc: "木の矢 7 本の束を持っている（もう 1 束は店で拾って払っていない場合も）",
+      run: () =>
+        fixture(["###", "#@#", "###"], {
+          inventory: [{ ...testItem("arrow"), count: 7 }],
+        }),
+    },
+    when: { desc: "画面に出す値をまとめる", run: (s) => s },
+    yields: [
+      {
+        desc: "矢の種類ごとに名前・本数・撃つときの持ち物が分かり、撃てる",
+        run: (s) =>
+          expect(summarizeGame(s).arrows).toEqual([
+            {
+              kind: "arrow",
+              name: "木の矢",
+              count: 7,
+              item: 100,
+              usable: true,
+            },
+          ]),
+      },
+      {
+        desc: "払っていない束は撃てない",
+        run: (s) => {
+          const unpaid = { ...testItem("arrow"), count: 7, unpaid: 21 };
+          const [arrow] = summarizeGame({ ...s, inventory: [unpaid] }).arrows;
+          expect(arrow?.usable).toBe(false);
+        },
+      },
+      {
+        desc: "持っていなければ 0 本で、撃てない",
+        run: (s) =>
+          expect(summarizeGame({ ...s, inventory: [] }).arrows).toEqual([
+            {
+              kind: "arrow",
+              name: "木の矢",
+              count: 0,
+              item: undefined,
+              usable: false,
+            },
+          ]),
+      },
+    ],
+  });
 });

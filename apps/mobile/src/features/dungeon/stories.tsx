@@ -43,6 +43,8 @@ const onStairs = (state: GameState): GameState => {
 };
 
 const start = newGame(SEED);
+/** 店の風呂敷の左上。プレイヤーが真ん中に立つ */
+const around = { x: start.player.pos.x - 1, y: start.player.pos.y - 1 };
 
 /** 始めたばかり。地下 1 階・Lv 1 */
 export const Start: Story = withSave(start);
@@ -139,18 +141,19 @@ export const Traps: Story = withSave({
   log: ["罠を見つけた。"],
 });
 
-/** 店主の隣で売り物とお金が並び、未払いのパンを持っている。足元の売り物は拾わずに乗っていて「拾う」が出る */
+/**
+ * 店。3 × 3 の風呂敷の真ん中に立ち、風呂敷に売り物が並び、右隣に店主が立つ。未払いのパンを持っている。
+ * 足元の売り物は拾わずに乗っていて「拾う」が出る。左へ 2 歩で風呂敷を出ようとすると店主が確かめる
+ */
 export const Shop: Story = withSave({
   ...withMonsters(start, ["shopkeeper"]),
   gold: 120,
+  shop: { room: 0, keeper: 800, angry: false, mat: { ...around, w: 3, h: 3 } },
   items: [-1, 0, 1].map((dx, i) => ({
     pos: { x: start.player.pos.x + dx, y: start.player.pos.y + (dx && 1) },
     item: { id: 860 + i, kind: "potion-heal" as const, count: 1, plus: 0 },
     price: 50,
   })),
-  goldPiles: [
-    { pos: { x: start.player.pos.x - 1, y: start.player.pos.y }, amount: 40 },
-  ],
   inventory: [{ id: 870, kind: "bread", count: 1, plus: 0, unpaid: 35 }],
   log: ["パン（35 ゴールド）を拾った。"],
 });

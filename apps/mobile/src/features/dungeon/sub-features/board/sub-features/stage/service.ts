@@ -9,7 +9,7 @@ export type Params = {
   last: LastStep | undefined;
   /**
    * 画像の URI。プレイヤーと敵の絵（待機・歩き・攻撃のコマ）、床に置く物の絵、ダメージの数字（0〜9 が横に並ぶ）、
-   * 壁と床の石の質感（色と凹凸）
+   * 壁と床の石の質感（色と凹凸）、店の風呂敷の絵
    */
   textures: {
     hero: string;
@@ -18,6 +18,7 @@ export type Params = {
     digits: string;
     stone: string;
     stoneNormal: string;
+    furoshiki: string;
   };
 };
 

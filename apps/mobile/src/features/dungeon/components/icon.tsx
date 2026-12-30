@@ -11,7 +11,17 @@ type Props = {
     | "turn"
     | "descend"
     | "pickup"
-    | "skill";
+    | "skill"
+    | "plus"
+    | "shot-arrow"
+    | "fireball"
+    | "gust"
+    | "lull"
+    | "thunder"
+    | "pray"
+    | "smash"
+    | "sweep"
+    | "roar";
   /** 時計回りに回す角度（0・90・180・270）。8 方向のパッドは 2 つの矢印を回して使う */
   rotate: number;
   /** 大きさ（px）。16x16 のドット絵なので 16 の倍数にするとドットがそろう */
@@ -29,11 +39,22 @@ const ICONS = {
   descend: require("../../../../assets/icons/descend.png"),
   pickup: require("../../../../assets/icons/pickup.png"),
   skill: require("../../../../assets/icons/skill.png"),
+  plus: require("../../../../assets/icons/plus.png"),
+  "shot-arrow": require("../../../../assets/icons/shot-arrow.png"),
+  fireball: require("../../../../assets/icons/fireball.png"),
+  gust: require("../../../../assets/icons/gust.png"),
+  lull: require("../../../../assets/icons/lull.png"),
+  thunder: require("../../../../assets/icons/thunder.png"),
+  pray: require("../../../../assets/icons/pray.png"),
+  smash: require("../../../../assets/icons/smash.png"),
+  sweep: require("../../../../assets/icons/sweep.png"),
+  roar: require("../../../../assets/icons/roar.png"),
 } as const;
 
 /**
  * 操作のドット絵のアイコン。arrow（上）・arrow-diagonal（右上）・wait（砂時計）・attack（剣）・
- * bag（袋）・turn（回る矢印）・descend（下りの階段）・pickup（下向きの矢印と受け皿）・skill（きらめき）
+ * bag（袋）・turn（回る矢印）・descend（下りの階段）・pickup（下向きの矢印と受け皿）・skill（きらめき）。
+ * ショートカットには plus（空の枠）・shot-arrow（木の矢）と、技ごとの絵（技の種類と同じ名前）
  */
 export const Icon: FC<Props> = ({ name, rotate, size }) => (
   <Image

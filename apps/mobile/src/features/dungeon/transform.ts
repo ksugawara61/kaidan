@@ -43,7 +43,7 @@ export type DungeonView = {
 /** core がまとめた値（summarizeGame）を、HUD・ログ・ボタンに出す形に分ける。ログは直近の数行だけ */
 export const transformDungeon = (summary: GameSummary): DungeonView => {
   const { inventory: _items, inventoryLimit: _limit, ...rest } = summary;
-  const { job: _job, jobName: _name, skills, ...shown } = rest;
+  const { job: _job, jobName: _name, skills, arrows: _arrows, ...shown } = rest;
   const { status, onStairs, underfoot, facing, conditions, log, ...hud } =
     shown;
   return {

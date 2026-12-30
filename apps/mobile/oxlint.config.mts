@@ -181,6 +181,8 @@ const roleOverrides = [
             from: "react-native",
             names: [
               "Image",
+              // 登録の一覧など、盤面の部品の中から画面いっぱいに開く
+              "Modal",
               "Pressable",
               "ScrollView",
               "StyleSheet",
@@ -265,6 +267,8 @@ const roleOverrides = [
           { from: "expo-asset", names: ["Asset"] },
           { from: "./transform", names: ["transform*"] },
           { from: "./transform", typeOnly: true },
+          // 端末への保存（ショートカットの枠など、その sub-feature だけが使うもの）
+          { from: "./datasources/*" },
           // 子の sub-feature が受け取る props の形を、親の props に組み込む
           { from: "./sub-features/*/service", typeOnly: true },
           { from: "@/shared/features/*/transform", typeOnly: true },
@@ -303,7 +307,14 @@ const roleOverrides = [
           { from: "@react-native-async-storage/async-storage" },
           {
             from: "@kaidan/core",
-            names: ["serialize", "deserialize", "GameState", "RunRecord"],
+            names: [
+              "serialize",
+              "deserialize",
+              "GameState",
+              "RunRecord",
+              "Job",
+              "Shortcut",
+            ],
           },
         ],
         role: "feature の datasource（端末への保存）",
