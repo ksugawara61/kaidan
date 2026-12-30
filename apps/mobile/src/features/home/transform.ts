@@ -1,10 +1,11 @@
-import type { JobSummary, RunRecord } from "@kaidan/core";
+import type { Job, JobSummary, RunRecord } from "@kaidan/core";
 
-/** 職業を選ぶ画面。names は職業の名前、lines はその説明と覚える技（同じ並び） */
-export type JobsView = { names: string[]; lines: string[] };
+/** 職業を選ぶ画面。jobs は姿の絵を選ぶ職業、names は職業の名前、lines はその説明と覚える技（同じ並び） */
+export type JobsView = { jobs: Job[]; names: string[]; lines: string[] };
 
 /** 職業の並びを、選ぶ画面のボタンにする */
 export const transformJobs = (jobs: readonly JobSummary[]): JobsView => ({
+  jobs: jobs.map((j) => j.job),
   names: jobs.map((j) => j.name),
   lines: jobs.map((j) =>
     j.skills.length > 0

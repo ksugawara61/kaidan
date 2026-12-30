@@ -40,6 +40,7 @@ const game = (
   | "goldPiles"
   | "facing"
   | "inventory"
+  | "job"
 > => ({
   map: { width: 4, height: 1, tiles: ["floor", "floor", "floor", "floor"] },
   visible: [true, true, true, false],
@@ -57,6 +58,7 @@ const game = (
   traps: overrides.traps ?? [],
   goldPiles: overrides.goldPiles ?? [],
   facing: "right",
+  job: "swordsman",
   inventory: overrides.inventory ?? [],
   turn: overrides.turn ?? 1,
   depth: overrides.depth ?? 1,
@@ -164,7 +166,7 @@ describe("dungeon-stage", () => {
       desc: "プレイヤーが下・上・右・左・右上・左下を向いたときの絵を決める",
       run: () =>
         (["down", "up", "right", "left", "up-right", "down-left"] as const).map(
-          transformHeroFrames,
+          (dir) => transformHeroFrames(dir, "swordsman"),
         ),
     },
     yields: [
@@ -186,6 +188,25 @@ describe("dungeon-stage", () => {
             ...(down?.attack ?? []),
           ].map((uv) => uv.offsetX * 8);
           expect(cols).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+        },
+      },
+    ],
+  });
+
+  specIt(spec, "hero.jobs", {
+    when: {
+      desc: "剣士・戦士・魔法使い・僧侶が下を向いたときの絵を決める",
+      run: () =>
+        (["swordsman", "warrior", "mage", "priest"] as const).map((job) =>
+          transformHeroFrames("down", job),
+        ),
+    },
+    yields: [
+      {
+        desc: "職業ごとに別の段の絵になる",
+        run: (frames: FramesView[]) => {
+          const rows = frames.map((f) => f.idle[0]?.offsetY);
+          expect(new Set(rows).size).toBe(4);
         },
       },
     ],

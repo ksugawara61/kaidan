@@ -121,8 +121,11 @@ describe("home", () => {
     },
     yields: [
       {
-        desc: "名前が並ぶ",
-        run: (view) => expect(view.names).toEqual(["剣士", "魔法使い"]),
+        desc: "職業と名前が同じ並びで並ぶ",
+        run: (view) => {
+          expect(view.jobs).toEqual(["swordsman", "mage"]);
+          expect(view.names).toEqual(["剣士", "魔法使い"]);
+        },
       },
       {
         desc: "技のある職業は説明の次の行に技が並ぶ",

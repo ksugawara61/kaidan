@@ -88,7 +88,7 @@ const TRAP_KINDS: readonly TrapKind[] = [
 
 /** 絵の並んだ画像ごとの、横と縦の絵の数（どれも 1 枚 32px。数字だけは 0〜9 が横に並ぶ） */
 const SHEETS = {
-  hero: { cols: 8, rows: 4 },
+  hero: { cols: 8, rows: 16 },
   enemies: { cols: 8, rows: 15 },
   items: { cols: 8, rows: 3 },
   digits: { cols: 10, rows: 1 },
