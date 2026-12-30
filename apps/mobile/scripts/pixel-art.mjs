@@ -52,7 +52,7 @@ export const segment = (ax, ay, bx, by, w) => (x, y) => {
 
 /**
  * 部品。shape の中を material の色で塗る。round なら丸みのある物として横方向にも陰を付ける。
- * line なら、先に描いた部品と接する縁に暗い線を引く
+ * line なら、先に描いた部品と接する縁に暗い線を引く。texture は (x, y, 段) から段を返す模様
  */
 export const part = (material, shape, options = {}) => ({
   material,
@@ -69,6 +69,20 @@ export const scale =
 /** 菱形（宝石・紋・きらめき） */
 export const diamond = (cx, cy, r) => (x, y) =>
   Math.abs(x - cx) + Math.abs(y - cy) <= r;
+
+/**
+ * 部品がコマ（32x32）の外へはみ出すドットの数。外側の黒い輪郭の分、縁から 1 ドット空ける。
+ * 振りかぶり・振り下ろしで、長い武器の先がコマの外で切れないかを確かめるのに使う
+ */
+export const overflow = (parts) => {
+  let n = 0;
+  for (let y = -16; y < CELL + 16; y++)
+    for (let x = -16; x < CELL + 16; x++) {
+      if (x >= 1 && y >= 1 && x < CELL - 1 && y < CELL - 1) continue;
+      if (parts.some((q) => q.shape(x + 0.5, y + 0.5))) n++;
+    }
+  return n;
+};
 
 // ---- 塗り ------------------------------------------------------------------
 
@@ -105,6 +119,8 @@ export const paint = (parts) => {
           if (shaded) tone = 0;
           if (lit) tone = corner ? 3 : 2;
         } else if (p.light !== undefined) tone = p.light;
+        // 毛並み・鎖帷子・鱗などの模様（明るさの段をずらす）
+        if (p.texture) tone = Math.max(0, Math.min(3, p.texture(x, y, tone)));
         px[at(x, y)] = r[tone];
         owner[at(x, y)] = n;
       }

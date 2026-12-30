@@ -15,6 +15,7 @@ import {
   ellipse,
   flare,
   minus,
+  overflow,
   paint,
   part,
   ramp,
@@ -118,27 +119,37 @@ const sword = (hx, hy, angle) => {
 };
 
 /** 両手の大斧。長い柄の先に両刃の頭 */
-const axe = (hx, hy, angle) => {
+const axe = (hx, hy, angle, grip = 0) => {
   const { at } = aim(hx, hy, angle);
   return [
-    part("wood", segment(...at(-4), ...at(12), 1.8), { flat: true }),
-    part("blade", segment(...at(9.5, -4.5), ...at(9.5, 4.5), 4.2), {
-      round: true,
-      line: true,
+    part("wood", segment(...at(-4 - grip), ...at(12 - grip), 1.8), {
+      flat: true,
     }),
-    part("steel", segment(...at(9.5, -1), ...at(9.5, 1), 2.2), {
+    part(
+      "blade",
+      segment(...at(9.5 - grip, -4.5), ...at(9.5 - grip, 4.5), 4.2),
+      { round: true, line: true },
+    ),
+    part("steel", segment(...at(9.5 - grip, -1), ...at(9.5 - grip, 1), 2.2), {
       flat: true,
     }),
   ];
 };
 
-/** 長い杖。先に光る玉 */
-const staff = (hx, hy, angle) => {
+/** 長い杖。先に光る玉。grip だけ握りを先へずらす（杖を短く持つ） */
+const staff = (hx, hy, angle, grip = 0) => {
   const { at } = aim(hx, hy, angle);
   return [
-    part("wood", segment(...at(-7), ...at(10.5), 1.7), { line: true }),
-    part("gold", segment(...at(10), ...at(11), 2.6), { flat: true }),
-    part(ORB, ellipse(...at(12.6), 2.2, 2.2), { round: true, line: true }),
+    part("wood", segment(...at(-7 - grip), ...at(10.5 - grip), 1.7), {
+      line: true,
+    }),
+    part("gold", segment(...at(10 - grip), ...at(11 - grip), 2.6), {
+      flat: true,
+    }),
+    part(ORB, ellipse(...at(12.6 - grip), 2.2, 2.2), {
+      round: true,
+      line: true,
+    }),
   ];
 };
 
@@ -155,6 +166,36 @@ const mace = (hx, hy, angle) => {
 };
 
 const WEAPONS = { sword, axe, staff, mace };
+
+/** 短く持てる（握りを先へずらせる）長柄の武器 */
+const LONG = new Set(["staff", "axe"]);
+
+/**
+ * 振りかぶり・振り下ろしで、武器の先がコマの外で切れないようにする。
+ * 杖と斧はまず短く持ち（握りを 1 ドットずつ、最大 6 ドット先へ）、剣と鎚矛は握りを変えない。
+ * それでも収まらなければ turn の向き（1 で角度を増やす・-1 で減らす）へ 10 度ずつ、最大 120 度寝かせる。
+ * どれも収まらなければ、はみ出しの一番少ないもの。turn がなければ（構え）そのまま
+ */
+const fit = (kit, [hx, hy, angle], turn) => {
+  if (!turn) return [hx, hy, angle];
+  const grips = LONG.has(kit.weapon) ? 7 : 1;
+  const tries = [
+    ...Array.from({ length: grips }, (_, k) => [angle, k]),
+    ...Array.from({ length: 12 }, (_, k) => [
+      angle + turn * 10 * (k + 1),
+      grips - 1,
+    ]),
+  ];
+  const spill = tries.map(([a, g]) =>
+    overflow(WEAPONS[kit.weapon](hx, hy, a, g)),
+  );
+  const best = spill.findIndex((n) => n === 0);
+  return [
+    hx,
+    hy,
+    ...tries[best >= 0 ? best : spill.indexOf(Math.min(...spill))],
+  ];
+};
 
 // ---- 頭 --------------------------------------------------------------------
 
@@ -373,11 +414,15 @@ const skirt = (kit, shape) =>
 const front = (kit) => (p) => {
   const b = p.body;
   const swing = p.swing ?? 0;
-  const hands = {
-    rest: [8, 21 + b + swing, 105],
-    raise: [8, 12 + b, 125],
-    strike: [10, 21 + b, -105],
-  }[p.hand];
+  const hands = fit(
+    kit,
+    {
+      rest: [8, 21 + b + swing, 105],
+      raise: [8, 12 + b, 125],
+      strike: [10, 21 + b, -105],
+    }[p.hand],
+    { raise: 1, strike: -1 }[p.hand],
+  );
   const [hx, hy] = hands;
   const s = -swing;
   const shield = kit.shield
@@ -431,11 +476,15 @@ const front = (kit) => (p) => {
 const back = (kit) => (p) => {
   const b = p.body;
   const swing = p.swing ?? 0;
-  const hands = {
-    rest: [23, 21 + b - swing, 75],
-    raise: [22, 12 + b, 60],
-    strike: [17, 11 + b, 90],
-  }[p.hand];
+  const hands = fit(
+    kit,
+    {
+      rest: [23, 21 + b - swing, 75],
+      raise: [22, 12 + b, 60],
+      strike: [17, 11 + b, 90],
+    }[p.hand],
+    { raise: -1, strike: -1 }[p.hand],
+  );
   const [hx, hy] = hands;
   const weapon = WEAPONS[kit.weapon](...hands);
   const behind = p.hand === "strike";
@@ -488,11 +537,15 @@ const side = (kit) => (p) => {
   const b = p.body;
   const swing = p.swing ?? 0;
   const stride = (p.legs[0] - p.legs[1]) * 1.5;
-  const hands = {
-    rest: [20 + swing, 20 + b, 55],
-    raise: [12, 11 + b, 150],
-    strike: [22, 17 + b, 0],
-  }[p.hand];
+  const hands = fit(
+    kit,
+    {
+      rest: [20 + swing, 20 + b, 55],
+      raise: [12, 11 + b, 150],
+      strike: [22, 17 + b, 0],
+    }[p.hand],
+    { raise: 1, strike: -1 }[p.hand],
+  );
   const [hx, hy] = hands;
   return [
     ...(kit.shield
