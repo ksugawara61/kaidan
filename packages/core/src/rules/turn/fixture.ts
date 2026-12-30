@@ -5,8 +5,8 @@ import {
   isUnidentifiedKind,
 } from "../../domain/knowledge/knowledge.ts";
 import { createRng } from "../../domain/rng/rng.ts";
+import type { Action } from "../../domain/state/action.ts";
 import type {
-  Action,
   Enemy,
   EnemyKind,
   Equipment,
@@ -100,7 +100,7 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 12,
+    version: 13,
     seed: 1,
     job: "swordsman",
     rngState: 1,
@@ -136,3 +136,42 @@ export const fixture = (
 /** テスト用に 1 手進めた状態だけを返す（起きたことを見ないテスト向け） */
 export const advance = (state: GameState, action: Action): GameState =>
   step(state, action).state;
+
+/** テスト用の店主の id */
+export const KEEPER_ID = 99;
+
+/**
+ * テスト用の店。左の 2 マスが店の外、右の 6 マスが店で、店の左の 3 マスが風呂敷、店主はその右隣（x = 6）に立つ。
+ * プレイヤーは風呂敷の左端（x = 3）にいて、右隣にパン（50 ゴールド）が並んでいる
+ */
+export const shopFixture = (
+  gold: number,
+  over: Partial<GameState> = {},
+): GameState => ({
+  ...fixture(["##########", "#..@.....#", "##########"]),
+  rooms: [
+    { x: 1, y: 1, w: 2, h: 1 },
+    { x: 3, y: 1, w: 6, h: 1 },
+  ],
+  gold,
+  shop: {
+    room: 1,
+    keeper: KEEPER_ID,
+    angry: false,
+    mat: { x: 3, y: 1, w: 3, h: 1 },
+  },
+  enemies: [
+    {
+      id: KEEPER_ID,
+      kind: "shopkeeper",
+      pos: { x: 6, y: 1 },
+      hp: 80,
+      maxHp: 80,
+      atk: 14,
+      def: 6,
+      energy: 0,
+    },
+  ],
+  items: [{ pos: { x: 4, y: 1 }, item: testItem("bread"), price: 50 }],
+  ...over,
+});

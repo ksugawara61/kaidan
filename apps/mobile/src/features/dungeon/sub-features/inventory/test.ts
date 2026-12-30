@@ -31,6 +31,7 @@ const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
   underfoot: undefined,
   inventory: [],
   inventoryLimit: 20,
+  checkout: undefined,
   ...overrides,
 });
 

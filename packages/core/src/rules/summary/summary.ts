@@ -23,7 +23,7 @@ import type {
 } from "../../domain/state/types.ts";
 import { armed } from "../combat/combat.ts";
 import { underfoot } from "../item/inventory.ts";
-import { isUnpaid } from "../shop/shop.ts";
+import { isUnpaid, owedOf, salesOf } from "../shop/shop.ts";
 import { GOAL_DEPTH } from "../turn/descend.ts";
 
 /** 技の画面の 1 行。pays は満腹度か体力のどちらで払うか、usable は足りていて今使える */
@@ -35,6 +35,16 @@ export type SkillSummary = {
   readonly cost: number;
   readonly description: string;
   readonly usable: boolean;
+};
+
+/**
+ * 店主の確認（風呂敷の外へ出ようとした）。owed は払っていない物の代金、sales は置いた物の買い取り値、
+ * canPay は持っているお金と買い取り値で払えるか
+ */
+export type CheckoutSummary = {
+  readonly owed: number;
+  readonly sales: number;
+  readonly canPay: boolean;
 };
 
 /**
@@ -96,6 +106,16 @@ export type GameSummary = {
   readonly underfoot: ItemSummary | undefined;
   readonly inventory: readonly ItemSummary[];
   readonly inventoryLimit: number;
+  /** 店主が確認しているところなら、その代金と買い取り値（答えるまで歩けない） */
+  readonly checkout: CheckoutSummary | undefined;
+};
+
+/** 店主の確認を、代金・買い取り値・払えるかにまとめる */
+const summarizeCheckout = (state: GameState): CheckoutSummary | undefined => {
+  if (!state.prompt) return undefined;
+  const owed = owedOf(state);
+  const sales = salesOf(state);
+  return { owed, sales, canPay: state.gold + sales >= owed };
 };
 
 /** 足元の道具を、持ち物の画面の 1 行にまとめる */
@@ -175,5 +195,6 @@ export const summarizeGame = (state: GameState): GameSummary => {
     underfoot: summarizeUnderfoot(state),
     inventory: state.inventory.map((i) => summarizeItem(i, state)),
     inventoryLimit: INVENTORY_LIMIT,
+    checkout: summarizeCheckout(state),
   };
 };

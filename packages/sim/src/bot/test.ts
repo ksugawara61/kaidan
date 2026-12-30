@@ -18,6 +18,19 @@ describe("bot", () => {
     },
   });
 
+  specIt(spec, "checkout", {
+    given: {
+      desc: "風呂敷の外へ歩こうとして、店主が買い取り値を言っている",
+      run: () => fixture(["###", "#@#", "###"], { prompt: { dir: "up" } }),
+    },
+    when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },
+    yields: {
+      desc: "払う（売る）と答える",
+      run: (action) =>
+        expect(action).toEqual({ type: "answer", choice: "pay" }),
+    },
+  });
+
   specIt(spec, "descend", {
     given: {
       desc: "階段の上にいる",

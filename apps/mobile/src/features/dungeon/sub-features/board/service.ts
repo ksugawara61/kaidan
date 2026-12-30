@@ -13,6 +13,8 @@ const DIGITS = require("../../../../../assets/sprites/digits.png");
 /** 壁と床の石の質感（色と凹凸。scripts/terrain-textures.mjs で作る自作の画像） */
 const STONE = require("../../../../../assets/terrain/stone.png");
 const STONE_NORMAL = require("../../../../../assets/terrain/stone-normal.png");
+/** 店の風呂敷（scripts/furoshiki-texture.mjs で作る自作の画像） */
+const FUROSHIKI = require("../../../../../assets/terrain/furoshiki.png");
 
 /** 盤面（three.js）が読む画像の URI */
 const TEXTURES = {
@@ -22,6 +24,7 @@ const TEXTURES = {
   digits: Asset.fromModule(DIGITS).uri,
   stone: Asset.fromModule(STONE).uri,
   stoneNormal: Asset.fromModule(STONE_NORMAL).uri,
+  furoshiki: Asset.fromModule(FUROSHIKI).uri,
 };
 
 /**

@@ -4,6 +4,7 @@ import {
   type GameState,
   INVENTORY_LIMIT,
   type Pos,
+  summarizeGame,
   tileAt,
   tileIndex,
 } from "@kaidan/core";
@@ -73,14 +74,24 @@ const toStairs = (state: GameState): Action | undefined => {
   return move(firstStepTo(state, (p) => tileAt(state.map, p) === "stairs"));
 };
 
+/** 店主が確かめていれば答える。払えれば払い（売り）、払えなければ払わずに出る */
+const answerKeeper = (state: GameState): Action | undefined => {
+  const checkout = summarizeGame(state).checkout;
+  if (!checkout) return undefined;
+  return { type: "answer", choice: checkout.canPay ? "pay" : "leave" };
+};
+
 /**
- * 決まった考え方で 1 手を選ぶボット。職業の技か持ち物を使うべきなら使い、隣の敵を殴る。
+ * 決まった考え方で 1 手を選ぶボット。店主が確かめていれば答える。職業の技か持ち物を使うべきなら使い、隣の敵を殴る。
  * お腹に余裕があるうちは道具を拾い階を見て回り、余裕がなくなったか見終えたら階段へ向かう。
  * どれもできなければその場で待つ
  */
 export const chooseAction = (state: GameState): Action => {
   const item =
-    chooseSkill(state) ?? chooseItemAction(state) ?? chooseMartial(state);
+    answerKeeper(state) ??
+    chooseSkill(state) ??
+    chooseItemAction(state) ??
+    chooseMartial(state);
   if (item) return item;
   const enemy = adjacentEnemy(state);
   if (enemy) return { type: "attack", dir: enemy };

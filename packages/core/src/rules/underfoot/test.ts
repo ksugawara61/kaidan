@@ -18,10 +18,15 @@ const standing = (
   ...over,
 });
 
-/** 部屋全体が店で、店主は右端に立つ */
+/** 部屋全体が店（左の 2 マスが風呂敷）で、店主は右端に立つ */
 const shop: Partial<GameState> = {
   rooms: [{ x: 1, y: 1, w: 3, h: 1 }],
-  shop: { room: 0, keeper: KEEPER, angry: false },
+  shop: {
+    room: 0,
+    keeper: KEEPER,
+    angry: false,
+    mat: { x: 1, y: 1, w: 2, h: 1 },
+  },
   enemies: [
     {
       id: KEEPER,

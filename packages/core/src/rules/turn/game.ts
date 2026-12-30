@@ -1,8 +1,8 @@
 import { digest } from "../../domain/hunger/hunger.ts";
 import { equipmentBonus } from "../../domain/item/items.ts";
 import { createRng, type Rng } from "../../domain/rng/rng.ts";
+import type { Action, ShopAnswer } from "../../domain/state/action.ts";
 import type {
-  Action,
   Dir,
   GameEvent,
   GameState,
@@ -10,6 +10,7 @@ import type {
   SkillKind,
 } from "../../domain/state/types.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
+import { answerPrompt, promptLeave } from "../checkout/checkout.ts";
 import { setPlayerHp, withLog } from "../combat/combat.ts";
 import {
   disturbAction,
@@ -97,8 +98,19 @@ const walk = (
   rng: Rng,
   how: { dir: Dir; stumble: boolean },
 ): GameState => {
+  const asked = !how.stumble && promptLeave(state, how.dir);
+  if (asked) return asked;
   const moved = playerMove(state, rng, how.dir);
   return moved.acted || how.stumble ? afterMove(moved.state, rng) : moved.state;
+};
+
+/** 店主の確認に答える。払うか払わずに出ると決めたら、そのまま風呂敷の外へ歩く */
+const answer = (state: GameState, choice: ShopAnswer): GameState => {
+  const answered = answerPrompt(state, choice);
+  if (!answered.dir) return answered.state;
+  const rng = createRng(state.rngState);
+  const moved = playerMove(answered.state, rng, answered.dir);
+  return moved.acted ? afterMove(moved.state, rng) : moved.state;
 };
 
 /** 持ち物を使う行動。手番を使わなかった（持っていない・置けない）ときは undefined */
@@ -159,7 +171,10 @@ const freeAction = (state: GameState, action: FreeAction): GameState =>
     : (labelItem(state, action.item, action.text) ?? state);
 
 /** 1 手進めた状態。起きたことは state.events にたまっている */
-const advance = (state: GameState, action: Action): GameState => {
+const advance = (
+  state: GameState,
+  action: Exclude<Action, { type: "answer" }>,
+): GameState => {
   if (isFree(action)) return freeAction(state, action);
   const rng = createRng(state.rngState);
   const disturbed = disturbAction(state, rng, action);
@@ -185,6 +200,14 @@ const advance = (state: GameState, action: Action): GameState => {
   }
 };
 
+/** 店主の確認に答える。答えずにほかの行動をしたら、確認は取り下げてその行動をする */
+const respond = (state: GameState, action: Action): GameState => {
+  if (action.type === "answer") return answer(state, action.choice);
+  if (!state.prompt) return advance(state, action);
+  const { prompt: _dropped, ...rest } = state;
+  return advance(rest, action);
+};
+
 /** 1 手の結果。次の状態と、その手で起きたこと（起きた順） */
 export type StepResult = {
   readonly state: GameState;
@@ -200,7 +223,7 @@ export const step = (state: GameState, action: Action): StepResult => {
   if (state.status !== "playing") return { state, events: [] };
   // step の外では events は空。何も起きなければ同じ状態をそのまま返す
   const start = state.events.length ? { ...state, events: [] } : state;
-  const next = advance(start, action);
+  const next = respond(start, action);
   if (!next.events.length) return { state: next, events: [] };
   return { state: { ...next, events: [] }, events: next.events };
 };
