@@ -7,6 +7,8 @@ import { Asset } from "expo-asset";
  */
 const HERO = require("../../../../../assets/sprites/hero.png");
 const ENEMIES = require("../../../../../assets/sprites/enemies.png");
+/** ボスの絵（scripts/boss-sprites.mjs で作る。1 コマ 64px） */
+const BOSSES = require("../../../../../assets/sprites/bosses.png");
 const ITEMS = require("../../../../../assets/sprites/items.png");
 /** ダメージの数字（0〜9 を横に並べた自作のドット絵） */
 const DIGITS = require("../../../../../assets/sprites/digits.png");
@@ -20,6 +22,7 @@ const FUROSHIKI = require("../../../../../assets/terrain/furoshiki.png");
 const TEXTURES = {
   hero: Asset.fromModule(HERO).uri,
   enemies: Asset.fromModule(ENEMIES).uri,
+  bosses: Asset.fromModule(BOSSES).uri,
   items: Asset.fromModule(ITEMS).uri,
   digits: Asset.fromModule(DIGITS).uri,
   stone: Asset.fromModule(STONE).uri,

@@ -38,11 +38,22 @@ export const C = {
   wood: ramp("#2e1c10", "#52341e", "#7a5030", "#a8784a"),
   steel: ramp("#343a4a", "#646e84", "#a0aabe", "#eef0f4"),
   gold: ramp("#5e3e12", "#a8781e", "#e0b444", "#fff2a8"),
+  // ボス（岩角の獣・灰の竜）
+  hide: ramp("#3a2c22", "#66503c", "#8e7458", "#b89c7a"),
+  hideDark: ramp("#261c16", "#46362a", "#66503e", "#8a7058"),
+  rock: ramp("#2e2e34", "#55565e", "#80828a", "#b4b6bc"),
+  boneDark: ramp("#4a4438", "#7a7060", "#a49a84", "#ccc2a8"),
+  scale: ramp("#2e2b2e", "#585052", "#857a76", "#b8aca4"),
+  scaleDark: ramp("#1e1c1e", "#3c3638", "#5a5252", "#7a706c"),
+  belly: ramp("#4e4034", "#80705a", "#ae9c7e", "#dccca6"),
+  wing: ramp("#2a1a1a", "#4a2e2c", "#6e4840", "#9a6c5e"),
+  wingDark: ramp("#1a1010", "#2e1e1e", "#46302e", "#62463e"),
   // 光るもの（flat で塗る）
   eye: ramp("#ffe070", "#ffe070", "#ffe070", "#ffffff"),
   glow: ramp("#ff4030", "#ff5040", "#ff7060", "#ffd0b0"),
   orb: ramp("#3a68c8", "#6aa0ff", "#b0d4ff", "#ffffff"),
   dark: ramp("#0c0a0e", "#16121a", "#221c26", "#30283a"),
+  flame: ramp("#a02810", "#e05a1c", "#ff9a30", "#fff0a0"),
 };
 
 /** 座標から決まる 0〜1 の値（模様のむらに使う。毎回同じ絵になる） */

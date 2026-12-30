@@ -10,7 +10,7 @@ import type {
  * 敵の絵（assets/sprites/enemies.png、scripts/enemy-sprites.mjs が作る）の何段目か。
  * 1 段に待機 2・歩き 4・攻撃 2 コマが並ぶ
  */
-const ENEMY_ROWS: Readonly<Record<EnemyKind, number>> = {
+const ENEMY_ROWS: Readonly<Record<Exclude<EnemyKind, BossKind>, number>> = {
   rat: 0,
   goblin: 1,
   orc: 2,
@@ -26,9 +26,16 @@ const ENEMY_ROWS: Readonly<Record<EnemyKind, number>> = {
   sorcerer: 12,
   knight: 13,
   shopkeeper: 14,
-  // ボスの絵はまだないので、仮に蛮族と黒騎士の絵を大きくして描く
-  "horned-beast": 10,
-  "ash-dragon": 13,
+};
+/** ボス（2×2 のマスを占める敵） */
+type BossKind = "horned-beast" | "ash-dragon";
+/**
+ * ボスの絵（assets/sprites/bosses.png、scripts/boss-sprites.mjs が作る）の何段目か。
+ * 1 コマ 64px（ふつうの敵の 4 倍の広さ）で、並びは敵の絵と同じ
+ */
+const BOSS_ROWS: Readonly<Record<BossKind, number>> = {
+  "horned-beast": 0,
+  "ash-dragon": 1,
 };
 /**
  * 床に置く物の絵（assets/sprites/items.png、scripts/item-sprites.mjs が作る）の、左上から右へ数えた番号。
@@ -89,10 +96,11 @@ const TRAP_KINDS: readonly TrapKind[] = [
   "sleep",
 ];
 
-/** 絵の並んだ画像ごとの、横と縦の絵の数（どれも 1 枚 32px。数字だけは 0〜9 が横に並ぶ） */
+/** 絵の並んだ画像ごとの、横と縦の絵の数（ボスは 1 枚 64px、ほかは 32px。数字だけは 0〜9 が横に並ぶ） */
 const SHEETS = {
   hero: { cols: 8, rows: 16 },
   enemies: { cols: 8, rows: 15 },
+  bosses: { cols: 8, rows: 2 },
   items: { cols: 8, rows: 3 },
   digits: { cols: 10, rows: 1 },
 } as const;
@@ -117,8 +125,10 @@ export const transformSprite = (
   if (kind === undefined) return 0;
   if (typeof kind === "object") return GOLD_CELL;
   if (TRAP_KINDS.includes(kind as TrapKind)) return TRAP_CELL;
+  if (kind in BOSS_ROWS)
+    return BOSS_ROWS[kind as BossKind] * SHEETS.bosses.cols;
   if (kind in ENEMY_ROWS)
-    return ENEMY_ROWS[kind as EnemyKind] * SHEETS.enemies.cols;
+    return ENEMY_ROWS[kind as keyof typeof ENEMY_ROWS] * SHEETS.enemies.cols;
   if (kind in LOOK_CELLS) return LOOK_CELLS[kind as ItemLook];
   return ITEM_CELLS[kind as ItemKind];
 };
@@ -133,9 +143,11 @@ export const transformSpriteUv = (
   const sheet =
     kind === undefined
       ? "hero"
-      : typeof kind === "string" && kind in ENEMY_ROWS
-        ? "enemies"
-        : "items";
+      : typeof kind === "string" && kind in BOSS_ROWS
+        ? "bosses"
+        : typeof kind === "string" && kind in ENEMY_ROWS
+          ? "enemies"
+          : "items";
   const { cols, rows } = SHEETS[sheet];
   const index = transformSprite(kind);
   return {
