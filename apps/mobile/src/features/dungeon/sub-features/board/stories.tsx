@@ -43,6 +43,37 @@ export const HornedBeast: Story = {
   args: { state: lairOf("shallow", 4), last: undefined, area: AREA },
 };
 
+/**
+ * 岩角の獣が下へ突進する構えのまま、プレイヤーが横へよけた。ボスは横を向かず、突進する下（正面）を向いたまま
+ */
+const beast = lairOf("shallow", 4);
+const lair = beast.enemies[0]?.pos ?? beast.player.pos;
+export const HornedBeastCharge: Story = {
+  args: {
+    state: {
+      ...beast,
+      player: { ...beast.player, pos: { x: lair.x - 2, y: lair.y + 3 } },
+      boss: {
+        stunned: 0,
+        cooldown: 0,
+        enraged: false,
+        resisted: {},
+        telegraph: {
+          move: "charge",
+          wait: 1,
+          dir: "down",
+          cells: [2, 3, 4, 5].flatMap((dy) => [
+            { x: lair.x, y: lair.y + dy },
+            { x: lair.x + 1, y: lair.y + dy },
+          ]),
+        },
+      },
+    },
+    last: undefined,
+    area: AREA,
+  },
+};
+
 /** 灰の深淵の最下階。灰の竜が起きて、火の息を吸い込む。前に扇形の赤い床が出る */
 const dragon = lairOf("deep", 24);
 const den = dragon.enemies[0]?.pos ?? dragon.player.pos;

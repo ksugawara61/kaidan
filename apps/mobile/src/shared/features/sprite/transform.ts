@@ -27,13 +27,13 @@ const ENEMY_ROWS: Readonly<Record<Exclude<EnemyKind, BossKind>, number>> = {
   knight: 13,
   shopkeeper: 14,
 };
-/** 敵 1 種類あたりの段の数（横・正面・背面） */
+/** 敵・ボス 1 種類あたりの段の数（横・正面・背面） */
 const ENEMY_VIEWS = 3;
 /** ボス（2×2 のマスを占める敵） */
 type BossKind = "horned-beast" | "ash-dragon";
 /**
- * ボスの絵（assets/sprites/bosses.png、scripts/boss-sprites.mjs が作る）の何段目か。
- * 1 コマ 64px（ふつうの敵の 4 倍の広さ）で、並びは敵の絵と同じ
+ * ボスの絵（assets/sprites/bosses.png、scripts/boss-sprites.mjs が作る）で、何番目の種類か。
+ * 1 コマ 64px（ふつうの敵の 4 倍の広さ）で、並び（横・正面・背面の 3 段ずつ）は敵の絵と同じ
  */
 const BOSS_ROWS: Readonly<Record<BossKind, number>> = {
   "horned-beast": 0,
@@ -102,7 +102,7 @@ const TRAP_KINDS: readonly TrapKind[] = [
 const SHEETS = {
   hero: { cols: 8, rows: 16 },
   enemies: { cols: 8, rows: 15 * ENEMY_VIEWS },
-  bosses: { cols: 8, rows: 2 },
+  bosses: { cols: 8, rows: 2 * ENEMY_VIEWS },
   items: { cols: 8, rows: 3 },
   digits: { cols: 10, rows: 1 },
 } as const;
@@ -128,7 +128,7 @@ export const transformSprite = (
   if (typeof kind === "object") return GOLD_CELL;
   if (TRAP_KINDS.includes(kind as TrapKind)) return TRAP_CELL;
   if (kind in BOSS_ROWS)
-    return BOSS_ROWS[kind as BossKind] * SHEETS.bosses.cols;
+    return BOSS_ROWS[kind as BossKind] * ENEMY_VIEWS * SHEETS.bosses.cols;
   if (kind in ENEMY_ROWS)
     return (
       ENEMY_ROWS[kind as keyof typeof ENEMY_ROWS] *
