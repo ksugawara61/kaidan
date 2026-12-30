@@ -1,4 +1,4 @@
-import { samePos, tileAt } from "../../domain/grid/grid.ts";
+import { samePos } from "../../domain/grid/grid.ts";
 import { createItem, pickItemKind } from "../../domain/item/items.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import { GOLD, priceOf, SHOP } from "../../domain/shop/shop.ts";
@@ -12,6 +12,7 @@ import type {
   Shop,
 } from "../../domain/state/types.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
+import { keeperSpot } from "../keeper/keeper.ts";
 
 /** 店主の強さ（深さによらない） */
 const KEEPER = { hp: 80, atk: 14, def: 6 } as const;
@@ -44,33 +45,6 @@ export type Stock = {
   readonly keeper?: Enemy;
   readonly shop?: Shop;
   readonly nextId: number;
-};
-
-/** 部屋の外の周り 8 マスがすべて壁か（出入り口をふさがない） */
-const awayFromDoors = (map: FloorMap, rect: RoomRect, p: Pos): boolean =>
-  [-1, 0, 1].every((dy) =>
-    [-1, 0, 1].every((dx) => {
-      const n = { x: p.x + dx, y: p.y + dy };
-      return roomAt([rect], n) !== undefined || tileAt(map, n) === "wall";
-    }),
-  );
-
-/** 店主の立つ所。出入り口をふさがない隅を選ぶ（なければ左上） */
-const keeperSpot = (map: FloorMap, rect: RoomRect): Pos => {
-  const right = rect.x + rect.w - 1;
-  const bottom = rect.y + rect.h - 1;
-  const corners = [
-    { x: rect.x, y: rect.y },
-    { x: right, y: rect.y },
-    { x: rect.x, y: bottom },
-    { x: right, y: bottom },
-  ];
-  return (
-    corners.find((p) => awayFromDoors(map, rect, p)) ?? {
-      x: rect.x,
-      y: rect.y,
-    }
-  );
 };
 
 /** 店主は部屋の隅に立つ */
