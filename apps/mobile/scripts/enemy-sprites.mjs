@@ -28,7 +28,7 @@ const OUT = resolve(
   "../assets/sprites/enemies.png",
 );
 
-const C = {
+export const C = {
   fur: ramp("#3a2e2e", "#6e5a52", "#9c8478", "#d8c0a8"),
   pink: ramp("#7a3a48", "#b8606e", "#e08c94", "#ffc8c0"),
   goblin: ramp("#2a4418", "#4a7428", "#76a83a", "#c4e070"),
@@ -61,7 +61,7 @@ const C = {
 };
 
 /** 1 コマの動き。b は体の上下、step は足の運び（-1〜1）、atk は 0 なし・1 振りかぶり・2 振り下ろし、t はコマの番号 */
-const POSES = [
+export const POSES = [
   { b: 0, step: 0, atk: 0, t: 0 },
   { b: 1, step: 0, atk: 0, t: 1 },
   { b: 0, step: 1, atk: 0, t: 0 },
@@ -82,7 +82,7 @@ const at = (hx, hy, angle, d, s = 0) => {
 // ---- 持ち物 -----------------------------------------------------------------
 
 /** 握り（hx, hy）から角度 angle（度）へ向けた持ち物 */
-const WEAPONS = {
+export const WEAPONS = {
   none: () => [],
   dagger: (hx, hy, a) => [
     part(C.blade, segment(...at(hx, hy, a, 1), ...at(hx, hy, a, 6), 1.8), {
@@ -152,7 +152,7 @@ const WEAPONS = {
 /**
  * 右を向いた人型。s は背丈の倍率、head は頭の飾り、weapon は持ち物、robe なら足元まで覆う衣
  */
-const humanoid =
+export const humanoid =
   ({
     s = 1,
     skin,
@@ -569,7 +569,7 @@ const wraith = (p) => {
 };
 
 /** 種類の順。アプリの scene/transform.ts の ENEMY_ROWS と同じ順に並べる */
-const ENEMIES = {
+export const ENEMIES = {
   rat,
   goblin: humanoid({
     s: 0.85,
@@ -656,10 +656,11 @@ const ENEMIES = {
   }),
 };
 
-writeSheet(
-  OUT,
-  Object.values(ENEMIES).map((figure) => ({
-    cells: POSES.map((pose) => paint(figure(pose))),
-  })),
-  POSES.length,
-);
+if (process.argv[1] === fileURLToPath(import.meta.url))
+  writeSheet(
+    OUT,
+    Object.values(ENEMIES).map((figure) => ({
+      cells: POSES.map((pose) => paint(figure(pose))),
+    })),
+    POSES.length,
+  );
