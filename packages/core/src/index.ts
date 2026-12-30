@@ -136,7 +136,12 @@ export type {
 } from "./domain/state/types.ts";
 export type { ItemSummary } from "./domain/knowledge/knowledge.ts";
 export type { JobSummary } from "./domain/job/jobs.ts";
-export type { GameSummary, SkillSummary } from "./rules/summary/summary.ts";
+export type {
+  ArrowSummary,
+  GameSummary,
+  Shortcut,
+  SkillSummary,
+} from "./rules/summary/summary.ts";
 export type { RunRecord } from "./rules/record/record.ts";
 export type { StepResult } from "./rules/turn/game.ts";
 export type {
