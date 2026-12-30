@@ -24,6 +24,8 @@ type Props = {
   /** 最下階のボスの体力。ボスがいなければ最大が 0 で、バーを出さない */
   bossHp: number;
   bossMaxHp: number;
+  /** ボスが怒っている */
+  bossEnraged: boolean;
 };
 
 const WHITE = "#f4f1e6";
@@ -86,7 +88,7 @@ export const Hud: FC<Props> = (p) => (
         textSize={12}
         textColor={DIM}
       />
-      <BossGauge hp={p.bossHp} maxHp={p.bossMaxHp} />
+      <BossGauge hp={p.bossHp} maxHp={p.bossMaxHp} enraged={p.bossEnraged} />
     </Frame>
   </View>
 );

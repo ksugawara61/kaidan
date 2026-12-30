@@ -1,3 +1,4 @@
+import { freshBoss } from "../../domain/boss/bosses.ts";
 import { atLair } from "../../domain/dungeon/dungeons.ts";
 import { tileAt } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
@@ -52,6 +53,7 @@ export const goDown = (
     monsterHouse: floor.monsterHouse,
     goldPiles: floor.goldPiles,
     shop: floor.shop,
+    boss: lair ? freshBoss() : undefined,
     // 前の階の探索済みを持ち越さない
     explored: undefined,
     nextId: floor.nextId,

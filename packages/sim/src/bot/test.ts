@@ -34,15 +34,24 @@ describe("bot", () => {
   specIt(spec, "descend", {
     given: {
       desc: "階段の上にいる",
-      run: () => {
-        const s = fixture(["####", "#>.#", "####"]);
-        return { ...s, player: { ...s.player, pos: { x: 1, y: 1 } } };
-      },
+      run: () => fixture(["####", "#=.#", "####"]),
     },
     when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },
     yields: {
       desc: "階段を降りる",
       run: (action) => expect(action).toEqual({ type: "descend" }),
+    },
+  });
+
+  specIt(spec, "dodge", {
+    given: {
+      desc: "ボスの大技が来る赤い床の上にいる",
+      run: () => fixture(["#####", "#!*!#", "#...#", "#####"]),
+    },
+    when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },
+    yields: {
+      desc: "赤くない床へ歩く",
+      run: (action) => expect(action).toEqual({ type: "move", dir: "down" }),
     },
   });
 
@@ -129,15 +138,10 @@ describe("bot", () => {
     given: {
       desc: "まだ分からない薬を持ち、敵が見えない階段の上にいる",
       run: () => {
-        const s = fixture(["####", "#@.#", "####"], {
+        const s = fixture(["####", "#=.#", "####"], {
           inventory: [item(1, "potion-heal")],
         });
-        const tiles = s.map.tiles.map((t, i) => (i === 5 ? "stairs" : t));
-        return {
-          ...s,
-          map: { ...s.map, tiles },
-          knowledge: { ...s.knowledge, identified: [] },
-        };
+        return { ...s, knowledge: { ...s.knowledge, identified: [] } };
       },
     },
     when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },

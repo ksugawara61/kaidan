@@ -11,17 +11,17 @@ import { spec } from "./spec.ts";
 const wait = { type: "wait" } as const;
 
 /** 岩角の洞の最下階（地下 5 階）にする。asleep ならボスを眠らせる */
-const lair = (
-  rows: readonly string[],
-  over: { asleep?: boolean; bossHp?: number } & Parameters<
-    typeof fixture
-  >[1] = {},
-): GameState => {
+type Over = { asleep?: boolean; bossHp?: number } & Parameters<
+  typeof fixture
+>[1];
+const lair = (rows: readonly string[], over: Over = {}): GameState => {
   const base = fixture(rows, over);
   return {
     ...base,
     dungeon: "shallow",
     depth: 5,
+    // 大技は出さない（大技は rules/fight のテストで見る）
+    boss: { stunned: 0, cooldown: 99, enraged: false, resisted: {} },
     enemies: base.enemies.map((e) => ({
       ...e,
       ...(over.bossHp === undefined ? {} : { hp: over.bossHp }),
@@ -30,8 +30,7 @@ const lair = (
   };
 };
 
-const bossOf = (s: GameState): Enemy | undefined =>
-  s.enemies.find((e) => e.kind === "horned-beast");
+const bossOf = (s: GameState): Enemy | undefined => s.enemies[0];
 
 const OPEN = [
   "##############",
@@ -306,6 +305,8 @@ describe("boss", () => {
             hp: 120,
             maxHp: 120,
             awake: false,
+            enraged: false,
+            stunned: false,
           }),
       },
       {

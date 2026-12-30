@@ -16,6 +16,11 @@ export const spec = defineSpec("bot", {
     when: "ボットが手を選ぶ",
     yields: "階段を降りる",
   },
+  dodge: {
+    given: "ボスの大技が来る赤い床の上にいる",
+    when: "ボットが手を選ぶ",
+    yields: "赤くない床へ歩く",
+  },
   "to-stairs": {
     given: "壁の向こうに階段が見えている",
     when: "ボットが手を選ぶ",

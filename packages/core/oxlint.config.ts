@@ -122,7 +122,8 @@ const fileKindOverrides = [
       "file-contract/file-contract": contract({
         declarations: ["type"],
         exports: [{ kind: "type" }],
-        imports: [],
+        // 行数の上限に収めるため、状態の一部の型（ボス）は隣のファイルに置いて型だけ読む
+        imports: [{ from: "./*.ts", typeOnly: true }],
         role: "ゲームの状態の型（types.ts）",
       }),
     },

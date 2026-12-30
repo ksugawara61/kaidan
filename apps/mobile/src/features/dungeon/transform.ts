@@ -7,9 +7,13 @@ const SWIPE_THRESHOLD = 24;
 /** 盤面に重ねて出すログの行数。これより古い行は出さない */
 const LOG_LINES = 3;
 
-/** HUD に出す数値。bossHp・bossMaxHp は最下階のボスの体力（ボスがいなければどちらも 0） */
-export type HudView = Record<"bossHp" | "bossMaxHp", number> &
-  Pick<
+/**
+ * HUD に出す数値。bossHp・bossMaxHp は最下階のボスの体力（ボスがいなければどちらも 0）、
+ * bossEnraged はボスが怒っている（体力が半分を切った）
+ */
+export type HudView = Record<"bossHp" | "bossMaxHp", number> & {
+  bossEnraged: boolean;
+} & Pick<
     GameSummary,
     | "depth"
     | "goalDepth"
@@ -49,7 +53,12 @@ export const transformDungeon = (summary: GameSummary): DungeonView => {
     shown;
   const { boss, dungeonName: _dungeon, ...hud } = rows;
   return {
-    hud: { ...hud, bossHp: boss?.hp ?? 0, bossMaxHp: boss?.maxHp ?? 0 },
+    hud: {
+      ...hud,
+      bossHp: boss?.hp ?? 0,
+      bossMaxHp: boss?.maxHp ?? 0,
+      bossEnraged: boss?.enraged ?? false,
+    },
     log: { conditions, log: log.slice(-LOG_LINES) },
     spot: onStairs ? "stairs" : underfoot !== undefined ? "item" : "none",
     over: status !== "playing",

@@ -7,9 +7,10 @@ import { Effects } from "./sub-features/effects";
 import { FloorItem } from "./sub-features/floor-item";
 import { Mat } from "./sub-features/mat";
 import { Terrain } from "./sub-features/terrain";
+import { Warning } from "./sub-features/warning";
 
 /**
- * 画像を読み込み、マス・キャラクター・演出・光とカメラを並べる。
+ * 画像を読み込み、マス・キャラクター・演出・光とカメラを並べる。ボスの大技が来る床は赤く塗る。
  * キャラクター・カメラは階ごとに作り直し、前の階の位置から滑ってこないようにする。新しい階は闇から明るくして見せる
  */
 export const Stage: FC<Props> = (props) => {
@@ -24,6 +25,7 @@ export const Stage: FC<Props> = (props) => {
       <hemisphereLight args={["#8c96d8", "#1a1420", 0.5]} />
       <Terrain state={state} floor={scene.floor} textures={textures} />
       <Mat state={state} floor={scene.floor} texture={textures.furoshiki} />
+      <Warning state={state} floor={scene.floor} />
       <group key={depth}>
         <Arrival />
         <CameraRig

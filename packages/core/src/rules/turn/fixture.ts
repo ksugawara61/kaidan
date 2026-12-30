@@ -102,7 +102,7 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 14,
+    version: 15,
     seed: 1,
     dungeon: "deep",
     job: "swordsman",

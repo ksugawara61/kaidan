@@ -1,3 +1,4 @@
+import { spellPower } from "../../domain/boss/bosses.ts";
 import {
   learnedSkills,
   SKILL_DEFS,
@@ -20,7 +21,8 @@ const AIMED: Readonly<
     >
   >
 > = {
-  fireball: (state, enemy, power) => hurtEnemy(state, enemy, power),
+  fireball: (state, enemy, power) =>
+    hurtEnemy(state, enemy, spellPower(enemy, power)),
   gust: (state, enemy, power) => knock(state, enemy, state.facing, power),
   lull: (state, enemy) => afflictEnemy(state, enemy, "sleep"),
 };

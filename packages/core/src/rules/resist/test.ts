@@ -1,0 +1,129 @@
+import { specIt } from "spec-contract/vitest";
+import { describe, expect } from "vitest";
+import { freshBoss, spellPower } from "../../domain/boss/bosses.ts";
+import type { Rng } from "../../domain/rng/rng.ts";
+import type { Enemy, GameState } from "../../domain/state/types.ts";
+import { bossTurn } from "../../rules/fight/fight.ts";
+import { fixture } from "../../rules/turn/fixture.ts";
+import { afflictBoss } from "./resist.ts";
+import { spec } from "./spec.ts";
+
+/** いつも小さいほうを返す乱数（大技はいつも出す） */
+const LOW: Rng = {
+  next: () => 0,
+  int: (min) => min,
+  pick: (xs) => xs[0] as never,
+  state: () => 1,
+};
+
+const ROW = [
+  "##############",
+  "#............#",
+  "#.@.......B..#",
+  "#............#",
+  "##############",
+];
+
+/** 岩角の洞の最下階で、岩角の獣と同じ段の離れた所にプレイヤーがいる */
+const arena = (): GameState => ({
+  ...fixture(ROW),
+  dungeon: "shallow",
+  depth: 5,
+  boss: freshBoss(),
+});
+
+const bossOf = (s: GameState): Enemy => {
+  const boss = s.enemies[0];
+  if (!boss) throw new Error("ボスがいない");
+  return boss;
+};
+
+const turn = (s: GameState) => bossTurn(s, { rng: LOW, armor: 0 }, bossOf(s));
+
+describe("resist", () => {
+  specIt(spec, "seal", {
+    given: {
+      desc: "突進の予告中のボス",
+      run: () => turn(arena()).state,
+    },
+    when: {
+      desc: "封印の杖を当てる",
+      run: (s: GameState) => {
+        const sealed = afflictBoss(s, bossOf(s), "sealed");
+        return { sealed, next: turn(sealed) };
+      },
+    },
+    yields: [
+      {
+        desc: "予告が消える",
+        run: ({ sealed }) => expect(sealed.boss?.telegraph).toBeUndefined(),
+      },
+      {
+        desc: "封印は 6 手だけ効き、そのあいだ大技を予告しない",
+        run: ({ sealed, next }) => {
+          expect(bossOf(sealed).conditions?.sealed).toBe(6);
+          expect(next.done).toBe(false);
+          expect(next.state.boss?.telegraph).toBeUndefined();
+        },
+      },
+    ],
+  });
+  specIt(spec, "resist.sleep", {
+    given: { desc: "ボス", run: () => arena() },
+    when: {
+      desc: "眠りを 4 回かける",
+      run: (s: GameState) => {
+        const turns: (number | undefined)[] = [];
+        let state = s;
+        for (let n = 0; n < 4; n++) {
+          const boss = { ...bossOf(state), conditions: {} };
+          state = afflictBoss(state, boss, "sleep");
+          turns.push(bossOf(state).conditions?.sleep);
+          state = { ...state, enemies: [{ ...bossOf(state), conditions: {} }] };
+        }
+        return { turns, state };
+      },
+    },
+    yields: [
+      {
+        desc: "3 手・2 手・1 手と短くなる",
+        run: ({ turns }) => expect(turns.slice(0, 3)).toEqual([3, 2, 1]),
+      },
+      {
+        desc: "4 回目は効かない",
+        run: ({ turns, state }) => {
+          expect(turns[3]).toBeUndefined();
+          expect(state.log).toContain("岩角の獣には効かなかった。");
+        },
+      },
+    ],
+  });
+  specIt(spec, "resist.confuse", {
+    given: { desc: "ボス", run: () => arena() },
+    when: {
+      desc: "混乱させる",
+      run: (s: GameState) => afflictBoss(s, bossOf(s), "confused"),
+    },
+    yields: {
+      desc: "効かない",
+      run: (next: GameState) => {
+        expect(bossOf(next).conditions?.confused).toBeUndefined();
+        expect(next.log).toContain("岩角の獣には効かなかった。");
+      },
+    },
+  });
+  specIt(spec, "magic.half", {
+    when: {
+      desc: "強さ 20 の魔法を岩角の獣・灰の竜・ネズミに当てる",
+      run: () => [
+        spellPower({ kind: "horned-beast" }, 20),
+        spellPower({ kind: "ash-dragon" }, 20),
+        spellPower({ kind: "rat" }, 20),
+      ],
+    },
+    yields: {
+      desc: "岩角の獣には半分の 10、魔法に強い灰の竜には 6、ネズミには 20 通る",
+      run: (powers: number[]) => expect(powers).toEqual([10, 6, 20]),
+    },
+  });
+});

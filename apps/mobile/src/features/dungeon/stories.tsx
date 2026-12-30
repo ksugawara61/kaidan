@@ -63,6 +63,16 @@ export const Explored: Story = withSave(
   ]),
 );
 
+/** プレイヤーから、d に 2 つずつ並べたずれ（横・縦）だけ離れたマスのうち、壁でないもの */
+const floorsNear = (state: GameState, d: readonly number[]): Pos[] =>
+  d
+    .flatMap((dx, i) => (i % 2 ? [] : [{ dx, dy: d[i + 1] ?? 0 }]))
+    .map(({ dx, dy }) => ({
+      x: state.player.pos.x + dx,
+      y: state.player.pos.y + dy,
+    }))
+    .filter((p) => state.map.tiles[p.y * state.map.width + p.x] !== "wall");
+
 /** 道具が落ちている。パンを足元に、薬・剣・盾・矢をプレイヤーの近くの床に置く */
 const withItems = (state: GameState): GameState => {
   const kinds = [
@@ -72,14 +82,7 @@ const withItems = (state: GameState): GameState => {
     "wood-shield",
     "arrow",
   ] as const;
-  const { x, y } = state.player.pos;
-  const floors = [
-    { x, y },
-    { x: x - 1, y: y + 1 },
-    { x, y: y - 1 },
-    { x: x + 1, y: y + 1 },
-    { x: x - 1, y: y - 1 },
-  ].filter((p) => state.map.tiles[p.y * state.map.width + p.x] !== "wall");
+  const floors = floorsNear(state, [0, 0, -1, 1, 0, -1, 1, 1, -1, -1]);
   return {
     ...state,
     items: floors.map((pos, i) => ({
@@ -101,15 +104,7 @@ const withMonsters = (
     "wraith",
   ],
 ): GameState => {
-  const { x, y } = state.player.pos;
-  const cells = [
-    { x: x + 2, y },
-    { x: x - 2, y: y + 1 },
-    { x, y: y - 2 },
-    { x: x + 2, y: y + 2 },
-    { x: x - 2, y: y - 2 },
-    { x: x + 1, y: y - 2 },
-  ].filter((p) => state.map.tiles[p.y * state.map.width + p.x] !== "wall");
+  const cells = floorsNear(state, [2, 0, -2, 1, 0, -2, 2, 2, -2, -2, 1, -2]);
   return {
     ...state,
     enemies: cells.slice(0, kinds.length).map((pos, i) => ({
@@ -170,6 +165,7 @@ export const Items: Story = withSave(withItems(start));
  * 剣+1 と呪われた木の盾を装備し、パン・まだ分からない薬・矢・まだ分からない杖を持っている。
  * 分からない薬・杖は冒険ごとの見た目の名前で出る
  */
+const CURSED = { cursed: true, known: true };
 const withGear = (state: GameState): GameState => ({
   ...state,
   inventory: [
@@ -177,14 +173,7 @@ const withGear = (state: GameState): GameState => ({
     { id: 911, kind: "bread", count: 1, plus: 0 },
     { id: 912, kind: "potion-heal", count: 1, plus: 0 },
     { id: 913, kind: "arrow", count: 8, plus: 0 },
-    {
-      id: 914,
-      kind: "wood-shield",
-      count: 1,
-      plus: -1,
-      cursed: true,
-      known: true,
-    },
+    { id: 914, kind: "wood-shield", count: 1, plus: -1, ...CURSED },
     { id: 915, kind: "staff-knock", count: 3, plus: 0 },
   ],
   equipment: { weapon: 910, shield: 914 },
@@ -249,6 +238,21 @@ const den = arrived.enemies[0]?.pos ?? arrived.player.pos;
 const lair = standAt({ ...arrived, facing: "up" }, { x: den.x, y: den.y + 3 });
 
 export const Lair: Story = withSave(lair);
+/** ボスが突進の構えに入った。来る床（2 マス幅で 4 列）が赤くなり、HUD は怒りの印に変わる */
+const lane = [2, 3, 4, 5].flatMap((y) =>
+  [0, 1].map((x) => ({ x: den.x + x, y: den.y + y })),
+);
+const raging = { stunned: 0, cooldown: 0, resisted: {}, enraged: true };
+const telegraph = {
+  move: "charge",
+  wait: 1,
+  dir: "down",
+  cells: lane,
+} as const;
+export const Charge: Story = withSave({
+  ...lair,
+  boss: { ...raging, telegraph },
+});
 /** ボスを倒したあと。「踏破！」が出て、8 方向パッドは押せない */
 export const Cleared: Story = withSave({
   ...lair,

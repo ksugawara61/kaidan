@@ -27,7 +27,7 @@ export const newGame = (
   const bread = createItem(rng, nextId, "bread");
   const knowledge = createKnowledge(rng);
   return updateVision({
-    version: 14,
+    version: 15,
     seed,
     dungeon,
     job,
