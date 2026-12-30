@@ -18,13 +18,13 @@ export const DUNGEON_DEFS: Readonly<Record<Dungeon, DungeonDef>> = {
     name: "岩角の洞",
     depth: 5,
     boss: "horned-beast",
-    description: "地下 5 階に岩角の獣が眠る。最初の狩りに",
+    description: "岩角の獣が眠る。突進をよければ勝てる、最初の狩り",
   },
   deep: {
     name: "灰の深淵",
     depth: 25,
     boss: "ash-dragon",
-    description: "地下 25 階に灰の竜が眠る。長い旅の果ての大物",
+    description: "灰の竜が眠る。長い旅の果てに待つ大物",
   },
 };
 
