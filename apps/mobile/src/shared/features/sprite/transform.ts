@@ -7,8 +7,8 @@ import type {
 } from "@kaidan/core";
 
 /**
- * 敵の絵（assets/sprites/enemies.png、scripts/enemy-sprites.mjs が作る）の何段目か。
- * 1 段に待機 2・歩き 4・攻撃 2 コマが並ぶ
+ * 敵の絵（assets/sprites/enemies.png、scripts/enemy-sprites.mjs が作る）で、何番目の種類か。
+ * 種類ごとに横・正面・背面の 3 段（ENEMY_VIEWS）があり、1 段に待機 2・歩き 4・攻撃 2 コマが並ぶ
  */
 const ENEMY_ROWS: Readonly<Record<Exclude<EnemyKind, BossKind>, number>> = {
   rat: 0,
@@ -27,6 +27,8 @@ const ENEMY_ROWS: Readonly<Record<Exclude<EnemyKind, BossKind>, number>> = {
   knight: 13,
   shopkeeper: 14,
 };
+/** 敵 1 種類あたりの段の数（横・正面・背面） */
+const ENEMY_VIEWS = 3;
 /** ボス（2×2 のマスを占める敵） */
 type BossKind = "horned-beast" | "ash-dragon";
 /**
@@ -99,7 +101,7 @@ const TRAP_KINDS: readonly TrapKind[] = [
 /** 絵の並んだ画像ごとの、横と縦の絵の数（ボスは 1 枚 64px、ほかは 32px。数字だけは 0〜9 が横に並ぶ） */
 const SHEETS = {
   hero: { cols: 8, rows: 16 },
-  enemies: { cols: 8, rows: 15 },
+  enemies: { cols: 8, rows: 15 * ENEMY_VIEWS },
   bosses: { cols: 8, rows: 2 },
   items: { cols: 8, rows: 3 },
   digits: { cols: 10, rows: 1 },
@@ -117,7 +119,7 @@ export type SpriteUvView = {
 
 /**
  * キャラクターか道具の絵が、その画像の何番目の絵か（左上から右へ数える）。
- * 敵は待機の 1 コマ目、undefined ならプレイヤーの下向きの 1 コマ目
+ * 敵は横向きの待機の 1 コマ目、undefined ならプレイヤーの下向きの 1 コマ目
  */
 export const transformSprite = (
   kind: EnemyKind | ItemKind | ItemLook | TrapKind | GoldPile | undefined,
@@ -128,7 +130,11 @@ export const transformSprite = (
   if (kind in BOSS_ROWS)
     return BOSS_ROWS[kind as BossKind] * SHEETS.bosses.cols;
   if (kind in ENEMY_ROWS)
-    return ENEMY_ROWS[kind as keyof typeof ENEMY_ROWS] * SHEETS.enemies.cols;
+    return (
+      ENEMY_ROWS[kind as keyof typeof ENEMY_ROWS] *
+      ENEMY_VIEWS *
+      SHEETS.enemies.cols
+    );
   if (kind in LOOK_CELLS) return LOOK_CELLS[kind as ItemLook];
   return ITEM_CELLS[kind as ItemKind];
 };
