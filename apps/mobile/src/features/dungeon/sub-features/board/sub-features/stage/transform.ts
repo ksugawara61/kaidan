@@ -121,15 +121,24 @@ export const transformHeroFrames = (facing: Dir, job: Job): FramesView =>
     flip: false,
   });
 
-/** 敵の各コマ。絵は右向きなので、プレイヤーが左にいれば左右反転してプレイヤーのほうを向ける */
+/**
+ * 敵の各コマ。プレイヤーと同じ列で、上にいれば正面、下にいれば背面の絵にする。
+ * ほか（横・斜め）は右向きの横の絵を、プレイヤーが左にいれば左右反転してプレイヤーのほうへ向ける。
+ * ボスの絵（bosses.png）は横向きの 1 段だけ
+ */
 export const transformEnemyFrames = (
   enemy: Pick<Enemy, "kind" | "pos">,
   player: Pick<Actor, "pos">,
-): FramesView =>
-  transformActorFrames(enemy.kind, {
-    row: 0,
-    flip: player.pos.x < enemy.pos.x,
+): FramesView => {
+  const dy = player.pos.y - enemy.pos.y;
+  const side = player.pos.x !== enemy.pos.x || dy === 0;
+  const views = transformSpriteUv(enemy.kind).sheet === "enemies";
+  return transformActorFrames(enemy.kind, {
+    // 種類ごとの 3 段は横・正面・背面の順（scripts/enemy-sprites.mjs の VIEWS）
+    row: side || !views ? 0 : dy > 0 ? 1 : 2,
+    flip: side && player.pos.x < enemy.pos.x,
   });
+};
 
 /**
  * HD-2D 風の 3D 盤面に並べる道具・キャラクターとカメラ。座標はマス単位で、マップの x を 3D の x、y を 3D の z に置く。

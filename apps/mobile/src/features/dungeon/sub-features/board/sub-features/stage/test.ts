@@ -234,4 +234,46 @@ describe("dungeon-stage", () => {
       },
     },
   });
+
+  specIt(spec, "enemy.facing", {
+    given: {
+      desc: "敵の下・上・右下・左上にプレイヤーがいるとき",
+      run: () => ({ kind: "goblin" as const, pos: { x: 5, y: 3 } }),
+    },
+    when: {
+      desc: "敵の絵を決める",
+      // 下・上・右下・左上と、比べるための右（横向き）。待機の 1 コマ目で比べる
+      run: (goblin) =>
+        [
+          { x: 5, y: 6 },
+          { x: 5, y: 1 },
+          { x: 7, y: 5 },
+          { x: 3, y: 1 },
+          { x: 8, y: 3 },
+        ].flatMap((pos) =>
+          transformEnemyFrames(goblin, { pos }).idle.slice(0, 1),
+        ),
+    },
+    yields: [
+      {
+        desc: "下にいれば正面、上にいれば背面の段の絵を、左右反転せずに貼る",
+        run: (uvs: FramesView["idle"]) => {
+          // 横向きの段から何段下か（UV は下から数えるので offsetY が小さいほど下の段）
+          const top = Math.max(...uvs.map((u) => u.offsetY));
+          const rows = uvs.map((u) =>
+            Math.round((top - u.offsetY) / u.repeatY),
+          );
+          expect(rows).toEqual([1, 2, 0, 0, 0]);
+          expect(uvs.slice(0, 2).every((u) => u.repeatX > 0)).toBe(true);
+        },
+      },
+      {
+        desc: "斜めにいれば横向きの段の絵を、プレイヤーのほうへ向けて貼る",
+        run: (uvs: FramesView["idle"]) => {
+          const flipped = uvs.map((u) => u.repeatX < 0);
+          expect(flipped).toEqual([false, false, false, true, false]);
+        },
+      },
+    ],
+  });
 });

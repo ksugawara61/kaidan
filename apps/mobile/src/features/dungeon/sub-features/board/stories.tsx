@@ -1,8 +1,14 @@
-import { type GameState, newGame, type Pos, step } from "@kaidan/core";
+import {
+  type EnemyKind,
+  type GameState,
+  newGame,
+  type Pos,
+  step,
+} from "@kaidan/core";
 import type { Meta, StoryObj } from "@storybook/react";
 import { Board } from ".";
 
-/** 盤面だけを、決まった状態から描く。ボスの絵（2×2 のマスに 64px の絵）を大きく見る */
+/** 盤面だけを、決まった状態から描く。ボスの絵（2×2 のマスに 64px の絵）や、敵の向きを大きく見る */
 const meta = {
   component: Board,
   title: "dungeon/board",
@@ -57,6 +63,42 @@ export const AshDragon: Story = {
         resisted: {},
         telegraph: { move: "breath", wait: 2, dir: "down", cells: cone },
       },
+    },
+    last: undefined,
+    area: AREA,
+  },
+};
+
+/**
+ * プレイヤーを人型の敵が囲む。同じ列の上の敵（黒騎士）は正面、下の敵（蛮族）は後ろ姿、
+ * 横と斜めの敵は横向きでプレイヤーのほうを向く
+ */
+const start = newGame(SEED, "swordsman");
+const around: readonly [EnemyKind, number, number][] = [
+  ["knight", 0, -2],
+  ["brute", 0, 2],
+  ["thief", -2, 0],
+  ["mage", 2, 0],
+  ["goblin", -2, -2],
+  ["orc", 2, -2],
+  ["berserker", -2, 2],
+  ["sorcerer", 2, 2],
+  ["shopkeeper", 1, -3],
+];
+export const EnemyFacings: Story = {
+  args: {
+    state: {
+      ...start,
+      enemies: around.map(([kind, dx, dy], id) => ({
+        id: 100 + id,
+        kind,
+        pos: { x: start.player.pos.x + dx, y: start.player.pos.y + dy },
+        hp: 10,
+        maxHp: 10,
+        atk: 1,
+        def: 0,
+        energy: 0,
+      })),
     },
     last: undefined,
     area: AREA,
