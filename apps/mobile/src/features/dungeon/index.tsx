@@ -17,8 +17,8 @@ import { Skills } from "./sub-features/skills";
  * 「向き」かパッドの長押しで向きだけ変え、中央で 1 ターン待つ。ログ（左上）・ミニマップ（右上）と
  * パッド（左下）・ボタン（右下）は盤面に重ね、盤面を画面いっぱいに使う
  */
-export const Dungeon: FC<Props> = ({ seed, onFinish }) => {
-  const s = useService({ seed, onFinish });
+export const Dungeon: FC<Props> = (props) => {
+  const s = useService(props);
 
   if ("loading" in s) return <ActivityIndicator style={styles.loading} />;
 

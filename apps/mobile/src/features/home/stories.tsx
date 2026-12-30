@@ -62,3 +62,39 @@ export const Jobs: Story = {
     await canvas.findByText("職業を選ぶ");
   },
 };
+
+/**
+ * 職業を選ぶ画面で name の職業を押し、冒険を始めたところ。選んだ職業で始まったことを、
+ * 最大体力（hp）と「技」のボタンの有無（skill）で確かめる。シードは Date.now なので固定する
+ */
+const pickJob = (name: string, hp: string, skill: boolean): Story => ({
+  tags: ["!no-board"],
+  loaders: [() => setRecordsData([])],
+  beforeEach: () => {
+    const now = Date.now;
+    Date.now = () => 7;
+    return () => {
+      Date.now = now;
+    };
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText("冒険に出る"));
+    await userEvent.click(await canvas.findByText(name));
+    await canvas.findByText(hp);
+    if (skill) await canvas.findByLabelText("技");
+    else if (canvas.queryByLabelText("技"))
+      throw new Error(`${name}に「技」のボタンがある`);
+  },
+});
+
+/** 剣士を選んで始めたところ（体力 20・技なし） */
+export const PickSwordsman: Story = pickJob("剣士", "20/20", false);
+
+/** 戦士を選んで始めたところ（体力 24・技あり） */
+export const PickWarrior: Story = pickJob("戦士", "24/24", true);
+
+/** 魔法使いを選んで始めたところ（体力 14・技あり） */
+export const PickMage: Story = pickJob("魔法使い", "14/14", true);
+
+/** 僧侶を選んで始めたところ（体力 20・技あり） */
+export const PickPriest: Story = pickJob("僧侶", "20/20", true);
