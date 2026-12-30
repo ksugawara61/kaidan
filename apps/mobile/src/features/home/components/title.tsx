@@ -18,7 +18,7 @@ export const Title: FC<Props> = ({
 }) => (
   <View style={styles.root}>
     <Text style={styles.title}>kaidan</Text>
-    <Text style={styles.sub}>地下 25 階を目指す</Text>
+    <Text style={styles.sub}>最下階の主を討ち取る</Text>
     <View style={styles.buttons}>
       <Pressable style={styles.primary} onPress={onStart}>
         <Text style={styles.primaryLabel}>冒険に出る</Text>

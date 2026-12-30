@@ -3,6 +3,7 @@ import {
   removeCondition,
 } from "../../domain/condition/conditions.ts";
 import { enemyStatsAt } from "../../domain/enemy/enemies.ts";
+import { enemyAt } from "../../domain/enemy/footprint.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import {
   ALL_DIRS,
@@ -75,7 +76,7 @@ const freeNeighbor = (state: GameState, pos: Pos): Pos | undefined =>
     (p) =>
       isWalkable(state.map, p) &&
       !samePos(p, state.player.pos) &&
-      !state.enemies.some((e) => samePos(e.pos, p)),
+      !enemyAt(state.enemies, p),
   );
 
 /** 盗んだ物を持っていた敵が倒れると、その場（ふさがっていれば隣）に落とす。お金はその場に落とす */

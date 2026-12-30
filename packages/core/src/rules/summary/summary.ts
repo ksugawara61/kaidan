@@ -1,4 +1,5 @@
 import { conditionNames } from "../../domain/condition/conditions.ts";
+import { DUNGEON_DEFS, goalDepth } from "../../domain/dungeon/dungeons.ts";
 import { tileAt } from "../../domain/grid/grid.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
@@ -21,10 +22,10 @@ import type {
   SkillKind,
   Status,
 } from "../../domain/state/types.ts";
+import { type BossSummary, summarizeBoss } from "../boss/boss.ts";
 import { armed } from "../combat/combat.ts";
 import { underfoot } from "../item/inventory.ts";
 import { isUnpaid, owedOf, salesOf } from "../shop/shop.ts";
-import { GOAL_DEPTH } from "../turn/descend.ts";
 
 /** 技の画面の 1 行。pays は満腹度か体力のどちらで払うか、usable は足りていて今使える */
 export type SkillSummary = {
@@ -76,9 +77,13 @@ export type GameSummary = {
   readonly skills: readonly SkillSummary[];
   /** 矢の種類ごとの残り（ショートカットに出す） */
   readonly arrows: readonly ArrowSummary[];
+  /** 入ったダンジョンの名前 */
+  readonly dungeonName: string;
   readonly depth: number;
-  /** この階の階段を降りると冒険をやり遂げる */
+  /** ボスのいる最下階の深さ */
   readonly goalDepth: number;
+  /** 最下階なら、ボスの名前と体力（HUD に出す）。倒したあとと、ほかの階では undefined */
+  readonly boss: BossSummary | undefined;
   readonly turn: number;
   readonly hp: number;
   readonly maxHp: number;
@@ -174,8 +179,10 @@ export const summarizeGame = (state: GameState): GameSummary => {
     jobName: JOB_DEFS[state.job].name,
     skills: summarizeSkills(state),
     arrows: summarizeArrows(state),
+    dungeonName: DUNGEON_DEFS[state.dungeon].name,
     depth: state.depth,
-    goalDepth: GOAL_DEPTH,
+    goalDepth: goalDepth(state.dungeon),
+    boss: summarizeBoss(state),
     turn: state.turn,
     hp: player.hp,
     maxHp: player.maxHp,

@@ -1,4 +1,5 @@
-import { add, canStep, DIRS, samePos } from "../../domain/grid/grid.ts";
+import { enemyAt, isBig, seenBy } from "../../domain/enemy/footprint.ts";
+import { add, canStep, DIRS } from "../../domain/grid/grid.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import type {
   Condition,
@@ -23,19 +24,22 @@ const STAFF_CONDITIONS: Readonly<Partial<Record<ItemKind, Condition>>> = {
   "staff-seal": "sealed",
 };
 
-/** 敵を dir の方向へ壁かほかの敵の手前まで（最大 KNOCK_DISTANCE マス）飛ばし、ぶつけてダメージを与える */
+/**
+ * 敵を dir の方向へ壁かほかの敵の手前まで（最大 KNOCK_DISTANCE マス）飛ばし、ぶつけてダメージを与える。
+ * ボス（2 × 2）は飛ばずに、その場でダメージだけ受ける
+ */
 export const knock = (
   state: GameState,
   enemy: Enemy,
   dir: Dir,
   power: number,
 ): GameState => {
+  if (isBig(enemy)) return hurtEnemy(state, enemy, power);
   let pos = enemy.pos;
   for (let n = 0; n < KNOCK_DISTANCE; n++) {
     const next = add(pos, DIRS[dir]);
     const blocked =
-      !canStep(state.map, pos, DIRS[dir]) ||
-      state.enemies.some((e) => samePos(e.pos, next));
+      !canStep(state.map, pos, DIRS[dir]) || !!enemyAt(state.enemies, next);
     if (blocked) break;
     pos = next;
   }
@@ -52,9 +56,7 @@ export const knock = (
 
 /** 見えている敵すべてに power のダメージ（雷の石板・雷の呪文） */
 export const blast = (state: GameState, power: number): GameState => {
-  const seen = state.enemies.filter(
-    (e) => state.visible[e.pos.y * state.map.width + e.pos.x],
-  );
+  const seen = state.enemies.filter((e) => seenBy(state.visible, state.map, e));
   return seen.reduce((s, enemy) => {
     const current = s.enemies.find((e) => e.id === enemy.id);
     return current ? hurtEnemy(s, current, power) : s;

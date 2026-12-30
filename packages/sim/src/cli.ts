@@ -1,23 +1,26 @@
 /**
  * ボットに何回も冒険させ、結果を Markdown で出す。
  * pnpm --filter @kaidan/sim sim -- --runs 1000 --from 1 --job mage
- * job は swordsman（剣士・既定）・mage（魔法使い）・priest（僧侶）
+ * job は swordsman（剣士・既定）・warrior（戦士）・mage（魔法使い）・priest（僧侶）。
+ * dungeon は deep（灰の深淵・地下 25 階・既定）・shallow（岩角の洞・地下 5 階）
  */
 import { parseArgs } from "node:util";
 import { summarize, toMarkdown } from "./report/report.ts";
-import { parseJob, playOnce } from "./run/run.ts";
+import { parseDungeon, parseJob, playOnce } from "./run/run.ts";
 
 const { values } = parseArgs({
   options: {
     runs: { type: "string", default: "1000" },
     from: { type: "string", default: "1" },
     job: { type: "string", default: "swordsman" },
+    dungeon: { type: "string", default: "deep" },
   },
 });
 const job = parseJob(values.job);
+const dungeon = parseDungeon(values.dungeon);
 const runs = Number(values.runs);
 const from = Number(values.from);
 const results = Array.from({ length: runs }, (_, i) =>
-  playOnce(from + i, undefined, job),
+  playOnce(from + i, undefined, { job, dungeon }),
 );
 console.log(toMarkdown(summarize(results)));

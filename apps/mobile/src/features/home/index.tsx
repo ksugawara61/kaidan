@@ -1,21 +1,24 @@
 import type { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { Dungeon } from "../dungeon";
+import { Dungeons } from "./components/dungeons";
 import { Jobs } from "./components/jobs";
 import { Records } from "./components/records";
 import { Result } from "./components/result";
 import { Title } from "./components/title";
 import { useService } from "./service";
 
-/** タイトル・職業を選ぶ・冒険・記録を切り替える。冒険の画面は入り直すたびに作り直し、終わったら結果を重ねる */
+/** タイトル・ダンジョンを選ぶ・職業を選ぶ・冒険・記録を切り替える。冒険の画面は入り直すたびに作り直し、終わったら結果を重ねる */
 export const Home: FC = () => {
   const {
     screen,
     canContinue,
     entry,
+    dungeons,
     jobs,
     records,
     handleStart,
+    handlePickDungeon,
     handlePickJob,
     handleContinue,
     handleRecords,
@@ -36,6 +39,13 @@ export const Home: FC = () => {
           onRecords={handleRecords}
         />
       )}
+      {screen === "dungeons" && (
+        <Dungeons
+          {...dungeons}
+          onPick={handlePickDungeon}
+          onBack={handleTitle}
+        />
+      )}
       {screen === "jobs" && (
         <Jobs {...jobs} onPick={handlePickJob} onBack={handleTitle} />
       )}
@@ -47,12 +57,7 @@ export const Home: FC = () => {
         />
       )}
       {screen === "play" && (
-        <Dungeon
-          key={entry.nonce}
-          seed={entry.seed}
-          job={entry.job}
-          onFinish={handleFinish}
-        />
+        <Dungeon key={entry.nonce} {...entry} onFinish={handleFinish} />
       )}
       {screen === "play" && result && (
         <Result {...result} onRetry={handleRetry} onTitle={handleTitle} />

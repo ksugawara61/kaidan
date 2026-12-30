@@ -4,12 +4,14 @@ import { createRng, type Rng } from "../../domain/rng/rng.ts";
 import type { Action, ShopAnswer } from "../../domain/state/action.ts";
 import type {
   Dir,
+  Dungeon,
   GameEvent,
   GameState,
   Job,
   SkillKind,
 } from "../../domain/state/types.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
+import { settleLair } from "../boss/boss.ts";
 import { answerPrompt, promptLeave } from "../checkout/checkout.ts";
 import { setPlayerHp, withLog } from "../combat/combat.ts";
 import {
@@ -27,13 +29,7 @@ import { refuseSkill, useSkill } from "../skill/skill.ts";
 import { throwItem } from "../throw/throw.ts";
 import { searchAround, stepOnTrap } from "../trap/trap.ts";
 import { fromUnderfoot, refuseUse, swapItem } from "../underfoot/underfoot.ts";
-import {
-  descend,
-  FOV_RADIUS,
-  GOAL_DEPTH,
-  goDown,
-  updateVision,
-} from "./descend.ts";
+import { descend, FOV_RADIUS, goDown, updateVision } from "./descend.ts";
 import { enemiesAct } from "./enemy-turn.ts";
 import { newGame } from "./start.ts";
 
@@ -78,11 +74,10 @@ const endTurn = (before: GameState, rng: Rng): GameState => {
   );
 };
 
-/** 歩いたあと。お金を拾い、モンスターハウスに入れば敵が起き、罠を踏み、落とし穴なら次の階へ落ちる（目標の階には落とし穴がない） */
+/** 歩いたあと。お金を拾い、モンスターハウスに入れば敵が起き、罠を踏み、落とし穴なら次の階へ落ちる（最下階には罠がない） */
 const afterMove = (state: GameState, rng: Rng): GameState => {
   const trapped = stepOnTrap(enterHouse(collectGold(state)), rng);
-  if (!trapped.fell || state.depth >= GOAL_DEPTH)
-    return endTurn(trapped.state, rng);
+  if (!trapped.fell) return endTurn(trapped.state, rng);
   return goDown(trapped.state, rng, {
     hpChange: -PIT_DAMAGE,
     line: "地下 {depth} 階に落ちた。",
@@ -223,18 +218,19 @@ export const step = (state: GameState, action: Action): StepResult => {
   if (state.status !== "playing") return { state, events: [] };
   // step の外では events は空。何も起きなければ同じ状態をそのまま返す
   const start = state.events.length ? { ...state, events: [] } : state;
-  const next = respond(start, action);
+  // 最下階でボスを倒した手で、冒険をやり遂げる
+  const next = settleLair(respond(start, action));
   if (!next.events.length) return { state: next, events: [] };
   return { state: { ...next, events: [] }, events: next.events };
 };
 
-/** 同じシード・職業と同じ行動列なら必ず同じ結果になる */
+/** 同じシード・職業・ダンジョンと同じ行動列なら必ず同じ結果になる */
 export const replay = (
   seed: number,
   actions: readonly Action[],
-  job: Job = "swordsman",
+  start: { job?: Job; dungeon?: Dungeon } = {},
 ): GameState =>
   actions.reduce(
     (state, action) => step(state, action).state,
-    newGame(seed, job),
+    newGame(seed, start.job, start.dungeon),
   );

@@ -1,10 +1,5 @@
-import {
-  add,
-  canStep,
-  DIRS,
-  reaches,
-  samePos,
-} from "../../domain/grid/grid.ts";
+import { enemyAt } from "../../domain/enemy/footprint.ts";
+import { add, canStep, DIRS, reaches } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { Dir, Enemy, GameState } from "../../domain/state/types.ts";
 import {
@@ -41,7 +36,7 @@ export const playerMove = (
   const from = state.player.pos;
   const delta = DIRS[dir];
   const target = add(from, delta);
-  const enemy = state.enemies.find((e) => samePos(e.pos, target));
+  const enemy = enemyAt(state.enemies, target);
   if (enemy) {
     const talks =
       reaches(state.map, from, target) && isCalmKeeper(state, enemy);
@@ -68,7 +63,7 @@ export const playerAttack = (
   const faced = { ...state, facing: dir };
   const from = state.player.pos;
   const target = add(from, DIRS[dir]);
-  const enemy = state.enemies.find((e) => samePos(e.pos, target));
+  const enemy = enemyAt(state.enemies, target);
   const swing = {
     type: "attack",
     attacker: state.player.id,

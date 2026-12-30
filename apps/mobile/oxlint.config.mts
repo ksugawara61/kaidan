@@ -226,6 +226,7 @@ const roleOverrides = [
               "createGameStore",
               "newGame",
               "recordRun",
+              "summarizeDungeons",
               "summarizeGame",
               "summarizeJobs",
             ],

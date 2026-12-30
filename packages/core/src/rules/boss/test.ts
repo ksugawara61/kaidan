@@ -1,0 +1,317 @@
+import { specIt } from "spec-contract/vitest";
+import { describe, expect } from "vitest";
+import { enemyCells } from "../../domain/enemy/footprint.ts";
+import { tileAt } from "../../domain/grid/grid.ts";
+import type { Enemy, GameState } from "../../domain/state/types.ts";
+import { advance, fixture, testItem } from "../../rules/turn/fixture.ts";
+import { step } from "../../rules/turn/game.ts";
+import { summarizeBoss } from "./boss.ts";
+import { spec } from "./spec.ts";
+
+const wait = { type: "wait" } as const;
+
+/** 岩角の洞の最下階（地下 5 階）にする。asleep ならボスを眠らせる */
+const lair = (
+  rows: readonly string[],
+  over: { asleep?: boolean; bossHp?: number } & Parameters<
+    typeof fixture
+  >[1] = {},
+): GameState => {
+  const base = fixture(rows, over);
+  return {
+    ...base,
+    dungeon: "shallow",
+    depth: 5,
+    enemies: base.enemies.map((e) => ({
+      ...e,
+      ...(over.bossHp === undefined ? {} : { hp: over.bossHp }),
+      ...(over.asleep ? { conditions: { sleep: 9999 } } : {}),
+    })),
+  };
+};
+
+const bossOf = (s: GameState): Enemy | undefined =>
+  s.enemies.find((e) => e.kind === "horned-beast");
+
+const OPEN = [
+  "##############",
+  "#............#",
+  "#.@.......B..#",
+  "#............#",
+  "#............#",
+  "##############",
+];
+
+const NEAR = [
+  "##########",
+  "#........#",
+  "#........#",
+  "#....B...#",
+  "#........#",
+  "#......@.#",
+  "##########",
+];
+
+describe("boss", () => {
+  specIt(spec, "wake.near", {
+    given: {
+      desc: "最下階で、眠っているボスから 4 マス離れている",
+      run: () =>
+        lair(["##########", "#.@...B..#", "#........#", "##########"], {
+          asleep: true,
+        }),
+    },
+    when: {
+      desc: "ボスへ 1 歩近づく",
+      run: (s: GameState) => advance(s, { type: "move", dir: "right" }),
+    },
+    yields: [
+      {
+        desc: "ボスが目を覚ます",
+        run: (next) => expect(bossOf(next)?.conditions?.sleep).toBeUndefined(),
+      },
+      {
+        desc: "目を覚ましたことがログに出る",
+        run: (next) => expect(next.log).toContain("岩角の獣が目を覚ました！"),
+      },
+    ],
+  });
+
+  specIt(spec, "wake.far", {
+    given: {
+      desc: "最下階で、眠っているボスから遠く離れている",
+      run: () => lair(OPEN, { asleep: true }),
+    },
+    when: { desc: "その場で待つ", run: (s: GameState) => advance(s, wait) },
+    yields: {
+      desc: "ボスは眠ったまま動かない",
+      run: (next) => {
+        expect(bossOf(next)?.conditions?.sleep).toBeGreaterThan(0);
+        expect(bossOf(next)?.pos).toEqual({ x: 10, y: 2 });
+      },
+    },
+  });
+
+  specIt(spec, "move.open", {
+    given: {
+      desc: "起きているボスが、開けた部屋の離れた所にいる",
+      run: () => lair(OPEN),
+    },
+    when: { desc: "その場で待つ", run: (s: GameState) => advance(s, wait) },
+    yields: [
+      {
+        desc: "ボスが 2 × 2 のまま 1 歩近づく",
+        run: (next) => expect(bossOf(next)?.pos.x).toBe(9),
+      },
+      {
+        desc: "占めるマスはどれも床",
+        run: (next) => {
+          const boss = bossOf(next);
+          if (!boss) throw new Error("ボスがいない");
+          for (const c of enemyCells(boss))
+            expect(tileAt(next.map, c)).toBe("floor");
+        },
+      },
+    ],
+  });
+
+  specIt(spec, "move.narrow", {
+    given: {
+      desc: "起きているボスとプレイヤーのあいだが 1 マス幅の通路でしかつながっていない",
+      run: () =>
+        lair([
+          "###########",
+          "#...#.....#",
+          "#.@.......#",
+          "#...#..B..#",
+          "#...#.....#",
+          "###########",
+        ]),
+    },
+    when: {
+      desc: "何ターンか待つ",
+      run: (s: GameState) =>
+        Array.from({ length: 6 }).reduce<GameState>((a) => advance(a, wait), s),
+    },
+    yields: {
+      desc: "ボスは通路にも壁にも入らず、手前で止まる",
+      run: (next) => {
+        const boss = bossOf(next);
+        if (!boss) throw new Error("ボスがいない");
+        expect(boss.pos.x).toBe(5);
+        for (const c of enemyCells(boss))
+          expect(tileAt(next.map, c)).toBe("floor");
+      },
+    },
+  });
+
+  specIt(spec, "attack.any-cell", {
+    given: {
+      desc: "ボスの右下のマスの斜め下にいる",
+      run: () => lair(NEAR, { asleep: true }),
+    },
+    when: {
+      desc: "そのマスを攻撃する",
+      run: (s: GameState) => advance(s, { type: "attack", dir: "up-left" }),
+    },
+    yields: {
+      desc: "ボスの体力が減る",
+      run: (next) => expect(bossOf(next)?.hp).toBeLessThan(120),
+    },
+  });
+
+  specIt(spec, "attack.player", {
+    given: {
+      desc: "起きているボスの右下のマスの隣にいる",
+      run: () => lair(NEAR),
+    },
+    when: { desc: "その場で待つ", run: (s: GameState) => advance(s, wait) },
+    yields: {
+      desc: "ボスに殴られて体力が減る",
+      run: (next) => expect(next.player.hp).toBeLessThan(20),
+    },
+  });
+
+  specIt(spec, "clear", {
+    given: {
+      desc: "体力の残り少ないボスの隣にいる",
+      run: () => lair(NEAR, { bossHp: 1 }),
+    },
+    when: {
+      desc: "ボスを攻撃して倒す",
+      run: (s: GameState) => advance(s, { type: "attack", dir: "up-left" }),
+    },
+    yields: [
+      {
+        desc: "冒険をやり遂げる",
+        run: (next) => expect(next.status).toBe("cleared"),
+      },
+      {
+        desc: "討ち取ったことがログに出る",
+        run: (next) => expect(next.log).toContain("岩角の獣を討ち取った！"),
+      },
+      {
+        desc: "それ以降の行動を受け付けない",
+        run: (next) => expect(advance(next, wait)).toBe(next),
+      },
+    ],
+  });
+
+  specIt(spec, "sweep.once", {
+    given: {
+      desc: "戦士がボスの 2 マスと隣り合っている",
+      run: () =>
+        lair(
+          [
+            "#########",
+            "#.......#",
+            "#...B...#",
+            "#..@....#",
+            "#.......#",
+            "#########",
+          ],
+          {
+            progress: { job: "warrior", level: 4 },
+          },
+        ),
+    },
+    when: {
+      desc: "なぎ払いを使う",
+      run: (s: GameState) => step(s, { type: "skill", skill: "sweep" }).events,
+    },
+    yields: {
+      desc: "ボスには 1 回だけ当たる",
+      run: (events) =>
+        expect(
+          events.filter((e) => e.type === "damage" && e.target !== 0),
+        ).toHaveLength(1),
+    },
+  });
+
+  specIt(spec, "knock.immune", {
+    given: {
+      desc: "向いている先にボスがいて、吹き飛ばしの杖を持っている",
+      run: () => ({
+        ...lair(OPEN, { inventory: [testItem("staff-knock", { count: 3 })] }),
+        facing: "right" as const,
+      }),
+    },
+    when: {
+      desc: "杖を振る",
+      run: (s: GameState) => advance(s, { type: "use", item: 100 }),
+    },
+    yields: [
+      {
+        desc: "ボスは飛ばずにその場にいる",
+        run: (next) => expect(bossOf(next)?.pos.x).toBeGreaterThanOrEqual(9),
+      },
+      {
+        desc: "ダメージは受ける",
+        run: (next) => expect(bossOf(next)?.hp).toBeLessThan(120),
+      },
+    ],
+  });
+
+  specIt(spec, "pit.lair", {
+    given: {
+      desc: "岩角の洞の地下 4 階で、右隣に落とし穴がある",
+      run: (): GameState => ({
+        ...fixture(["#####", "#@..#", "#####"]),
+        dungeon: "shallow",
+        depth: 4,
+        traps: [{ pos: { x: 2, y: 1 }, kind: "pit", found: false }],
+      }),
+    },
+    when: {
+      desc: "落とし穴に落ちる",
+      run: (s: GameState) => advance(s, { type: "move", dir: "right" }),
+    },
+    yields: [
+      {
+        desc: "地下 5 階の大部屋の始まりの位置に落ちる",
+        run: (next) => {
+          expect(next.depth).toBe(5);
+          const room = next.rooms[0];
+          expect(next.player.pos.x).toBe((room?.x ?? 0) + 1);
+        },
+      },
+      {
+        desc: "そこから歩いて動ける",
+        run: (next) =>
+          expect(
+            advance(next, { type: "move", dir: "right" }).player.pos.x,
+          ).toBe(next.player.pos.x + 1),
+      },
+    ],
+  });
+
+  specIt(spec, "summary", {
+    given: {
+      desc: "最下階で眠っているボスと、倒したあとの状態",
+      run: () => lair(NEAR, { asleep: true }),
+    },
+    when: {
+      desc: "画面に出す値をまとめる",
+      run: (s: GameState) => ({
+        sleeping: summarizeBoss(s),
+        gone: summarizeBoss({ ...s, enemies: [] }),
+      }),
+    },
+    yields: [
+      {
+        desc: "眠っているうちはボスの名前と体力を、まだ起きていないとして出す",
+        run: ({ sleeping }) =>
+          expect(sleeping).toEqual({
+            name: "岩角の獣",
+            hp: 120,
+            maxHp: 120,
+            awake: false,
+          }),
+      },
+      {
+        desc: "倒したあとはボスを出さない",
+        run: ({ gone }) => expect(gone).toBeUndefined(),
+      },
+    ],
+  });
+});

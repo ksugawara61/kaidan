@@ -30,8 +30,9 @@ const RECORDS: RunRecord[] = [
   {
     seed: 25,
     job: "mage",
+    dungeon: "shallow",
     status: "cleared",
-    depth: 25,
+    depth: 5,
     turn: 4210,
     level: 19,
     gold: 2400,
@@ -54,11 +55,21 @@ export const Records: Story = {
   },
 };
 
-/** タイトルから「冒険に出る」を押し、職業を選ぶ画面を開いたところ */
+/** タイトルから「冒険に出る」を押し、ダンジョンを選ぶ画面を開いたところ */
+export const Dungeons: Story = {
+  loaders: [() => setRecordsData(RECORDS)],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText("冒険に出る"));
+    await canvas.findByText("ダンジョンを選ぶ");
+  },
+};
+
+/** ダンジョンを選び、職業を選ぶ画面を開いたところ */
 export const Jobs: Story = {
   loaders: [() => setRecordsData(RECORDS)],
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByText("冒険に出る"));
+    await userEvent.click(await canvas.findByText("灰の深淵"));
     await canvas.findByText("職業を選ぶ");
   },
 };
@@ -79,6 +90,7 @@ const pickJob = (name: string, hp: string, skill: boolean): Story => ({
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByText("冒険に出る"));
+    await userEvent.click(await canvas.findByText("灰の深淵"));
     await userEvent.click(await canvas.findByText(name));
     await canvas.findByText(hp);
     if (skill) await canvas.findByLabelText("技");

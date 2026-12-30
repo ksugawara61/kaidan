@@ -2,6 +2,7 @@ import {
   hasCondition,
   removeCondition,
 } from "../../domain/condition/conditions.ts";
+import { enemyAt, enemyCells } from "../../domain/enemy/footprint.ts";
 import { type Ability, ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import {
   add,
@@ -34,7 +35,7 @@ export const replaceEnemy = (state: GameState, enemy: Enemy): GameState => ({
 
 /** 誰もいない床のうち 1 つ */
 export const randomFloor = (state: GameState, rng: Rng): Pos | undefined => {
-  const taken = [state.player.pos, ...state.enemies.map((e) => e.pos)];
+  const taken = [state.player.pos, ...state.enemies.flatMap(enemyCells)];
   const free: Pos[] = [];
   for (let y = 0; y < state.map.height; y++)
     for (let x = 0; x < state.map.width; x++) {
@@ -133,7 +134,7 @@ const clearLine = (state: GameState, from: Pos): boolean => {
   for (let n = 1; n < dist; n++) {
     if (!canStep(state.map, pos, DIRS[dir])) return false;
     pos = add(pos, DIRS[dir]);
-    if (state.enemies.some((e) => samePos(e.pos, pos))) return false;
+    if (enemyAt(state.enemies, pos)) return false;
   }
   return canStep(state.map, pos, DIRS[dir]);
 };
@@ -172,9 +173,9 @@ export const wakeIfNear = (state: GameState, enemy: Enemy): GameState => {
   };
 };
 
-/** 見えているマスにいるか */
+/** 見えているマスにいるか（ボスは占めるマスのどれかが見えていれば） */
 export const isVisible = (
   state: GameState,
   visible: readonly boolean[],
   enemy: Enemy,
-): boolean => visible[index(state.map, enemy.pos)] ?? false;
+): boolean => enemyCells(enemy).some((c) => visible[index(state.map, c)]);

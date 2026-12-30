@@ -2,7 +2,6 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { Action } from "../../domain/state/action.ts";
 import type { GameState } from "../../domain/state/types.ts";
-import { GOAL_DEPTH } from "./descend.ts";
 import { fixture, advance } from "./fixture.ts";
 import { replay } from "./game.ts";
 import { spec } from "./spec.ts";
@@ -205,31 +204,39 @@ describe("turn", () => {
 
   specIt(spec, "descend.goal", {
     given: {
-      desc: "目標の階で階段の上にいる",
-      run: () => ({ ...fixture(["####", "#@>#", "####"]), depth: GOAL_DEPTH }),
+      desc: "岩角の洞の地下 4 階で階段の上にいる",
+      run: (): GameState => ({
+        ...fixture(["####", "#@>#", "####"]),
+        dungeon: "shallow",
+        depth: 4,
+      }),
     },
     when: {
       desc: "階段を降りる",
-      run: (s) =>
+      run: (s: GameState) =>
         advance(advance(s, { type: "move", dir: "right" }), {
           type: "descend",
         }),
     },
     yields: [
       {
-        desc: "冒険をやり遂げる",
-        run: (next) => expect(next.status).toBe("cleared"),
+        desc: "地下 5 階の大部屋に着き、階段はない",
+        run: (next) => {
+          expect(next.depth).toBe(5);
+          expect(next.rooms).toHaveLength(1);
+          expect(next.map.tiles).not.toContain("stairs");
+        },
       },
       {
-        desc: "やり遂げたことがログに出る",
-        run: (next) =>
-          expect(next.log).toContain(
-            `地下 ${GOAL_DEPTH} 階の奥にたどり着いた！`,
-          ),
+        desc: "岩角の獣が 1 体だけいて眠っている",
+        run: (next) => {
+          expect(next.enemies.map((e) => e.kind)).toEqual(["horned-beast"]);
+          expect(next.enemies[0]?.conditions?.sleep).toBeGreaterThan(0);
+        },
       },
       {
-        desc: "それ以降の行動を受け付けない",
-        run: (next) => expect(advance(next, wait)).toBe(next),
+        desc: "奥でボスが眠っていることがログに出る",
+        run: (next) => expect(next.log).toContain("奥で岩角の獣が眠っている……"),
       },
     ],
   });

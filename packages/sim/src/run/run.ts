@@ -1,4 +1,7 @@
 import {
+  DUNGEON_DEFS,
+  type Dungeon,
+  enemyCells,
   type GameState,
   type Job,
   JOBS,
@@ -7,6 +10,8 @@ import {
   tileAt,
 } from "@kaidan/core";
 import { chooseAction } from "../bot/bot.ts";
+
+const DUNGEONS = Object.keys(DUNGEON_DEFS) as Dungeon[];
 
 /** 1 回の冒険の終わり方。stuck はボットが手詰まりになった（ずっと待つしかない・手の上限に達した） */
 export type Outcome = "cleared" | "dead" | "stuck";
@@ -28,21 +33,38 @@ export const DEFAULT_MAX_STEPS = 20_000;
 /** これだけ続けて待つしかなければ手詰まりとみなす */
 const STUCK_WAITS = 200;
 
+/** 敵の決まり。体力が残り、占めるマス（ボスは 2 × 2）がどれも壁でなく、taken（プレイヤーとほかの敵）と重ならない */
+const enemyProblems = (
+  state: GameState,
+  enemy: GameState["enemies"][number],
+  taken: Set<string>,
+): string[] => {
+  const cells = enemyCells(enemy);
+  const keys = cells.map((c) => `${c.x},${c.y}`);
+  const problems = [
+    ...(enemy.hp <= 0 ? [`体力 0 の敵 ${enemy.id} が残っている`] : []),
+    ...(cells.some((c) => tileAt(state.map, c) === "wall")
+      ? [`敵 ${enemy.id} が壁の中`]
+      : []),
+    ...(keys.some((k) => taken.has(k))
+      ? [`敵 ${enemy.id} がほかと重なった`]
+      : []),
+  ];
+  for (const k of keys) taken.add(k);
+  return problems;
+};
+
 /** どの手のあとでも成り立つはずの決まり。破れたものを説明つきで返す */
 export const checkInvariants = (state: GameState): string[] => {
+  const { player, map } = state;
   const problems: string[] = [];
-  const { player, enemies, map } = state;
   if (player.hp > player.maxHp) problems.push("HP が最大を超えた");
   if (tileAt(map, player.pos) === "wall") problems.push("プレイヤーが壁の中");
-  const cells = new Set([`${player.pos.x},${player.pos.y}`]);
-  for (const e of enemies) {
-    if (tileAt(map, e.pos) === "wall") problems.push(`敵 ${e.id} が壁の中`);
-    if (e.hp <= 0) problems.push(`体力 0 の敵 ${e.id} が残っている`);
-    const key = `${e.pos.x},${e.pos.y}`;
-    if (cells.has(key)) problems.push(`敵 ${e.id} がほかと重なった`);
-    cells.add(key);
-  }
-  return problems;
+  const taken = new Set([`${player.pos.x},${player.pos.y}`]);
+  return [
+    ...problems,
+    ...state.enemies.flatMap((e) => enemyProblems(state, e, taken)),
+  ];
 };
 
 /** 最後のログから、倒れる直前に攻撃してきた敵の名前を取り出す */
@@ -59,13 +81,20 @@ export const parseJob = (text: string): Job => {
   return job;
 };
 
-/** seed の冒険を、job の職業でボットに最後まで遊ばせる */
+/** コマンドラインで渡されたダンジョンの名前。知らない名前なら投げる */
+export const parseDungeon = (text: string): Dungeon => {
+  const dungeon = DUNGEONS.find((d) => d === text);
+  if (!dungeon) throw new Error(`dungeon は ${DUNGEONS.join("・")} のどれか`);
+  return dungeon;
+};
+
+/** seed の冒険を、job の職業・dungeon のダンジョンでボットに最後まで遊ばせる */
 export const playOnce = (
   seed: number,
   maxSteps = DEFAULT_MAX_STEPS,
-  job: Job = "swordsman",
+  start: { job?: Job; dungeon?: Dungeon } = {},
 ): RunResult => {
-  let state = newGame(seed, job);
+  let state = newGame(seed, start.job, start.dungeon);
   const violations = new Set<string>();
   let waits = 0;
   for (let n = 0; n < maxSteps && state.status === "playing"; n++) {

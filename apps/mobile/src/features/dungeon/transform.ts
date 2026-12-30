@@ -7,22 +7,23 @@ const SWIPE_THRESHOLD = 24;
 /** 盤面に重ねて出すログの行数。これより古い行は出さない */
 const LOG_LINES = 3;
 
-/** HUD に出す数値 */
-export type HudView = Pick<
-  GameSummary,
-  | "depth"
-  | "goalDepth"
-  | "hp"
-  | "maxHp"
-  | "level"
-  | "xp"
-  | "nextXp"
-  | "atk"
-  | "def"
-  | "fullness"
-  | "maxFullness"
-  | "gold"
->;
+/** HUD に出す数値。bossHp・bossMaxHp は最下階のボスの体力（ボスがいなければどちらも 0） */
+export type HudView = Record<"bossHp" | "bossMaxHp", number> &
+  Pick<
+    GameSummary,
+    | "depth"
+    | "goalDepth"
+    | "hp"
+    | "maxHp"
+    | "level"
+    | "xp"
+    | "nextXp"
+    | "atk"
+    | "def"
+    | "fullness"
+    | "maxFullness"
+    | "gold"
+  >;
 
 /** 盤面に重ねて出す、かかっている状態異常と直近のログ（古い順） */
 export type LogView = Pick<GameSummary, "conditions" | "log">;
@@ -44,10 +45,11 @@ export type DungeonView = {
 export const transformDungeon = (summary: GameSummary): DungeonView => {
   const { inventory: _items, inventoryLimit: _limit, ...rest } = summary;
   const { job: _job, jobName: _name, skills, arrows: _arrows, ...shown } = rest;
-  const { status, onStairs, underfoot, facing, conditions, log, ...hud } =
+  const { status, onStairs, underfoot, facing, conditions, log, ...rows } =
     shown;
+  const { boss, dungeonName: _dungeon, ...hud } = rows;
   return {
-    hud,
+    hud: { ...hud, bossHp: boss?.hp ?? 0, bossMaxHp: boss?.maxHp ?? 0 },
     log: { conditions, log: log.slice(-LOG_LINES) },
     spot: onStairs ? "stairs" : underfoot !== undefined ? "item" : "none",
     over: status !== "playing",

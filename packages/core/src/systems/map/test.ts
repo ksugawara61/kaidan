@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 import { add, DIRS, index, isWalkable } from "../../domain/grid/grid.ts";
 import { createRng } from "../../domain/rng/rng.ts";
 import type { FloorMap, Pos, Tile } from "../../domain/state/types.ts";
+import { generateArena } from "./arena.ts";
 import { routeCorridor } from "./corridor.ts";
 import { generateFloor, type Room } from "./mapgen.ts";
 import { spec } from "./spec.ts";
@@ -145,5 +146,31 @@ describe("map", () => {
       desc: "2×2 になっても、つなぐことを優先する",
       run: (path: Pos[]) => expect(path.at(-1)).toEqual({ x: 2, y: 2 }),
     },
+  });
+
+  specIt(spec, "arena", {
+    when: { desc: "最下階のマップを作る", run: generateArena },
+    yields: [
+      {
+        desc: "床は 16 × 10 の部屋 1 つだけで、階段はない",
+        run: ({ map, room }) => {
+          expect(map.tiles.filter((t) => t === "floor")).toHaveLength(160);
+          expect(map.tiles).not.toContain("stairs");
+          expect([room.w, room.h]).toEqual([16, 10]);
+        },
+      },
+      {
+        desc: "プレイヤーは部屋の左の端、ボスの 2 × 2 は部屋の右の奥に収まる",
+        run: ({ map, room, start, lair }) => {
+          expect(start.x).toBe(room.x + 1);
+          const cells = [0, 1].flatMap((dy) =>
+            [0, 1].map((dx) => ({ x: lair.x + dx, y: lair.y + dy })),
+          );
+          for (const c of cells)
+            expect(map.tiles[c.y * map.width + c.x]).toBe("floor");
+          expect(lair.x + 1).toBeLessThan(room.x + room.w - 1);
+        },
+      },
+    ],
   });
 });

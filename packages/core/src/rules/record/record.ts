@@ -1,5 +1,5 @@
 import { displayName } from "../../domain/knowledge/knowledge.ts";
-import type { GameState, Job } from "../../domain/state/types.ts";
+import type { Dungeon, GameState, Job } from "../../domain/state/types.ts";
 
 /** 終わった冒険 1 回の記録。端末に保存して一覧で見る */
 export type RunRecord = {
@@ -7,6 +7,8 @@ export type RunRecord = {
   readonly seed: number;
   /** 職業。同じダンジョンにもう一度入るときも同じ職業で入る（職業が入る前の記録にはなく、剣士として扱う） */
   readonly job?: Job;
+  /** 入ったダンジョン。ダンジョンが入る前の記録にはなく、灰の深淵（地下 25 階）として扱う */
+  readonly dungeon?: Dungeon;
   readonly status: "dead" | "cleared";
   /** たどり着いた階 */
   readonly depth: number;
@@ -41,6 +43,7 @@ export const recordRun = (
   return {
     seed: state.seed,
     job: state.job,
+    dungeon: state.dungeon,
     status: state.status,
     depth: state.depth,
     turn: state.turn,

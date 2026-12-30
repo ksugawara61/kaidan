@@ -3,6 +3,16 @@
  * アプリはここから import する。値の再 export は file-contract が報告するので、
  * `export const a = aOf` の形で公開する。
  */
+import {
+  DUNGEON_DEFS as DUNGEON_DEFS_OF,
+  goalDepth as goalDepthOf,
+  summarizeDungeons as summarizeDungeonsOf,
+} from "./domain/dungeon/dungeons.ts";
+import {
+  enemyAt as enemyAtOf,
+  enemyCells as enemyCellsOf,
+  enemySize as enemySizeOf,
+} from "./domain/enemy/footprint.ts";
 import { ENEMY_STATS as ENEMY_STATS_OF } from "./domain/enemy/stats.ts";
 import { index as indexOf, tileAt as tileAtOf } from "./domain/grid/grid.ts";
 import { HUNGER as HUNGER_OF } from "./domain/hunger/hunger.ts";
@@ -30,10 +40,7 @@ import {
 import { armed as armedOf } from "./rules/combat/combat.ts";
 import { recordRun as recordRunOf } from "./rules/record/record.ts";
 import { summarizeGame as summarizeGameOf } from "./rules/summary/summary.ts";
-import {
-  FOV_RADIUS as FOV_RADIUS_OF,
-  GOAL_DEPTH as GOAL_DEPTH_OF,
-} from "./rules/turn/descend.ts";
+import { FOV_RADIUS as FOV_RADIUS_OF } from "./rules/turn/descend.ts";
 import { replay as replayOf, step as stepOf } from "./rules/turn/game.ts";
 import { newGame as newGameOf } from "./rules/turn/start.ts";
 import { createGameStore as createGameStoreOf } from "./store/game/store.ts";
@@ -105,12 +112,28 @@ export const summarizeJobs = summarizeJobsOf;
 /** 満腹度の最大・減る間隔・警告のしきい値 */
 export const HUNGER = HUNGER_OF;
 
-/** この階の階段を降りると冒険をやり遂げる */
-export const GOAL_DEPTH = GOAL_DEPTH_OF;
+/** ダンジョンの名前・最下階の深さ・ボスの表 */
+export const DUNGEON_DEFS = DUNGEON_DEFS_OF;
+
+/** ダンジョンを選ぶ画面の並び */
+export const summarizeDungeons = summarizeDungeonsOf;
+
+/** ダンジョンの最下階（ボスのいる大部屋）の深さ */
+export const goalDepth = goalDepthOf;
+
+/** p のマスを占めている敵（ボスは 2 × 2 のどのマスでも） */
+export const enemyAt = enemyAtOf;
+
+/** 敵が占めるマス（ボスは左上の pos から 2 × 2） */
+export const enemyCells = enemyCellsOf;
+
+/** 敵が占めるマスの一辺（ボスは 2） */
+export const enemySize = enemySizeOf;
 
 export type {
   Actor,
   Dir,
+  Dungeon,
   Enemy,
   EnemyKind,
   Equipment,
@@ -138,6 +161,8 @@ export type {
 export type { Action, ShopAnswer } from "./domain/state/action.ts";
 export type { ItemSummary } from "./domain/knowledge/knowledge.ts";
 export type { JobSummary } from "./domain/job/jobs.ts";
+export type { Catalog, DungeonSummary } from "./domain/dungeon/dungeons.ts";
+export type { BossSummary } from "./rules/boss/boss.ts";
 export type {
   ArrowSummary,
   CheckoutSummary,

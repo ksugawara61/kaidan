@@ -3,6 +3,9 @@ import {
   type Dir,
   type GameState,
   INVENTORY_LIMIT,
+  enemyAt,
+  enemyCells,
+  enemySize,
   type Pos,
   summarizeGame,
   tileAt,
@@ -35,11 +38,23 @@ const adjacentEnemy = (state: GameState): Dir | undefined => {
   const calm = state.shop && !state.shop.angry ? state.shop.keeper : -1;
   return STEPS.find((s) => {
     const n = { x: p.x + s.x, y: p.y + s.y };
-    const hostile = state.enemies.some(
-      (e) => e.id !== calm && e.pos.x === n.x && e.pos.y === n.y,
-    );
-    return hostile && canStep(state, p, s);
+    const enemy = enemyAt(state.enemies, n);
+    return enemy !== undefined && enemy.id !== calm && canStep(state, p, s);
   })?.dir;
+};
+
+/** 最下階なら、ボスの隣のマスへ向かう（眠っていても起こして戦う） */
+const toBoss = (state: GameState): Action | undefined => {
+  const boss = state.enemies.find((e) => enemySize(e) > 1);
+  if (!boss) return undefined;
+  const cells = enemyCells(boss);
+  return move(
+    firstStepTo(state, (p) =>
+      cells.some(
+        (c) => Math.max(Math.abs(c.x - p.x), Math.abs(c.y - p.y)) === 1,
+      ),
+    ),
+  );
 };
 
 const move = (dir: Dir | undefined): Action | undefined =>
@@ -81,10 +96,19 @@ const answerKeeper = (state: GameState): Action | undefined => {
   return { type: "answer", choice: checkout.canPay ? "pay" : "leave" };
 };
 
+/** お腹に余裕があるうちは道具を拾い階を見て回り、余裕がなくなったか見終えたら階段へ向かう。どれもできなければ待つ */
+const explore = (state: GameState): Action => {
+  const full = state.fullness >= EXPLORE_WHILE_FULL;
+  const next = full
+    ? (wander(state) ?? toStairs(state))
+    : (toStairs(state) ?? wander(state));
+  return next ?? { type: "wait" };
+};
+
 /**
  * 決まった考え方で 1 手を選ぶボット。店主が確かめていれば答える。職業の技か持ち物を使うべきなら使い、隣の敵を殴る。
- * お腹に余裕があるうちは道具を拾い階を見て回り、余裕がなくなったか見終えたら階段へ向かう。
- * どれもできなければその場で待つ
+ * 最下階ならボスの隣へ向かう。ほかの階では、お腹に余裕があるうちは道具を拾い階を見て回り、
+ * 余裕がなくなったか見終えたら階段へ向かう。どれもできなければその場で待つ
  */
 export const chooseAction = (state: GameState): Action => {
   const item =
@@ -95,9 +119,5 @@ export const chooseAction = (state: GameState): Action => {
   if (item) return item;
   const enemy = adjacentEnemy(state);
   if (enemy) return { type: "attack", dir: enemy };
-  const full = state.fullness >= EXPLORE_WHILE_FULL;
-  const next = full
-    ? (wander(state) ?? toStairs(state))
-    : (toStairs(state) ?? wander(state));
-  return next ?? { type: "wait" };
+  return toBoss(state) ?? explore(state);
 };

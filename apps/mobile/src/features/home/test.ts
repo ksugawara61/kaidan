@@ -1,8 +1,14 @@
-import type { JobSummary, RunRecord } from "@kaidan/core";
+import type { DungeonSummary, JobSummary, RunRecord } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
-import { transformJobs, transformRecords, transformResult } from "./transform";
+import {
+  type DungeonsView,
+  transformDungeons,
+  transformJobs,
+  transformRecords,
+  transformResult,
+} from "./transform";
 
 /** 職業を選ぶ画面の並び（core の summarizeJobs と同じ形） */
 const JOBS: JobSummary[] = [
@@ -14,6 +20,14 @@ const JOBS: JobSummary[] = [
     skills: ["火の玉（Lv 1）", "雷（Lv 8）"],
   },
 ];
+
+/** ダンジョンを選ぶ画面の並び（core の summarizeDungeons と同じ形） */
+const DUNGEONS: DungeonSummary[] = [
+  { dungeon: "shallow", name: "岩角の洞", depth: 5, description: "最初の狩り" },
+  { dungeon: "deep", name: "灰の深淵", depth: 25, description: "長い旅" },
+];
+
+const CATALOG = { jobs: JOBS, dungeons: DUNGEONS };
 
 /** 地下 7 階でオークに倒れた記録（職業が入る前の記録なので job がない） */
 const record = (overrides: Partial<RunRecord> = {}): RunRecord => ({
@@ -32,8 +46,9 @@ const record = (overrides: Partial<RunRecord> = {}): RunRecord => ({
 const cleared = record({
   seed: 25,
   job: "mage",
+  dungeon: "shallow",
   status: "cleared",
-  depth: 25,
+  depth: 5,
   cause: undefined,
   items: ["パン", "剣+2"],
 });
@@ -46,20 +61,22 @@ describe("home", () => {
     },
     when: {
       desc: "記録の一覧に出す形にする",
-      run: (records) => transformRecords(records, JOBS),
+      run: (records) => transformRecords(records, CATALOG),
     },
     yields: [
       {
-        desc: "倒れた冒険は職業・階・倒した相手が出る（職業のない古い記録は剣士）",
+        desc: "倒れた冒険はダンジョン・職業・階・倒した相手が出る（どちらもない古い記録は灰の深淵の剣士）",
         run: (view) =>
           expect(view.lines[0]).toBe(
-            "12/26　剣士・地下 7 階・オークに倒れた・Lv 6・812 ターン",
+            "12/26　灰の深淵・剣士・地下 7 階・オークに倒れた・Lv 6・812 ターン",
           ),
       },
       {
-        desc: "踏破した冒険は職業と踏破が出る",
+        desc: "ボスを倒した冒険はダンジョン・職業と討伐が出る",
         run: (view) =>
-          expect(view.lines[1]).toContain("魔法使い・地下 25 階・踏破"),
+          expect(view.lines[1]).toContain(
+            "岩角の洞・魔法使い・地下 5 階・討伐",
+          ),
       },
       {
         desc: "行と同じ並びでシードが並ぶ",
@@ -75,7 +92,7 @@ describe("home", () => {
     },
     when: {
       desc: "結果の画面に出す形にする",
-      run: (r) => transformResult(r, JOBS),
+      run: (r) => transformResult(r, CATALOG),
     },
     yields: [
       {
@@ -86,7 +103,7 @@ describe("home", () => {
         desc: "階・倒れた理由・持ち物が並ぶ",
         run: (view) =>
           expect(view.lines).toEqual([
-            "剣士・地下 7 階・Lv 6・812 ターン",
+            "灰の深淵・剣士・地下 7 階・Lv 6・812 ターン",
             "オークに倒れた",
             "所持金 120 G",
             "持ち物: なし",
@@ -96,16 +113,16 @@ describe("home", () => {
   });
 
   specIt(spec, "result.cleared", {
-    given: { desc: "地下 25 階を踏破した", run: () => cleared },
+    given: { desc: "岩角の洞のボスを倒した", run: () => cleared },
     when: {
       desc: "結果の画面に出す形にする",
-      run: (r) => transformResult(r, JOBS),
+      run: (r) => transformResult(r, CATALOG),
     },
     yields: [
       {
-        desc: "見出しは「踏破！」で、倒れた理由は出ない",
+        desc: "見出しは「討伐！」で、倒れた理由は出ない",
         run: (view) => {
-          expect(view.title).toBe("踏破！");
+          expect(view.title).toBe("討伐！");
           expect(view.lines).toContain("持ち物: パン、剣+2");
           expect(view.lines.some((l) => l.includes("倒れた"))).toBe(false);
         },
@@ -136,5 +153,20 @@ describe("home", () => {
           ]),
       },
     ],
+  });
+
+  specIt(spec, "dungeons", {
+    given: { desc: "岩角の洞と灰の深淵", run: () => DUNGEONS },
+    when: {
+      desc: "ダンジョンを選ぶ画面に出す形にする",
+      run: (dungeons) => transformDungeons(dungeons),
+    },
+    yields: {
+      desc: "名前と、深さ・説明が同じ並びで並ぶ",
+      run: (view: DungeonsView) => {
+        expect(view.names).toEqual(["岩角の洞", "灰の深淵"]);
+        expect(view.lines[0]).toBe("地下 5 階\n最初の狩り");
+      },
+    },
   });
 });
