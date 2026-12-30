@@ -255,18 +255,3 @@ export const Dead: Story = withSave({
   player: { ...start.player, hp: 0 },
   status: "dead",
 });
-
-/** 試作: 敵の絵の比較用。こそ泥・サビムシ・眠り蜘蛛・オークとネズミ・ゴブリンを並べる */
-export const EnemyArtCompare: Story = {
-  ...withSave(
-    withMonsters(start, [
-      "thief",
-      "rustbug",
-      "sleeper",
-      "orc",
-      "rat",
-      "goblin",
-    ]),
-  ),
-  tags: ["no-vrt"],
-};
