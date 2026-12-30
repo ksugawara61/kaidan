@@ -25,7 +25,7 @@ export const transformCheckout = (
     ...(sales > 0 ? [`お買い取りは ${sales} ゴールド`] : []),
   ];
   return {
-    message: `${parts.join("、")}です。${canPay ? "" : "お金が足りませんよ。"}`,
+    message: `${parts.join("、")}です。${canPay ? "" : "\nお金が足りませんよ。"}`,
     payLabel: owed > 0 ? "払う" : "売る",
     leaveLabel: owed > 0 ? "払わずに出る" : "売らずに出る",
     canPay,

@@ -16,8 +16,8 @@ type Props = {
 };
 
 /**
- * 風呂敷の外へ出ようとしたときの店主の確認。画面全体を暗くして盤面とパッドを押せなくし、
- * 払う・戻る・払わずに出るから選ばせる
+ * 風呂敷の外へ出ようとしたときの店主の確認。盤面とパッドを暗くして押せなくし、
+ * 払う・戻る・払わずに出るから選ばせる。窓はパッドの上に出し、盤面の真ん中のプレイヤーと風呂敷を隠さない
  */
 export const Checkout: FC<Props> = ({
   message,
@@ -68,11 +68,12 @@ export const Checkout: FC<Props> = ({
 const styles = StyleSheet.create({
   backdrop: {
     alignItems: "center",
-    backgroundColor: "rgba(4, 4, 10, 0.55)",
+    backgroundColor: "rgba(4, 4, 10, 0.45)",
     bottom: 0,
-    justifyContent: "center",
+    justifyContent: "flex-end",
     left: 0,
     padding: 16,
+    paddingBottom: 40,
     position: "absolute",
     right: 0,
     top: 0,
