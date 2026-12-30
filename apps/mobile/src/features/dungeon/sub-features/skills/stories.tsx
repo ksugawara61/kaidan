@@ -37,7 +37,7 @@ export const Priest: Story = {
   },
 };
 
-/** Lv 7 の戦士。技は体力で払い、見出しにも体力が出る */
+/** Lv 7 の戦士。技は最大体力の 15% を体力で払い、今払う量と見出しに体力が出る */
 export const Warrior: Story = {
   args: {
     summary: summarizeGame({ ...newGame(SEED, "warrior"), level: 7 }),

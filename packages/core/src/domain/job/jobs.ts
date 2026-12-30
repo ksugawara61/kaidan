@@ -41,7 +41,7 @@ export const JOB_DEFS: Readonly<Record<Job, JobDef>> = {
     name: "戦士",
     description: "体力を削って技を出す。体力は多いが、守りが弱い",
     base: { hp: 24, atk: 4, def: 0 },
-    growth: { maxHp: 5, atk: 1, defEvery: 2 },
+    growth: { maxHp: 6, atk: 1, defEvery: 2 },
     skills: ["smash", "sweep", "roar"],
     wardsCurses: false,
   },
@@ -72,7 +72,7 @@ export type SkillDef = {
   readonly level: number;
   /** 払うもの。満腹度（魔法使い・僧侶）か体力（戦士） */
   readonly pays: "fullness" | "hp";
-  /** 使う満腹度か体力 */
+  /** 使う満腹度。体力で払う技は最大体力に対する割合（%、切り上げ） */
   readonly cost: number;
   /** 技の画面に出す説明 */
   readonly description: string;
@@ -136,7 +136,7 @@ export const SKILL_DEFS: Readonly<Record<SkillKind, SkillDef>> = {
     name: "渾身の一撃",
     level: 1,
     pays: "hp",
-    cost: 4,
+    cost: 15,
     description: "向いている隣の敵を、ふだんの 2 倍の力で殴る",
     power: 0,
     perLevel: 0,
@@ -145,7 +145,7 @@ export const SKILL_DEFS: Readonly<Record<SkillKind, SkillDef>> = {
     name: "なぎ払い",
     level: 4,
     pays: "hp",
-    cost: 6,
+    cost: 15,
     description: "周りの敵すべてを殴る",
     power: 0,
     perLevel: 0,
@@ -154,7 +154,7 @@ export const SKILL_DEFS: Readonly<Record<SkillKind, SkillDef>> = {
     name: "雄叫び",
     level: 7,
     pays: "hp",
-    cost: 8,
+    cost: 15,
     description: "見えている敵をひるませ、動きを鈍らせる",
     power: 0,
     perLevel: 0,
@@ -164,6 +164,14 @@ export const SKILL_DEFS: Readonly<Record<SkillKind, SkillDef>> = {
 /** level のときの技の強さ */
 export const skillPower = (kind: SkillKind, level: number): number =>
   SKILL_DEFS[kind].power + SKILL_DEFS[kind].perLevel * level;
+
+/**
+ * 今払う満腹度か体力。体力で払う技は最大体力の割合なので、レベルが上がっても重さが変わらない
+ */
+export const skillCost = (kind: SkillKind, maxHp: number): number => {
+  const { pays, cost } = SKILL_DEFS[kind];
+  return pays === "hp" ? Math.ceil((maxHp * cost) / 100) : cost;
+};
 
 /** level までに覚えている技（覚える順） */
 export const learnedSkills = (job: Job, level: number): SkillKind[] =>

@@ -54,7 +54,10 @@ export const spec = defineSpec("skill", {
   "sweep.all": {
     given: "体力 20 の Lv 4 の戦士で、右隣と左下に敵がいる",
     when: "なぎ払いを使う",
-    yields: ["どちらの敵にも 4 のダメージ", "体力で払う（技の前に 6 減る）"],
+    yields: [
+      "どちらの敵にも 4 のダメージ",
+      "体力で払う（最大体力 20 の 15% で 3 減る）",
+    ],
   },
   "roar.slow": {
     given: "Lv 7 の戦士で、見えている所に敵が 2 体いる",
@@ -62,8 +65,8 @@ export const spec = defineSpec("skill", {
     yields: "どちらの敵も鈍足になる",
   },
   "refuse.hp": {
-    given: "体力 4 の戦士",
-    when: "体力 4 を使う渾身の一撃を使おうとする",
+    given: "体力 3 の戦士",
+    when: "最大体力の 15%（3）を使う渾身の一撃を使おうとする",
     yields: "倒れてしまうので使えず、体力もターンも変わらない",
   },
 });

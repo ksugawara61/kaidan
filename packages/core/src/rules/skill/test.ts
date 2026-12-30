@@ -241,9 +241,9 @@ describe("skill", () => {
           expect(next.enemies.map((e) => e.hp)).toEqual([26, 26]),
       },
       {
-        desc: "体力で払う（技の前に 6 減る）",
+        desc: "体力で払う（最大体力 20 の 15% で 3 減る）",
         run: ({ alone }) => {
-          expect(alone.player.hp).toBe(14);
+          expect(alone.player.hp).toBe(17);
           expect(alone.fullness).toBe(100);
         },
       },
@@ -266,16 +266,16 @@ describe("skill", () => {
   });
 
   specIt(spec, "refuse.hp", {
-    given: { desc: "体力 4 の戦士", run: () => warrior(LINE, 1, 4) },
+    given: { desc: "体力 3 の戦士", run: () => warrior(LINE, 1, 3) },
     when: {
-      desc: "体力 4 を使う渾身の一撃を使おうとする",
+      desc: "最大体力の 15%（3）を使う渾身の一撃を使おうとする",
       run: (s) => cast(s, "smash"),
     },
     yields: {
       desc: "倒れてしまうので使えず、体力もターンも変わらない",
       run: (next: GameState) => {
         expect(next.log.at(-1)).toBe("体力が足りない。");
-        expect(next.player.hp).toBe(4);
+        expect(next.player.hp).toBe(3);
         expect(next.turn).toBe(0);
       },
     },

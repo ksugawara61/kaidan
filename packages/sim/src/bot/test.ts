@@ -272,7 +272,7 @@ describe("bot", () => {
         full: chooseAction(s),
         hurt: chooseAction({
           ...s,
-          player: { ...s.player, hp: s.player.maxHp - 2 },
+          player: { ...s.player, hp: s.player.maxHp - 3 },
         }),
       }),
     },

@@ -1,6 +1,7 @@
 import {
   learnedSkills,
   SKILL_DEFS,
+  skillCost,
   skillPower,
 } from "../../domain/job/jobs.ts";
 import type { Enemy, GameState, SkillKind } from "../../domain/state/types.ts";
@@ -71,7 +72,9 @@ export const refuseSkill = (
     return `${def.name}はまだ使えない。`;
   // 体力で払う技は、払って倒れることのないよう払った後に 1 以上残す
   if (def.pays === "hp")
-    return state.player.hp <= def.cost ? "体力が足りない。" : undefined;
+    return state.player.hp <= skillCost(kind, state.player.maxHp)
+      ? "体力が足りない。"
+      : undefined;
   if (state.fullness < def.cost) return "お腹が空いていて力が出ない。";
   return undefined;
 };
@@ -85,8 +88,9 @@ const usedLine = (kind: SkillKind): string => {
 
 /** 技を使う。満腹度か体力で払い、効き目を出す。使えるかは先に refuseSkill で確かめる */
 export const useSkill = (state: GameState, kind: SkillKind): GameState => {
-  const { pays, cost } = SKILL_DEFS[kind];
+  const { pays } = SKILL_DEFS[kind];
   const { player } = state;
+  const cost = skillCost(kind, player.maxHp);
   const paid =
     pays === "hp"
       ? { ...state, player: { ...player, hp: player.hp - cost } }

@@ -4,6 +4,7 @@ import type { Job } from "../../domain/state/types.ts";
 import {
   type JobSummary,
   learnedSkills,
+  skillCost,
   skillPower,
   skillsLearnedAt,
   summarizeJobs,
@@ -83,5 +84,25 @@ describe("job", () => {
       desc: "レベルが 1 上がるごとに 3 強くなる",
       run: (powers: number[]) => expect(powers).toEqual([8, 11, 14]),
     },
+  });
+
+  specIt(spec, "cost.ratio", {
+    when: {
+      desc: "渾身の一撃と火の玉で払う量を、最大体力 24 と 60 で見る",
+      run: () => ({
+        smash: [24, 60].map((hp) => skillCost("smash", hp)),
+        fireball: [24, 60].map((hp) => skillCost("fireball", hp)),
+      }),
+    },
+    yields: [
+      {
+        desc: "渾身の一撃は最大体力の 15%（切り上げ）で、体力が増えると重くなる",
+        run: ({ smash }) => expect(smash).toEqual([4, 9]),
+      },
+      {
+        desc: "火の玉は満腹度 4 のまま変わらない",
+        run: ({ fireball }) => expect(fireball).toEqual([4, 4]),
+      },
+    ],
   });
 });

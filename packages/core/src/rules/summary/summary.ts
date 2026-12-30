@@ -2,7 +2,12 @@ import { conditionNames } from "../../domain/condition/conditions.ts";
 import { tileAt } from "../../domain/grid/grid.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
-import { JOB_DEFS, learnedSkills, SKILL_DEFS } from "../../domain/job/jobs.ts";
+import {
+  JOB_DEFS,
+  learnedSkills,
+  SKILL_DEFS,
+  skillCost,
+} from "../../domain/job/jobs.ts";
 import {
   type ItemSummary,
   summarizeItem,
@@ -24,6 +29,7 @@ export type SkillSummary = {
   readonly kind: SkillKind;
   readonly name: string;
   readonly pays: "fullness" | "hp";
+  /** 今払う量（体力で払う技は最大体力の割合から出した量） */
   readonly cost: number;
   readonly description: string;
   readonly usable: boolean;
@@ -88,7 +94,9 @@ const summarizeUnderfoot = (state: GameState): ItemSummary | undefined => {
 /** 覚えている技を、技の画面の行にする */
 const summarizeSkills = (state: GameState): SkillSummary[] =>
   learnedSkills(state.job, state.level).map((kind) => {
-    const { name, pays, cost, description } = SKILL_DEFS[kind];
+    const { name, pays, description } = SKILL_DEFS[kind];
+    // 体力で払う技は、今の最大体力から割った量
+    const cost = skillCost(kind, state.player.maxHp);
     // 体力で払う技は、払ったあとに 1 以上残るときだけ使える
     const usable =
       pays === "hp" ? state.player.hp > cost : state.fullness >= cost;
