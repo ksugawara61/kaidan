@@ -6,6 +6,11 @@ export const spec = defineSpec("bot", {
     when: "ボットが手を選ぶ",
     yields: "敵の方向を殴る",
   },
+  checkout: {
+    given: "風呂敷の外へ歩こうとして、店主が買い取り値を言っている",
+    when: "ボットが手を選ぶ",
+    yields: "払う（売る）と答える",
+  },
   descend: {
     given: "階段の上にいる",
     when: "ボットが手を選ぶ",

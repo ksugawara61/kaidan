@@ -5,6 +5,7 @@ import { Arrival } from "./sub-features/arrival";
 import { CameraRig } from "./sub-features/camera-rig";
 import { Effects } from "./sub-features/effects";
 import { FloorItem } from "./sub-features/floor-item";
+import { Mat } from "./sub-features/mat";
 import { Terrain } from "./sub-features/terrain";
 
 /**
@@ -22,6 +23,7 @@ export const Stage: FC<Props> = (props) => {
       <ambientLight color="#7a80b0" intensity={0.7} />
       <hemisphereLight args={["#8c96d8", "#1a1420", 0.5]} />
       <Terrain state={state} floor={scene.floor} textures={textures} />
+      <Mat state={state} floor={scene.floor} texture={textures.furoshiki} />
       <group key={depth}>
         <Arrival />
         <CameraRig

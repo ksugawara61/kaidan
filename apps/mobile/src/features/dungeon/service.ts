@@ -46,6 +46,7 @@ const FEEL: Partial<Record<Action["type"], () => Promise<void>>> =
         search: selectionAsync,
         descend: () => impactAsync(ImpactFeedbackStyle.Light),
         pickup: selectionAsync,
+        answer: selectionAsync,
       };
 
 /**
