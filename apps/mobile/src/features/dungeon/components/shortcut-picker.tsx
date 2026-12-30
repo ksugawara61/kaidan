@@ -1,0 +1,139 @@
+import type { FC } from "react";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { Icon } from "./icon";
+
+type Props = {
+  /** 「ショートカット 2 に登録する」 */
+  title: string;
+  /** 一覧の行の絵（矢、覚えた技の順） */
+  icons: readonly (
+    | "shot-arrow"
+    | "fireball"
+    | "gust"
+    | "lull"
+    | "thunder"
+    | "pray"
+    | "smash"
+    | "sweep"
+    | "roar"
+  )[];
+  /** 行の名前（icons と同じ並び） */
+  names: readonly string[];
+  /** 行の補足。矢は残りの本数、技は払う量と説明（icons と同じ並び） */
+  notes: readonly string[];
+  /** 今の枠に入っているもの（icons と同じ並び。印を付ける） */
+  current: readonly boolean[];
+  /** 枠に何か入っている（「外す」を出す） */
+  clearable: boolean;
+  /** i 番目の行を枠に入れる */
+  onChoose: (index: number) => void;
+  /** 枠を空にする */
+  onClear: () => void;
+  onClose: () => void;
+};
+
+/**
+ * ショートカットの登録の一覧。矢と覚えた技を並べ、押した物をその枠に入れる。
+ * 今は足りない矢・技も登録はできる（枠で暗く出る）
+ */
+export const ShortcutPicker: FC<Props> = ({
+  title,
+  icons,
+  names,
+  notes,
+  current,
+  clearable,
+  onChoose,
+  onClear,
+  onClose,
+}) => (
+  <Modal transparent animationType="none" onRequestClose={onClose}>
+    <View style={styles.root}>
+      <View style={styles.header}>
+        <Text style={styles.title}>{title}</Text>
+        <Pressable accessibilityRole="button" onPress={onClose}>
+          <Text style={styles.close}>閉じる</Text>
+        </Pressable>
+      </View>
+      <ScrollView style={styles.list}>
+        {icons.map((icon, i) => (
+          <Pressable
+            key={names[i]}
+            accessibilityRole="button"
+            style={[styles.row, current[i] && styles.current]}
+            onPress={() => onChoose(i)}
+          >
+            <Icon name={icon} rotate={0} size={32} />
+            <View style={styles.text}>
+              <Text style={styles.name}>{names[i]}</Text>
+              <Text style={styles.note}>{notes[i]}</Text>
+            </View>
+          </Pressable>
+        ))}
+        {clearable && (
+          <Pressable
+            accessibilityRole="button"
+            style={styles.row}
+            onPress={onClear}
+          >
+            <Text style={styles.clear}>枠を空にする</Text>
+          </Pressable>
+        )}
+      </ScrollView>
+    </View>
+  </Modal>
+);
+
+const styles = StyleSheet.create({
+  // 持ち物の画面（inventory.tsx）と同じ枠。画面いっぱいに開く
+  root: {
+    backgroundColor: "rgba(20, 24, 58, 0.97)",
+    borderColor: "#e9e2c8",
+    borderRadius: 6,
+    borderWidth: 2,
+    bottom: 8,
+    left: 8,
+    outlineColor: "#000000",
+    outlineStyle: "solid",
+    outlineWidth: 2,
+    padding: 12,
+    position: "absolute",
+    right: 8,
+    top: 8,
+  },
+  header: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 8,
+  },
+  title: { color: "#e8e8f0", fontFamily: "DotGothic16", fontSize: 17 },
+  close: {
+    color: "#7fc8f8",
+    fontFamily: "DotGothic16",
+    fontSize: 15,
+    padding: 4,
+  },
+  list: { flex: 1 },
+  row: {
+    alignItems: "center",
+    borderBottomColor: "rgba(233, 226, 200, 0.2)",
+    borderBottomWidth: 1,
+    flexDirection: "row",
+    gap: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 10,
+  },
+  current: { backgroundColor: "rgba(224, 184, 79, 0.18)" },
+  text: { flex: 1, gap: 4 },
+  name: { color: "#e0b84f", fontFamily: "DotGothic16", fontSize: 16 },
+  note: { color: "#c8cad6", fontFamily: "DotGothic16", fontSize: 13 },
+  clear: { color: "#ff8a7a", fontFamily: "DotGothic16", fontSize: 15 },
+});

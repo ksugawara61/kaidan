@@ -16,13 +16,14 @@ import { xpToNext } from "../../domain/level/level.ts";
 import type {
   Dir,
   GameState,
+  ItemKind,
   Job,
   SkillKind,
   Status,
 } from "../../domain/state/types.ts";
 import { armed } from "../combat/combat.ts";
 import { underfoot } from "../item/inventory.ts";
-import { owedOf, salesOf } from "../shop/shop.ts";
+import { isUnpaid, owedOf, salesOf } from "../shop/shop.ts";
 import { GOAL_DEPTH } from "../turn/descend.ts";
 
 /** 技の画面の 1 行。pays は満腹度か体力のどちらで払うか、usable は足りていて今使える */
@@ -46,6 +47,26 @@ export type CheckoutSummary = {
   readonly canPay: boolean;
 };
 
+/**
+ * 攻撃のボタンの上に置くショートカットの中身。矢は 1 本ずつの道具でなく種類で、技は種類で覚える
+ * （次の冒険でも同じ枠が使えるように）。枠の並びと保存はアプリが持つ
+ */
+export type Shortcut =
+  | { readonly type: "arrow"; readonly kind: ItemKind }
+  | { readonly type: "skill"; readonly skill: SkillKind };
+
+/**
+ * 矢の種類ごとの残り。持っていなくても種類ごとに 1 行あり（count 0・item なし）、ショートカットに登録できる。
+ * item は撃つときに使う持ち物の id、usable は今撃てる（持っていて、払っていない）
+ */
+export type ArrowSummary = {
+  readonly kind: ItemKind;
+  readonly name: string;
+  readonly count: number;
+  readonly item: number | undefined;
+  readonly usable: boolean;
+};
+
 /** 画面（HUD・ボタン・持ち物）に出すための、状態から導いた値 */
 export type GameSummary = {
   readonly job: Job;
@@ -53,6 +74,8 @@ export type GameSummary = {
   readonly jobName: string;
   /** 覚えている技（覚えた順）。技のない職業は空 */
   readonly skills: readonly SkillSummary[];
+  /** 矢の種類ごとの残り（ショートカットに出す） */
+  readonly arrows: readonly ArrowSummary[];
   readonly depth: number;
   /** この階の階段を降りると冒険をやり遂げる */
   readonly goalDepth: number;
@@ -124,6 +147,24 @@ const summarizeSkills = (state: GameState): SkillSummary[] =>
     return { kind, name, pays, cost, description, usable };
   });
 
+/** 矢の種類 */
+const ARROW_KINDS = (Object.keys(ITEM_DEFS) as ItemKind[]).filter(
+  (kind) => ITEM_DEFS[kind].category === "arrow",
+);
+
+/** 矢の種類ごとに、持っている束の本数と撃てるかをまとめる（束は種類ごとに 1 つ） */
+const summarizeArrows = (state: GameState): ArrowSummary[] =>
+  ARROW_KINDS.map((kind) => {
+    const bundle = state.inventory.find((i) => i.kind === kind);
+    return {
+      kind,
+      name: ITEM_DEFS[kind].name,
+      count: bundle?.count ?? 0,
+      item: bundle?.id,
+      usable: bundle !== undefined && !isUnpaid(state, bundle.id),
+    };
+  });
+
 /** 状態から画面に出す値をまとめる */
 export const summarizeGame = (state: GameState): GameSummary => {
   const { player } = state;
@@ -132,6 +173,7 @@ export const summarizeGame = (state: GameState): GameSummary => {
     job: state.job,
     jobName: JOB_DEFS[state.job].name,
     skills: summarizeSkills(state),
+    arrows: summarizeArrows(state),
     depth: state.depth,
     goalDepth: GOAL_DEPTH,
     turn: state.turn,
