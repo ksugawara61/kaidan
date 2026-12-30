@@ -9,6 +9,7 @@ const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
   job: "swordsman",
   jobName: "剣士",
   skills: [],
+  arrows: [],
   depth: 4,
   goalDepth: 10,
   turn: 120,

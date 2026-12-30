@@ -10,11 +10,12 @@ import { type Params as Props, useService } from "./service";
 import { Board } from "./sub-features/board";
 import { Inventory } from "./sub-features/inventory";
 import { Minimap } from "./sub-features/minimap";
+import { Shortcuts } from "./sub-features/shortcuts";
 import { Skills } from "./sub-features/skills";
 
 /**
  * ダンジョンの画面。8 方向パッドかスワイプで 1 マス移動（敵がいれば向くだけ）、攻撃は攻撃のボタンだけで向いている方向を攻撃、
- * 「向き」かパッドの長押しで向きだけ変え、中央で 1 ターン待つ。ログ（左上）・ミニマップ（右上）と
+ * 「向き」かパッドの長押しで向きだけ変え、中央で 1 ターン待つ。攻撃の上の 3 枠に登録した矢・技は 1 回押すだけで使う。ログ（左上）・ミニマップ（右上）と
  * パッド（左下）・ボタン（右下）は盤面に重ね、盤面を画面いっぱいに使う
  */
 export const Dungeon: FC<Props> = (props) => {
@@ -43,7 +44,7 @@ export const Dungeon: FC<Props> = (props) => {
             onMove={s.handleMove}
             onWait={s.handleWait}
           />
-          <View style={styles.right}>
+          <Shortcuts summary={s.summary} onAction={s.handleAction}>
             <Controls
               over={s.over}
               turning={s.turning}
@@ -57,7 +58,7 @@ export const Dungeon: FC<Props> = (props) => {
               skills={s.hasSkills}
               onSkills={s.handleSkills}
             />
-          </View>
+          </Shortcuts>
         </View>
       </View>
       {s.panel === "skills" && (
@@ -106,6 +107,5 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 8,
   },
-  right: { alignItems: "flex-end", flexDirection: "row", gap: 8 },
   loading: { flex: 1 },
 });
