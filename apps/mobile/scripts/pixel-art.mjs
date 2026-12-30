@@ -86,22 +86,22 @@ export const overflow = (parts) => {
 
 // ---- 塗り ------------------------------------------------------------------
 
-/** 部品を順に塗る。返すのは 1 コマの色（RGBA）と、どの部品で塗ったか */
-export const paint = (parts) => {
-  const px = Array.from({ length: CELL * CELL }, () => null);
-  const owner = Array.from({ length: CELL * CELL }, () => -1);
-  const at = (x, y) => y * CELL + x;
+/** 部品を順に塗る。返すのは 1 コマの色（RGBA）と、どの部品で塗ったか。size はコマの一辺（ボスは 64） */
+export const paint = (parts, size = CELL) => {
+  const px = Array.from({ length: size * size }, () => null);
+  const owner = Array.from({ length: size * size }, () => -1);
+  const at = (x, y) => y * size + x;
   parts.forEach((p, n) => {
     const inside = (x, y) =>
-      x >= 0 && y >= 0 && x < CELL && y < CELL && p.shape(x + 0.5, y + 0.5);
-    let [x0, x1] = [CELL, 0];
-    for (let y = 0; y < CELL; y++)
-      for (let x = 0; x < CELL; x++)
+      x >= 0 && y >= 0 && x < size && y < size && p.shape(x + 0.5, y + 0.5);
+    let [x0, x1] = [size, 0];
+    for (let y = 0; y < size; y++)
+      for (let x = 0; x < size; x++)
         if (inside(x, y)) [x0, x1] = [Math.min(x0, x), Math.max(x1, x)];
     const r =
       typeof p.material === "string" ? MATERIALS[p.material] : p.material;
-    for (let y = 0; y < CELL; y++)
-      for (let x = 0; x < CELL; x++) {
+    for (let y = 0; y < size; y++)
+      for (let x = 0; x < size; x++) {
         if (!inside(x, y)) continue;
         let tone = 1;
         if (p.blade) {
@@ -126,8 +126,8 @@ export const paint = (parts) => {
       }
     // 手前の部品の、先に塗った部品と接する縁を暗くする
     if (!p.line) return;
-    for (let y = 0; y < CELL; y++)
-      for (let x = 0; x < CELL; x++) {
+    for (let y = 0; y < size; y++)
+      for (let x = 0; x < size; x++) {
         if (owner[at(x, y)] !== n) continue;
         const touches = [
           [1, 0],
@@ -136,7 +136,7 @@ export const paint = (parts) => {
           [0, -1],
         ].some(([dx, dy]) => {
           const [nx, ny] = [x + dx, y + dy];
-          if (nx < 0 || ny < 0 || nx >= CELL || ny >= CELL) return false;
+          if (nx < 0 || ny < 0 || nx >= size || ny >= size) return false;
           const o = owner[at(nx, ny)];
           return o >= 0 && o < n && parts[o].material !== p.material;
         });
@@ -146,8 +146,8 @@ export const paint = (parts) => {
   });
   // 外側を黒い輪郭で囲む
   const out = px.slice();
-  for (let y = 0; y < CELL; y++)
-    for (let x = 0; x < CELL; x++) {
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
       if (px[at(x, y)]) continue;
       const near = [
         [1, 0],
@@ -156,7 +156,7 @@ export const paint = (parts) => {
         [0, -1],
       ].some(([dx, dy]) => {
         const [nx, ny] = [x + dx, y + dy];
-        return nx >= 0 && ny >= 0 && nx < CELL && ny < CELL && px[at(nx, ny)];
+        return nx >= 0 && ny >= 0 && nx < size && ny < size && px[at(nx, ny)];
       });
       if (near) out[at(x, y)] = OUTLINE;
     }
@@ -176,19 +176,19 @@ const chunk = (type, data) => {
 
 /**
  * コマ（paint の結果）を cols 列に並べて PNG に書く。rows[r][c] が r 段 c 列目のコマ。
- * mirror の段は左右反転して置く。zoom 倍に広げて書く（1 ドットを zoom×zoom の正方形に）
+ * mirror の段は左右反転して置く。zoom 倍に広げて書く（1 ドットを zoom×zoom の正方形に）。cell はコマの一辺
  */
-export const writeSheet = (path, rows, cols, zoom = 1) => {
-  const size = CELL * zoom;
+export const writeSheet = (path, rows, cols, zoom = 1, cell = CELL) => {
+  const size = cell * zoom;
   const width = size * cols;
   const height = size * rows.length;
   const sheet = Buffer.alloc(width * height * 4);
   rows.forEach(({ cells, mirror }, row) =>
-    cells.forEach((cell, col) => {
+    cells.forEach((frame, col) => {
       for (let y = 0; y < size; y++)
         for (let x = 0; x < size; x++) {
           const [cx, cy] = [Math.floor(x / zoom), Math.floor(y / zoom)];
-          const c = cell[cy * CELL + (mirror ? CELL - 1 - cx : cx)];
+          const c = frame[cy * cell + (mirror ? cell - 1 - cx : cx)];
           if (!c) continue;
           const i = ((row * size + y) * width + col * size + x) * 4;
           sheet.set([...c, 255], i);
