@@ -69,37 +69,60 @@ export const AshDragon: Story = {
   },
 };
 
+/** 敵の種類と、プレイヤーから見た位置（dx, dy）の並び */
+type Around = readonly (readonly [EnemyKind, number, number])[];
+
+/** 地下 1 階の最初の部屋で、プレイヤーを around の敵が囲む */
+const start = newGame(SEED, "swordsman");
+const surrounded = (around: Around): GameState => ({
+  ...start,
+  enemies: around.map(([kind, dx, dy], id) => ({
+    id: 100 + id,
+    kind,
+    pos: { x: start.player.pos.x + dx, y: start.player.pos.y + dy },
+    hp: 10,
+    maxHp: 10,
+    atk: 1,
+    def: 0,
+    energy: 0,
+  })),
+});
+
 /**
  * プレイヤーを人型の敵が囲む。同じ列の上の敵（黒騎士）は正面、下の敵（蛮族）は後ろ姿、
  * 横と斜めの敵は横向きでプレイヤーのほうを向く
  */
-const start = newGame(SEED, "swordsman");
-const around: readonly [EnemyKind, number, number][] = [
-  ["knight", 0, -2],
-  ["brute", 0, 2],
-  ["thief", -2, 0],
-  ["mage", 2, 0],
-  ["goblin", -2, -2],
-  ["orc", 2, -2],
-  ["berserker", -2, 2],
-  ["sorcerer", 2, 2],
-  ["shopkeeper", 1, -3],
-];
 export const EnemyFacings: Story = {
   args: {
-    state: {
-      ...start,
-      enemies: around.map(([kind, dx, dy], id) => ({
-        id: 100 + id,
-        kind,
-        pos: { x: start.player.pos.x + dx, y: start.player.pos.y + dy },
-        hp: 10,
-        maxHp: 10,
-        atk: 1,
-        def: 0,
-        energy: 0,
-      })),
-    },
+    state: surrounded([
+      ["knight", 0, -2],
+      ["brute", 0, 2],
+      ["thief", -2, 0],
+      ["mage", 2, 0],
+      ["goblin", -2, -2],
+      ["orc", 2, -2],
+      ["berserker", -2, 2],
+      ["sorcerer", 2, 2],
+      ["shopkeeper", 1, -3],
+    ]),
+    last: undefined,
+    area: AREA,
+  },
+};
+
+/** 人型でない 6 種の正面と後ろ姿。上の列は正面、下の列は後ろ姿、左右は横向き */
+export const BeastFacings: Story = {
+  args: {
+    state: surrounded([
+      ["rat", 0, -4],
+      ["bat", 0, -2],
+      ["jelly", 0, 1],
+      ["wraith", 0, 3],
+      ["rustbug", -2, 0],
+      ["sleeper", 2, 0],
+      ["sleeper", -1, -3],
+      ["rustbug", 1, 3],
+    ]),
     last: undefined,
     area: AREA,
   },

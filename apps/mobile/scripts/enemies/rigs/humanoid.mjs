@@ -261,6 +261,8 @@ export const humanoid = ({
         [cx - build, 10 + ub, 160],
         [cx - build, 11 + ub, 175],
         [cx - build + 0.5, 12 + ub, 190],
+        [cx - build + 1, 8 + ub, 100],
+        [cx - build + 2, 8 + ub, 90],
       ],
       [
         [cx - 2.5, 19.5 + ub, -100],
@@ -318,6 +320,8 @@ export const humanoid = ({
         [cx + build, 10 + ub, 20],
         [cx + build, 11 + ub, 5],
         [cx + build - 0.5, 12 + ub, -10],
+        [cx + build - 1, 8 + ub, 80],
+        [cx + build - 2, 8 + ub, 90],
       ],
       [
         [cx + 1.5, 11 + ub, 90],
