@@ -29,8 +29,14 @@ export const priceOf = (item: Item): number => {
   }
 };
 
-/** 店が出る深さと確率（1 / SHOP_ODDS）、並べる品数 */
-export const SHOP = { minDepth: 2, odds: 3, minItems: 4, maxItems: 8 } as const;
+/** 店が出る深さと確率（1 / SHOP_ODDS）、並べる品数、売り物を並べる風呂敷の一辺（マス） */
+export const SHOP = {
+  minDepth: 2,
+  odds: 3,
+  minItems: 4,
+  maxItems: 8,
+  mat: 3,
+} as const;
 
 /**
  * 1 つの階に落ちているお金の山の数と、1 山の額（深さを掛ける）。

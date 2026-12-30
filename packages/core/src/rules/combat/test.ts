@@ -92,7 +92,12 @@ describe("combat", () => {
       desc: "隣に怒っていない店主がいる",
       run: (): GameState => ({
         ...fixture(["#####", "#@o.#", "#####"]),
-        shop: { room: 0, keeper: 1, angry: false },
+        shop: {
+          room: 0,
+          keeper: 1,
+          angry: false,
+          mat: { x: 1, y: 1, w: 1, h: 1 },
+        },
       }),
     },
     when: { desc: "店主の方向を攻撃する", run: (s) => step(s, attackRight) },

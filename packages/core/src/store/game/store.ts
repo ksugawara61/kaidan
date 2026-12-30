@@ -1,4 +1,5 @@
-import type { Action, GameEvent, GameState } from "../../domain/state/types.ts";
+import type { Action } from "../../domain/state/action.ts";
+import type { GameEvent, GameState } from "../../domain/state/types.ts";
 import { step } from "../../rules/turn/game.ts";
 
 /** 最後の 1 手。その手（action）と、1 手前の状態と、その手で起きたこと */

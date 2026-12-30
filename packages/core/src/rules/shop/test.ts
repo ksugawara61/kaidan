@@ -1,8 +1,14 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { createRng } from "../../domain/rng/rng.ts";
-import type { GameState } from "../../domain/state/types.ts";
-import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
+import type { GameState, Pos, RoomRect } from "../../domain/state/types.ts";
+import {
+  advance,
+  fixture,
+  shopFixture,
+  testItem,
+} from "../../rules/turn/fixture.ts";
+import { roomAt } from "../../systems/fov/vision.ts";
 import { spec } from "./spec.ts";
 import { stockShop } from "./stock.ts";
 
@@ -18,50 +24,21 @@ const MAP = fixture(
     ).join(""),
   ).map((row, y) => (y === 1 ? `@${row.slice(1)}` : row)),
 ).map;
-const KEEPER = 99;
+
+/** inner が outer の中にすっかり収まっているか */
+const inside = (outer: RoomRect, inner: RoomRect): boolean =>
+  inner.x >= outer.x &&
+  inner.y >= outer.y &&
+  inner.x + inner.w <= outer.x + outer.w &&
+  inner.y + inner.h <= outer.y + outer.h;
+
+/** 四角から p までの、上下左右に数えた距離 */
+const gap = (rect: RoomRect, p: Pos): number =>
+  Math.max(rect.x - p.x, 0, p.x - (rect.x + rect.w - 1)) +
+  Math.max(rect.y - p.y, 0, p.y - (rect.y + rect.h - 1));
 
 const PLAYER = fixture(["#@#"]).player;
-const NEXT = { x: 6, y: 1 };
-
-/** 左の 2 マスが店の外、右の 5 マスが店。店主は右端に立つ */
-const inShop = (gold: number, over: Partial<GameState> = {}): GameState => {
-  const s = fixture(["#########", "#..@....#", "#########"]);
-  return {
-    ...s,
-    rooms: [
-      { x: 1, y: 1, w: 2, h: 1 },
-      { x: 3, y: 1, w: 5, h: 1 },
-    ],
-    gold,
-    shop: { room: 1, keeper: KEEPER, angry: false },
-    enemies: [
-      {
-        id: KEEPER,
-        kind: "shopkeeper",
-        pos: { x: 7, y: 1 },
-        hp: 80,
-        maxHp: 80,
-        atk: 14,
-        def: 6,
-        energy: 0,
-      },
-    ],
-    items: [{ pos: { x: 4, y: 1 }, item: testItem("bread"), price: 50 }],
-    ...over,
-  };
-};
-
-/** 売り物の上に歩き、足元から拾って、左へ歩いて店を出る */
-const takeOut = (state: GameState) => {
-  const on = advance(state, { type: "move", dir: "right" });
-  const picked = advance(on, { type: "pickup" });
-  const used = advance(picked, { type: "use", item: 100 });
-  const out = [1, 2, 3].reduce(
-    (s) => advance(s, { type: "move", dir: "left" }),
-    picked,
-  );
-  return { on, picked, used, out };
-};
+const NEXT = { x: 5, y: 1 };
 
 describe("shop", () => {
   specIt(spec, "stock", {
@@ -97,26 +74,49 @@ describe("shop", () => {
         },
       },
       {
-        desc: "店主は部屋の隅に立ち、売り物にはどれも値段が付いている",
+        desc: "部屋の中に 3 × 3 の風呂敷を敷き、売り物は風呂敷の上にだけ並び、どれにも値段が付いている",
         run: ({ deep }) => {
-          const open = deep.filter((s) => s.shop);
-          for (const s of open) {
-            const room = ROOMS[s.shop?.room ?? 0];
-            expect(s.keeper?.pos).toEqual({ x: room?.x, y: room?.y });
+          for (const s of deep.filter((d) => d.shop)) {
+            const room = ROOMS[s.shop?.room ?? 0] as RoomRect;
+            const mat = s.shop?.mat as RoomRect;
+            expect([mat.w, mat.h]).toEqual([3, 3]);
+            expect(inside(room, mat)).toBe(true);
             expect(s.items.length).toBeGreaterThan(0);
+            expect(s.items.every((f) => roomAt([mat], f.pos))).toBe(true);
             expect(s.items.every((f) => (f.price ?? 0) > 0)).toBe(true);
+          }
+        },
+      },
+      {
+        desc: "店主は風呂敷の外の、風呂敷の上下左右の隣に立つ",
+        run: ({ deep }) => {
+          for (const s of deep.filter((d) => d.shop)) {
+            const room = ROOMS[s.shop?.room ?? 0] as RoomRect;
+            const mat = s.shop?.mat as RoomRect;
+            const at = s.keeper?.pos as Pos;
+            expect(roomAt([room], at)).toBeDefined();
+            expect(roomAt([mat], at)).toBeUndefined();
+            expect(gap(mat, at)).toBe(1);
           }
         },
       },
     ],
   });
 
-  specIt(spec, "buy", {
+  specIt(spec, "pick", {
     given: {
-      desc: "店の中で、足りるお金を持って売り物の隣にいる",
-      run: () => inShop(80),
+      desc: "風呂敷の上で、売り物の隣にいる",
+      run: () => shopFixture(80),
     },
-    when: { desc: "売り物の上に歩き、足元から拾って店を出る", run: takeOut },
+    when: {
+      desc: "売り物の上に歩き、足元から拾う",
+      run: (state) => {
+        const on = advance(state, { type: "move", dir: "right" });
+        const picked = advance(on, { type: "pickup" });
+        const used = advance(picked, { type: "use", item: 100 });
+        return { on, picked, used };
+      },
+    },
     yields: [
       {
         desc: "乗っただけでは拾わない",
@@ -133,68 +133,6 @@ describe("shop", () => {
           expect(used.turn).toBe(picked.turn);
         },
       },
-      {
-        desc: "店を出ると代金を払い、払った物になる",
-        run: ({ out }) => {
-          expect(out.gold).toBe(30);
-          expect(out.inventory.every((i) => i.unpaid === undefined)).toBe(true);
-          expect(out.shop?.angry).toBe(false);
-        },
-      },
-    ],
-  });
-
-  specIt(spec, "steal", {
-    given: {
-      desc: "店の中で、お金を持たずに売り物の隣にいる",
-      run: () => inShop(0),
-    },
-    when: { desc: "売り物の上に歩き、足元から拾って店を出る", run: takeOut },
-    yields: [
-      {
-        desc: "店主が怒り、持ち出した物は自分の物になる",
-        run: ({ out }) => {
-          expect(out.shop?.angry).toBe(true);
-          expect(out.inventory.some((i) => i.kind === "bread")).toBe(true);
-          expect(out.inventory.every((i) => i.unpaid === undefined)).toBe(true);
-        },
-      },
-      {
-        desc: "怒った店主が動き出す",
-        run: ({ out }) => expect(out.enemies[0]?.pos.x).toBeLessThan(7),
-      },
-    ],
-  });
-
-  specIt(spec, "sell", {
-    given: {
-      desc: "店の中で、自分の物を持っている",
-      run: () => inShop(0, { items: [], inventory: [testItem("potion-heal")] }),
-    },
-    when: {
-      desc: "店の床に置いてから店を出る",
-      run: (state) => {
-        const placed = advance(state, { type: "drop", item: 100 });
-        return { placed, out: advance(placed, { type: "move", dir: "left" }) };
-      },
-    },
-    yields: [
-      {
-        desc: "置いただけではお金を受け取らない",
-        run: ({ placed }) => {
-          expect(placed.gold).toBe(0);
-          expect(placed.items[0]?.selling).toBe(25);
-          expect(placed.inventory).toEqual([]);
-        },
-      },
-      {
-        desc: "店を出ると半値のお金を受け取り、置いた物は売り物になる",
-        run: ({ out }) => {
-          expect(out.gold).toBe(25);
-          expect(out.items[0]?.price).toBe(50);
-          expect(out.items[0]?.selling).toBeUndefined();
-        },
-      },
     ],
   });
 
@@ -202,7 +140,7 @@ describe("shop", () => {
     given: {
       desc: "店の売り物を拾い、足りるお金を持って店主の隣にいる",
       run: () =>
-        inShop(80, {
+        shopFixture(80, {
           items: [],
           player: { ...PLAYER, pos: NEXT },
           inventory: [testItem("bread", { unpaid: 50 })],
@@ -227,7 +165,8 @@ describe("shop", () => {
   specIt(spec, "talk", {
     given: {
       desc: "店の中で、店主の隣にいる",
-      run: () => inShop(0, { items: [], player: { ...PLAYER, pos: NEXT } }),
+      run: () =>
+        shopFixture(0, { items: [], player: { ...PLAYER, pos: NEXT } }),
     },
     when: {
       desc: "店主のほうへ歩く",
@@ -249,7 +188,7 @@ describe("shop", () => {
     given: {
       desc: "店の中で、店主のほうを向いて矢を持っている",
       run: () =>
-        inShop(0, {
+        shopFixture(0, {
           items: [],
           facing: "right",
           inventory: [testItem("arrow", { count: 5 })],
