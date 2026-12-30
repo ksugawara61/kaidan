@@ -120,7 +120,7 @@ export const spider =
   (p) => {
     const y = 22 + p.b * 0.5;
     const raise = [0, 6, 2][p.atk];
-    const reach = [0, -1, 3][p.atk];
+    const reach = [0, -1, 2][p.atk];
     // 手前と奥に 4 本ずつ。膝を高く上げ、足先は外へ開く
     const KNEES = [6, 11, 20, 25];
     const legAt = (i, near) => {

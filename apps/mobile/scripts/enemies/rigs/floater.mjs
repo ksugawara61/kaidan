@@ -22,7 +22,7 @@ export const flyer =
   ({ body, texture, membrane, eye }) =>
   (p) => {
     const flap = byFrame(p, [1, -1, 1, 0, -1, 0, -1, 1]);
-    const dx = [0, -2, 3][p.atk];
+    const dx = [0, -2, 2][p.atk];
     const x = 16 + dx;
     const y = 14 + p.b + (p.atk === 2 ? 4 : 0);
     const wing = (dir) => {
@@ -95,7 +95,7 @@ export const blob =
     const [rx, ry] = [9 + squash, 7.5 - squash];
     const x = 15.5 + lean / 2;
     const reach =
-      p.atk === 2 ? segment(x + 4, 30 - ry, x + 13, 27, 3.4) : () => false;
+      p.atk === 2 ? segment(x + 4, 30 - ry, x + 11.5, 27, 3.4) : () => false;
     return [
       part(
         body,

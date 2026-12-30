@@ -86,10 +86,10 @@ export const WEAPONS = {
     part(C.plate, segment(...at(hx, hy, a, -3), ...at(hx, hy, a, 0.5), 1.8), {
       flat: true,
     }),
-    part(C.steel, segment(...at(hx, hy, a, 1.5), ...at(hx, hy, a, 14), 2.8), {
+    part(C.steel, segment(...at(hx, hy, a, 1.5), ...at(hx, hy, a, 12), 2.8), {
       line: true,
     }),
-    part(C.glow, segment(...at(hx, hy, a, 3), ...at(hx, hy, a, 12.5), 0.7), {
+    part(C.glow, segment(...at(hx, hy, a, 3), ...at(hx, hy, a, 10.5), 0.7), {
       flat: true,
       light: 1,
     }),

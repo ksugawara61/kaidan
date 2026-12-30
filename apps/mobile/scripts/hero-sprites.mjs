@@ -119,15 +119,18 @@ const sword = (hx, hy, angle) => {
 };
 
 /** 両手の大斧。長い柄の先に両刃の頭 */
-const axe = (hx, hy, angle) => {
+const axe = (hx, hy, angle, grip = 0) => {
   const { at } = aim(hx, hy, angle);
   return [
-    part("wood", segment(...at(-4), ...at(12), 1.8), { flat: true }),
-    part("blade", segment(...at(9.5, -4.5), ...at(9.5, 4.5), 4.2), {
-      round: true,
-      line: true,
+    part("wood", segment(...at(-4 - grip), ...at(12 - grip), 1.8), {
+      flat: true,
     }),
-    part("steel", segment(...at(9.5, -1), ...at(9.5, 1), 2.2), {
+    part(
+      "blade",
+      segment(...at(9.5 - grip, -4.5), ...at(9.5 - grip, 4.5), 4.2),
+      { round: true, line: true },
+    ),
+    part("steel", segment(...at(9.5 - grip, -1), ...at(9.5 - grip, 1), 2.2), {
       flat: true,
     }),
   ];
@@ -164,19 +167,28 @@ const mace = (hx, hy, angle) => {
 
 const WEAPONS = { sword, axe, staff, mace };
 
+/** 短く持てる（握りを先へずらせる）長柄の武器 */
+const LONG = new Set(["staff", "axe"]);
+
 /**
- * 振りかぶり・振り下ろしで、長い杖の先がコマの外で切れないようにする。
- * まず杖を短く持ち（握りを 1 ドットずつ、最大 6 ドット先へ）、それでも収まらなければ
- * turn の向き（1 で角度を増やす・-1 で減らす）へ 10 度ずつ寝かせる。どれも収まらなければ、はみ出しの一番少ないもの。
- * 剣・斧・鎚矛も振り下ろしで先が少し切れるが、見た目が変わるので今は杖だけにしている
+ * 振りかぶり・振り下ろしで、武器の先がコマの外で切れないようにする。
+ * 杖と斧はまず短く持ち（握りを 1 ドットずつ、最大 6 ドット先へ）、剣と鎚矛は握りを変えない。
+ * それでも収まらなければ turn の向き（1 で角度を増やす・-1 で減らす）へ 10 度ずつ、最大 120 度寝かせる。
+ * どれも収まらなければ、はみ出しの一番少ないもの。turn がなければ（構え）そのまま
  */
 const fit = (kit, [hx, hy, angle], turn) => {
-  if (!turn || kit.weapon !== "staff") return [hx, hy, angle];
+  if (!turn) return [hx, hy, angle];
+  const grips = LONG.has(kit.weapon) ? 7 : 1;
   const tries = [
-    ...Array.from({ length: 7 }, (_, k) => [angle, k]),
-    ...Array.from({ length: 6 }, (_, k) => [angle + turn * 10 * (k + 1), 6]),
+    ...Array.from({ length: grips }, (_, k) => [angle, k]),
+    ...Array.from({ length: 12 }, (_, k) => [
+      angle + turn * 10 * (k + 1),
+      grips - 1,
+    ]),
   ];
-  const spill = tries.map(([a, g]) => overflow(staff(hx, hy, a, g)));
+  const spill = tries.map(([a, g]) =>
+    overflow(WEAPONS[kit.weapon](hx, hy, a, g)),
+  );
   const best = spill.findIndex((n) => n === 0);
   return [
     hx,
