@@ -2,6 +2,7 @@ import {
   type Action,
   createGameStore,
   type Dir,
+  type Dungeon,
   type GameStore,
   type Job,
   newGame,
@@ -18,12 +19,13 @@ import { getSaveData, setSaveData } from "./datasources/save-data";
 import { transformDungeon, transformSwipe } from "./transform";
 
 /**
- * seed を渡すとそのシードと job の職業で新しく始め、なければセーブの続きから（なければ新しく）始める。
+ * seed を渡すとそのシードと job の職業・dungeon のダンジョンで新しく始め、なければセーブの続きから（なければ新しく）始める。
  * 冒険が終わると onFinish に記録を渡す（結果の画面は渡した先が出す）
  */
 export type Params = {
   seed?: number | undefined;
   job?: Job;
+  dungeon?: Dungeon;
   onFinish?: (record: RunRecord) => void;
 };
 
@@ -59,16 +61,16 @@ type Panel = { selected: number | undefined; labeling: boolean } | "skills";
  * ゲームの状態は core の store（createGameStore）が持ち、行動は dispatch で渡す（状態を変えるのは core の step だけ）。
  * 画面は store を useSyncExternalStore で読み、保存・手応え・記録は store の購読側で行う
  */
-export const useService = ({ seed, job, onFinish }: Params = {}) => {
+export const useService = ({ seed, job, dungeon, onFinish }: Params = {}) => {
   const [store, setStore] = useState<GameStore>();
   // シードがなければセーブを読み、なければ新しく始める（シードは作り直すまで変わらない）
   useEffect(() => {
     void Promise.resolve(seed === undefined && getSaveData()).then((saved) => {
-      const state = saved || newGame(seed ?? Date.now(), job);
+      const state = saved || newGame(seed ?? Date.now(), job, dungeon);
       void setSaveData(state);
       setStore(createGameStore(state));
     });
-  }, [seed, job]);
+  }, [seed, job, dungeon]);
   // 購読側。状態が変わるたびに保存し、その手の手応えを返し、この手で冒険が終わったら記録を渡す
   useEffect(() => {
     const listener: StoreListener = ({ game, last }) => {

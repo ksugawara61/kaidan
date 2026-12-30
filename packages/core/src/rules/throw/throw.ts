@@ -1,4 +1,5 @@
-import { add, canStep, DIRS, samePos } from "../../domain/grid/grid.ts";
+import { enemyAt } from "../../domain/enemy/footprint.ts";
+import { add, canStep, DIRS } from "../../domain/grid/grid.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type {
@@ -31,7 +32,7 @@ export const flight = (state: GameState, from: Pos, dir: Dir): Flight => {
   for (let n = 0; n < THROW_RANGE; n++) {
     if (!canStep(state.map, pos, DIRS[dir])) return { land: pos };
     pos = add(pos, DIRS[dir]);
-    const enemy = state.enemies.find((e) => samePos(e.pos, pos));
+    const enemy = enemyAt(state.enemies, pos);
     if (enemy) return { enemy, land: pos };
   }
   return { land: pos };

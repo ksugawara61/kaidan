@@ -10,8 +10,10 @@ const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
   jobName: "剣士",
   skills: [],
   arrows: [],
+  dungeonName: "岩角の洞",
   depth: 4,
-  goalDepth: 10,
+  goalDepth: 5,
+  boss: undefined,
   turn: 120,
   hp: 18,
   maxHp: 28,
@@ -66,9 +68,32 @@ describe("dungeon", () => {
       },
       {
         desc: "今の階と目標の階が並ぶ",
-        run: (hud) => expect(hud).toMatchObject({ depth: 4, goalDepth: 10 }),
+        run: (hud) => expect(hud).toMatchObject({ depth: 4, goalDepth: 5 }),
+      },
+      {
+        desc: "最下階でなければ、ボスの体力のバーは出さない（最大が 0）",
+        run: (hud) => expect(hud).toMatchObject({ bossHp: 0, bossMaxHp: 0 }),
       },
     ],
+  });
+
+  specIt(spec, "hud.boss", {
+    given: {
+      desc: "最下階でボスの体力が減っている",
+      run: () =>
+        summary({
+          depth: 5,
+          boss: { name: "岩角の獣", hp: 30, maxHp: 120, awake: true },
+        }),
+    },
+    when: {
+      desc: "HUD に出す数値を取り出す",
+      run: (s) => transformDungeon(s).hud,
+    },
+    yields: {
+      desc: "ボスの体力と最大の体力が並ぶ",
+      run: (hud) => expect(hud).toMatchObject({ bossHp: 30, bossMaxHp: 120 }),
+    },
   });
 
   specIt(spec, "log.recent", {

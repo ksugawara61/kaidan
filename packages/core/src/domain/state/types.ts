@@ -38,7 +38,9 @@ export type EnemyKind =
   | "berserker"
   | "sorcerer"
   | "knight"
-  | "shopkeeper";
+  | "shopkeeper"
+  | "horned-beast"
+  | "ash-dragon";
 
 /** 状態異常。名前・続くターン数は domain/condition に書く */
 export type Condition = "sleep" | "confused" | "slow" | "fast" | "sealed";
@@ -67,7 +69,6 @@ export type Enemy = Actor & {
   readonly gold?: number;
 };
 
-/** cleared は目標の階の階段を降りて冒険をやり遂げた */
 /** 道具の種類。名前と効き目は domain/item の表に書く */
 export type ItemKind =
   | "bread"
@@ -180,6 +181,7 @@ export type Trap = {
   readonly found: boolean;
 };
 
+/** cleared は最下階のボスを倒して冒険をやり遂げた */
 export type Status = "playing" | "dead" | "cleared";
 
 /** 職業。冒険を始めるときに選び、途中では変えない。能力と技は domain/job の表に書く */
@@ -196,10 +198,15 @@ export type SkillKind =
   | "sweep"
   | "roar";
 
+/** ダンジョン。冒険を始めるときに選ぶ。深さと最下階のボスは domain/dungeon の表に書く */
+export type Dungeon = "shallow" | "deep";
+
 export type GameState = {
-  /** 13 で店が風呂敷（shop.mat）と店主の確認（prompt）になった。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 13;
+  /** 14 でダンジョン（dungeon）と最下階のボスが入った。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 14;
   readonly seed: number;
+  /** 入ったダンジョン。最下階の大部屋でボスを倒すと冒険をやり遂げる */
+  readonly dungeon: Dungeon;
   /** 職業。冒険のあいだ変わらない */
   readonly job: Job;
   /** 乱数の内部状態。step のたびに進む */

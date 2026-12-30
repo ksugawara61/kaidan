@@ -4,6 +4,7 @@ import {
   hasCondition,
   tickConditions,
 } from "../../domain/condition/conditions.ts";
+import { seenBy } from "../../domain/enemy/footprint.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import { ALL_DIRS } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
@@ -95,5 +96,5 @@ export const afflictVisible = (
   condition: Condition,
 ): GameState =>
   state.enemies
-    .filter((e) => state.visible[e.pos.y * state.map.width + e.pos.x])
+    .filter((e) => seenBy(state.visible, state.map, e))
     .reduce((s, enemy) => afflictEnemy(s, enemy, condition), state);

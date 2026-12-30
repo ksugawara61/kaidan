@@ -1,4 +1,5 @@
 import {
+  enemyAt,
   type Action,
   type Dir,
   type GameState,
@@ -25,8 +26,7 @@ const adjacent = (state: GameState): Dir[] => {
     state.enemies.some(
       (e) =>
         hostile(state, e.id) &&
-        e.pos.x === p.x + s.x &&
-        e.pos.y === p.y + s.y &&
+        enemyAt([e], { x: p.x + s.x, y: p.y + s.y }) &&
         canStep(state, p, s),
     ),
   ).map((s) => s.dir);

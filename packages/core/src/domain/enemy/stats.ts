@@ -32,6 +32,8 @@ export type EnemyStats = {
   readonly maxDepth?: number;
   readonly speed: Speed;
   readonly ability?: Ability;
+  /** 占めるマスの一辺。ボスは 2（2 × 2 マス）、ほかは 1（省く）。pos は左上のマス（domain/enemy/footprint） */
+  readonly size?: number;
 };
 
 export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
@@ -191,5 +193,27 @@ export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
     minDepth: 999,
     speed: "fast",
     ability: "shop",
+  },
+  /** 岩角の洞（地下 5 階）のボス。最下階の大部屋の奥で眠っている。強さは深さで伸ばさない */
+  "horned-beast": {
+    name: "岩角の獣",
+    hp: 120,
+    atk: 7,
+    def: 2,
+    xp: 0,
+    minDepth: 999,
+    speed: "normal",
+    size: 2,
+  },
+  /** 灰の深淵（地下 25 階）のボス */
+  "ash-dragon": {
+    name: "灰の竜",
+    hp: 520,
+    atk: 36,
+    def: 10,
+    xp: 0,
+    minDepth: 999,
+    speed: "normal",
+    size: 2,
   },
 };

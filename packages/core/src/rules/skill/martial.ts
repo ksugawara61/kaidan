@@ -1,4 +1,5 @@
-import { add, DIRS, reaches, samePos } from "../../domain/grid/grid.ts";
+import { nearestCell, occupies, seenBy } from "../../domain/enemy/footprint.ts";
+import { add, DIRS, reaches } from "../../domain/grid/grid.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
 import { armed, hurtEnemy, withEvents, withLog } from "../combat/combat.ts";
 import { afflictEnemy } from "../condition/condition.ts";
@@ -29,7 +30,7 @@ export const smash = (state: GameState, power: number): GameState => {
   const to = add(from, DIRS[state.facing]);
   const [enemy] = foes(
     state,
-    (e) => samePos(e.pos, to) && reaches(state.map, from, to),
+    (e) => occupies(e, to) && reaches(state.map, from, to),
   );
   const swing = {
     type: "attack",
@@ -49,7 +50,9 @@ export const smash = (state: GameState, power: number): GameState => {
 /** なぎ払い。角をまたがずに届く周りの敵すべてを殴る */
 export const sweep = (state: GameState, power: number): GameState => {
   const from = state.player.pos;
-  const near = foes(state, (e) => reaches(state.map, from, e.pos));
+  const near = foes(state, (e) =>
+    reaches(state.map, from, nearestCell(e, from)),
+  );
   if (near.length === 0)
     return { ...state, log: withLog(state.log, "空を切った。") };
   return each(state, near, (s, e) => hurtEnemy(s, e, blow(s, e, power)));
@@ -59,9 +62,6 @@ export const sweep = (state: GameState, power: number): GameState => {
 export const roar = (state: GameState): GameState =>
   each(
     state,
-    foes(
-      state,
-      (e) => state.visible[e.pos.y * state.map.width + e.pos.x] === true,
-    ),
+    foes(state, (e) => seenBy(state.visible, state.map, e)),
     (s, e) => afflictEnemy(s, e, "slow"),
   );

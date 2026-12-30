@@ -6,6 +6,7 @@ import {
   enemyKindsAt,
   enemyStatsAt,
 } from "./enemies.ts";
+import { distanceTo, enemyAt, enemyCells, enemyCenter } from "./footprint.ts";
 import { spec } from "./spec.ts";
 import { ENEMY_STATS, type Speed } from "./stats.ts";
 
@@ -77,8 +78,11 @@ describe("enemy", () => {
         },
       },
       {
-        desc: "店主は自然には出ない",
-        run: ({ deep }) => expect(deep).not.toContain("shopkeeper"),
+        desc: "店主とボスは自然には出ない",
+        run: ({ deep }) => {
+          expect(deep).not.toContain("shopkeeper");
+          expect(deep).not.toContain("ash-dragon");
+        },
       },
     ],
   });
@@ -130,6 +134,63 @@ describe("enemy", () => {
     yields: {
       desc: "2 ターンに 1 回だけ動ける",
       run: (actions) => expect(actions).toEqual([0, 1, 0, 1]),
+    },
+  });
+
+  specIt(spec, "footprint.boss", {
+    given: {
+      desc: "左上が (3, 4) のボス",
+      run: () => ({ kind: "horned-beast" as const, pos: { x: 3, y: 4 } }),
+    },
+    when: {
+      desc: "占めるマス・そのマスにいる敵・離れた所からの距離を見る",
+      run: (boss: { kind: "horned-beast"; pos: { x: number; y: number } }) => ({
+        cells: enemyCells(boss),
+        found: enemyAt([boss], { x: 4, y: 5 }),
+        far: distanceTo(boss, { x: 6, y: 5 }),
+        center: enemyCenter(boss),
+        boss,
+      }),
+    },
+    yields: [
+      {
+        desc: "(3, 4) から (4, 5) までの 2 × 2 マスを占める",
+        run: ({ cells }) =>
+          expect(cells).toEqual([
+            { x: 3, y: 4 },
+            { x: 4, y: 4 },
+            { x: 3, y: 5 },
+            { x: 4, y: 5 },
+          ]),
+      },
+      {
+        desc: "右下の (4, 5) を見ても、そのボスが見つかる",
+        run: ({ found, boss }) => expect(found).toBe(boss),
+      },
+      {
+        desc: "右へ 2 マス離れた (6, 5) からは、いちばん近いマスまでの 2 マスと数える",
+        run: ({ far }) => expect(far).toBe(2),
+      },
+      {
+        desc: "真ん中は (3.5, 4.5)",
+        run: ({ center }) => expect(center).toEqual({ x: 3.5, y: 4.5 }),
+      },
+    ],
+  });
+
+  specIt(spec, "footprint.small", {
+    given: {
+      desc: "(3, 4) のネズミ",
+      run: () => ({ kind: "rat" as const, pos: { x: 3, y: 4 } }),
+    },
+    when: {
+      desc: "占めるマスを見る",
+      run: (rat: { kind: "rat"; pos: { x: number; y: number } }) =>
+        enemyCells(rat),
+    },
+    yields: {
+      desc: "(3, 4) の 1 マスだけ",
+      run: (cells) => expect(cells).toEqual([{ x: 3, y: 4 }]),
     },
   });
 });

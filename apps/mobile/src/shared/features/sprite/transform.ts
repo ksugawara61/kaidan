@@ -26,6 +26,9 @@ const ENEMY_ROWS: Readonly<Record<EnemyKind, number>> = {
   sorcerer: 12,
   knight: 13,
   shopkeeper: 14,
+  // ボスの絵はまだないので、仮に蛮族と黒騎士の絵を大きくして描く
+  "horned-beast": 10,
+  "ash-dragon": 13,
 };
 /**
  * 床に置く物の絵（assets/sprites/items.png、scripts/item-sprites.mjs が作る）の、左上から右へ数えた番号。

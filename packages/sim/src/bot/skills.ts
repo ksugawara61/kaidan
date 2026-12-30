@@ -1,4 +1,5 @@
 import {
+  enemyAt,
   type Action,
   type Dir,
   type Enemy,
@@ -34,10 +35,7 @@ const firstInLine = (
   for (let n = 1; n <= RANGE; n++) {
     if (!canStep(state, pos, step)) return undefined;
     pos = { x: pos.x + step.x, y: pos.y + step.y };
-    const at = pos;
-    const enemy = state.enemies.find(
-      (e) => e.pos.x === at.x && e.pos.y === at.y,
-    );
+    const enemy = enemyAt(state.enemies, pos);
     if (enemy)
       return hostile(state, enemy) ? { enemy, distance: n } : undefined;
   }

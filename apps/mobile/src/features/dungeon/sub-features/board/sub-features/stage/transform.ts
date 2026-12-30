@@ -14,6 +14,10 @@ import {
   transformSpriteUv,
 } from "@/shared/features/sprite/transform";
 import {
+  transformEnemyPlace,
+  transformEnemySeen,
+} from "./sub-features/actor/transform";
+import {
   type EffectsView,
   transformEffects,
 } from "./sub-features/effects/transform";
@@ -137,12 +141,14 @@ export type SceneView = {
   /**
    * 見えている敵とプレイヤー。uv は 1 枚の絵（どの画像のどの絵か）。
    * facing はプレイヤーだけが持つ、足元に置く向きの印の角度。
-   * frames があれば uv の代わりにその絵で、待機・歩き・攻撃のコマを切り替えて描く（敵はプレイヤーのほうを向く）
+   * frames があれば uv の代わりにその絵で、待機・歩き・攻撃のコマを切り替えて描く（敵はプレイヤーのほうを向く）。
+   * scale は板の大きさの倍率（ボスは 2）
    */
   actors: {
     key: string;
     x: number;
     y: number;
+    scale: number;
     uv: SpriteUvView;
     tint: string;
     facing?: number;
@@ -211,12 +217,11 @@ export const transformScene = (
     | "job"
   >,
 ): SceneView => {
-  const { map, visible } = game;
   const enemies = game.enemies
-    .filter((e) => visible[e.pos.y * map.width + e.pos.x])
+    .filter((e) => transformEnemySeen(e, game))
     .map((e) => ({
       key: `enemy-${e.id}`,
-      ...e.pos,
+      ...transformEnemyPlace(e),
       uv: transformSpriteUv(e.kind),
       tint: transformTint(e),
       frames: transformEnemyFrames(e, game.player),
@@ -224,6 +229,7 @@ export const transformScene = (
   const player = {
     key: "player",
     ...game.player.pos,
+    scale: 1,
     uv: transformSpriteUv(undefined),
     tint: transformTint(game.player),
     facing: FACING_ANGLES[game.facing],

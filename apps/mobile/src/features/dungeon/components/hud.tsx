@@ -1,5 +1,6 @@
 import type { FC } from "react";
 import { StyleSheet, View } from "react-native";
+import { BossGauge } from "./boss-gauge";
 import { Frame } from "./frame";
 import { GameText } from "./game-text";
 import { GaugeRow } from "./gauge-row";
@@ -20,6 +21,9 @@ type Props = {
   maxFullness: number;
   /** 持っているお金（ゴールド） */
   gold: number;
+  /** 最下階のボスの体力。ボスがいなければ最大が 0 で、バーを出さない */
+  bossHp: number;
+  bossMaxHp: number;
 };
 
 const WHITE = "#f4f1e6";
@@ -27,7 +31,8 @@ const DIM = "#b9b6c8";
 
 /**
  * 画面の上のステータス。RPG のウィンドウ風の枠に、階・レベル・攻防・お金と、
- * 体力・満腹度・経験値のバーを並べる。体力のバーは半分以下で黄、4 分の 1 以下で赤になる。ログは盤面に重ねる（LogOverlay）
+ * 体力・満腹度・経験値のバーを並べる。体力のバーは半分以下で黄、4 分の 1 以下で赤になる。最下階ではボスの体力のバーも出す。
+ * ログは盤面に重ねる（LogOverlay）
  */
 export const Hud: FC<Props> = (p) => (
   <View style={styles.root}>
@@ -81,6 +86,7 @@ export const Hud: FC<Props> = (p) => (
         textSize={12}
         textColor={DIM}
       />
+      <BossGauge hp={p.bossHp} maxHp={p.bossMaxHp} />
     </Frame>
   </View>
 );

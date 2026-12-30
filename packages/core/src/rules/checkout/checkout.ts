@@ -1,4 +1,5 @@
-import { add, canStep, DIRS, samePos } from "../../domain/grid/grid.ts";
+import { enemyAt } from "../../domain/enemy/footprint.ts";
+import { add, canStep, DIRS } from "../../domain/grid/grid.ts";
 import type { ShopAnswer } from "../../domain/state/action.ts";
 import type { Dir, GameState } from "../../domain/state/types.ts";
 import { withLog } from "../combat/combat.ts";
@@ -37,8 +38,7 @@ export const promptLeave = (
   const delta = DIRS[dir];
   const to = add(from, delta);
   const blocked =
-    !canStep(state.map, from, delta) ||
-    state.enemies.some((e) => samePos(e.pos, to));
+    !canStep(state.map, from, delta) || !!enemyAt(state.enemies, to);
   if (
     blocked ||
     !pending(state) ||

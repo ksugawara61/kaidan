@@ -1,5 +1,4 @@
 import {
-  GOAL_DEPTH,
   type EnemyKind,
   type GameState,
   newGame,
@@ -126,18 +125,12 @@ const withMonsters = (
 /** 見つかった罠が周りにある */
 export const Traps: Story = withSave({
   ...start,
-  traps: [
-    {
-      pos: { x: start.player.pos.x + 1, y: start.player.pos.y },
-      kind: "pit",
-      found: true,
-    },
-    {
-      pos: { x: start.player.pos.x - 1, y: start.player.pos.y + 1 },
-      kind: "warp",
-      found: true,
-    },
-  ],
+  // 右隣に落とし穴、左下にワープ
+  traps: (["pit", "warp"] as const).map((kind, i) => ({
+    pos: { x: start.player.pos.x + (i ? -1 : 1), y: start.player.pos.y + i },
+    kind,
+    found: true,
+  })),
   log: ["罠を見つけた。"],
 });
 
@@ -244,12 +237,19 @@ export const Deeper: Story = withSave({
   xp: 17,
 });
 
-/** 目標の階の階段を降りたあと。「踏破！」が出て、8 方向パッドは押せない */
+/** 岩角の洞の地下 4 階から最下階へ降りたところ。大部屋の奥でボスが眠り、HUD にボスの体力のバーが出る */
+const lair = step(
+  { ...onStairs(newGame(SEED, "swordsman", "shallow")), depth: 4 },
+  { type: "descend" },
+).state;
+
+export const Lair: Story = withSave(lair);
+/** ボスを倒したあと。「踏破！」が出て、8 方向パッドは押せない */
 export const Cleared: Story = withSave({
-  ...start,
-  depth: GOAL_DEPTH,
+  ...lair,
+  enemies: [],
   status: "cleared",
-  log: [`地下 ${GOAL_DEPTH} 階の奥にたどり着いた！`],
+  log: [...lair.log, "岩角の獣を討ち取った！"],
 });
 
 /** 力尽きたあと。「はじめから」が出て、8 方向パッドは押せない */

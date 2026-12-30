@@ -19,6 +19,8 @@ export type Params = {
    */
   actor: {
     y: number;
+    /** 板の大きさの倍率（ボスは 2） */
+    scale: number;
     uv: SpriteUvView;
     tint: string;
     frames?: FigureParams["frames"] | undefined;
@@ -52,5 +54,12 @@ export const useService = ({ actor, motion }: Params) => {
       !flashing || Math.floor(state.clock.elapsedTime * 30) % 2 === 0;
   });
 
-  return { body, layer: LAYER + actor.y * 0.001, size: SIZE };
+  return {
+    body,
+    layer: LAYER + actor.y * 0.001,
+    size: {
+      sprite: SIZE.sprite * actor.scale,
+      figure: SIZE.figure * actor.scale,
+    },
+  };
 };

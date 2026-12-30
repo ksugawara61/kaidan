@@ -1,4 +1,5 @@
 import {
+  enemyAt,
   type Dir,
   type GameState,
   type Pos,
@@ -33,15 +34,13 @@ export const canStep = (state: GameState, p: Pos, d: Pos): boolean =>
       walkable(state, { x: p.x, y: p.y + d.y })));
 
 export const occupied = (state: GameState, p: Pos): boolean =>
-  state.enemies.some((e) => e.pos.x === p.x && e.pos.y === p.y);
+  enemyAt(state.enemies, p) !== undefined;
 
 /** 怒っていない店主のいるマス（話しかけるだけで道はあかない） */
 const calmKeeperAt = (state: GameState, p: Pos): boolean =>
   !!state.shop &&
   !state.shop.angry &&
-  state.enemies.some(
-    (e) => e.id === state.shop?.keeper && e.pos.x === p.x && e.pos.y === p.y,
-  );
+  enemyAt(state.enemies, p)?.id === state.shop.keeper;
 
 /** 探索済みで、p から角をまたがずに 1 歩で行けるマス（怒っていない店主のマスは除く）と、その向き */
 const neighbors = (state: GameState, p: Pos) =>
