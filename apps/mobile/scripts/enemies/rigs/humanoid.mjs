@@ -1,8 +1,19 @@
 // 人型の骨組み。右を向いた 3/4 の姿で、頭・胴・腕 2 本・脚 2 本を部品から組む。
 // 歩きでは脚を前後に運び腕を振り、攻撃では利き腕（手前）で武器を振りかぶって振り下ろす。
-import { box, ellipse, flare, part, scale, shift } from "../../pixel-art.mjs";
+import {
+  box,
+  ellipse,
+  flare,
+  overflow,
+  part,
+  scale,
+  shift,
+} from "../../pixel-art.mjs";
 import { limb, OFFHANDS, WEAPONS } from "../gear.mjs";
 import { C } from "../materials.mjs";
+
+/** 背丈の基準の倍率。頭飾りがコマの上にはみ出さないよう少し縮める */
+const HEIGHT = 0.95;
 
 /** ひじ: 肩と手の中ほどから少し下・奥 */
 const elbow = (sx, sy, hx, hy) => [(sx + hx) / 2 - 0.4, (sy + hy) / 2 + 1];
@@ -22,25 +33,27 @@ const elbow = (sx, sy, hx, hy) => [(sx + hx) / 2 - 0.4, (sy + hy) / 2 + 1];
  *   robe     足元まで覆う衣の色
  *   cloak    背中のマントの色
  */
-export const humanoid =
-  ({
-    s = 1,
-    build = 4.4,
-    skin,
-    torso,
-    torsoTexture,
-    legs,
-    boots = C.leather,
-    belt = C.leather,
-    belly = false,
-    head,
-    weapon = "none",
-    weaponArgs = [],
-    offhand = "none",
-    robe,
-    cloak,
-  }) =>
-  (p) => {
+export const humanoid = ({
+  s = 1,
+  build = 4.4,
+  skin,
+  torso,
+  torsoTexture,
+  legs,
+  boots = C.leather,
+  belt = C.leather,
+  belly = false,
+  head,
+  weapon = "none",
+  weaponArgs = [],
+  offhand = "none",
+  robe,
+  cloak,
+}) => {
+  const sized = (qs) =>
+    qs.map((q) => ({ ...q, shape: scale(q.shape, s * HEIGHT) }));
+  const weaponAt = ([hx, hy, a]) => WEAPONS[weapon](hx, hy, a, ...weaponArgs);
+  return (p) => {
     const ub = p.b;
     const cx = 16.5;
     const top = 11 + ub;
@@ -63,14 +76,36 @@ export const humanoid =
     const fs = [cx + build - 1.2, 12.5 + ub];
     const bh =
       offhand === "none" ? [13 + p.step * 1.5, 19.5 + ub] : [11.5, 17 + ub];
-    const [fhx, fhy, angle] = [
-      [20.5 - p.step * 1.2, 19 + ub, 60],
-      [13.5, 8 + ub, 150],
-      [24.5, 16 + ub, -10],
+    // 武器を持つ手の位置と、武器を向ける角度の候補。振りかぶり・振り下ろしは、
+    // 長い武器の先がコマの外で切れないよう、収まる角度まで寝かせる（棍棒・杖・大剣など）
+    // 候補は [手の x, 手の y, 角度]。先頭ほど大きく振る
+    const grips = [
+      [[20.5 - p.step * 1.2, 19 + ub, 60]],
+      [
+        [13.5, 8 + ub, 150],
+        [13, 9 + ub, 160],
+        [12.5, 10 + ub, 170],
+        [12.5, 11 + ub, 180],
+        [13, 12 + ub, 190],
+        [15, 12 + ub, 130],
+        [15.5, 14 + ub, 120],
+      ],
+      [
+        [24.5, 16 + ub, -10],
+        [24, 16.5 + ub, -20],
+        [23.5, 17 + ub, -30],
+        [23, 17.5 + ub, -40],
+        [22.5, 18 + ub, -50],
+        [21.5, 18.5 + ub, -60],
+        [20.5, 19 + ub, -70],
+      ],
     ][p.atk];
     const armW = 2.4 + (build - 4.4) * 0.4;
     const swingBack = p.atk === 1;
-    const weaponParts = WEAPONS[weapon](fhx, fhy, angle, ...weaponArgs);
+    // 収まる候補がなければ、はみ出しの一番少ないもの
+    const spill = grips.map((g) => overflow(sized(weaponAt(g))));
+    const [fhx, fhy, angle] = grips[spill.indexOf(Math.min(...spill))];
+    const weaponParts = weaponAt([fhx, fhy, angle]);
 
     const torsoShape = (x, y) =>
       y >= top && y <= 20 && Math.abs(x - cx) <= build - (y - top) * 0.12;
@@ -133,6 +168,6 @@ export const humanoid =
       part(skin, ellipse(fhx, fhy, 1.4, 1.4), { line: true }),
       ...(swingBack ? [] : weaponParts),
     ];
-    // 0.95 は背丈の基準。頭飾りや振りかぶった武器がコマの上にはみ出さないようにする
-    return parts.map((q) => ({ ...q, shape: scale(q.shape, s * 0.95) }));
+    return sized(parts);
   };
+};

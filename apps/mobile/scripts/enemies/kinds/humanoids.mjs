@@ -97,7 +97,7 @@ export const sorcerer = humanoid({
 
 /** 黒騎士。角の兜と黒い鎧、赤いマント、大剣 */
 export const knight = humanoid({
-  s: 1.06,
+  s: 1.03,
   build: 5.0,
   skin: C.plate,
   torso: C.plate,

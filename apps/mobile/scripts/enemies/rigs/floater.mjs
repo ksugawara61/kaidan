@@ -22,7 +22,7 @@ export const flyer =
   ({ body, texture, membrane, eye }) =>
   (p) => {
     const flap = byFrame(p, [1, -1, 1, 0, -1, 0, -1, 1]);
-    const dx = [0, -2, 4][p.atk];
+    const dx = [0, -2, 3][p.atk];
     const x = 16 + dx;
     const y = 14 + p.b + (p.atk === 2 ? 4 : 0);
     const wing = (dir) => {

@@ -70,6 +70,20 @@ export const scale =
 export const diamond = (cx, cy, r) => (x, y) =>
   Math.abs(x - cx) + Math.abs(y - cy) <= r;
 
+/**
+ * 部品がコマ（32x32）の外へはみ出すドットの数。外側の黒い輪郭の分、縁から 1 ドット空ける。
+ * 振りかぶり・振り下ろしで、長い武器の先がコマの外で切れないかを確かめるのに使う
+ */
+export const overflow = (parts) => {
+  let n = 0;
+  for (let y = -16; y < CELL + 16; y++)
+    for (let x = -16; x < CELL + 16; x++) {
+      if (x >= 1 && y >= 1 && x < CELL - 1 && y < CELL - 1) continue;
+      if (parts.some((q) => q.shape(x + 0.5, y + 0.5))) n++;
+    }
+  return n;
+};
+
 // ---- 塗り ------------------------------------------------------------------
 
 /** 部品を順に塗る。返すのは 1 コマの色（RGBA）と、どの部品で塗ったか */

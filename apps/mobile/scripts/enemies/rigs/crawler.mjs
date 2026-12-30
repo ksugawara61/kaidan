@@ -20,10 +20,10 @@ const gait = (p, i) => {
 export const insect =
   ({ shell, texture, legs, antennae = 9, eye }) =>
   (p) => {
-    const lunge = [0, -1, 3][p.atk];
+    const lunge = [0, -1, 1][p.atk];
     const y = 23 + p.b * 0.5;
     const hx = 25 + lunge;
-    const sway = [0, 1, 1, 0, -1, 0, -2, 2][p.i];
+    const sway = [0, 1, 1, 0, -1, 0, -2, 0][p.i];
     const legAt = (x, i, near) => {
       const { dx, up } = gait(p, i);
       return part(

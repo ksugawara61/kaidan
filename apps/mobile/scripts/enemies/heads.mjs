@@ -139,7 +139,7 @@ export const HEADS = {
           ellipse(x - 1.2, y - 1.5, 3.8, 3.4),
           segment(x - 2, y - 3, x - 5.5, y - 5, 1.6),
           segment(x - 2, y - 1, x - 7, y - 1, 1.6),
-          segment(x - 1, y - 4, x - 1.5, y - 6, 1.6),
+          segment(x - 1, y - 4, x - 1.5, y - 5.5, 1.6),
         ),
         { round: true },
       ),
