@@ -12,6 +12,11 @@ import {
   samePos,
 } from "../../domain/grid/grid.ts";
 import { equipmentBonus } from "../../domain/item/items.ts";
+import {
+  JOB_DEFS,
+  SKILL_DEFS,
+  skillsLearnedAt,
+} from "../../domain/job/jobs.ts";
 import { gainXp } from "../../domain/level/level.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type {
@@ -113,16 +118,19 @@ const split = (state: GameState, enemy: Enemy): GameState => {
 const defeat = (before: GameState, enemy: Enemy): GameState => {
   const state = dropCarried(before, enemy);
   const { name, xp } = enemyStatsAt(enemy.kind, state.depth);
-  const gained = gainXp(state, xp);
+  const gained = gainXp(state, xp, JOB_DEFS[state.job].growth);
   const fell: GameEvent = {
     type: "defeat",
     target: enemy.id,
     kind: enemy.kind,
     pos: enemy.pos,
   };
-  const levelLogs = gained.levelUps.map(
-    (level) => `レベル ${level} に上がった！`,
-  );
+  const levelLogs = gained.levelUps.flatMap((level) => [
+    `レベル ${level} に上がった！`,
+    ...skillsLearnedAt(state.job, level).map(
+      (s) => `${SKILL_DEFS[s].name}を覚えた！`,
+    ),
+  ]);
   return {
     ...state,
     player: gained.player,

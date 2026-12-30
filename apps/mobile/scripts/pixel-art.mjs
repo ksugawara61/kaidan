@@ -160,19 +160,21 @@ const chunk = (type, data) => {
 
 /**
  * コマ（paint の結果）を cols 列に並べて PNG に書く。rows[r][c] が r 段 c 列目のコマ。
- * mirror の段は左右反転して置く
+ * mirror の段は左右反転して置く。zoom 倍に広げて書く（1 ドットを zoom×zoom の正方形に）
  */
-export const writeSheet = (path, rows, cols) => {
-  const width = CELL * cols;
-  const height = CELL * rows.length;
+export const writeSheet = (path, rows, cols, zoom = 1) => {
+  const size = CELL * zoom;
+  const width = size * cols;
+  const height = size * rows.length;
   const sheet = Buffer.alloc(width * height * 4);
   rows.forEach(({ cells, mirror }, row) =>
     cells.forEach((cell, col) => {
-      for (let y = 0; y < CELL; y++)
-        for (let x = 0; x < CELL; x++) {
-          const c = cell[y * CELL + (mirror ? CELL - 1 - x : x)];
+      for (let y = 0; y < size; y++)
+        for (let x = 0; x < size; x++) {
+          const [cx, cy] = [Math.floor(x / zoom), Math.floor(y / zoom)];
+          const c = cell[cy * CELL + (mirror ? CELL - 1 - cx : cx)];
           if (!c) continue;
-          const i = ((row * CELL + y) * width + col * CELL + x) * 4;
+          const i = ((row * size + y) * width + col * size + x) * 4;
           sheet.set([...c, 255], i);
         }
     }),

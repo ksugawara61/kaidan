@@ -1,0 +1,67 @@
+import { add, DIRS, reaches, samePos } from "../../domain/grid/grid.ts";
+import type { Enemy, GameState } from "../../domain/state/types.ts";
+import { armed, hurtEnemy, withEvents, withLog } from "../combat/combat.ts";
+import { afflictEnemy } from "../condition/condition.ts";
+import { isCalmKeeper } from "../shop/shop.ts";
+
+/** 装備を足した攻撃力に bonus を上乗せし、相手の防御を引いた強さ（最低 1） */
+const blow = (state: GameState, enemy: Enemy, bonus: number): number =>
+  Math.max(1, armed(state).atk + bonus - enemy.def);
+
+/** 怒っていない店主は技の相手にしない */
+const foes = (state: GameState, pick: (e: Enemy) => boolean): Enemy[] =>
+  state.enemies.filter((e) => !isCalmKeeper(state, e) && pick(e));
+
+/** 敵それぞれに、今の状態で効き目を出す（途中で倒れた敵は飛ばす） */
+const each = (
+  state: GameState,
+  targets: readonly Enemy[],
+  hit: (s: GameState, e: Enemy) => GameState,
+): GameState =>
+  targets.reduce((s, target) => {
+    const current = s.enemies.find((e) => e.id === target.id);
+    return current ? hit(s, current) : s;
+  }, state);
+
+/** 渾身の一撃。向いている隣の敵を、攻撃力の 2 倍（と power）で殴る */
+export const smash = (state: GameState, power: number): GameState => {
+  const from = state.player.pos;
+  const to = add(from, DIRS[state.facing]);
+  const [enemy] = foes(
+    state,
+    (e) => samePos(e.pos, to) && reaches(state.map, from, to),
+  );
+  const swing = {
+    type: "attack",
+    attacker: state.player.id,
+    from,
+    to,
+  } as const;
+  if (!enemy)
+    return withEvents(
+      { ...state, log: withLog(state.log, "空を切った。") },
+      swing,
+    );
+  const swung = withEvents(state, { ...swing, target: enemy.id });
+  return hurtEnemy(swung, enemy, blow(state, enemy, armed(state).atk + power));
+};
+
+/** なぎ払い。角をまたがずに届く周りの敵すべてを殴る */
+export const sweep = (state: GameState, power: number): GameState => {
+  const from = state.player.pos;
+  const near = foes(state, (e) => reaches(state.map, from, e.pos));
+  if (near.length === 0)
+    return { ...state, log: withLog(state.log, "空を切った。") };
+  return each(state, near, (s, e) => hurtEnemy(s, e, blow(s, e, power)));
+};
+
+/** 雄叫び。見えている敵をひるませて鈍足にする */
+export const roar = (state: GameState): GameState =>
+  each(
+    state,
+    foes(
+      state,
+      (e) => state.visible[e.pos.y * state.map.width + e.pos.x] === true,
+    ),
+    (s, e) => afflictEnemy(s, e, "slow"),
+  );

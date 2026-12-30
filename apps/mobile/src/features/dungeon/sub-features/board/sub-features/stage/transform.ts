@@ -5,6 +5,7 @@ import type {
   Enemy,
   EnemyKind,
   GameState,
+  Job,
   LastStep,
   Pos,
 } from "@kaidan/core";
@@ -95,14 +96,24 @@ export const transformActorFrames = (
   };
 };
 
+/** プレイヤーの絵（hero.png）で、職業ごとの 4 段（下・上・右・左）が何段目から始まるか */
+const JOB_ROWS: Readonly<Record<Job, number>> = {
+  swordsman: 0,
+  warrior: 4,
+  mage: 8,
+  priest: 12,
+};
+
 /**
- * プレイヤーが向き facing を向いているときの各コマ。絵は下・上・右・左の 4 段で、
- * 斜めは左右の横向きで描く（剣を振る向きがはっきり見える。正確な向きは足元の三角で示す）
+ * 職業 job のプレイヤーが向き facing を向いているときの各コマ。絵は職業ごとに下・上・右・左の 4 段で、
+ * 斜めは左右の横向きで描く（武器を振る向きがはっきり見える。正確な向きは足元の三角で示す）
  */
-export const transformHeroFrames = (facing: Dir): FramesView =>
+export const transformHeroFrames = (facing: Dir, job: Job): FramesView =>
   transformActorFrames(undefined, {
     // 斜め（up-right など）は後ろの語で左右の段になる
-    row: ["down", "up", "right", "left"].findIndex((d) => facing.endsWith(d)),
+    row:
+      JOB_ROWS[job] +
+      ["down", "up", "right", "left"].findIndex((d) => facing.endsWith(d)),
     flip: false,
   });
 
@@ -197,6 +208,7 @@ export const transformScene = (
     | "traps"
     | "goldPiles"
     | "facing"
+    | "job"
   >,
 ): SceneView => {
   const { map, visible } = game;
@@ -215,7 +227,7 @@ export const transformScene = (
     uv: transformSpriteUv(undefined),
     tint: transformTint(game.player),
     facing: FACING_ANGLES[game.facing],
-    frames: transformHeroFrames(game.facing),
+    frames: transformHeroFrames(game.facing, game.job),
   };
   return {
     items: transformFloorItems(game),

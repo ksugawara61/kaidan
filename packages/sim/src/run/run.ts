@@ -1,4 +1,11 @@
-import { type GameState, newGame, step, tileAt } from "@kaidan/core";
+import {
+  type GameState,
+  type Job,
+  JOBS,
+  newGame,
+  step,
+  tileAt,
+} from "@kaidan/core";
 import { chooseAction } from "../bot/bot.ts";
 
 /** 1 回の冒険の終わり方。stuck はボットが手詰まりになった（ずっと待つしかない・手の上限に達した） */
@@ -45,12 +52,20 @@ const causeOf = (log: readonly string[]): string | undefined =>
     .filter((name) => name !== undefined)
     .at(-1);
 
-/** seed の冒険をボットに最後まで遊ばせる */
+/** コマンドラインで渡された職業の名前。知らない名前なら投げる */
+export const parseJob = (text: string): Job => {
+  const job = JOBS.find((j) => j === text);
+  if (!job) throw new Error(`job は ${JOBS.join("・")} のどれか`);
+  return job;
+};
+
+/** seed の冒険を、job の職業でボットに最後まで遊ばせる */
 export const playOnce = (
   seed: number,
   maxSteps = DEFAULT_MAX_STEPS,
+  job: Job = "swordsman",
 ): RunResult => {
-  let state = newGame(seed);
+  let state = newGame(seed, job);
   const violations = new Set<string>();
   let waits = 0;
   for (let n = 0; n < maxSteps && state.status === "playing"; n++) {

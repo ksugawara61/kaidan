@@ -9,6 +9,8 @@ import {
 } from "@kaidan/core";
 import { canStep, firstStepTo, STEPS, walkable } from "./grid.ts";
 import { chooseItemAction, isJunk } from "./items.ts";
+import { chooseMartial } from "./martial.ts";
+import { chooseSkill } from "./skills.ts";
 
 /** 満腹度がこれ以上なら、階段へ向かう前に階を見て回る */
 const EXPLORE_WHILE_FULL = 40;
@@ -72,12 +74,13 @@ const toStairs = (state: GameState): Action | undefined => {
 };
 
 /**
- * 決まった考え方で 1 手を選ぶボット。持ち物を使うべきなら使い、隣の敵を殴る。
+ * 決まった考え方で 1 手を選ぶボット。職業の技か持ち物を使うべきなら使い、隣の敵を殴る。
  * お腹に余裕があるうちは道具を拾い階を見て回り、余裕がなくなったか見終えたら階段へ向かう。
  * どれもできなければその場で待つ
  */
 export const chooseAction = (state: GameState): Action => {
-  const item = chooseItemAction(state);
+  const item =
+    chooseSkill(state) ?? chooseItemAction(state) ?? chooseMartial(state);
   if (item) return item;
   const enemy = adjacentEnemy(state);
   if (enemy) return { type: "attack", dir: enemy };

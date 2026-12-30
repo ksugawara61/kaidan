@@ -1,16 +1,22 @@
-import type { RunRecord } from "@kaidan/core";
+import { type Job, type RunRecord, summarizeJobs } from "@kaidan/core";
 import { useCallback, useEffect, useState } from "react";
 import { getRecordsData, setRecordsData } from "./datasources/records";
 import { getResumeData } from "./datasources/resume";
-import { transformRecords, transformResult } from "./transform";
+import { transformJobs, transformRecords, transformResult } from "./transform";
 
 export type Params = Record<string, never>;
 
-/** タイトル・冒険・記録のどれを出しているか */
-type Screen = "title" | "play" | "records";
+/** タイトル・職業を選ぶ・冒険・記録のどれを出しているか */
+type Screen = "title" | "jobs" | "play" | "records";
 
-/** 新しく入るダンジョンのシード。undefined なら続きから。nonce は同じシードでも入り直すため */
-type Entry = { seed: number | undefined; nonce: number };
+/**
+ * 新しく入るダンジョンのシードと職業。seed が undefined なら続きから（職業はセーブのもの）。
+ * nonce は同じシードでも入り直すため
+ */
+type Entry = { seed: number | undefined; job: Job; nonce: number };
+
+/** 職業を選ぶ画面の並び（変わらないので 1 度だけ作る） */
+const JOBS = summarizeJobs();
 
 /** 記録は新しい順にこの数まで残す */
 const RECORD_LIMIT = 50;
@@ -18,7 +24,11 @@ const RECORD_LIMIT = 50;
 /** 画面の切り替えと冒険の記録を持つ */
 export const useService = (_params: Params = {}) => {
   const [screen, setScreen] = useState<Screen>("title");
-  const [entry, setEntry] = useState<Entry>({ seed: undefined, nonce: 0 });
+  const [entry, setEntry] = useState<Entry>({
+    seed: undefined,
+    job: "swordsman",
+    nonce: 0,
+  });
   const [records, setRecords] = useState<RunRecord[]>([]);
   const [canContinue, setCanContinue] = useState(false);
   // いま終わった冒険（結果の画面を出す）
@@ -30,11 +40,14 @@ export const useService = (_params: Params = {}) => {
   useEffect(() => {
     if (screen === "title") void getResumeData().then(setCanContinue);
   }, [screen]);
-  const enter = useCallback((seed: number | undefined) => {
-    setEntry((e) => ({ seed, nonce: e.nonce + 1 }));
-    setFinished(undefined);
-    setScreen("play");
-  }, []);
+  const enter = useCallback(
+    (seed: number | undefined, job: Job = "swordsman") => {
+      setEntry((e) => ({ seed, job, nonce: e.nonce + 1 }));
+      setFinished(undefined);
+      setScreen("play");
+    },
+    [],
+  );
 
   // 冒険の画面の effect が依存するので、毎回作り直さない
   const handleFinish = useCallback((record: RunRecord) => {
@@ -50,16 +63,20 @@ export const useService = (_params: Params = {}) => {
     screen,
     canContinue,
     entry,
-    records: transformRecords(records),
-    result: finished && transformResult(finished),
-    handleStart: () => enter(Date.now()),
+    jobs: transformJobs(JOBS),
+    records: transformRecords(records, JOBS),
+    result: finished && transformResult(finished, JOBS),
+    /** 冒険に出る前に職業を選ぶ */
+    handleStart: () => setScreen("jobs"),
+    /** 選んだ職業（並びの i 番目）で新しいダンジョンに入る */
+    handlePickJob: (i: number) => enter(Date.now(), JOBS[i]?.job),
     handleContinue: () => enter(undefined),
     handleRecords: () => setScreen("records"),
     handleTitle: () => setScreen("title"),
-    /** 記録の i 番目と同じダンジョンにもう一度入る */
-    handleRetryRecord: (i: number) => enter(records[i]?.seed),
-    /** いま終わった冒険と同じダンジョンにもう一度入る */
-    handleRetry: () => enter(finished?.seed),
+    /** 記録の i 番目と同じダンジョンに、同じ職業でもう一度入る */
+    handleRetryRecord: (i: number) => enter(records[i]?.seed, records[i]?.job),
+    /** いま終わった冒険と同じダンジョンに、同じ職業でもう一度入る */
+    handleRetry: () => enter(finished?.seed, finished?.job),
     /** 冒険が終わったら結果を出し、記録に足して保存する */
     handleFinish,
   };

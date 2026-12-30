@@ -29,6 +29,7 @@ const RECORDS: RunRecord[] = [
   },
   {
     seed: 25,
+    job: "mage",
     status: "cleared",
     depth: 25,
     turn: 4210,
@@ -50,5 +51,14 @@ export const Records: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByText("記録"));
     await canvas.findByText("冒険の記録");
+  },
+};
+
+/** タイトルから「冒険に出る」を押し、職業を選ぶ画面を開いたところ */
+export const Jobs: Story = {
+  loaders: [() => setRecordsData(RECORDS)],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText("冒険に出る"));
+    await canvas.findByText("職業を選ぶ");
   },
 };

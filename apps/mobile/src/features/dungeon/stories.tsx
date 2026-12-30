@@ -220,9 +220,12 @@ export const Conditions: Story = withSave({
   log: ["混乱した。", "動きが速くなった。"],
 });
 
-/** 「向き」を押し、パッドで向きだけ変えるモードにしたところ。パッドの色が変わる */
+/**
+ * 魔法使いで「向き」を押し、パッドで向きだけ変えるモードにしたところ。パッドの色が変わる。
+ * 技のある職業なので、攻撃のボタンの左に「技」が出る
+ */
 export const Turning: Story = {
-  ...withSave(withMonsters(start, ["rat", "goblin"])),
+  ...withSave(withMonsters(newGame(SEED, "mage"), ["rat", "goblin"])),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByLabelText(/だけにする/));
   },

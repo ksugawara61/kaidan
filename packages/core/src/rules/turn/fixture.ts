@@ -60,6 +60,8 @@ export const fixture = (
     playerHp?: number;
     enemyHp?: number;
     xp?: number;
+    /** 職業とレベル（既定は剣士の Lv 1） */
+    progress?: Partial<Pick<GameState, "job" | "level">>;
     inventory?: Item[];
     equipment?: Equipment;
     fullness?: number;
@@ -98,8 +100,9 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 11,
+    version: 12,
     seed: 1,
+    job: "swordsman",
     rngState: 1,
     depth: 1,
     turn: 0,
@@ -126,6 +129,7 @@ export const fixture = (
     events: [],
     status: "playing",
     nextId: enemies.length + 1,
+    ...overrides.progress,
   };
 };
 

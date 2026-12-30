@@ -3,8 +3,9 @@ import { describe, expect } from "vitest";
 import type { Action, GameState } from "../../domain/state/types.ts";
 import { GOAL_DEPTH } from "./descend.ts";
 import { fixture, advance } from "./fixture.ts";
-import { newGame, replay } from "./game.ts";
+import { replay } from "./game.ts";
 import { spec } from "./spec.ts";
+import { newGame } from "./start.ts";
 
 const wait: Action = { type: "wait" };
 

@@ -30,6 +30,10 @@ export const spec = defineSpec("dungeon-stage", {
       "待機 2・歩き 4・攻撃 2 コマが、左から順に並ぶ",
     ],
   },
+  "hero.jobs": {
+    when: "剣士・戦士・魔法使い・僧侶が下を向いたときの絵を決める",
+    yields: ["職業ごとに別の段の絵になる"],
+  },
   "enemy.frames": {
     given: "敵の左にプレイヤーがいるときと、右にいるとき",
     when: "敵の絵を決める",

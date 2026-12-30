@@ -69,7 +69,10 @@ export const transformLaunched = (
   return flies ? item : undefined;
 };
 
-/** この手で投げた物・撃った矢・振った杖が飛ぶ線。どれでもなければ空 */
+/** 向いている方向へ飛ぶ技（火の玉・吹き飛ばし・眠り）。雷・祈るは飛ばない */
+const AIMED_SKILLS: readonly string[] = ["fireball", "gust", "lull"];
+
+/** この手で投げた物・撃った矢・振った杖・唱えた技が飛ぶ線。どれでもなければ空 */
 export const transformProjectiles = (
   previous: Pick<
     GameState,
@@ -77,11 +80,16 @@ export const transformProjectiles = (
   >,
   action: Action | undefined,
 ): ProjectilesView => {
-  const item = transformLaunched(previous, action);
-  if (!item) return [];
   const dir = transformFacing(previous.facing);
   const from = previous.player.pos;
   const to = transformFlight(previous, from, dir);
+  // 技は杖と同じ光の玉で飛ぶ
+  if (action?.type === "skill" && AIMED_SKILLS.includes(action.skill))
+    return [
+      { key: `skill-${action.skill}`, from, to, uv: undefined, angle: 0 },
+    ];
+  const item = transformLaunched(previous, action);
+  if (!item) return [];
   const zap = action?.type === "use" && item.kind.startsWith("staff-");
   // 矢の絵は上向きなので、飛ぶ向きに回す
   const angle = item.kind === "arrow" ? -Math.atan2(dir.dx, -dir.dy) : 0;

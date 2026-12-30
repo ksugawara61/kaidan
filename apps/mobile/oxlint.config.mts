@@ -220,7 +220,13 @@ const roleOverrides = [
           {
             from: "@kaidan/core",
             // 状態は store に持たせ、step は store の中から呼ぶ
-            names: ["createGameStore", "newGame", "recordRun", "summarizeGame"],
+            names: [
+              "createGameStore",
+              "newGame",
+              "recordRun",
+              "summarizeGame",
+              "summarizeJobs",
+            ],
           },
           { from: "@kaidan/core", typeOnly: true },
           { from: "./datasources/*" },
@@ -323,6 +329,8 @@ const roleOverrides = [
               "newGame",
               "replay",
               "step",
+              // 画面の一部（sub-features）は、状態をまとめた値を渡して描く
+              "summarizeGame",
             ],
           },
           { from: "./datasources/*", names: ["set*Data"] },

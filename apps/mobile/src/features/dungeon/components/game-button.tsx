@@ -13,7 +13,8 @@ type Props = {
     | "bag"
     | "turn"
     | "descend"
-    | "pickup";
+    | "pickup"
+    | "skill";
   /** アイコンを時計回りに回す角度（0・90・180・270）。8 方向のパッドは 2 つの矢印を回して使う */
   rotate: number;
   accessibilityLabel: string;

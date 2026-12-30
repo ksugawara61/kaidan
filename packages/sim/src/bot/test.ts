@@ -199,4 +199,94 @@ describe("bot", () => {
       run: (action) => expect(action).toEqual({ type: "move", dir: "right" }),
     },
   });
+
+  specIt(spec, "skill.fireball", {
+    given: {
+      desc: "満腹度に余裕のある魔法使いで、離れた一直線上に敵がいる",
+      run: () =>
+        fixture(["#######", "#@...r#", "#######"], {
+          job: "mage",
+          fullness: 80,
+        }),
+    },
+    when: {
+      desc: "向きが違うときと合っているときにボットが手を選ぶ",
+      run: (s) => ({
+        down: chooseAction({ ...s, facing: "down" }),
+        right: chooseAction({ ...s, facing: "right" }),
+      }),
+    },
+    yields: [
+      {
+        desc: "まず敵の方へ向き直る",
+        run: ({ down }) => expect(down).toEqual({ type: "face", dir: "right" }),
+      },
+      {
+        desc: "向いていれば火の玉を唱える",
+        run: ({ right }) =>
+          expect(right).toEqual({ type: "skill", skill: "fireball" }),
+      },
+    ],
+  });
+
+  specIt(spec, "skill.pray", {
+    given: {
+      desc: "体力が半分を切った僧侶",
+      run: () => {
+        const s = fixture(["#####", "#@..#", "#####"], { job: "priest" });
+        return { ...s, player: { ...s.player, hp: 5, maxHp: 20 } };
+      },
+    },
+    when: {
+      desc: "満腹度に余裕があるときとないときにボットが手を選ぶ",
+      run: (s) => ({
+        full: chooseAction({ ...s, fullness: 80 }),
+        hungry: chooseAction({ ...s, fullness: 12 }),
+      }),
+    },
+    yields: [
+      {
+        desc: "余裕があれば祈る",
+        run: ({ full }) =>
+          expect(full).toEqual({ type: "skill", skill: "pray" }),
+      },
+      {
+        desc: "なければ祈らない",
+        run: ({ hungry }) =>
+          expect(hungry).not.toEqual({ type: "skill", skill: "pray" }),
+      },
+    ],
+  });
+
+  specIt(spec, "skill.smash", {
+    given: {
+      desc: "体力の減っていない戦士で、隣に敵がいる",
+      run: () => ({
+        ...fixture(["#####", "#@r.#", "#####"], { job: "warrior" }),
+        facing: "right" as const,
+      }),
+    },
+    when: {
+      desc: "体力に余裕があるときとないときにボットが手を選ぶ",
+      run: (s) => ({
+        full: chooseAction(s),
+        hurt: chooseAction({
+          ...s,
+          player: { ...s.player, hp: s.player.maxHp - 3 },
+        }),
+      }),
+    },
+    yields: [
+      {
+        desc: "余裕があれば渾身の一撃",
+        run: ({ full }) =>
+          expect(full).toEqual({ type: "skill", skill: "smash" }),
+      },
+      {
+        desc: "なければふつうに殴る",
+        run: ({ hurt }) =>
+          expect(hurt).toEqual({ type: "attack", dir: "right" }),
+      },
+    ],
+  });
 });
