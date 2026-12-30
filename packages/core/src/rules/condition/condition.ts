@@ -4,7 +4,7 @@ import {
   hasCondition,
   tickConditions,
 } from "../../domain/condition/conditions.ts";
-import { seenBy } from "../../domain/enemy/footprint.ts";
+import { isBig, seenBy } from "../../domain/enemy/footprint.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import { ALL_DIRS } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
@@ -16,6 +16,7 @@ import type {
   ItemKind,
 } from "../../domain/state/types.ts";
 import { withLog } from "../combat/combat.ts";
+import { afflictBoss } from "../resist/resist.ts";
 
 /** 飲むと自分に、投げて当てると敵にかかる状態異常 */
 export const ITEM_CONDITIONS: Readonly<Partial<Record<ItemKind, Condition>>> = {
@@ -36,6 +37,16 @@ export const afflictPlayer = (
 
 /** 敵に状態異常をかけ、記録に出す */
 export const afflictEnemy = (
+  state: GameState,
+  enemy: Enemy,
+  condition: Condition,
+): GameState =>
+  isBig(enemy)
+    ? afflictBoss(state, enemy, condition)
+    : afflictSmall(state, enemy, condition);
+
+/** ふつうの敵に状態異常をかける */
+const afflictSmall = (
   state: GameState,
   enemy: Enemy,
   condition: Condition,

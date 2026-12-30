@@ -147,12 +147,14 @@ export const settleLair = (state: GameState): GameState => {
   };
 };
 
-/** HUD に出すボスの名前と体力。awake は目を覚ましている */
+/** HUD に出すボスの名前と体力。awake は目を覚ましている、enraged は怒っている、stunned は隙がある */
 export type BossSummary = {
   readonly name: string;
   readonly hp: number;
   readonly maxHp: number;
   readonly awake: boolean;
+  readonly enraged: boolean;
+  readonly stunned: boolean;
 };
 
 /** 最下階のボス。最下階でないか、倒したあとなら undefined */
@@ -164,5 +166,7 @@ export const summarizeBoss = (state: GameState): BossSummary | undefined => {
     hp: boss.hp,
     maxHp: boss.maxHp,
     awake: !hasCondition(boss, "sleep"),
+    enraged: state.boss?.enraged ?? false,
+    stunned: (state.boss?.stunned ?? 0) > 0,
   };
 };

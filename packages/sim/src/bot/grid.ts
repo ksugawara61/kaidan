@@ -1,4 +1,5 @@
 import {
+  type Action,
   enemyAt,
   type Dir,
   type GameState,
@@ -90,3 +91,7 @@ export const firstStepTo = (
   }
   return undefined;
 };
+
+/** 向きがあれば、その向きへ歩く行動 */
+export const move = (dir: Dir | undefined): Action | undefined =>
+  dir && { type: "move", dir };

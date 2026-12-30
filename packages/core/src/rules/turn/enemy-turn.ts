@@ -32,6 +32,7 @@ import {
 } from "../ability/ability.ts";
 import { bigStepToward, wakeBoss } from "../boss/boss.ts";
 import { damage, setPlayerHp, withEvents, withLog } from "../combat/combat.ts";
+import { bossTurn } from "../fight/fight.ts";
 import { isCalmKeeper } from "../shop/shop.ts";
 
 export type EnemyTurnContext = {
@@ -46,9 +47,8 @@ export type EnemyTurnContext = {
 const othersOf = (state: GameState, enemy: Enemy) =>
   state.enemies.filter((e) => e.id !== enemy.id).flatMap(enemyCells);
 
-/** でたらめな向きへ 1 歩よろける（壁・ほかのキャラクターがあれば動かない。ボスはよろけない） */
+/** でたらめな向きへ 1 歩よろける（壁・ほかのキャラクターがあれば動かない） */
 const stagger = (state: GameState, rng: Rng, enemy: Enemy): GameState => {
-  if (isBig(enemy)) return state;
   const delta = DIRS[ALL_DIRS[rng.int(0, ALL_DIRS.length - 1)] ?? "up"];
   const next = add(enemy.pos, delta);
   const blocked =
@@ -93,26 +93,42 @@ const melee = (
 };
 
 /**
+ * ボスが 1 回動く。隙・大技の溜め・予告（rules/boss/fight）が先で、どれでもなければ、
+ * 隣にいれば殴り、離れていれば 2 × 2 のまま入れる向きへ 1 歩近づく（よろけない）
+ */
+const actBig = (
+  start: GameState,
+  ctx: EnemyTurnContext,
+  enemy: Enemy,
+): GameState => {
+  const fought = bossTurn(start, ctx, enemy);
+  if (fought.done) return fought.state;
+  const { state } = fought;
+  if (
+    reaches(state.map, nearestCell(enemy, state.player.pos), state.player.pos)
+  )
+    return melee(state, ctx, enemy);
+  const to = bigStepToward(state, enemy);
+  return to ? replaceEnemy(state, { ...enemy, pos: to }) : state;
+};
+
+/**
  * 敵が 1 回動く。混乱しているか盗んだ物を持っていればよろけるだけ。
- * 隣（斜めを含む、角はまたがない。ボスは占めるマスのどれかの隣）にいれば攻撃し、離れていれば魔法を撃つか、
- * 最短経路で 1 歩近づく（ボスは 2 × 2 のまま入れる向きへ）
+ * 隣（斜めを含む、角はまたがない）にいれば攻撃し、離れていれば魔法を撃つか、
+ * 最短経路で 1 歩近づく。ボスは actBig
  */
 const actOnce = (
   state: GameState,
   ctx: EnemyTurnContext,
   enemy: Enemy,
 ): GameState => {
+  if (isBig(enemy)) return actBig(state, ctx, enemy);
   if (hasCondition(enemy, "confused") || enemy.carrying)
     return stagger(state, ctx.rng, enemy);
   const { map, player } = state;
-  if (reaches(map, nearestCell(enemy, player.pos), player.pos))
-    return melee(state, ctx, enemy);
+  if (reaches(map, enemy.pos, player.pos)) return melee(state, ctx, enemy);
   const cast = castMagic(state, ctx, enemy);
   if (cast) return cast;
-  if (isBig(enemy)) {
-    const to = bigStepToward(state, enemy);
-    return to ? replaceEnemy(state, { ...enemy, pos: to }) : state;
-  }
   const others = othersOf(state, enemy);
   const next = nextStepToward(map, enemy.pos, player.pos, (p) =>
     others.some((o) => samePos(o, p)),

@@ -1,0 +1,202 @@
+import {
+  BOSS_KITS,
+  BOSS_MOVES,
+  BOSS_TEMPO,
+  freshBoss,
+} from "../../domain/boss/bosses.ts";
+import { hasCondition } from "../../domain/condition/conditions.ts";
+import { cellsAt, nearestCell } from "../../domain/enemy/footprint.ts";
+import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
+import { add, DIRS, samePos } from "../../domain/grid/grid.ts";
+import type { Rng } from "../../domain/rng/rng.ts";
+import type { BossState, Telegraph } from "../../domain/state/boss.ts";
+import type { Enemy, GameState } from "../../domain/state/types.ts";
+import { damage, setPlayerHp, withEvents, withLog } from "../combat/combat.ts";
+import { chargePath, moveArea } from "./moves.ts";
+
+/** ボスの手番で使う乱数と、盾による防御の上乗せ */
+export type BossContext = { readonly rng: Rng; readonly armor: number };
+
+/** ボスの手番の結果。done ならその回の行動は終わり（ふつうの攻撃・移動をしない） */
+export type BossTurn = { readonly state: GameState; readonly done: boolean };
+
+const nameOf = (boss: Enemy): string => ENEMY_STATS[boss.kind].name;
+
+const withBoss = (state: GameState, fight: BossState): GameState => ({
+  ...state,
+  boss: fight,
+});
+
+/** 大技が当たった。ボスの攻撃力の power % で殴る */
+const strike = (
+  state: GameState,
+  ctx: BossContext,
+  boss: Enemy,
+  telegraph: Telegraph,
+): GameState => {
+  const { player } = state;
+  const def = BOSS_MOVES[telegraph.move];
+  const atk = Math.round((boss.atk * def.power) / 100);
+  const dmg = damage(
+    ctx.rng,
+    { ...boss, atk },
+    {
+      ...player,
+      def: player.def + ctx.armor,
+    },
+  );
+  const hit = withEvents(state, {
+    type: "attack",
+    attacker: boss.id,
+    from: nearestCell(boss, player.pos),
+    to: player.pos,
+    target: player.id,
+  });
+  return {
+    ...setPlayerHp(hit, player.hp - dmg),
+    log: withLog(
+      state.log,
+      `${nameOf(boss)}の攻撃。${def.name}で ${dmg} のダメージ。`,
+    ),
+  };
+};
+
+/**
+ * 突進する。予告した向きへ、プレイヤーにぶつかるか壁の手前まで進む。
+ * ぶつかればその手前で止まって殴り、ぶつからなければ壁に激突する（外れ）
+ */
+const charge = (
+  state: GameState,
+  ctx: BossContext,
+  boss: Enemy,
+  telegraph: Telegraph,
+): { state: GameState; hit: boolean } => {
+  let pos = boss.pos;
+  for (const next of chargePath(state, boss, telegraph.dir)) {
+    if (cellsAt(boss, next).some((c) => samePos(c, state.player.pos))) break;
+    pos = next;
+  }
+  const moved = { ...boss, pos };
+  const placed = {
+    ...state,
+    enemies: state.enemies.map((e) => (e.id === boss.id ? moved : e)),
+  };
+  // 止まった所の 1 つ先にプレイヤーがいれば、ぶつかった
+  const ahead = add(pos, DIRS[telegraph.dir]);
+  const hit = cellsAt(boss, ahead).some((c) => samePos(c, state.player.pos));
+  return {
+    state: hit ? strike(placed, ctx, moved, telegraph) : placed,
+    hit,
+  };
+};
+
+/** 予告した大技を放つ。外れたらボスに隙ができ（stun 手動けない）、どちらでも次の大技まで間をあける */
+const unleash = (
+  state: GameState,
+  ctx: BossContext,
+  boss: Enemy,
+  fight: BossState,
+): GameState => {
+  const { telegraph } = fight;
+  if (!telegraph) return state;
+  const def = BOSS_MOVES[telegraph.move];
+  const result =
+    telegraph.move === "charge"
+      ? charge(state, ctx, boss, telegraph)
+      : {
+          hit: telegraph.cells.some((c) => samePos(c, state.player.pos)),
+          state,
+        };
+  const struck =
+    result.hit && telegraph.move !== "charge"
+      ? strike(state, ctx, boss, telegraph)
+      : result.state;
+  const tempo = fight.enraged ? BOSS_TEMPO.enraged : BOSS_TEMPO.calm;
+  const { telegraph: _done, ...rest } = fight;
+  return withBoss(
+    result.hit
+      ? struck
+      : {
+          ...struck,
+          log: withLog(struck.log, def.miss.replace("{name}", nameOf(boss))),
+        },
+    { ...rest, cooldown: tempo.cooldown, stunned: result.hit ? 0 : def.stun },
+  );
+};
+
+/** 届くところにプレイヤーがいる大技を、chance % で予告する。予告しなければ undefined */
+const warn = (
+  state: GameState,
+  ctx: BossContext,
+  boss: Enemy,
+  fight: BossState,
+): GameState | undefined => {
+  const tempo = fight.enraged ? BOSS_TEMPO.enraged : BOSS_TEMPO.calm;
+  const ready = (BOSS_KITS[boss.kind] ?? [])
+    .map((move) => ({ move, ...moveArea(state, boss, move) }))
+    .filter((m) => m.cells.some((c) => samePos(c, state.player.pos)));
+  const pick = ready[ctx.rng.int(0, Math.max(0, ready.length - 1))];
+  if (!pick || ctx.rng.int(1, 100) > tempo.chance) return undefined;
+  const def = BOSS_MOVES[pick.move];
+  const telegraph = { ...pick, wait: def.windup };
+  return withBoss(
+    {
+      ...state,
+      log: withLog(state.log, def.warn.replace("{name}", nameOf(boss))),
+    },
+    { ...fight, telegraph },
+  );
+};
+
+/** 体力が半分を切ったら怒る（一度だけ） */
+const rage = (state: GameState, boss: Enemy, fight: BossState): BossTurn => {
+  if (fight.enraged || boss.hp * 2 >= boss.maxHp)
+    return { state: withBoss(state, fight), done: false };
+  return {
+    state: withBoss(
+      { ...state, log: withLog(state.log, `${nameOf(boss)}は怒り狂った！`) },
+      { ...fight, enraged: true },
+    ),
+    done: false,
+  };
+};
+
+/**
+ * ボスの 1 回の行動のうち、大技にかかわる所。隙があれば動かず、予告中なら溜めて放ち、
+ * 封印されていなくて間があいていれば、届く大技を予告する。どれでもなければ done は false で、
+ * ふつうに殴るか近づく
+ */
+export const bossTurn = (
+  state: GameState,
+  ctx: BossContext,
+  boss: Enemy,
+): BossTurn => {
+  const raged = rage(state, boss, state.boss ?? freshBoss());
+  const fight = raged.state.boss ?? freshBoss();
+  const at = raged.state;
+  if (fight.stunned > 0)
+    return {
+      state: withBoss(at, { ...fight, stunned: fight.stunned - 1 }),
+      done: true,
+    };
+  const { telegraph } = fight;
+  if (telegraph && telegraph.wait > 1)
+    return {
+      state: withBoss(at, {
+        ...fight,
+        telegraph: { ...telegraph, wait: telegraph.wait - 1 },
+      }),
+      done: true,
+    };
+  if (telegraph) return { state: unleash(at, ctx, boss, fight), done: true };
+  if (hasCondition(boss, "sealed") || fight.cooldown > 0)
+    return {
+      state: withBoss(at, {
+        ...fight,
+        cooldown: Math.max(0, fight.cooldown - 1),
+      }),
+      done: false,
+    };
+  const warned = warn(at, ctx, boss, fight);
+  return warned ? { state: warned, done: true } : { state: at, done: false };
+};

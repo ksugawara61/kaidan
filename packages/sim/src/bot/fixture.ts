@@ -4,15 +4,44 @@ import {
   type Item,
   type ItemKind,
   newGame,
+  type Pos,
   type Tile,
 } from "@kaidan/core";
 
-const TILES: Readonly<Record<string, Tile>> = { "#": "wall", ">": "stairs" };
+const TILES: Readonly<Record<string, Tile>> = {
+  "#": "wall",
+  ">": "stairs",
+  "=": "stairs",
+};
+
+/** プレイヤーの立つマス（"=" は階段の上、"*" は大技が来る床の上） */
+const PLAYER = new Set(["@", "=", "*"]);
+
+/** ボスの大技が来る床（"!" と "*"）があれば、なぎ払いの予告を出したボスの状態を作る */
+const telegraphed = (
+  cells: readonly { c: string; pos: Pos }[],
+): GameState["boss"] => {
+  const danger = cells.filter(({ c }) => c === "!" || c === "*");
+  if (danger.length === 0) return undefined;
+  return {
+    stunned: 0,
+    cooldown: 0,
+    enraged: false,
+    resisted: {},
+    telegraph: {
+      move: "sweep",
+      wait: 1,
+      dir: "up",
+      cells: danger.map(({ pos }) => pos),
+    },
+  };
+};
 
 /**
  * テスト用に盤面の文字列から状態を作る。全部のマスを探索済み・見えているものとし、
  * 道具の種類もすべて分かっているものとする。
- * "#" 壁、"." 床、">" 階段、"@" プレイヤー、"r" ネズミ
+ * "#" 壁、"." 床、">" 階段、"@" プレイヤー、"=" 階段の上のプレイヤー、"r" ネズミ、
+ * "!" ボスの大技が来る床、"*" その上のプレイヤー
  */
 export const fixture = (
   rows: readonly string[],
@@ -24,7 +53,7 @@ export const fixture = (
     [...row].map((c, x) => ({ c, pos: { x, y } })),
   );
   const tiles = cells.map(({ c }) => TILES[c] ?? "floor");
-  const player = cells.find(({ c }) => c === "@")?.pos ?? { x: 0, y: 0 };
+  const player = cells.find(({ c }) => PLAYER.has(c))?.pos ?? { x: 0, y: 0 };
   const enemies = cells
     .filter(({ c }) => c === "r")
     .map(({ pos }, i) => ({
@@ -48,6 +77,7 @@ export const fixture = (
     traps: [],
     gold: 0,
     goldPiles: [],
+    boss: telegraphed(cells),
     rooms: [{ x: 1, y: 1, w: width - 2, h: rows.length - 2 }],
     inventory: [],
     equipment: {},

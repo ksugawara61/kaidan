@@ -1,3 +1,5 @@
+import type { BossState } from "./boss.ts";
+
 export type Pos = { readonly x: number; readonly y: number };
 
 export type Tile = "wall" | "floor" | "stairs";
@@ -202,8 +204,8 @@ export type SkillKind =
 export type Dungeon = "shallow" | "deep";
 
 export type GameState = {
-  /** 14 でダンジョン（dungeon）と最下階のボスが入った。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 14;
+  /** 15 でボスの大技（boss）が入った。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 15;
   readonly seed: number;
   /** 入ったダンジョン。最下階の大部屋でボスを倒すと冒険をやり遂げる */
   readonly dungeon: Dungeon;
@@ -234,6 +236,8 @@ export type GameState = {
   readonly goldPiles: readonly GoldPile[];
   /** この階の店 */
   readonly shop?: Shop;
+  /** 最下階のボスの大技の予告・隙・怒り。ほかの階にはない */
+  readonly boss?: BossState;
   /** 店主が確認しているところ（答えるまで歩かない） */
   readonly prompt?: ShopPrompt;
   /** まだ入っていないモンスターハウスの部屋（rooms の位置）。入ると敵が起きて消える */

@@ -83,7 +83,14 @@ describe("dungeon", () => {
       run: () =>
         summary({
           depth: 5,
-          boss: { name: "岩角の獣", hp: 30, maxHp: 120, awake: true },
+          boss: {
+            name: "岩角の獣",
+            hp: 30,
+            maxHp: 120,
+            awake: true,
+            enraged: true,
+            stunned: false,
+          },
         }),
     },
     when: {
@@ -91,8 +98,13 @@ describe("dungeon", () => {
       run: (s) => transformDungeon(s).hud,
     },
     yields: {
-      desc: "ボスの体力と最大の体力が並ぶ",
-      run: (hud) => expect(hud).toMatchObject({ bossHp: 30, bossMaxHp: 120 }),
+      desc: "ボスの体力と最大の体力、怒っているかが並ぶ",
+      run: (hud) =>
+        expect(hud).toMatchObject({
+          bossHp: 30,
+          bossMaxHp: 120,
+          bossEnraged: true,
+        }),
     },
   });
 
