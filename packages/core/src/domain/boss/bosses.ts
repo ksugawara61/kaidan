@@ -1,4 +1,3 @@
-import { isBig } from "../enemy/footprint.ts";
 import type { BossMove, BossState, Resisted } from "../state/boss.ts";
 import type { Enemy, EnemyKind } from "../state/types.ts";
 
@@ -26,12 +25,12 @@ export const BOSS_MOVES: Readonly<Record<BossMove, BossMoveDef>> = {
     warn: "{name}が身を低くして構えた！",
     miss: "{name}は壁に激突した！",
   },
-  /** 2 × 2 の周り 1 マスをすべて払う */
+  /** 2 × 2 の周り 1 マスをすべて払う。隙は 2 手（離れてよけたあと、近づき直して殴れる） */
   sweep: {
     name: "なぎ払い",
     windup: 1,
     power: 150,
-    stun: 1,
+    stun: 2,
     warn: "{name}が尾を大きく振りかぶった！",
     miss: "{name}の尾は空を切った。",
   },
@@ -72,8 +71,15 @@ export const BOSS_RESIST: Readonly<Record<Resisted, readonly number[]>> = {
 /** 封印がボスに効く手数（大技を止める） */
 export const BOSS_SEAL_TURNS = 6;
 
-/** 魔法（火の玉・雷・杖）がボスに通る割合（%）。ふつうの敵には全部通る */
-export const BOSS_MAGIC_PERCENT = 50;
+/**
+ * 魔法（火の玉・雷・杖）がボスに通る割合（%）。ふつうの敵には全部通る。
+ * 灰の竜は火を吐く竜で魔法に強い（育った魔法使いが離れて撃つだけで勝てないように）
+ */
+export const BOSS_MAGIC_PERCENT: Readonly<Partial<Record<EnemyKind, number>>> =
+  {
+    "horned-beast": 50,
+    "ash-dragon": 30,
+  };
 
 /** 最下階に降りたときのボスの戦いの状態 */
 export const freshBoss = (): BossState => ({
@@ -87,6 +93,11 @@ export const freshBoss = (): BossState => ({
 export const resistedTurns = (condition: Resisted, count: number): number =>
   BOSS_RESIST[condition][count] ?? 0;
 
-/** 魔法の強さ power のうち、その敵に通る分。ボス（2 × 2）には半分だけ通る */
-export const spellPower = (enemy: Pick<Enemy, "kind">, power: number): number =>
-  isBig(enemy) ? Math.ceil((power * BOSS_MAGIC_PERCENT) / 100) : power;
+/** 魔法の強さ power のうち、その敵に通る分。ボス（2 × 2）には BOSS_MAGIC_PERCENT だけ通る */
+export const spellPower = (
+  enemy: Pick<Enemy, "kind">,
+  power: number,
+): number => {
+  const percent = BOSS_MAGIC_PERCENT[enemy.kind];
+  return percent === undefined ? power : Math.ceil((power * percent) / 100);
+};

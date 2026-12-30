@@ -208,8 +208,8 @@ export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
   /** 灰の深淵（地下 25 階）のボス */
   "ash-dragon": {
     name: "灰の竜",
-    hp: 520,
-    atk: 36,
+    hp: 680,
+    atk: 40,
     def: 10,
     xp: 0,
     minDepth: 999,

@@ -5,6 +5,7 @@ import type { Rng } from "../../domain/rng/rng.ts";
 import type { BossState } from "../../domain/state/boss.ts";
 import type { Enemy, EnemyKind, GameState } from "../../domain/state/types.ts";
 import { fixture } from "../../rules/turn/fixture.ts";
+import { step } from "../../rules/turn/game.ts";
 import { type BossTurn, bossTurn } from "./fight.ts";
 import { spec } from "./spec.ts";
 
@@ -60,6 +61,13 @@ const OFF_ROW = [
   "#............#",
   "#.@..........#",
   "##############",
+];
+const WIDE = [
+  "######################",
+  "#....................#",
+  "#.@...............B..#",
+  "#....................#",
+  "######################",
 ];
 const NEAR = [
   "##########",
@@ -191,6 +199,40 @@ describe("fight", () => {
         expect(state.boss?.telegraph?.move).toBe("sweep");
         expect(state.boss?.telegraph?.cells).toHaveLength(12);
       },
+    },
+  });
+
+  specIt(spec, "sweep.miss", {
+    given: {
+      desc: "なぎ払いの予告中で、プレイヤーが周りの 1 マスの外へよけた",
+      run: () => {
+        const warned = turn(arena(NEAR, { kind: "ash-dragon" })).state;
+        const pos = { x: 1, y: 5 };
+        return { ...warned, player: { ...warned.player, pos } };
+      },
+    },
+    when: { desc: "ボスの手番", run: (s: GameState) => turn(s).state },
+    yields: {
+      desc: "空を切り、2 手動けない（近づき直して殴れる）",
+      run: (next) => {
+        expect(next.player.hp).toBe(200);
+        expect(next.boss?.stunned).toBe(2);
+      },
+    },
+  });
+
+  specIt(spec, "chase", {
+    given: {
+      desc: "起きたボスが、プレイヤーの視界（8 マス）より遠くにいる",
+      run: () => arena(WIDE, { fight: { cooldown: 99 } }),
+    },
+    when: {
+      desc: "1 ターン待つ",
+      run: (s: GameState) => step(s, { type: "wait" }).state,
+    },
+    yields: {
+      desc: "ボスは止まらず、プレイヤーへ近づく",
+      run: (next) => expect(bossOf(next).pos.x).toBeLessThan(18),
     },
   });
 

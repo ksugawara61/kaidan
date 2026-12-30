@@ -17,7 +17,7 @@ export const spec = defineSpec("resist", {
     yields: "効かない",
   },
   "magic.half": {
-    when: "強さ 20 の魔法をボスとネズミに当てる",
-    yields: "ボスには 10、ネズミには 20 通る",
+    when: "強さ 20 の魔法を岩角の獣・灰の竜・ネズミに当てる",
+    yields: "岩角の獣には半分の 10、魔法に強い灰の竜には 6、ネズミには 20 通る",
   },
 });

@@ -114,15 +114,16 @@ describe("resist", () => {
   });
   specIt(spec, "magic.half", {
     when: {
-      desc: "強さ 20 の魔法をボスとネズミに当てる",
+      desc: "強さ 20 の魔法を岩角の獣・灰の竜・ネズミに当てる",
       run: () => [
         spellPower({ kind: "horned-beast" }, 20),
+        spellPower({ kind: "ash-dragon" }, 20),
         spellPower({ kind: "rat" }, 20),
       ],
     },
     yields: {
-      desc: "ボスには 10、ネズミには 20 通る",
-      run: (powers: number[]) => expect(powers).toEqual([10, 20]),
+      desc: "岩角の獣には半分の 10、魔法に強い灰の竜には 6、ネズミには 20 通る",
+      run: (powers: number[]) => expect(powers).toEqual([10, 6, 20]),
     },
   });
 });

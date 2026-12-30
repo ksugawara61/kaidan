@@ -138,7 +138,11 @@ const actOnce = (
     : state;
 };
 
-/** id の敵の手番。状態異常を 1 減らし、起きて見えていれば速さの分だけ動く */
+/** 動ける所にいる敵か。ボスは大部屋のどこにいても追う（視界の外へ離れても止まらない） */
+const inPlay = (state: GameState, ctx: EnemyTurnContext, enemy: Enemy) =>
+  isBig(enemy) || isVisible(state, ctx.visible, enemy);
+
+/** id の敵の手番。状態異常を 1 減らし、起きて見えていれば（ボスは見えていなくても）速さの分だけ動く */
 const actEnemy = (
   start: GameState,
   ctx: EnemyTurnContext,
@@ -149,7 +153,7 @@ const actEnemy = (
   const wake = isBig(before) ? wakeBoss : wakeIfNear;
   const woke = wake(start, tickConditions(before).actor);
   const enemy = woke.enemies.find((e) => e.id === id);
-  if (!enemy || !isVisible(woke, ctx.visible, enemy)) return woke;
+  if (!enemy || !inPlay(woke, ctx, enemy)) return woke;
   if (hasCondition(enemy, "sleep") || isCalmKeeper(woke, enemy)) return woke;
   const speed = shiftSpeed(ENEMY_STATS[enemy.kind].speed, enemy);
   const turn = actionsThisTurn(enemy.energy, speed);

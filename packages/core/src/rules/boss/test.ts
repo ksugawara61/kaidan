@@ -11,12 +11,10 @@ import { spec } from "./spec.ts";
 const wait = { type: "wait" } as const;
 
 /** 岩角の洞の最下階（地下 5 階）にする。asleep ならボスを眠らせる */
-const lair = (
-  rows: readonly string[],
-  over: { asleep?: boolean; bossHp?: number } & Parameters<
-    typeof fixture
-  >[1] = {},
-): GameState => {
+type Over = { asleep?: boolean; bossHp?: number } & Parameters<
+  typeof fixture
+>[1];
+const lair = (rows: readonly string[], over: Over = {}): GameState => {
   const base = fixture(rows, over);
   return {
     ...base,
