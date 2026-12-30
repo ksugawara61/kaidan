@@ -1,6 +1,7 @@
 import { index } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { FloorMap, Pos, Tile } from "../../domain/state/types.ts";
+import { type Grid, routeCorridor } from "./corridor.ts";
 
 export type Room = {
   readonly x: number;
@@ -70,22 +71,20 @@ const carveRect = (tiles: Tile[], width: number, from: Pos, to: Pos): void => {
   }
 };
 
-/** 2 点を L 字の通路でつなぐ。どちらに先に曲がるかは乱数で決める */
-const carveCorridor = (
-  rng: Rng,
-  tiles: Tile[],
-  width: number,
-  a: Pos,
-  b: Pos,
-): void => {
-  const corner = rng.next() < 0.5 ? { x: b.x, y: a.y } : { x: a.x, y: b.y };
-  carveRect(tiles, width, a, corner);
-  carveRect(tiles, width, corner, b);
+/**
+ * 2 点を 1 マス幅の通路でつなぐ。床が 2×2 になる掘り方を避け、今ある床は通る。
+ * 縦と横のどちらに先に出るかは乱数で決める
+ */
+const carveCorridor = (rng: Rng, grid: Grid, a: Pos, b: Pos): void => {
+  const vertical = rng.next() >= 0.5;
+  for (const p of routeCorridor(grid, a, b, vertical)) {
+    grid.tiles[index(grid, p)] = "floor";
+  }
 };
 
 /**
- * 部屋と通路のマップを作る。部屋を順に置き、直前の部屋の中心と
- * L 字の通路でつなぐので、全部屋が連結になる。
+ * 部屋と通路のマップを作る。部屋を全部掘ってから、順に直前の部屋の中心と
+ * 通路でつなぐので、全部屋が連結になる。通路は基本 1 マス幅（床の 2×2 を作らない）。
  * 最初の部屋が開始地点、最後の部屋に階段を置く。
  */
 export const generateFloor = (
@@ -100,14 +99,16 @@ export const generateFloor = (
   if (!first || !last || rooms.length < 2) {
     throw new Error("map generation produced fewer than 2 rooms");
   }
-  rooms.forEach((room, i) => {
+  for (const room of rooms) {
     carveRect(tiles, width, room, {
       x: room.x + room.w - 1,
       y: room.y + room.h - 1,
     });
+  }
+  const grid = { width, height, tiles };
+  rooms.forEach((room, i) => {
     const prev = rooms[i - 1];
-    if (prev)
-      carveCorridor(rng, tiles, width, roomCenter(prev), roomCenter(room));
+    if (prev) carveCorridor(rng, grid, roomCenter(prev), roomCenter(room));
   });
   const stairs = roomCenter(last);
   tiles[index({ width }, stairs)] = "stairs";

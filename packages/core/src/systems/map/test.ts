@@ -2,8 +2,9 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { add, DIRS, index, isWalkable } from "../../domain/grid/grid.ts";
 import { createRng } from "../../domain/rng/rng.ts";
-import type { FloorMap, Pos } from "../../domain/state/types.ts";
-import { generateFloor } from "./mapgen.ts";
+import type { FloorMap, Pos, Tile } from "../../domain/state/types.ts";
+import { routeCorridor } from "./corridor.ts";
+import { generateFloor, type Room } from "./mapgen.ts";
 import { spec } from "./spec.ts";
 
 /** start から 4 方向に歩けるマスの添字 */
@@ -20,6 +21,29 @@ const reachable = (map: FloorMap, start: Pos): Set<number> => {
     }
   }
   return seen;
+};
+
+/** (x, y) を左上とする 2×2 が 1 つの部屋に収まるか */
+const insideRoom = (rooms: readonly Room[], x: number, y: number): boolean =>
+  rooms.some(
+    (r) => x >= r.x && y >= r.y && x + 1 < r.x + r.w && y + 1 < r.y + r.h,
+  );
+
+/** 部屋の内側に収まらない 2×2 の床の左上の座標 */
+const wideBlocks = (map: FloorMap, rooms: readonly Room[]): Pos[] => {
+  const floor = (x: number, y: number) => isWalkable(map, { x, y });
+  const blocks: Pos[] = [];
+  for (let y = 0; y < map.height - 1; y++) {
+    for (let x = 0; x < map.width - 1; x++) {
+      const wide =
+        floor(x, y) &&
+        floor(x + 1, y) &&
+        floor(x, y + 1) &&
+        floor(x + 1, y + 1);
+      if (wide && !insideRoom(rooms, x, y)) blocks.push({ x, y });
+    }
+  }
+  return blocks;
 };
 
 const SEEDS = Array.from({ length: 50 }, (_, i) => i * 7919 + 1);
@@ -82,6 +106,44 @@ describe("map", () => {
           }
         }
       },
+    },
+  });
+
+  specIt(spec, "corridor-width", {
+    given: {
+      desc: "さまざまなシードでマップを作った",
+      run: () =>
+        Array.from({ length: 300 }, (_, i) => generateFloor(createRng(i + 1))),
+    },
+    when: {
+      desc: "部屋の外の床を 2×2 ずつ見る",
+      run: (floors) => floors.flatMap((f) => wideBlocks(f.map, f.rooms)),
+    },
+    yields: {
+      desc: "どこも 2×2 の床にならない（通路は 1 マス幅で、部屋の壁沿いにもくっつかない）",
+      run: (blocks) => expect(blocks).toEqual([]),
+    },
+  });
+
+  specIt(spec, "corridor-forced", {
+    given: {
+      desc: "床が 2×2 にならずには通れない場所がある",
+      // 内側 2×2 のうち 3 マスが床。残りの 1 マスを掘るしかない
+      run: () => ({
+        width: 4,
+        height: 4,
+        tiles: [..."####", ..."#..#", ..."#.##", ..."####"].map(
+          (c) => (c === "#" ? "wall" : "floor") as Tile,
+        ),
+      }),
+    },
+    when: {
+      desc: "通路の経路を探す",
+      run: (grid) => routeCorridor(grid, { x: 1, y: 1 }, { x: 2, y: 2 }, true),
+    },
+    yields: {
+      desc: "2×2 になっても、つなぐことを優先する",
+      run: (path: Pos[]) => expect(path.at(-1)).toEqual({ x: 2, y: 2 }),
     },
   });
 });
