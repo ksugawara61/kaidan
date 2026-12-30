@@ -4,6 +4,9 @@ import { describe, expect } from "vitest";
 import { spec } from "./spec";
 import {
   type ActorPlaceView,
+  type EnemyFacingView,
+  transformAimAt,
+  transformEnemyFacing,
   transformEnemyPlace,
   transformEnemySeen,
 } from "./transform";
@@ -57,6 +60,59 @@ describe("dungeon-actor", () => {
       desc: "見えている（ふつうの敵なら左上のマスで見るので見えない）",
       run: (seen: { boss: boolean; rat: boolean }) =>
         expect(seen).toEqual({ boss: true, rat: false }),
+    },
+  });
+
+  specIt(spec, "facing.boss", {
+    given: {
+      desc: "左上が (4, 2) のボス",
+      run: () => ({ kind: "horned-beast" as const, pos: at }),
+    },
+    when: {
+      desc: "右の列の 2 マス下・左の列の上・右隣の列の外の下にプレイヤーがいるときの向きを決める",
+      run: (boss) =>
+        [
+          { x: 5, y: 5 },
+          { x: 4, y: 0 },
+          { x: 6, y: 5 },
+          { x: 2, y: 3 },
+        ].map((pos) => transformEnemyFacing(boss, { pos })),
+    },
+    yields: [
+      {
+        desc: "占める 2 列のどちらかで下にいれば正面、上にいれば背面",
+        run: ([down, up]: EnemyFacingView[]) => {
+          expect(down).toEqual({ row: 1, flip: false });
+          expect(up).toEqual({ row: 2, flip: false });
+        },
+      },
+      {
+        desc: "列の外なら、斜めでも横向きでプレイヤーのほうへ向く",
+        run: ([, , downRight, left]: EnemyFacingView[]) => {
+          expect(downRight).toEqual({ row: 0, flip: false });
+          expect(left).toEqual({ row: 0, flip: true });
+        },
+      },
+    ],
+  });
+
+  specIt(spec, "aim.dir", {
+    given: {
+      desc: "左上が (4, 2) のボス",
+      run: () => ({ pos: at }),
+    },
+    when: {
+      desc: "下・左上へ大技を放つときに絵を向ける先を決める",
+      run: (boss) =>
+        (["down", "up-left"] as const).map((dir) => transformAimAt(boss, dir)),
+    },
+    yields: {
+      desc: "左上のマスから、その向きへ 3 マス先",
+      run: (looks: { x: number; y: number }[]) =>
+        expect(looks).toEqual([
+          { x: 4, y: 5 },
+          { x: 1, y: -1 },
+        ]),
     },
   });
 });

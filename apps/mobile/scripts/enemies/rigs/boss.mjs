@@ -1,5 +1,6 @@
 // ボスの骨組み。1 コマ 64x64（ふつうの敵の 4 倍の広さ）に描き、盤面では 2×2 のマスに置く。
-// 描き方はふつうの敵と同じ（部品を奥から塗り、縁に明暗、黒い輪郭）。右を向いた横向きで、足元は 62 段目。
+// 描き方はふつうの敵と同じ（部品を奥から塗り、縁に明暗、黒い輪郭）。足元は 62 段目。
+// hornedBeast・ashDragon は右を向いた横向きを描く関数で、.front・.back に正面と背面を持つ。
 import { box, ellipse, minus, part, segment, union } from "../../pixel-art.mjs";
 import { dot, limb } from "../gear.mjs";
 import { C, T } from "../materials.mjs";
@@ -250,5 +251,256 @@ export const ashDragon = (p) => {
       : []),
     dot(C.glow, Math.round(hx + 1), Math.round(hy - 2)),
     dot(C.glow, Math.round(hx + 2), Math.round(hy - 2)),
+  ];
+};
+
+// ---- 正面・背面 ------------------------------------------------------------
+// 体はコマの中央（x 32）に左右対称に置く。正面は顔をこちらへ、背面は尻と尾をこちらへ向ける。
+// 攻撃は横向きと同じく、振りかぶり（構える・息を吸う）と振り下ろし（突き出す・火を吐く）の 2 コマ
+
+const MID = 32;
+
+/** 左右の太い脚。歩きでは向かって左・右を交互に上げる。gap は真ん中からの開き、w は太さ */
+const legPair = (p, material, top, gap, w, near) =>
+  [
+    [MID - gap, 1],
+    [MID + gap, -1],
+  ].map(([x, phase]) => {
+    const up = p.lift === phase ? 2 : p.step === phase ? 1 : 0;
+    return part(
+      material,
+      union(segment(x, top, x, 60 - up, w), ellipse(x, 61 - up, w * 0.55, 1.8)),
+      near ? { line: true } : {},
+    );
+  });
+
+/** 岩角の獣の角 1 本。d は向き（-1 左・1 右）、forward は突き出す量 */
+const beastHorn = (hx, hy, d, forward, material, near) =>
+  part(
+    material,
+    union(
+      segment(hx + d * 4, hy - 3, hx + d * 10, hy - 8, 5),
+      segment(hx + d * 10, hy - 8, hx + d * 12, hy - 15 + forward, 3.6),
+      segment(
+        hx + d * 12,
+        hy - 15 + forward,
+        hx + d * 9,
+        hy - 19 + forward * 2,
+        2.2,
+      ),
+    ),
+    { round: true, line: near },
+  );
+
+hornedBeast.front = (p) => {
+  const by = 37 + p.b;
+  const low = [0, 4, 3][p.atk];
+  const hy = by + 3 + low;
+  const forward = p.atk === 2 ? 4 : 0;
+  const hr = p.atk === 2 ? 11 : 10;
+  return [
+    ...legPair(p, C.hideDark, by + 4, 13, 7, false),
+    part(C.hide, ellipse(MID, by, 21, 13), { round: true, texture: T.fur }),
+    part(
+      C.rock,
+      union(
+        ellipse(MID, by - 9, 14, 8),
+        ellipse(MID - 11, by - 5, 6, 5),
+        ellipse(MID + 11, by - 5, 6, 5),
+      ),
+      { round: true, line: true, texture: T.mottled },
+    ),
+    ...legPair(p, C.hide, by + 6, 9, 8.5, true),
+    ...[-1, 1].map((d) =>
+      part(C.hideDark, ellipse(MID + d * 10, hy - 4, 3.2, 2.4), {
+        round: true,
+        line: true,
+      }),
+    ),
+    part(C.hide, ellipse(MID, hy, hr, 8.5), {
+      round: true,
+      line: true,
+      texture: T.fur,
+    }),
+    part(C.hide, ellipse(MID, hy + 6, 5.5, 3.6), { round: true, line: true }),
+    part(
+      C.pink,
+      union(
+        ellipse(MID - 2, hy + 6.5, 1.2, 1.2),
+        ellipse(MID + 2, hy + 6.5, 1.2, 1.2),
+      ),
+      { flat: true, light: 1 },
+    ),
+    ...[-1, 1].map((d) => beastHorn(MID, hy, d, forward, C.bone, true)),
+    dot(C.glow, MID - 5, Math.round(hy - 1)),
+    dot(C.glow, MID - 4, Math.round(hy - 1)),
+    dot(C.glow, MID + 3, Math.round(hy - 1)),
+    dot(C.glow, MID + 4, Math.round(hy - 1)),
+  ];
+};
+
+hornedBeast.back = (p) => {
+  const by = 37 + p.b;
+  const low = [0, 3, -2][p.atk];
+  const hy = by - 10 + low;
+  return [
+    ...[-1, 1].map((d) => beastHorn(MID, hy, d, 0, C.boneDark, false)),
+    part(C.hide, ellipse(MID, hy, 9, 6), { round: true, texture: T.fur }),
+    ...legPair(p, C.hideDark, by + 4, 13, 7, false),
+    part(C.hide, ellipse(MID, by + 1, 20, 13), {
+      round: true,
+      line: true,
+      texture: T.fur,
+    }),
+    part(
+      C.rock,
+      union(ellipse(MID - 3, by - 8, 13, 8), ellipse(MID + 8, by - 6, 8, 6)),
+      { round: true, line: true, texture: T.mottled },
+    ),
+    ...legPair(p, C.hide, by + 7, 10, 9, true),
+    part(
+      C.hideDark,
+      union(
+        segment(MID, by + 4, MID + p.step * 2, by + 12, 2.6),
+        ellipse(MID + p.step * 2, by + 14, 2.6, 3.2),
+      ),
+      { line: true, texture: T.fur },
+    ),
+  ];
+};
+
+/** 正面・背面の竜の羽。体の左右へ広げ、羽ばたきで先を上下させる */
+const spreadWings = (p, y, flap, membrane, near) =>
+  [-1, 1].flatMap((d) => {
+    const [sx, sy] = [MID + d * 6, y];
+    const [tx, ty] = [MID + d * 27, y - 22 + flap];
+    const sail = union(
+      tri(sx, sy, tx, ty, MID + d * 26, y + 6 + flap * 0.4),
+      tri(sx, sy, MID + d * 26, y + 6 + flap * 0.4, MID + d * 12, y + 10),
+    );
+    const cut = union(
+      ellipse(MID + d * 26, y + 9 + flap * 0.4, 4, 5),
+      ellipse(MID + d * 18, y + 11, 5, 3.5),
+    );
+    return [
+      part(membrane, minus(sail, cut), { texture: T.folds, line: near }),
+      part(
+        C.scale,
+        union(
+          segment(sx, sy, tx, ty, 2.6),
+          segment(tx, ty, MID + d * 26, y + 6 + flap * 0.4, 1.4),
+          segment(tx, ty, MID + d * 18, y + 8, 1.4),
+        ),
+        { round: true, line: near },
+      ),
+    ];
+  });
+
+ashDragon.front = (p) => {
+  const by = 42 + p.b;
+  const flap = [0, 2, -2, 0, 2, 0, -4, 3][p.i] ?? 0;
+  const hy = 22 + [0, -3, 4][p.atk] + p.b * 0.5;
+  const open = p.atk === 2;
+  return [
+    ...spreadWings(p, by - 10, flap, C.wing, false),
+    ...legPair(p, C.scaleDark, by + 3, 11, 7, false),
+    part(C.scale, ellipse(MID, by, 14, 11), {
+      round: true,
+      texture: T.plates,
+    }),
+    part(C.belly, ellipse(MID, by + 2, 8, 8), { line: true, texture: T.folds }),
+    part(C.scale, segment(MID, by - 6, MID, hy + 3, 9), {
+      round: true,
+      line: true,
+      texture: T.plates,
+    }),
+    part(C.belly, segment(MID, by - 4, MID, hy + 5, 4), { line: true }),
+    ...legPair(p, C.scale, by + 5, 8, 7.5, true),
+    ...[-1, 1].map((d) =>
+      part(
+        C.scaleDark,
+        segment(MID + d * 3, hy - 3, MID + d * 7, hy - 11, 2.4),
+        {
+          round: true,
+          line: true,
+        },
+      ),
+    ),
+    part(C.scale, ellipse(MID, hy, 7, 5.5), {
+      round: true,
+      line: true,
+      texture: T.plates,
+    }),
+    part(C.scale, ellipse(MID, hy + 4, 4.5, open ? 4 : 3), {
+      round: true,
+      line: true,
+    }),
+    ...(open
+      ? [
+          part(C.dark, ellipse(MID, hy + 5, 2.8, 2.2), { flat: true }),
+          part(C.flame, ellipse(MID, hy + 10, 4, 3.4), {
+            flat: true,
+            light: 2,
+          }),
+          part(C.flame, ellipse(MID, hy + 9.5, 2, 1.6), {
+            flat: true,
+            light: 3,
+          }),
+        ]
+      : []),
+    ...(p.atk === 1
+      ? [
+          part(C.flame, box(MID - 1, hy + 4, MID, hy + 5), {
+            flat: true,
+            light: 2,
+          }),
+        ]
+      : []),
+    dot(C.glow, MID - 4, Math.round(hy - 1)),
+    dot(C.glow, MID - 3, Math.round(hy - 1)),
+    dot(C.glow, MID + 2, Math.round(hy - 1)),
+    dot(C.glow, MID + 3, Math.round(hy - 1)),
+  ];
+};
+
+ashDragon.back = (p) => {
+  const by = 42 + p.b;
+  const flap = [0, 2, -2, 0, 2, 0, -4, 3][p.i] ?? 0;
+  const hy = 20 + [0, 2, -3][p.atk] + p.b * 0.5;
+  return [
+    ...[-1, 1].map((d) =>
+      part(
+        C.scaleDark,
+        segment(MID + d * 3, hy - 2, MID + d * 7, hy - 10, 2.4),
+        {
+          round: true,
+        },
+      ),
+    ),
+    part(C.scale, ellipse(MID, hy, 6.5, 5), {
+      round: true,
+      texture: T.plates,
+    }),
+    part(C.scale, segment(MID, by - 6, MID, hy + 2, 9), {
+      round: true,
+      line: true,
+      texture: T.plates,
+    }),
+    ...legPair(p, C.scaleDark, by + 3, 11, 7, false),
+    part(C.scale, ellipse(MID, by, 15, 11), {
+      round: true,
+      line: true,
+      texture: T.plates,
+    }),
+    ...spreadWings(p, by - 10, flap, C.wingDark, true),
+    ...legPair(p, C.scale, by + 5, 9, 7.5, true),
+    part(
+      C.scaleDark,
+      union(
+        segment(MID, by + 4, MID + p.step * 2, by + 13, 6),
+        segment(MID + p.step * 2, by + 13, MID + 8 + p.step * 2, 61, 3.5),
+      ),
+      { round: true, line: true, texture: T.plates },
+    ),
   ];
 };

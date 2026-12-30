@@ -14,6 +14,8 @@ import {
   transformSpriteUv,
 } from "@/shared/features/sprite/transform";
 import {
+  transformAimAt,
+  transformEnemyFacing,
   transformEnemyPlace,
   transformEnemySeen,
 } from "./sub-features/actor/transform";
@@ -121,24 +123,12 @@ export const transformHeroFrames = (facing: Dir, job: Job): FramesView =>
     flip: false,
   });
 
-/**
- * 敵の各コマ。プレイヤーと同じ列で、上にいれば正面、下にいれば背面の絵にする。
- * ほか（横・斜め）は右向きの横の絵を、プレイヤーが左にいれば左右反転してプレイヤーのほうへ向ける。
- * ボスの絵（bosses.png）は横向きの 1 段だけ
- */
+/** 敵の各コマ。絵の向き（横・正面・背面と左右反転）は、look（ふつうはプレイヤー）との位置で決める */
 export const transformEnemyFrames = (
   enemy: Pick<Enemy, "kind" | "pos">,
-  player: Pick<Actor, "pos">,
-): FramesView => {
-  const dy = player.pos.y - enemy.pos.y;
-  const side = player.pos.x !== enemy.pos.x || dy === 0;
-  const views = transformSpriteUv(enemy.kind).sheet === "enemies";
-  return transformActorFrames(enemy.kind, {
-    // 種類ごとの 3 段は横・正面・背面の順（scripts/enemy-sprites.mjs の VIEWS）
-    row: side || !views ? 0 : dy > 0 ? 1 : 2,
-    flip: side && player.pos.x < enemy.pos.x,
-  });
-};
+  look: Pick<Actor, "pos">,
+): FramesView =>
+  transformActorFrames(enemy.kind, transformEnemyFacing(enemy, look));
 
 /**
  * HD-2D 風の 3D 盤面に並べる道具・キャラクターとカメラ。座標はマス単位で、マップの x を 3D の x、y を 3D の z に置く。
@@ -209,7 +199,7 @@ export const transformFloorItems = (
     .map((t) => ({ key: t.key, ...t.pos, uv: transformSpriteUv(t.look) }));
 };
 
-/** 状態から、探索済みのマスの道具と見えているキャラクターを 3D に並べる形にする */
+/** 状態から、探索済みのマスの道具と見えているキャラクターを 3D に並べる形にする。last は最後の 1 手 */
 export const transformScene = (
   game: Pick<
     GameState,
@@ -224,8 +214,12 @@ export const transformScene = (
     | "goldPiles"
     | "facing"
     | "job"
+    | "boss"
   >,
+  last?: LastStep,
 ): SceneView => {
+  // ボスは大技の予告中と放った手には、その向きを向く（予告は 1 体のボスだけが持つ）
+  const aim = game.boss?.telegraph ?? last?.previous.boss?.telegraph;
   const enemies = game.enemies
     .filter((e) => transformEnemySeen(e, game))
     .map((e) => ({
@@ -233,7 +227,12 @@ export const transformScene = (
       ...transformEnemyPlace(e),
       uv: transformSpriteUv(e.kind),
       tint: transformTint(e),
-      frames: transformEnemyFrames(e, game.player),
+      frames: transformEnemyFrames(
+        e,
+        aim && transformEnemyPlace(e).scale > 1
+          ? { pos: transformAimAt(e, aim.dir) }
+          : game.player,
+      ),
     }));
   const player = {
     key: "player",
@@ -261,6 +260,6 @@ export const transformStage = (
   game: GameState,
   last: LastStep | undefined,
 ): StageView => ({
-  scene: transformScene(game),
+  scene: transformScene(game, last),
   effects: transformEffects(game, last),
 });
