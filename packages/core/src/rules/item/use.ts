@@ -8,14 +8,7 @@ import {
   afflictVisible,
   ITEM_CONDITIONS,
 } from "../condition/condition.ts";
-import {
-  identifyOne,
-  isStuck,
-  learnKind,
-  nameOf,
-  purify,
-  wearGear,
-} from "../identify/identify.ts";
+import { identifyOne, learnKind, nameOf } from "../identify/identify.ts";
 import { blast, zapStaff } from "../staff/staff.ts";
 import { throwItem } from "../throw/throw.ts";
 import { takeOne } from "./inventory.ts";
@@ -62,8 +55,6 @@ const read = (state: GameState, rng: Rng, item: Item): GameState => {
       return { ...done, explored: done.explored.map(() => true) };
     case "tablet-identify":
       return identifyOne(done, rng);
-    case "tablet-purify":
-      return purify(done);
     case "tablet-sleep":
       return afflictVisible(done, "sleep");
     case "tablet-hunger":
@@ -77,31 +68,22 @@ const read = (state: GameState, rng: Rng, item: Item): GameState => {
   }
 };
 
-/** 武器・盾を装備する。装備していれば外す。呪われた装備は外せない */
+/** 武器・盾を装備する。装備していれば外す */
 const toggleEquip = (state: GameState, item: Item): GameState => {
   const slot = ITEM_DEFS[item.kind].category === "weapon" ? "weapon" : "shield";
-  const wearing = state.inventory.find((i) => i.id === state.equipment[slot]);
-  if (wearing && isStuck(state, wearing))
-    return {
-      ...state,
-      log: withLog(
-        state.log,
-        `${nameOf(state, wearing)}は呪われていて外せない！`,
-      ),
-    };
-  const off = wearing?.id === item.id;
+  const off = state.equipment[slot] === item.id;
   const name = nameOf(state, item);
-  const next = {
+  return {
     ...state,
     equipment: { ...state.equipment, [slot]: off ? undefined : item.id },
     log: withLog(state.log, off ? `${name}を外した。` : `${name}を装備した。`),
   };
-  return off ? next : wearGear(next, item);
 };
 
 /**
  * 持ち物を使う。食べ物は食べ、薬は飲み、石板は読み、武器・盾は装備し（外し）、
- * 矢は向いている方向へ撃ち、杖は向いている方向へ振る。持っていなければ undefined
+ * 矢は向いている方向へ撃ち、杖は向いている方向へ振る。持っていなければ undefined。
+ * 砥石は何手もかけて研ぐので、ここでは扱わない（rules/wear の sharpen。足元の砥石も使えない）
  */
 export const useItem = (
   state: GameState,
@@ -127,5 +109,7 @@ export const useItem = (
       return throwItem(state, rng, id);
     case "staff":
       return zapStaff(state, item);
+    case "tool":
+      return undefined;
   }
 };

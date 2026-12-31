@@ -1,5 +1,5 @@
 import { ITEM_DEFS, type ItemCategory } from "../item/defs.ts";
-import { isGear, itemName } from "../item/items.ts";
+import { itemName } from "../item/items.ts";
 import type { Rng } from "../rng/rng.ts";
 import type {
   Appearance,
@@ -86,26 +86,17 @@ export const identify = (knowledge: Knowledge, kind: ItemKind): Knowledge =>
     ? knowledge
     : { ...knowledge, identified: [...knowledge.identified, kind] };
 
-/** 道具 1 つが分かっていないか（種類か、武器・盾の +値と呪い） */
+/** 道具 1 つの種類が分かっていないか */
 export const isUnknownItem = (knowledge: Knowledge, item: Item): boolean =>
-  !isIdentified(knowledge, item.kind) ||
-  (isGear(item.kind) && item.known === false);
+  !isIdentified(knowledge, item.kind);
 
-/**
- * プレイヤーに見える名前。分からない薬・石板は見た目の名前に、付けた名前を添える。
- * 武器・盾は +値と呪いが分かるまで種類の名前だけ（呪いを見抜ける職業なら呪いだけ添える）
- */
+/** プレイヤーに見える名前。分からない薬・石板は見た目の名前に、付けた名前を添える */
 export const displayName = (knowledge: Knowledge, item: Item): string => {
   const note = knowledge.notes[item.kind];
   const noted = (name: string) => (note ? `${name}（${note}）` : name);
   if (!isIdentified(knowledge, item.kind))
     return noted(knowledge.appearances[item.kind]?.name ?? "見知らぬ道具");
-  if (isGear(item.kind) && item.known === false) {
-    const { name } = ITEM_DEFS[item.kind];
-    // 僧侶は +値が分からなくても呪いは見抜ける
-    return knowledge.seesCurses && item.cursed ? `${name}（呪）` : name;
-  }
-  return item.cursed ? `${itemName(item)}（呪）` : itemName(item);
+  return itemName(item);
 };
 
 const VERBS: Readonly<Record<ItemCategory, string>> = {
@@ -116,6 +107,7 @@ const VERBS: Readonly<Record<ItemCategory, string>> = {
   arrow: "撃つ",
   weapon: "装備する",
   shield: "装備する",
+  tool: "研ぐ",
 };
 
 /**

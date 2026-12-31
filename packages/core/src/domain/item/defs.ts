@@ -10,14 +10,15 @@ export type ItemCategory =
   | "arrow"
   | "staff"
   | "weapon"
-  | "shield";
+  | "shield"
+  | "tool";
 
 export type ItemDef = {
   readonly name: string;
   readonly category: ItemCategory;
   /**
    * 食べ物: 満腹度の回復。薬: 体力の回復。武器・盾: 攻撃・防御の上乗せ。矢: 当たったときの強さ。
-   * 杖: 当たったときのダメージ（吹き飛ばし・いかずち）
+   * 杖: 当たったときのダメージ（吹き飛ばし・いかずち）。道具（砥石）: 0
    */
   readonly power: number;
   /** この深さから落ちている */
@@ -26,7 +27,37 @@ export type ItemDef = {
   readonly weight: number;
 };
 
-/** 工房の装備は落ちていないし店にも並ばない（重み 0）。強さは domain/gear の表から */
+/**
+ * 職業ごとの初期装備（domain/job の starter）。武器・盾はどれも落ちていないし店にも並ばない（重み 0）。
+ * 工房で作った装備を持ち込むと、その枠は差し替える
+ */
+const STARTER_ITEMS = {
+  dagger: {
+    name: "短剣",
+    category: "weapon",
+    power: 2,
+    minDepth: 999,
+    weight: 0,
+  },
+  sword: { name: "剣", category: "weapon", power: 2, minDepth: 999, weight: 0 },
+  axe: { name: "斧", category: "weapon", power: 3, minDepth: 999, weight: 0 },
+  "wood-shield": {
+    name: "木の盾",
+    category: "shield",
+    power: 1,
+    minDepth: 999,
+    weight: 0,
+  },
+  "iron-shield": {
+    name: "鉄の盾",
+    category: "shield",
+    power: 2,
+    minDepth: 999,
+    weight: 0,
+  },
+} as const satisfies Record<string, ItemDef>;
+
+/** 工房の装備も落ちていないし店にも並ばない（重み 0）。強さは domain/gear の表から */
 const GEAR_ITEMS = Object.fromEntries(
   GEARS.map((kind) => {
     const { name, slot, power } = GEAR_DEFS[kind];
@@ -115,14 +146,6 @@ export const ITEM_DEFS: Readonly<Record<ItemKind, ItemDef>> = {
     minDepth: 1,
     weight: 5,
   },
-  /** 持ち物の呪いをすべて解く */
-  "tablet-purify": {
-    name: "お清めの石板",
-    category: "tablet",
-    power: 0,
-    minDepth: 2,
-    weight: 3,
-  },
   /** 読むと満腹度が 40 減る */
   "tablet-hunger": {
     name: "腹ぺこの石板",
@@ -180,28 +203,14 @@ export const ITEM_DEFS: Readonly<Record<ItemKind, ItemDef>> = {
     minDepth: 1,
     weight: 6,
   },
-  dagger: {
-    name: "短剣",
-    category: "weapon",
-    power: 2,
+  /** 研ぐと、装備している武器と盾の傷みが消える（rules/wear） */
+  whetstone: {
+    name: "砥石",
+    category: "tool",
+    power: 0,
     minDepth: 1,
-    weight: 4,
+    weight: 6,
   },
-  sword: { name: "剣", category: "weapon", power: 4, minDepth: 3, weight: 3 },
-  axe: { name: "斧", category: "weapon", power: 7, minDepth: 6, weight: 2 },
-  "wood-shield": {
-    name: "木の盾",
-    category: "shield",
-    power: 2,
-    minDepth: 1,
-    weight: 4,
-  },
-  "iron-shield": {
-    name: "鉄の盾",
-    category: "shield",
-    power: 4,
-    minDepth: 4,
-    weight: 3,
-  },
+  ...STARTER_ITEMS,
   ...GEAR_ITEMS,
 };

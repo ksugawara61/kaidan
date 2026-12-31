@@ -86,7 +86,6 @@ export type ItemKind =
   | "tablet-blast"
   | "tablet-map"
   | "tablet-identify"
-  | "tablet-purify"
   | "tablet-hunger"
   | "tablet-sleep"
   | "staff-sleep"
@@ -100,6 +99,7 @@ export type ItemKind =
   | "axe"
   | "wood-shield"
   | "iron-shield"
+  | "whetstone"
   | GearKind;
 
 export type Item = {
@@ -107,12 +107,13 @@ export type Item = {
   readonly kind: ItemKind;
   /** 束の本数（矢）か、残りの回数（杖）。どちらでもない道具は 1 */
   readonly count: number;
-  /** 武器・盾の強さの上乗せ（+1 など）。ほかの道具は 0 */
+  /**
+   * 武器・盾の強さの増減。使って傷むと 1 ずつ下がり（-1 など）、砥石で研ぐと 0 に戻る。
+   * 下がるのは元の強さの半分まで（domain/wear）。ほかの道具は 0
+   */
   readonly plus: number;
-  /** 武器・盾が呪われている（装備すると外せない） */
-  readonly cursed?: boolean;
-  /** 武器・盾の +値と呪いが分かっている（装備するか鑑定すると分かる） */
-  readonly known?: boolean;
+  /** 武器は当てた、盾は受けた回数。決まった回数たまると plus が 1 下がって 0 に戻る。なければ 0 */
+  readonly wear?: number;
   /** 店で拾ってまだ払っていない値段（ゴールド） */
   readonly unpaid?: number;
 };
@@ -141,8 +142,6 @@ export type Knowledge = {
   readonly identified: readonly ItemKind[];
   /** プレイヤーが付けた名前（「たぶん回復」など） */
   readonly notes: Readonly<Partial<Record<ItemKind, string>>>;
-  /** 武器・盾の呪いが、装備や鑑定の前から分かる（僧侶） */
-  readonly seesCurses?: boolean;
 };
 
 /** 床に落ちている道具。1 マスに 1 つまで */
@@ -206,8 +205,8 @@ export type SkillKind =
 export type Dungeon = "shallow" | "deep";
 
 export type GameState = {
-  /** 16 で集めた素材（materials）が入った。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 16;
+  /** 17 で武器・盾が傷むようになり、呪いと +値がなくなった。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 17;
   readonly seed: number;
   /** 入ったダンジョン。最下階の大部屋でボスを倒すと冒険をやり遂げる */
   readonly dungeon: Dungeon;

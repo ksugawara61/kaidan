@@ -34,6 +34,7 @@ import { bigStepToward, wakeBoss } from "../boss/boss.ts";
 import { damage, setPlayerHp, withEvents, withLog } from "../combat/combat.ts";
 import { bossTurn } from "../fight/fight.ts";
 import { isCalmKeeper } from "../shop/shop.ts";
+import { wearSlot } from "../wear/wear.ts";
 
 export type EnemyTurnContext = {
   readonly rng: Rng;
@@ -89,7 +90,8 @@ const melee = (
       `${ENEMY_STATS[enemy.kind].name}の攻撃。${dmg} のダメージ。`,
     ),
   };
-  return afterHit(hit, ctx.rng, enemy);
+  // 攻撃を受けた盾は傷む
+  return afterHit(wearSlot(hit, "shield"), ctx.rng, enemy);
 };
 
 /**

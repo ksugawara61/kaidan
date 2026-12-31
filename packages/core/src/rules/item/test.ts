@@ -161,29 +161,29 @@ describe("item", () => {
 
   specIt(spec, "equip.weapon", {
     given: {
-      desc: "強い剣を持ち、隣に敵がいる",
+      desc: "岩角の剣を持ち、隣に敵がいる",
       run: () =>
         fixture(["#####", "#@o.#", "#####"], {
           enemyHp: 50,
-          inventory: [testItem("sword", { plus: 2 })],
+          inventory: [testItem("horn-sword")],
         }),
     },
     when: {
-      desc: "剣を装備してから殴る",
+      desc: "岩角の剣を装備してから殴る",
       run: (s) =>
         [advance(s, hit), advance(advance(s, use(100)), hit)] as const,
     },
     yields: [
       {
         desc: "装備したことがログに出る",
-        run: ([, armed]) => expect(armed.log).toContain("剣+2を装備した。"),
+        run: ([, armed]) => expect(armed.log).toContain("岩角の剣を装備した。"),
       },
       {
         desc: "素手より大きなダメージを与える",
-        // 素手は攻撃 4 − 防御 2 ± 1、剣+2 は 4 + 6 − 2 ± 1
+        // 素手は攻撃 4 − 防御 2 ± 1、岩角の剣は 4 + 4 − 2 ± 1
         run: ([bare, armed]) => {
           expect(50 - (bare.enemies[0]?.hp ?? 0)).toBeLessThanOrEqual(3);
-          expect(50 - (armed.enemies[0]?.hp ?? 0)).toBeGreaterThanOrEqual(7);
+          expect(50 - (armed.enemies[0]?.hp ?? 0)).toBeGreaterThanOrEqual(5);
         },
       },
     ],

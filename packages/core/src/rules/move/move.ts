@@ -12,6 +12,7 @@ import {
 } from "../combat/combat.ts";
 import { stepOnItem } from "../item/inventory.ts";
 import { greet, isCalmKeeper } from "../shop/shop.ts";
+import { wearSlot } from "../wear/wear.ts";
 
 /** 岩角の剣のような、隙のできたボスに強い武器で殴ったときの痛手（ほかはそのまま） */
 const breakerBlow = (state: GameState, enemy: Enemy, dmg: number): number => {
@@ -33,10 +34,11 @@ const fireFollowUp = (state: GameState, id: number): GameState => {
   );
 };
 
-/** 敵を攻撃する。装備の上乗せと、工房の武器の効果も効く */
+/** 敵を攻撃する。装備の上乗せと、工房の武器の効果も効き、当てた武器は傷む */
 const attack = (state: GameState, rng: Rng, enemy: Enemy): GameState => {
   const dmg = breakerBlow(state, enemy, damage(rng, armed(state), enemy));
-  return fireFollowUp(hurtEnemy(state, enemy, dmg), enemy.id);
+  const hit = fireFollowUp(hurtEnemy(state, enemy, dmg), enemy.id);
+  return wearSlot(hit, "weapon");
 };
 
 export type MoveResult =

@@ -8,6 +8,7 @@ import type {
   Dungeon,
   GameEvent,
   GameState,
+  Item,
   Job,
   SkillKind,
 } from "../../domain/state/types.ts";
@@ -30,6 +31,7 @@ import { refuseSkill, useSkill } from "../skill/skill.ts";
 import { throwItem } from "../throw/throw.ts";
 import { searchAround, stepOnTrap } from "../trap/trap.ts";
 import { fromUnderfoot, refuseUse, swapItem } from "../underfoot/underfoot.ts";
+import { isWhetstone, refuseSharpen, sharpen } from "../wear/wear.ts";
 import { descend, FOV_RADIUS, goDown, updateVision } from "./descend.ts";
 import { enemiesAct } from "./enemy-turn.ts";
 import { newGame } from "./start.ts";
@@ -119,8 +121,15 @@ const ITEM_ACTIONS = {
 
 type ItemAction = Extract<Action, { type: keyof typeof ITEM_ACTIONS }>;
 
+/** 砥石で研ぐ。研げなければ理由を記録に出し、手番を使わない */
+const whet = (state: GameState, rng: Rng, whetstone: Item): GameState => {
+  const refusal = refuseSharpen(state);
+  if (refusal) return { ...state, log: withLog(state.log, refusal) };
+  return sharpen(state, whetstone, (s) => endTurn(s, rng));
+};
+
 /**
- * 持ち物（か足元の道具）を使う・投げる、持ち物を置く・足元と交換する。
+ * 持ち物（か足元の道具）を使う・投げる、持ち物を置く・足元と交換する。砥石を使うと何手もかけて研ぐ。
  * 払っていない物は置くか交換することしかできない
  */
 const itemAction = (
@@ -132,6 +141,9 @@ const itemAction = (
     (action.type === "use" || action.type === "throw") &&
     refuseUse(state, action);
   if (refusal) return { ...state, log: withLog(state.log, refusal) };
+  const whetstone = state.inventory.find((i) => i.id === action.item);
+  if (action.type === "use" && whetstone && isWhetstone(whetstone))
+    return whet(state, rng, whetstone);
   const acted = ITEM_ACTIONS[action.type](state, rng, action.item);
   return acted ? endTurn(acted, rng) : state;
 };

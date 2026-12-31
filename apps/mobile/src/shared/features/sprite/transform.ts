@@ -69,7 +69,6 @@ const ITEM_CELLS: Readonly<Record<ItemKind, number>> = {
   "tablet-blast": 9,
   "tablet-map": 8,
   "tablet-identify": 9,
-  "tablet-purify": 8,
   "tablet-hunger": 9,
   "tablet-sleep": 8,
   "staff-sleep": 10,
@@ -85,6 +84,7 @@ const ITEM_CELLS: Readonly<Record<ItemKind, number>> = {
   axe: 17,
   "wood-shield": 18,
   "iron-shield": 19,
+  whetstone: 22,
   // 工房の装備は、今は同じ形の剣と盾の絵を使う
   "horn-sword": 16,
   "ash-sword": 16,

@@ -21,8 +21,8 @@ describe("items", () => {
       run: () =>
         [
           item("arrow", { count: 7 }),
-          item("sword", { plus: 2 }),
-          item("dagger", { plus: -1 }),
+          item("sword", { plus: -1 }),
+          item("dagger", { plus: 0, wear: 3 }),
           item("wood-shield"),
         ].map(itemName),
     },
@@ -32,9 +32,9 @@ describe("items", () => {
         run: (names) => expect(names[0]).toBe("木の矢 7 本"),
       },
       {
-        desc: "武器・盾は +値が付き、+0 なら付かない",
+        desc: "武器・盾は傷んで下がった分が付き、傷んでいなければ付かない",
         run: (names) =>
-          expect(names.slice(1)).toEqual(["剣+2", "短剣-1", "木の盾"]),
+          expect(names.slice(1)).toEqual(["剣-1", "短剣", "木の盾"]),
       },
     ],
   });
@@ -47,16 +47,27 @@ describe("items", () => {
         return Array.from({ length: 300 }, () => pickItemKind(rng, 1));
       },
     },
-    yields: {
-      desc: "深い階から出る道具は選ばれない",
-      run: (kinds) =>
-        expect(kinds.every((k) => ITEM_DEFS[k].minDepth <= 1)).toBe(true),
-    },
+    yields: [
+      {
+        desc: "深い階から出る道具は選ばれない",
+        run: (kinds) =>
+          expect(kinds.every((k) => ITEM_DEFS[k].minDepth <= 1)).toBe(true),
+      },
+      {
+        desc: "武器・盾は落ちておらず、砥石は落ちている",
+        run: (kinds) => {
+          const categories = kinds.map((k) => ITEM_DEFS[k].category);
+          expect(categories).not.toContain("weapon");
+          expect(categories).not.toContain("shield");
+          expect(kinds).toContain("whetstone");
+        },
+      },
+    ],
   });
 
   specIt(spec, "create", {
     when: {
-      desc: "矢と武器を作る",
+      desc: "矢と剣を作る",
       run: () => {
         const rng = createRng(9);
         return Array.from({ length: 100 }, (_, i) => [
@@ -75,34 +86,19 @@ describe("items", () => {
         },
       },
       {
-        desc: "呪われていない武器の +値は -1〜+2",
-        run: (pairs) => {
-          const plain = pairs.filter(([, w]) => !w?.cursed);
-          expect(new Set(plain.map(([, w]) => w?.plus))).toEqual(
-            new Set([-1, 0, 1, 2]),
-          );
-        },
-      },
-      {
-        desc: "呪われた武器は -3〜-1 で、どちらもまだ +値が分からない",
-        run: (pairs) => {
-          const cursed = pairs.filter(([, w]) => w?.cursed);
-          expect(cursed.length).toBeGreaterThan(0);
-          expect(new Set(cursed.map(([, w]) => w?.plus))).toEqual(
-            new Set([-3, -2, -1]),
-          );
-          expect(pairs.every(([, w]) => w?.known === false)).toBe(true);
-        },
+        desc: "剣は傷んでいない",
+        run: (pairs) =>
+          expect(pairs.every(([, w]) => w?.plus === 0)).toBe(true),
       },
     ],
   });
 
   specIt(spec, "bonus", {
     given: {
-      desc: "+1 の剣と +0 の木の盾を装備している",
+      desc: "1 傷んだ剣と、傷んでいない木の盾を装備している",
       run: () => ({
         inventory: [
-          item("sword", { id: 1, plus: 1 }),
+          item("sword", { id: 1, plus: -1 }),
           item("wood-shield", { id: 2 }),
         ],
         equipment: { weapon: 1, shield: 2 },
@@ -113,8 +109,8 @@ describe("items", () => {
       run: ({ inventory, equipment }) => equipmentBonus(inventory, equipment),
     },
     yields: {
-      desc: "攻撃に剣の強さ +1、防御に盾の強さが乗る",
-      run: (bonus) => expect(bonus).toEqual({ atk: 5, def: 2 }),
+      desc: "攻撃に剣の強さ -1、防御に盾の強さが乗る",
+      run: (bonus) => expect(bonus).toEqual({ atk: 1, def: 1 }),
     },
   });
 });

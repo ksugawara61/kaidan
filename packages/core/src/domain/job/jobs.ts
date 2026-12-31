@@ -1,4 +1,4 @@
-import type { Job, SkillKind } from "../state/types.ts";
+import type { ItemKind, Job, SkillKind } from "../state/types.ts";
 
 /**
  * レベルが 1 上がるたびの伸び。攻撃は 1 レベルあたり atk（0.5 なら 2 レベルで 1）伸び、
@@ -23,9 +23,14 @@ export type JobDef = {
   readonly growth: Growth;
   /** 覚える技。覚えるレベルは SKILL_DEFS に書く */
   readonly skills: readonly SkillKind[];
-  /** 武器・盾の呪いを見抜き、呪われた装備も外せる */
-  readonly wardsCurses: boolean;
+  /** 持って始める武器と盾。工房の装備を持ち込んだ枠は差し替える */
+  readonly starter: { readonly weapon: ItemKind; readonly shield: ItemKind };
+  /** 武器は当てた、盾は受けた回数がこれだけたまるごとに、強さが 1 下がる（domain/wear） */
+  readonly wearEvery: number;
 };
+
+/** 武器・盾が 1 傷むまでに使う回数（僧侶はこの倍） */
+const WEAR_EVERY = 15;
 
 /** 剣士は今までの主人公そのままで、ほかの職業を調整する基準。戦士は剣士と別の職業で、体力で技を出す */
 export const JOB_DEFS: Readonly<Record<Job, JobDef>> = {
@@ -35,7 +40,8 @@ export const JOB_DEFS: Readonly<Record<Job, JobDef>> = {
     base: { hp: 20, atk: 4, def: 1 },
     growth: { maxHp: 4, atk: 1, defEvery: 2 },
     skills: [],
-    wardsCurses: false,
+    starter: { weapon: "sword", shield: "wood-shield" },
+    wearEvery: WEAR_EVERY,
   },
   warrior: {
     name: "戦士",
@@ -43,7 +49,8 @@ export const JOB_DEFS: Readonly<Record<Job, JobDef>> = {
     base: { hp: 24, atk: 4, def: 0 },
     growth: { maxHp: 6, atk: 1, defEvery: 2 },
     skills: ["smash", "sweep", "roar"],
-    wardsCurses: false,
+    starter: { weapon: "axe", shield: "wood-shield" },
+    wearEvery: WEAR_EVERY,
   },
   mage: {
     name: "魔法使い",
@@ -51,15 +58,18 @@ export const JOB_DEFS: Readonly<Record<Job, JobDef>> = {
     base: { hp: 14, atk: 3, def: 1 },
     growth: { maxHp: 3, atk: 0.5, defEvery: 2 },
     skills: ["fireball", "gust", "lull", "thunder"],
-    wardsCurses: false,
+    starter: { weapon: "dagger", shield: "wood-shield" },
+    wearEvery: WEAR_EVERY,
   },
   priest: {
     name: "僧侶",
-    description: "祈って体力を戻し、呪いを見抜いて外せる。攻撃の伸びが遅い",
+    description: "祈って体力を戻し、装備も傷みにくい。攻撃の伸びが遅い",
     base: { hp: 20, atk: 4, def: 1 },
     growth: { maxHp: 4, atk: 0.75, defEvery: 2 },
     skills: ["pray"],
-    wardsCurses: true,
+    starter: { weapon: "dagger", shield: "iron-shield" },
+    // 祈りで装備を守るので、ほかの職業の倍まで傷まない
+    wearEvery: WEAR_EVERY * 2,
   },
 };
 

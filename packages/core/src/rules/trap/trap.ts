@@ -6,9 +6,10 @@ import {
   POISON_TRAP_DAMAGE,
   TRAP_DEFS,
 } from "../../domain/trap/traps.ts";
-import { randomFloor, rustGear } from "../ability/ability.ts";
+import { randomFloor } from "../ability/ability.ts";
 import { setPlayerHp, withLog } from "../combat/combat.ts";
 import { afflictPlayer } from "../condition/condition.ts";
+import { rustGear } from "../wear/wear.ts";
 
 /** 罠を踏んだ結果。fell なら落とし穴で次の階へ落ちる */
 export type TrapResult = { readonly state: GameState; readonly fell: boolean };

@@ -21,7 +21,7 @@ describe("summary", () => {
     yields: [
       {
         desc: "攻撃力に剣の上乗せが入る",
-        run: (summary) => expect(summary.atk).toBe(8),
+        run: (summary) => expect(summary.atk).toBe(6),
       },
       {
         desc: "階段の上にいることと、次のレベルに要る経験値が分かる",

@@ -1,6 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { freshBoss } from "../../domain/boss/bosses.ts";
+import { JOBS } from "../../domain/job/jobs.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type {
   GameEvent,
@@ -27,6 +28,12 @@ const LOW: Rng = {
   state: () => 1,
 };
 
+/** 装備している武器と盾の種類 */
+const equippedKinds = (s: GameState) =>
+  [s.equipment.weapon, s.equipment.shield].map(
+    (id) => s.inventory.find((i) => i.id === id)?.kind,
+  );
+
 /** kind を装備した状態にする（武器か盾かは slot） */
 const wearing = (
   state: GameState,
@@ -34,7 +41,7 @@ const wearing = (
   slot: "weapon" | "shield",
 ): GameState => ({
   ...state,
-  inventory: [testItem(kind, { id: 50, known: true })],
+  inventory: [testItem(kind, { id: 50 })],
   equipment: { [slot]: 50 },
 });
 
@@ -93,12 +100,12 @@ describe("gear", () => {
     },
     yields: [
       {
-        desc: "2 つとも持ち物にあり、装備していて、+0 で強さが分かっている",
+        desc: "2 つとも持ち物にあり、装備していて、傷んでいない",
         run: ({ armed: s }) => {
           const gear = s.inventory.filter((i) => i.kind !== "bread");
-          expect(gear.map((i) => [i.kind, i.plus, i.known])).toEqual([
-            ["horn-sword", 0, true],
-            ["horn-shield", 0, true],
+          expect(gear.map((i) => [i.kind, i.plus])).toEqual([
+            ["horn-sword", 0],
+            ["horn-shield", 0],
           ]);
           expect(s.equipment).toEqual({
             weapon: gear[0]?.id,
@@ -107,10 +114,10 @@ describe("gear", () => {
         },
       },
       {
-        desc: "攻撃と防御が 4 ずつ上がる",
+        desc: "初期装備（剣 2・木の盾 1）の代わりに持つので、攻撃は 2、防御は 3 上がる",
         run: ({ armed: s, bare }) => {
-          expect(armed(s).atk - armed(bare).atk).toBe(4);
-          expect(armed(s).def - armed(bare).def).toBe(4);
+          expect(armed(s).atk - armed(bare).atk).toBe(2);
+          expect(armed(s).def - armed(bare).def).toBe(3);
         },
       },
       {
@@ -134,12 +141,42 @@ describe("gear", () => {
       run: (loadout) => newGame(7, "swordsman", "shallow", loadout),
     },
     yields: {
-      desc: "合わない枠の装備は持ち込まない",
-      run: (s: GameState) => {
-        expect(s.equipment).toEqual({});
-        expect(s.inventory.map((i) => i.kind)).toEqual(["bread"]);
-      },
+      desc: "合わない枠の装備は持ち込まず、その枠は初期装備になる",
+      run: (s: GameState) =>
+        expect(s.inventory.map((i) => i.kind)).toEqual([
+          "bread",
+          "sword",
+          "wood-shield",
+        ]),
     },
+  });
+
+  specIt(spec, "start.starter", {
+    given: { desc: "工房の装備を持ち込まない", run: () => ({}) },
+    when: {
+      desc: "4 つの職業で冒険を始める",
+      run: (loadout) => ({
+        jobs: JOBS.map((job) => newGame(7, job, "shallow", loadout)),
+        shieldOnly: newGame(7, "mage", "shallow", { shield: "ash-shield" }),
+      }),
+    },
+    yields: [
+      {
+        desc: "職業ごとの武器と盾を装備している（剣士は剣と木の盾、戦士は斧と木の盾、魔法使いは短剣と木の盾、僧侶は短剣と鉄の盾）",
+        run: ({ jobs }) =>
+          expect(jobs.map(equippedKinds)).toEqual([
+            ["sword", "wood-shield"],
+            ["axe", "wood-shield"],
+            ["dagger", "wood-shield"],
+            ["dagger", "iron-shield"],
+          ]),
+      },
+      {
+        desc: "盾だけ持ち込むと、武器は初期装備のまま",
+        run: ({ shieldOnly }) =>
+          expect(equippedKinds(shieldOnly)).toEqual(["dagger", "ash-shield"]),
+      },
+    ],
   });
 
   specIt(spec, "effect.breaker", {
@@ -148,12 +185,22 @@ describe("gear", () => {
       run: () => lair(["######", "#@B..#", "#....#", "######"], 2),
     },
     when: {
-      desc: "岩角の剣と、同じ強さの剣で 1 回ずつ殴る",
+      desc: "岩角の剣と、同じ強さにそろえた斧で 1 回ずつ殴る",
       run: (s: GameState) => ({
         horn: damages(
           step(wearing(s, "horn-sword", "weapon"), attackRight).events,
         ),
-        plain: damages(step(wearing(s, "sword", "weapon"), attackRight).events),
+        // 斧（強さ 3）は岩角の剣（4）より 1 弱いので、そのぶん地の攻撃力を足してそろえる
+        plain: damages(
+          step(
+            wearing(
+              { ...s, player: { ...s.player, atk: s.player.atk + 1 } },
+              "axe",
+              "weapon",
+            ),
+            attackRight,
+          ).events,
+        ),
       }),
     },
     yields: {

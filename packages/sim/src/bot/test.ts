@@ -86,50 +86,43 @@ describe("bot", () => {
 
   specIt(spec, "item.gear", {
     given: {
-      desc: "短剣を装備していて、剣も持っている",
+      desc: "短剣を装備していて、岩角の剣も持っている",
       run: () =>
         fixture(["####", "#@.#", "####"], {
-          inventory: [item(1, "dagger", 1), item(2, "sword")],
+          inventory: [item(1, "dagger"), item(2, "horn-sword")],
           equipment: { weapon: 1 },
         }),
     },
     when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },
     yields: {
-      desc: "強い剣に持ち替える",
+      desc: "強い岩角の剣に持ち替える",
       run: (action) => expect(action).toEqual({ type: "use", item: 2 }),
     },
   });
 
-  specIt(spec, "item.cursed", {
+  specIt(spec, "item.sharpen", {
     given: {
-      desc: "呪われた短剣を装備していて、剣も持っている",
-      run: () =>
-        fixture(["####", "#@.#", "####"], {
-          inventory: [
-            { ...item(1, "dagger", -2), cursed: true, known: true },
-            item(2, "sword"),
-          ],
-          equipment: { weapon: 1 },
-        }),
+      desc: "傷んだ剣を装備し、砥石を持っている",
+      run: () => ({
+        inventory: [item(1, "sword", -1), item(2, "whetstone")],
+        equipment: { weapon: 1 },
+      }),
     },
     when: {
-      desc: "お祓いの石板があるときとないときにボットが手を選ぶ",
-      run: (s) => [
-        chooseAction({
-          ...s,
-          inventory: [...s.inventory, item(3, "tablet-purify")],
-        }),
-        chooseAction(s),
+      desc: "敵が見えないときと見えるときにボットが手を選ぶ",
+      run: (kit) => [
+        chooseAction(fixture(["#####", "#@..#", "#####"], kit)),
+        chooseAction(fixture(["#######", "#@...r#", "#######"], kit)),
       ],
     },
     yields: [
       {
-        desc: "石板があれば読む",
-        run: ([purify]) => expect(purify).toEqual({ type: "use", item: 3 }),
+        desc: "見えなければ砥石で研ぐ",
+        run: ([calm]) => expect(calm).toEqual({ type: "use", item: 2 }),
       },
       {
-        desc: "なければ持ち替えようとしない",
-        run: ([, other]) => expect(other?.type).not.toBe("use"),
+        desc: "見えれば研がない",
+        run: ([, near]) => expect(near).not.toEqual({ type: "use", item: 2 }),
       },
     ],
   });
