@@ -175,6 +175,9 @@ importers:
       storybook:
         specifier: 11.1.0
         version: 11.1.0(@types/react@19.3.4)(react@19.3.0)
+      storybook-addon-canvas-comments:
+        specifier: 0.3.11
+        version: 0.3.11(react@19.3.0)(storybook@11.1.0(@types/react@19.3.4)(react@19.3.0))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4))
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -2417,6 +2420,9 @@ packages:
   dnssd-advertise@1.1.6:
     resolution: {integrity: sha512-Ndrrf6BMPalkQPd/zubL+4YghH2J9NspapQ09uDXwYbvOPkP0oaqf5CkcwJ0b50kS2O3ul6yVu+jz+RY62Cejg==}
 
+  dom-accessibility-api@0.6.3:
+    resolution: {integrity: sha512-7ZgogeTnjuHbo+ct10G9Ffp0mif17idi0IyWNVA/wcwcm7NPOD/WEHVP3n7n3MhXqxoIYm8d6MuZohYWIZ4T3w==}
+
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
 
@@ -3621,6 +3627,25 @@ packages:
 
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
+
+  storybook-addon-canvas-comments@0.3.11:
+    resolution: {integrity: sha512-N1TunWz+H8yBrgObeQOAPLZl47DKvEDOBZjpRU7RvOuOe2qoHhtY1AAaJ5VLr06EzkCxsUqvIXIhccikODHfmA==}
+    engines: {node: '>=20'}
+    hasBin: true
+    peerDependencies:
+      react: '>=18'
+      storybook: '>=8'
+      typescript: '>=5'
+      vite: '>=5'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      storybook:
+        optional: true
+      typescript:
+        optional: true
+      vite:
+        optional: true
 
   storybook@11.1.0:
     resolution: {integrity: sha512-uQBtP89iLSgt19M29nQKYcBltWRjmmqIlxB0MwV4hoiqscyMNBoamHQl9Fp0CkGURIc0Vg8KEb7S8qkCOtBrlg==}
@@ -6095,6 +6120,8 @@ snapshots:
 
   dnssd-advertise@1.1.6: {}
 
+  dom-accessibility-api@0.6.3: {}
+
   ee-first@1.1.1: {}
 
   electron-to-chromium@1.5.515: {}
@@ -7596,6 +7623,15 @@ snapshots:
   statuses@2.0.2: {}
 
   std-env@4.3.0: {}
+
+  storybook-addon-canvas-comments@0.3.11(react@19.3.0)(storybook@11.1.0(@types/react@19.3.4)(react@19.3.0))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)):
+    dependencies:
+      dom-accessibility-api: 0.6.3
+    optionalDependencies:
+      react: 19.3.0
+      storybook: 11.1.0(@types/react@19.3.4)(react@19.3.0)
+      typescript: 6.0.3
+      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)
 
   storybook@11.1.0(@types/react@19.3.4)(react@19.3.0):
     dependencies:

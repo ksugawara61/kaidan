@@ -13,7 +13,7 @@ import { setSaveData } from "./datasources/save-data";
 /**
  * ダンジョンの画面を、セーブを置いてから描く。
  * 画面は useService がセーブを読んで始めるので、決まった状態を保存しておけば毎回同じ画面になる
- * （web の AsyncStorage は localStorage）。
+ * （Storybook の AsyncStorage はストーリーの iframe ごとのメモリー。.storybook/async-storage.ts）。
  */
 const meta = {
   component: Dungeon,
