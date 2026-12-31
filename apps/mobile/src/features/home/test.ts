@@ -1,4 +1,9 @@
-import type { DungeonSummary, JobSummary, RunRecord } from "@kaidan/core";
+import type {
+  Catalog,
+  DungeonSummary,
+  JobSummary,
+  RunRecord,
+} from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
@@ -27,7 +32,17 @@ const DUNGEONS: DungeonSummary[] = [
   { dungeon: "deep", name: "灰の深淵", depth: 25, description: "長い旅" },
 ];
 
-const CATALOG = { jobs: JOBS, dungeons: DUNGEONS };
+/** 素材の名前（core の MATERIAL_DEFS と同じ形） */
+const MATERIALS: Catalog["materials"] = {
+  "rock-horn": { name: "岩角" },
+  "beast-hide": { name: "獣の毛皮" },
+  "ash-scale": { name: "灰竜の鱗" },
+  "ash-fang": { name: "灰竜の牙" },
+  bone: { name: "獣の骨" },
+  scrap: { name: "鉄くず" },
+};
+
+const CATALOG = { jobs: JOBS, dungeons: DUNGEONS, materials: MATERIALS };
 
 /** 地下 7 階でオークに倒れた記録（職業が入る前の記録なので job がない） */
 const record = (overrides: Partial<RunRecord> = {}): RunRecord => ({
@@ -51,6 +66,7 @@ const cleared = record({
   depth: 5,
   cause: undefined,
   items: ["パン", "剣+2"],
+  materials: { bone: 1, "rock-horn": 2 },
 });
 
 describe("home", () => {
@@ -107,7 +123,15 @@ describe("home", () => {
             "オークに倒れた",
             "所持金 120 G",
             "持ち物: なし",
+            "持ち帰った素材（倒れたので半分）: なし",
           ]),
+      },
+      {
+        desc: "持ち帰った素材は半分になったと書く（何もなければなし）",
+        run: (view) =>
+          expect(view.lines.at(-1)).toBe(
+            "持ち帰った素材（倒れたので半分）: なし",
+          ),
       },
     ],
   });
@@ -126,6 +150,11 @@ describe("home", () => {
           expect(view.lines).toContain("持ち物: パン、剣+2");
           expect(view.lines.some((l) => l.includes("倒れた"))).toBe(false);
         },
+      },
+      {
+        desc: "持ち帰った素材が決まった順（岩角が先）で並ぶ",
+        run: (view) =>
+          expect(view.lines).toContain("持ち帰った素材: 岩角 ×2、獣の骨 ×1"),
       },
     ],
   });

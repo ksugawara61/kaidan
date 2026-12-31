@@ -1,4 +1,6 @@
 import type { JobSummary } from "../job/jobs.ts";
+import type { MaterialDef } from "../material/materials.ts";
+import type { MaterialKind } from "../state/material.ts";
 import type { Dungeon, EnemyKind } from "../state/types.ts";
 
 export type DungeonDef = {
@@ -53,8 +55,9 @@ export const summarizeDungeons = (): DungeonSummary[] =>
     return { dungeon, name, depth, description };
   });
 
-/** 記録・結果の画面に名前を出すための、職業とダンジョンの並び */
+/** 記録・結果の画面に名前を出すための、職業とダンジョンの並びと素材の名前 */
 export type Catalog = {
   readonly jobs: readonly JobSummary[];
   readonly dungeons: readonly DungeonSummary[];
+  readonly materials: Readonly<Record<MaterialKind, MaterialDef>>;
 };

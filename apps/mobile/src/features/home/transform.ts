@@ -4,6 +4,7 @@ import type {
   DungeonSummary,
   Job,
   JobSummary,
+  MaterialKind,
   RunRecord,
 } from "@kaidan/core";
 
@@ -85,5 +86,17 @@ export const transformResult = (
     ...(record.cause ? [`${record.cause}に倒れた`] : []),
     `所持金 ${record.gold} G`,
     `持ち物: ${record.items.length > 0 ? record.items.join("、") : "なし"}`,
+    transformHaul(record, catalog),
   ],
 });
+
+/** 結果の画面の、持ち帰った素材の行。倒れたら半分になったことも書く */
+export const transformHaul = (record: RunRecord, catalog: Catalog): string => {
+  const kinds = Object.keys(catalog.materials) as MaterialKind[];
+  const names = kinds.flatMap((kind) => {
+    const n = record.materials?.[kind] ?? 0;
+    return n > 0 ? [`${catalog.materials[kind].name} ×${n}`] : [];
+  });
+  const half = record.status === "dead" ? "（倒れたので半分）" : "";
+  return `持ち帰った素材${half}: ${names.length > 0 ? names.join("、") : "なし"}`;
+};
