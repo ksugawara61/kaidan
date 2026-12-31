@@ -32,8 +32,8 @@ describe("knowledge", () => {
         desc: "薬・石板の種類ごとに違う見た目の名前が付く",
         run: ([a]) => {
           const all = names(a as Knowledge);
-          expect(all).toHaveLength(18);
-          expect(new Set(all).size).toBe(18);
+          expect(all).toHaveLength(17);
+          expect(new Set(all).size).toBe(17);
           expect(a?.appearances.bread).toBeUndefined();
         },
       },
@@ -66,15 +66,15 @@ describe("knowledge", () => {
 
   specIt(spec, "name.known", {
     given: {
-      desc: "種類が分かった薬と、+値の分からない剣・呪いの分かった剣",
+      desc: "種類が分かった薬と、傷んでいない剣・2 傷んだ剣",
       run: () => identify(createKnowledge(createRng(1)), "potion-heal"),
     },
     when: {
       desc: "見える名前を求める",
       run: (k) => [
         displayName(k, item("potion-heal")),
-        displayName(k, item("sword", { plus: 2, known: false })),
-        displayName(k, item("sword", { plus: -2, cursed: true, known: true })),
+        displayName(k, item("sword")),
+        displayName(k, item("sword", { plus: -2 })),
       ],
     },
     yields: [
@@ -83,12 +83,12 @@ describe("knowledge", () => {
         run: ([potion]) => expect(potion).toBe("回復の薬"),
       },
       {
-        desc: "+値の分からない剣は種類の名前だけ",
+        desc: "傷んでいない剣は種類の名前だけ",
         run: ([, sword]) => expect(sword).toBe("剣"),
       },
       {
-        desc: "呪いの分かった剣には（呪）が付く",
-        run: ([, , cursed]) => expect(cursed).toBe("剣-2（呪）"),
+        desc: "傷んだ剣には下がった分（-2）が付く",
+        run: ([, , worn]) => expect(worn).toBe("剣-2"),
       },
     ],
   });

@@ -11,7 +11,7 @@ import type {
 } from "../../domain/state/types.ts";
 import { damage, hurtEnemy, withLog } from "../combat/combat.ts";
 import { afflictEnemy, ITEM_CONDITIONS } from "../condition/condition.ts";
-import { isStuck, nameOf } from "../identify/identify.ts";
+import { nameOf } from "../identify/identify.ts";
 import { placeItem, takeOne } from "../item/inventory.ts";
 
 /** 投げた・撃ったものが飛ぶ最大のマス数 */
@@ -55,7 +55,7 @@ export const throwItem = (
   id: number,
 ): GameState | undefined => {
   const item = state.inventory.find((i) => i.id === id);
-  if (!item || isStuck(state, item)) return undefined;
+  if (!item) return undefined;
   const { state: taken, one } = takeOne(state, item);
   const name = nameOf(state, one);
   const verb = ITEM_DEFS[one.kind].category === "arrow" ? "撃った" : "投げた";

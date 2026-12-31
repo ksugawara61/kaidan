@@ -10,6 +10,7 @@ const BASE_PRICE = {
   arrow: 3,
   weapon: 40,
   shield: 40,
+  tool: 80,
 } as const;
 
 /** 店で売るときの値段 */

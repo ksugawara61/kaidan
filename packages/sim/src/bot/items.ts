@@ -32,23 +32,13 @@ const find = (state: GameState, kinds: readonly ItemKind[]) =>
 const use = (item: Item | undefined): Action | undefined =>
   item && { type: "use", item: item.id };
 
-/** 装備したときの強さ。+値が分からなければ +0 とみなす */
-const strength = (item: Item): number =>
-  ITEM_DEFS[item.kind].power + (item.known === false ? 0 : item.plus);
+/** 装備したときの強さ（傷んで下がった分を引く） */
+const strength = (item: Item): number => ITEM_DEFS[item.kind].power + item.plus;
 
-/** 装備していて呪われていると分かっている武器・盾 */
-const stuckGear = (state: GameState): Item | undefined =>
-  state.inventory.find(
-    (i) =>
-      i.cursed &&
-      (i.id === state.equipment.weapon || i.id === state.equipment.shield),
-  );
-
-/** 今の装備より強い武器・盾があれば、それを装備する。呪われて外せない所は替えない */
+/** 今の装備より強い武器・盾があれば、それを装備する */
 const betterGear = (state: GameState): Action | undefined => {
   for (const slot of ["weapon", "shield"] as const) {
     const current = state.inventory.find((i) => i.id === state.equipment[slot]);
-    if (current?.cursed) continue;
     const best = state.inventory
       .filter((i) => ITEM_DEFS[i.kind].category === slot)
       .reduce<Item | undefined>(
@@ -102,6 +92,16 @@ const visibleEnemies = (state: GameState): number =>
     (e) => state.visible[e.pos.y * state.map.width + e.pos.x],
   ).length;
 
+/** 装備している武器か盾が傷んでいて、見える所に敵がいなければ砥石で研ぐ */
+const sharpen = (state: GameState): Action | undefined => {
+  const { weapon, shield } = state.equipment;
+  const dull = state.inventory.some(
+    (i) => (i.id === weapon || i.id === shield) && i.plus < 0,
+  );
+  if (!dull || visibleEnemies(state) > 0) return undefined;
+  return use(find(state, ["whetstone"]));
+};
+
 /** 降りる前の安全なときに、分からない薬・石板を 1 つ試して種類を知る */
 const tryUnknown = (state: GameState): Action | undefined => {
   const { hp, maxHp } = state.player;
@@ -128,7 +128,7 @@ const urgent = (state: GameState): Action | undefined => {
 };
 
 /**
- * 持ち物を使う手。危ないときに回復・食事、呪いのお祓い、強い装備への持ち替え、
+ * 持ち物を使う手。危ないときに回復・食事、敵のいないときの研ぎ、強い装備への持ち替え、
  * すぐ効く薬、敵が多いときの雷、離れた敵への矢、分からない道具を試す順に考える。
  * 使う物がなければ undefined
  */
@@ -203,7 +203,7 @@ const paidOnly = (state: GameState): GameState => {
 
 const choosePaid = (state: GameState): Action | undefined =>
   urgent(state) ??
-  (stuckGear(state) ? use(find(state, ["tablet-purify"])) : undefined) ??
+  sharpen(state) ??
   betterGear(state) ??
   use(find(state, ["potion-life", "potion-strength"])) ??
   (visibleEnemies(state) >= 2

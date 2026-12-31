@@ -2,7 +2,6 @@ import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import { displayName } from "../../domain/knowledge/knowledge.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { GameState } from "../../domain/state/types.ts";
-import { isStuck } from "../identify/identify.ts";
 import { dropItem, take, underfoot } from "../item/inventory.ts";
 import { isUnpaid } from "../shop/shop.ts";
 
@@ -12,7 +11,7 @@ type ItemFn = (state: GameState, rng: Rng, id: number) => GameState | undefined;
 /**
  * 持ち物の id と足元の道具を入れ替える。持ち物は足元に置き（店の中なら売り場か棚へ）、
  * 足元の道具を拾う（店の売り物なら払っていない物になる）。
- * 足元に何もない・持っていない・呪われて外せないときは undefined
+ * * 足元に何もない・持っていないときは undefined
  */
 export const swapItem = (
   state: GameState,
@@ -20,7 +19,7 @@ export const swapItem = (
 ): GameState | undefined => {
   const here = underfoot(state);
   const item = state.inventory.find((i) => i.id === id);
-  if (!here || !item || isStuck(state, item)) return undefined;
+  if (!here || !item) return undefined;
   const cleared = { ...state, items: state.items.filter((f) => f !== here) };
   const dropped = dropItem(cleared, id);
   return dropped && take(dropped, here);

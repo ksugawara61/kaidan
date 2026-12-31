@@ -33,6 +33,7 @@ const C = {
   red: ramp("#5a1218", "#a82430", "#e04a48", "#ffb0a0"),
   blue: ramp("#162e6a", "#2a56b8", "#4c8cf0", "#c0e0ff"),
   stone: ramp("#3a3640", "#646070", "#8e8a9c", "#c8c4d4"),
+  whet: ramp("#4a5a66", "#7a8e9a", "#a8bcc6", "#e8f4f8"),
   rune: ramp("#3a8ab8", "#5ac0f0", "#a0e8ff", "#ffffff"),
   violet: ramp("#2e1446", "#5a2a86", "#8a4cc4", "#d0a8ff"),
   bread: ramp("#6a3a16", "#a8662a", "#d8963e", "#f8d088"),
@@ -220,6 +221,15 @@ const ITEMS = {
         light: 3,
       },
     ),
+  ],
+  // 砥石。灰色の細長い石に、研いだ跡の明るい筋を入れる
+  whetstone: [
+    part(C.stone, union(box(8, 21, 24, 27), ellipse(16, 21, 8, 1.5)), {
+      round: true,
+    }),
+    part(C.whet, box(9, 20, 23, 22), { round: true, line: true }),
+    part(C.whet, box(11, 21, 21, 21), { flat: true, light: 3 }),
+    ...sparkle(26, 14),
   ],
 };
 

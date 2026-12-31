@@ -14,6 +14,7 @@ import type { Rng } from "../../domain/rng/rng.ts";
 import type { BossState, Telegraph } from "../../domain/state/boss.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
 import { damage, setPlayerHp, withEvents, withLog } from "../combat/combat.ts";
+import { wearSlot } from "../wear/wear.ts";
 import { chargePath, moveArea } from "./moves.ts";
 
 /** ボスの手番で使う乱数と、盾による防御の上乗せ */
@@ -59,13 +60,15 @@ const strike = (
     to: player.pos,
     target: player.id,
   });
-  return {
+  const hurt = {
     ...setPlayerHp(hit, player.hp - dmg),
     log: withLog(
       state.log,
       `${nameOf(boss)}の攻撃。${def.name}で ${dmg} のダメージ。`,
     ),
   };
+  // 大技を受けた盾も傷む
+  return wearSlot(hurt, "shield");
 };
 
 /**

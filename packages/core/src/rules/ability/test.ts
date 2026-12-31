@@ -97,18 +97,21 @@ describe("ability", () => {
 
   specIt(spec, "rust", {
     given: {
-      desc: "+2 の剣を装備し、隣にサビムシがいる",
+      desc: "傷んでいない岩角の剣（強さ 4）を装備し、隣にサビムシがいる",
       run: () =>
         fixture(["#####", "#@u.#", "#####"], {
           playerHp: 999,
-          inventory: [testItem("sword", { plus: 2, known: true })],
+          inventory: [testItem("horn-sword")],
           equipment: { weapon: 100 },
         }),
     },
     when: { desc: "何度も待つ", run: (s) => waits(s, 40) },
     yields: {
-      desc: "剣が錆びて +値が下がる",
-      run: (next: GameState) => expect(next.inventory[0]?.plus).toBeLessThan(2),
+      desc: "岩角の剣が錆びて、一気に元の半分（-2）まで下がる",
+      run: (next: GameState) => {
+        expect(next.inventory[0]?.plus).toBe(-2);
+        expect(next.log).toContain("岩角の剣が錆びた。");
+      },
     },
   });
 

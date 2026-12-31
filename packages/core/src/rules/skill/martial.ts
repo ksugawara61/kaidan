@@ -4,6 +4,7 @@ import type { Enemy, GameState } from "../../domain/state/types.ts";
 import { armed, hurtEnemy, withEvents, withLog } from "../combat/combat.ts";
 import { afflictEnemy } from "../condition/condition.ts";
 import { isCalmKeeper } from "../shop/shop.ts";
+import { wearSlot } from "../wear/wear.ts";
 
 /** 装備を足した攻撃力に bonus を上乗せし、相手の防御を引いた強さ（最低 1） */
 const blow = (state: GameState, enemy: Enemy, bonus: number): number =>
@@ -24,7 +25,7 @@ const each = (
     return current ? hit(s, current) : s;
   }, state);
 
-/** 渾身の一撃。向いている隣の敵を、攻撃力の 2 倍（と power）で殴る */
+/** 渾身の一撃。向いている隣の敵を、攻撃力の 2 倍（と power）で殴る。当てた武器は傷む */
 export const smash = (state: GameState, power: number): GameState => {
   const from = state.player.pos;
   const to = add(from, DIRS[state.facing]);
@@ -44,10 +45,11 @@ export const smash = (state: GameState, power: number): GameState => {
       swing,
     );
   const swung = withEvents(state, { ...swing, target: enemy.id });
-  return hurtEnemy(swung, enemy, blow(state, enemy, armed(state).atk + power));
+  const dmg = blow(state, enemy, armed(state).atk + power);
+  return wearSlot(hurtEnemy(swung, enemy, dmg), "weapon");
 };
 
-/** なぎ払い。角をまたがずに届く周りの敵すべてを殴る */
+/** なぎ払い。角をまたがずに届く周りの敵すべてを殴る（武器は当てた敵の数だけ傷む） */
 export const sweep = (state: GameState, power: number): GameState => {
   const from = state.player.pos;
   const near = foes(state, (e) =>
@@ -55,7 +57,9 @@ export const sweep = (state: GameState, power: number): GameState => {
   );
   if (near.length === 0)
     return { ...state, log: withLog(state.log, "空を切った。") };
-  return each(state, near, (s, e) => hurtEnemy(s, e, blow(s, e, power)));
+  return each(state, near, (s, e) =>
+    wearSlot(hurtEnemy(s, e, blow(s, e, power)), "weapon"),
+  );
 };
 
 /** 雄叫び。見えている敵をひるませて鈍足にする */

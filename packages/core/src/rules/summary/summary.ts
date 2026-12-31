@@ -1,7 +1,7 @@
 import { conditionNames } from "../../domain/condition/conditions.ts";
 import { DUNGEON_DEFS, goalDepth } from "../../domain/dungeon/dungeons.ts";
 import { tileAt } from "../../domain/grid/grid.ts";
-import { ITEM_DEFS } from "../../domain/item/defs.ts";
+import { ITEM_DEFS, type ItemCategory } from "../../domain/item/defs.ts";
 import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
 import {
   JOB_DEFS,
@@ -106,7 +106,7 @@ export type GameSummary = {
   readonly onStairs: boolean;
   /**
    * 足元の道具（「拾う」の出し分けと、持ち物の画面の足元の行）。店の売り物は値段を添え、
-   * 拾わないと装備できない武器・盾は verb が空。名前は拾ってから付ける（nameable は false）
+   * 拾わないと使えない武器・盾・砥石は verb が空。名前は拾ってから付ける（nameable は false）
    */
   readonly underfoot: ItemSummary | undefined;
   readonly inventory: readonly ItemSummary[];
@@ -123,6 +123,9 @@ const summarizeCheckout = (state: GameState): CheckoutSummary | undefined => {
   return { owed, sales, canPay: state.gold + sales >= owed };
 };
 
+/** 拾ってからでないと使えない分類（武器・盾は装備、砥石は研ぐ） */
+const HELD_ONLY: readonly ItemCategory[] = ["weapon", "shield", "tool"];
+
 /** 足元の道具を、持ち物の画面の 1 行にまとめる */
 const summarizeUnderfoot = (state: GameState): ItemSummary | undefined => {
   const here = underfoot(state);
@@ -135,7 +138,7 @@ const summarizeUnderfoot = (state: GameState): ItemSummary | undefined => {
       here.price === undefined
         ? summary.name
         : `${summary.name}（${here.price} G）`,
-    verb: category === "weapon" || category === "shield" ? "" : summary.verb,
+    verb: HELD_ONLY.includes(category) ? "" : summary.verb,
     nameable: false,
   };
 };

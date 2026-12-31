@@ -1,5 +1,4 @@
-import { isGear, itemName } from "../../domain/item/items.ts";
-import { JOB_DEFS } from "../../domain/job/jobs.ts";
+import { itemName } from "../../domain/item/items.ts";
 import {
   displayName,
   identify,
@@ -18,13 +17,6 @@ export const LABEL_LIMIT = 12;
 export const nameOf = (state: GameState, item: Item): string =>
   displayName(state.knowledge, item);
 
-/** 装備していて呪われているので、外す・置く・投げるができない（呪いを見抜ける職業なら外せる） */
-export const isStuck = (state: GameState, item: Item): boolean => {
-  const { weapon, shield } = state.equipment;
-  if (JOB_DEFS[state.job].wardsCurses) return false;
-  return item.cursed === true && (weapon === item.id || shield === item.id);
-};
-
 /** 使った種類を分かったことにする。初めて分かったら本当の名前を記録に出す */
 export const learnKind = (state: GameState, kind: ItemKind): GameState => {
   if (isIdentified(state.knowledge, kind)) return state;
@@ -32,14 +24,6 @@ export const learnKind = (state: GameState, kind: ItemKind): GameState => {
   const name = itemName({ id: 0, kind, count: 1, plus: 0 });
   return { ...state, knowledge, log: withLog(state.log, `${name}だった。`) };
 };
-
-/** 持ち物の 1 つの +値と呪いを分かったことにする */
-const reveal = (state: GameState, id: number): GameState => ({
-  ...state,
-  inventory: state.inventory.map((i) =>
-    i.id === id ? { ...i, known: true } : i,
-  ),
-});
 
 /** 分かっていない持ち物から 1 つ選んで識別する。なければ何も起きない */
 export const identifyOne = (state: GameState, rng: Rng): GameState => {
@@ -50,30 +34,13 @@ export const identifyOne = (state: GameState, rng: Rng): GameState => {
   if (!target)
     return { ...state, log: withLog(state.log, "何も起きなかった。") };
   const before = nameOf(state, target);
-  const revealed = reveal(state, target.id);
-  const knowledge = identify(revealed.knowledge, target.kind);
-  const after = displayName(knowledge, { ...target, known: true });
+  const knowledge = identify(state.knowledge, target.kind);
+  const after = displayName(knowledge, target);
   return {
-    ...revealed,
+    ...state,
     knowledge,
     log: withLog(state.log, `${before}は${after}だった。`),
   };
-};
-
-/** 持ち物の呪いをすべて解く */
-export const purify = (state: GameState): GameState => ({
-  ...state,
-  inventory: state.inventory.map((i) =>
-    i.cursed ? { ...i, cursed: false } : i,
-  ),
-  log: withLog(state.log, "持ち物の呪いが解けた。"),
-});
-
-/** 武器・盾を装備して +値と呪いが分かる。呪われていたら記録に出す */
-export const wearGear = (state: GameState, item: Item): GameState => {
-  const revealed = isGear(item.kind) ? reveal(state, item.id) : state;
-  if (!item.cursed) return revealed;
-  return { ...revealed, log: withLog(revealed.log, "呪われている！") };
 };
 
 /**

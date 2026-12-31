@@ -37,8 +37,8 @@ export const spec = defineSpec("item", {
     yields: "階全体を見たことになる",
   },
   "equip.weapon": {
-    given: "強い剣を持ち、隣に敵がいる",
-    when: "剣を装備してから殴る",
+    given: "岩角の剣を持ち、隣に敵がいる",
+    when: "岩角の剣を装備してから殴る",
     yields: ["装備したことがログに出る", "素手より大きなダメージを与える"],
   },
   "equip.toggle": {

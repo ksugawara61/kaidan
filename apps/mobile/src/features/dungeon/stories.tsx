@@ -162,19 +162,19 @@ export const DeepMonsters: Story = withSave({
 export const Items: Story = withSave(withItems(start));
 
 /**
- * 剣+1 と呪われた木の盾を装備し、パン・まだ分からない薬・矢・まだ分からない杖を持っている。
+ * 1 傷んだ剣（剣-1）と木の盾を装備し、パン・まだ分からない薬・矢・まだ分からない杖・砥石を持っている。
  * 分からない薬・杖は冒険ごとの見た目の名前で出る
  */
-const CURSED = { cursed: true, known: true };
 const withGear = (state: GameState): GameState => ({
   ...state,
   inventory: [
-    { id: 910, kind: "sword", count: 1, plus: 1 },
+    { id: 910, kind: "sword", count: 1, plus: -1, wear: 6 },
     { id: 911, kind: "bread", count: 1, plus: 0 },
     { id: 912, kind: "potion-heal", count: 1, plus: 0 },
     { id: 913, kind: "arrow", count: 8, plus: 0 },
-    { id: 914, kind: "wood-shield", count: 1, plus: -1, ...CURSED },
+    { id: 914, kind: "wood-shield", count: 1, plus: 0 },
     { id: 915, kind: "staff-knock", count: 3, plus: 0 },
+    { id: 916, kind: "whetstone", count: 1, plus: 0 },
   ],
   equipment: { weapon: 910, shield: 914 },
 });

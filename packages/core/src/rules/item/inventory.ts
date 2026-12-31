@@ -15,7 +15,6 @@ import type {
   Pos,
 } from "../../domain/state/types.ts";
 import { withLog } from "../combat/combat.ts";
-import { isStuck } from "../identify/identify.ts";
 import { shelve } from "../shop/shop.ts";
 
 /** 持ち物から 1 つ（束なら 1 本）減らす。なくなったら装備も外す。減らした 1 つを返す */
@@ -149,7 +148,7 @@ export const dropItem = (
 ): GameState | undefined => {
   const item = state.inventory.find((i) => i.id === id);
   const occupied = state.items.some((f) => samePos(f.pos, state.player.pos));
-  if (!item || occupied || isStuck(state, item)) return undefined;
+  if (!item || occupied) return undefined;
   const { weapon, shield } = state.equipment;
   return {
     ...state,

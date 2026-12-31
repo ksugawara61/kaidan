@@ -18,6 +18,7 @@ import type { Rng } from "../../domain/rng/rng.ts";
 import type { Enemy, GameState, Pos } from "../../domain/state/types.ts";
 import { damage, setPlayerHp, withLog } from "../combat/combat.ts";
 import { nameOf } from "../identify/identify.ts";
+import { rustGear } from "../wear/wear.ts";
 
 /** 影の術師の魔法が届くマス数 */
 export const MAGIC_RANGE = 6;
@@ -68,23 +69,6 @@ export const steal = (
     },
     { ...enemy, pos: to, carrying: item },
   );
-};
-
-/** 装備している武器か盾の +値が 1 下がる */
-export const rustGear = (state: GameState, rng: Rng): GameState => {
-  const { weapon, shield } = state.equipment;
-  const worn = state.inventory.filter(
-    (i) => i.id === weapon || i.id === shield,
-  );
-  const target = worn[rng.int(0, worn.length - 1)];
-  if (!target) return state;
-  return {
-    ...state,
-    inventory: state.inventory.map((i) =>
-      i.id === target.id ? { ...i, plus: i.plus - 1 } : i,
-    ),
-    log: withLog(state.log, `${nameOf(state, target)}が錆びた。`),
-  };
 };
 
 /** レベルを 1 下げる。最大体力・攻撃力も 1 レベル分下がる */
