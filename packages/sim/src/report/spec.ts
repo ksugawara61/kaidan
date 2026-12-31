@@ -12,6 +12,7 @@ export const spec = defineSpec("report", {
   markdown: {
     given: "まとめた結果がある",
     when: "Markdown にする",
-    yields: "踏破の割合・持ち帰った素材の合計と、終わった階・死因の表が並ぶ",
+    yields:
+      "踏破の割合・持ち帰った素材の合計・部位を壊した回数と、終わった階・死因の表が並ぶ",
   },
 });

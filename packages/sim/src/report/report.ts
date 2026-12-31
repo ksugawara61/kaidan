@@ -11,6 +11,8 @@ export type Summary = {
   readonly causes: Readonly<Record<string, number>>;
   readonly averageTurns: number;
   readonly averageLevel: number;
+  /** ボスの部位を壊した回数 */
+  readonly broke: number;
   /** 持ち帰った素材の名前ごとの合計 */
   readonly haul: Readonly<Record<string, number>>;
   /** 不変条件が破れたシード */
@@ -50,6 +52,7 @@ export const summarize = (results: readonly RunResult[]): Summary => {
     averageTurns: average(results.map((r) => r.turns)),
     averageLevel: average(results.map((r) => r.level)),
     haul: totalHaul(results),
+    broke: results.filter((r) => r.broke).length,
     broken: results
       .filter((r) => r.violations.length > 0)
       .map(({ seed, violations }) => ({ seed, violations })),
@@ -75,7 +78,7 @@ export const toMarkdown = (s: Summary): string => {
   return [
     `ボット ${s.runs} 回: 踏破 ${s.cleared}（${percent(s.cleared, s.runs)}）・倒れた ${s.dead}・手詰まり ${s.stuck}`,
     `平均ターン ${s.averageTurns}・終わったときの平均レベル ${s.averageLevel}`,
-    `持ち帰った素材（${s.runs} 回の合計）: ${haulText(s.haul)}`,
+    `持ち帰った素材（${s.runs} 回の合計）: ${haulText(s.haul)}・部位を壊した ${s.broke} 回`,
     "",
     "| 終わった階 | 回数 | 割合 |",
     "| --- | --- | --- |",

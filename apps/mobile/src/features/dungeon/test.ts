@@ -90,6 +90,7 @@ describe("dungeon", () => {
             awake: true,
             enraged: true,
             stunned: false,
+            broken: "角折れ",
           },
         }),
     },
@@ -98,12 +99,13 @@ describe("dungeon", () => {
       run: (s) => transformDungeon(s).hud,
     },
     yields: {
-      desc: "ボスの体力と最大の体力、怒っているかが並ぶ",
+      desc: "ボスの体力と最大の体力、怒っているか、壊した部位が並ぶ",
       run: (hud) =>
         expect(hud).toMatchObject({
           bossHp: 30,
           bossMaxHp: 120,
           bossEnraged: true,
+          bossBroken: "角折れ",
         }),
     },
   });

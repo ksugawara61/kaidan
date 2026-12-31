@@ -1,9 +1,10 @@
+import { wearPart } from "../../domain/boss/parts.ts";
 import {
   hasCondition,
   removeCondition,
 } from "../../domain/condition/conditions.ts";
 import { enemyStatsAt } from "../../domain/enemy/enemies.ts";
-import { enemyAt } from "../../domain/enemy/footprint.ts";
+import { enemyAt, isBig } from "../../domain/enemy/footprint.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import {
   ALL_DIRS,
@@ -160,6 +161,20 @@ const defeat = (before: GameState, enemy: Enemy): GameState => {
   };
 };
 
+/** ボスの部位を傷める。壊れたら記録に出し、その部位の素材を余分に集める */
+const hitPart = (state: GameState, enemy: Enemy, dmg: number): GameState => {
+  if (!state.boss || !isBig(enemy)) return state;
+  const { fight, broke } = wearPart(state.boss, enemy.kind, dmg);
+  if (!broke) return { ...state, boss: fight };
+  const text = formatMaterials(broke.bonus);
+  return {
+    ...state,
+    boss: fight,
+    materials: addMaterials(state.materials, broke.bonus),
+    log: withLog(state.log, broke.message, `${text}を手に入れた。`),
+  };
+};
+
 /** 敵に dmg のダメージを与える。体力が尽きれば倒す */
 export const hurtEnemy = (
   before: GameState,
@@ -185,5 +200,5 @@ export const hurtEnemy = (
       `${ENEMY_STATS[enemy.kind].name}に ${dmg} のダメージ。`,
     ),
   };
-  return split(hurt, { ...enemy, hp });
+  return split(hitPart(hurt, enemy, dmg), { ...enemy, hp });
 };

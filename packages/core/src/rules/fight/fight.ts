@@ -4,6 +4,7 @@ import {
   BOSS_TEMPO,
   freshBoss,
 } from "../../domain/boss/bosses.ts";
+import { movePower } from "../../domain/boss/parts.ts";
 import { hasCondition } from "../../domain/condition/conditions.ts";
 import { cellsAt, nearestCell } from "../../domain/enemy/footprint.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
@@ -37,7 +38,9 @@ const strike = (
 ): GameState => {
   const { player } = state;
   const def = BOSS_MOVES[telegraph.move];
-  const atk = Math.round((boss.atk * def.power) / 100);
+  // 部位を壊していれば、その部位を使う大技は弱まる
+  const power = movePower(state.boss, boss.kind, telegraph.move, def.power);
+  const atk = Math.round((boss.atk * power) / 100);
   const raw = damage(
     ctx.rng,
     { ...boss, atk },
@@ -124,7 +127,13 @@ const unleash = (
           ...struck,
           log: withLog(struck.log, def.miss.replace("{name}", nameOf(boss))),
         },
-    { ...rest, cooldown: tempo.cooldown, stunned: result.hit ? 0 : def.stun },
+    {
+      ...rest,
+      cooldown: tempo.cooldown,
+      stunned: result.hit ? 0 : def.stun,
+      // 外した大技の部位がむき出しになる（隙のあいだに殴ると傷む）
+      exposed: telegraph.move,
+    },
   );
 };
 

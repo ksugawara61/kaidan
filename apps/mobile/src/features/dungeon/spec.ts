@@ -14,7 +14,7 @@ export const spec = defineSpec("dungeon", {
   "hud.boss": {
     given: "最下階でボスの体力が減っている",
     when: "HUD に出す数値を取り出す",
-    yields: "ボスの体力と最大の体力、怒っているかが並ぶ",
+    yields: "ボスの体力と最大の体力、怒っているか、壊した部位が並ぶ",
   },
   "log.recent": {
     given: "ログが 5 行たまり、混乱している",

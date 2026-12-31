@@ -238,7 +238,10 @@ const den = arrived.enemies[0]?.pos ?? arrived.player.pos;
 const lair = standAt({ ...arrived, facing: "up" }, { x: den.x, y: den.y + 3 });
 
 export const Lair: Story = withSave(lair);
-/** ボスが突進の構えに入った。来る床（2 マス幅で 4 列）が赤くなり、HUD は怒りの印に変わる */
+/**
+ * 角を折ったあと、ボスがまた突進の構えに入った。来る床（2 マス幅で 4 列）が赤くなり、
+ * HUD は怒りの印と「角折れ」に変わる
+ */
 const lane = [2, 3, 4, 5].flatMap((y) =>
   [0, 1].map((x) => ({ x: den.x + x, y: den.y + y })),
 );
@@ -251,7 +254,7 @@ const telegraph = {
 } as const;
 export const Charge: Story = withSave({
   ...lair,
-  boss: { ...raging, telegraph },
+  boss: { ...raging, telegraph, broken: true },
 });
 /** ボスを倒したあと。「踏破！」が出て、8 方向パッドは押せない */
 export const Cleared: Story = withSave({
