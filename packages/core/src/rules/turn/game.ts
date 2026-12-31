@@ -1,4 +1,4 @@
-import { digest } from "../../domain/hunger/hunger.ts";
+import { digest, nextHp } from "../../domain/hunger/hunger.ts";
 import { equipmentBonus } from "../../domain/item/items.ts";
 import { createRng, type Rng } from "../../domain/rng/rng.ts";
 import type { Action, ShopAnswer } from "../../domain/state/action.ts";
@@ -21,12 +21,13 @@ import {
   enemyRounds,
   tickPlayer,
 } from "../condition/condition.ts";
+import { collectUnderfoot } from "../gather/gather.ts";
 import { labelItem } from "../identify/identify.ts";
 import { dropItem, pickUp, pickUpHere } from "../item/inventory.ts";
 import { useItem } from "../item/use.ts";
 import { playerAttack, playerMove } from "../move/move.ts";
 import { enterHouse } from "../room/room.ts";
-import { collectGold, watchShop } from "../shop/shop.ts";
+import { watchShop } from "../shop/shop.ts";
 import { refuseSkill, useSkill } from "../skill/skill.ts";
 import { throwItem } from "../throw/throw.ts";
 import { searchAround, stepOnTrap } from "../trap/trap.ts";
@@ -36,21 +37,8 @@ import { descend, FOV_RADIUS, goDown, updateVision } from "./descend.ts";
 import { enemiesAct } from "./enemy-turn.ts";
 import { newGame } from "./start.ts";
 
-const REGEN_INTERVAL = 10;
 /** 落とし穴に落ちたときのダメージ */
 const PIT_DAMAGE = 3;
-
-/** 自然回復（満腹度があるときだけ）か、空腹で体力が減る */
-const nextHp = (
-  player: { hp: number; maxHp: number },
-  turn: number,
-  starving: boolean,
-): number => {
-  if (player.hp <= 0) return player.hp;
-  if (starving) return player.hp - 1;
-  const regen = turn % REGEN_INTERVAL === 0;
-  return regen ? Math.min(player.maxHp, player.hp + 1) : player.hp;
-};
 
 /** 敵の手番、満腹度、自然回復、死亡判定 */
 const endTurn = (before: GameState, rng: Rng): GameState => {
@@ -77,9 +65,9 @@ const endTurn = (before: GameState, rng: Rng): GameState => {
   );
 };
 
-/** 歩いたあと。お金を拾い、モンスターハウスに入れば敵が起き、罠を踏み、落とし穴なら次の階へ落ちる（最下階には罠がない） */
+/** 歩いたあと。お金と素材を拾い、モンスターハウスに入れば敵が起き、罠を踏み、落とし穴なら次の階へ落ちる（最下階には罠がない） */
 const afterMove = (state: GameState, rng: Rng): GameState => {
-  const trapped = stepOnTrap(enterHouse(collectGold(state)), rng);
+  const trapped = stepOnTrap(enterHouse(collectUnderfoot(state)), rng);
   if (!trapped.fell) return endTurn(trapped.state, rng);
   return goDown(trapped.state, rng, {
     hpChange: -PIT_DAMAGE,

@@ -49,6 +49,16 @@ export const ENEMY_DROPS: Readonly<Partial<Record<EnemyKind, MaterialDrop>>> = {
 };
 
 /**
+ * 道中の床に落ちている素材。1 階ごとに tries 回、percent % の確率で 1 つ置き、種類は kinds から選ぶ。
+ * 最下階（ボスの大部屋）には置かない
+ */
+export const FLOOR_MATERIALS: {
+  readonly tries: number;
+  readonly percent: number;
+  readonly kinds: readonly MaterialKind[];
+} = { tries: 2, percent: 25, kinds: ["bone", "scrap"] };
+
+/**
  * 冒険のシードと敵の id から決まる 0〜99 の数。ゲームの乱数を引かないので、
  * 素材が落ちるかどうかで冒険の流れ（マップ・敵の動き）は変わらない
  */

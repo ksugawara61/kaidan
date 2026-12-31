@@ -185,6 +185,7 @@ export type {
   Equipment,
   FloorItem,
   GoldPile,
+  MaterialPile,
   FloorMap,
   GameState,
   GameEvent,

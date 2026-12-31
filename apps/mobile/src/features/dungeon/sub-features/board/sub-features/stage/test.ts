@@ -38,6 +38,7 @@ const game = (
   | "knowledge"
   | "traps"
   | "goldPiles"
+  | "materialPiles"
   | "facing"
   | "inventory"
   | "job"
@@ -57,6 +58,7 @@ const game = (
   items: overrides.items ?? [],
   traps: overrides.traps ?? [],
   goldPiles: overrides.goldPiles ?? [],
+  materialPiles: [],
   facing: "right",
   job: "swordsman",
   inventory: overrides.inventory ?? [],
@@ -90,9 +92,9 @@ describe("dungeon-stage", () => {
 
   specIt(spec, "scene.items", {
     given: {
-      desc: "探索済みのマスと、まだ見ていないマスに道具とお金が落ちていて、見つかった罠と見つかっていない罠がある",
-      run: () =>
-        game({
+      desc: "探索済みのマスと、まだ見ていないマスに道具とお金と素材が落ちていて、見つかった罠と見つかっていない罠がある",
+      run: () => ({
+        ...game({
           items: [
             ...[0, 3].map((x) => ({
               pos: { x, y: 0 },
@@ -112,6 +114,11 @@ describe("dungeon-stage", () => {
             { pos: { x: 3, y: 0 }, amount: 30 },
           ],
         }),
+        materialPiles: [
+          { pos: { x: 2, y: 0 }, kind: "bone" as const },
+          { pos: { x: 3, y: 0 }, kind: "scrap" as const },
+        ],
+      }),
     },
     when: {
       desc: "3D に並べる道具を決める",
@@ -119,11 +126,12 @@ describe("dungeon-stage", () => {
     },
     yields: [
       {
-        desc: "探索済みのマスの道具・お金と、見つかった罠だけが並ぶ",
+        desc: "探索済みのマスの道具・お金・素材と、見つかった罠だけが並ぶ",
         run: (scene: SceneView) =>
           expect(scene.items.map((i) => i.key)).toEqual([
             "trap-0",
             "gold-1-0",
+            "material-2-0",
             "item-10",
             "item-20",
           ]),
@@ -132,7 +140,16 @@ describe("dungeon-stage", () => {
         desc: "薬は冒険ごとの見た目の絵で描く",
         run: (scene: SceneView) =>
           // 青いフラスコは床の物の絵（8 列）の 4 列目
-          expect(scene.items[3]?.uv.offsetX).toBeCloseTo(3 / 8),
+          expect(scene.items[4]?.uv.offsetX).toBeCloseTo(3 / 8),
+      },
+      {
+        desc: "床の素材は素材の絵で描く",
+        run: (scene: SceneView) =>
+          // 獣の骨は床の物の絵（8 列 4 段）の 3 段目の 8 列目
+          expect(scene.items[2]?.uv).toMatchObject({
+            offsetX: 7 / 8,
+            offsetY: 1 / 4,
+          }),
       },
     ],
   });

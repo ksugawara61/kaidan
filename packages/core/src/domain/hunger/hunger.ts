@@ -26,6 +26,21 @@ export const digest = (fullness: number, turn: number): Digested => {
   };
 };
 
+/** 体力が自然に 1 戻る間隔（ターン） */
+const REGEN_INTERVAL = 10;
+
+/** turn が終わったときの体力。満腹度があれば自然に回復し、空腹（starving）なら 1 減る */
+export const nextHp = (
+  player: { hp: number; maxHp: number },
+  turn: number,
+  starving: boolean,
+): number => {
+  if (player.hp <= 0) return player.hp;
+  if (starving) return player.hp - 1;
+  const regen = turn % REGEN_INTERVAL === 0;
+  return regen ? Math.min(player.maxHp, player.hp + 1) : player.hp;
+};
+
 /** 食べて満腹度を回復する。最大を超えた分は捨てる */
 export const eat = (
   hunger: { fullness: number; maxFullness: number },

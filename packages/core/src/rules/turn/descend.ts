@@ -52,6 +52,7 @@ export const goDown = (
     rooms: floor.rooms,
     monsterHouse: floor.monsterHouse,
     goldPiles: floor.goldPiles,
+    materialPiles: floor.materialPiles,
     shop: floor.shop,
     boss: lair ? freshBoss() : undefined,
     // 前の階の探索済みを持ち越さない
