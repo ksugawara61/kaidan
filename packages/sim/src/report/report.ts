@@ -11,6 +11,8 @@ export type Summary = {
   readonly causes: Readonly<Record<string, number>>;
   readonly averageTurns: number;
   readonly averageLevel: number;
+  /** 持ち帰った素材の名前ごとの合計 */
+  readonly haul: Readonly<Record<string, number>>;
   /** 不変条件が破れたシード */
   readonly broken: readonly { seed: number; violations: readonly string[] }[];
 };
@@ -26,6 +28,15 @@ const average = (values: readonly number[]): number =>
     ? 0
     : Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 10) / 10;
 
+/** 持ち帰った素材を名前ごとに足し合わせる（初めて出た順） */
+const totalHaul = (results: readonly RunResult[]): Record<string, number> =>
+  results
+    .flatMap((r) => Object.entries(r.haul))
+    .reduce<Record<string, number>>(
+      (acc, [name, n]) => ({ ...acc, [name]: (acc[name] ?? 0) + n }),
+      {},
+    );
+
 /** 何回分かの冒険の結果をまとめる */
 export const summarize = (results: readonly RunResult[]): Summary => {
   const ended = results.filter((r) => r.outcome !== "cleared");
@@ -38,6 +49,7 @@ export const summarize = (results: readonly RunResult[]): Summary => {
     causes: countBy(results.flatMap((r) => (r.cause ? [r.cause] : []))),
     averageTurns: average(results.map((r) => r.turns)),
     averageLevel: average(results.map((r) => r.level)),
+    haul: totalHaul(results),
     broken: results
       .filter((r) => r.violations.length > 0)
       .map(({ seed, violations }) => ({ seed, violations })),
@@ -46,6 +58,11 @@ export const summarize = (results: readonly RunResult[]): Summary => {
 
 const percent = (n: number, total: number): string =>
   total === 0 ? "0%" : `${Math.round((n / total) * 1000) / 10}%`;
+
+const haulText = (haul: Readonly<Record<string, number>>): string =>
+  Object.entries(haul)
+    .map(([name, n]) => `${name} ×${n}`)
+    .join("、") || "なし";
 
 /** PR に貼れる Markdown にする */
 export const toMarkdown = (s: Summary): string => {
@@ -58,6 +75,7 @@ export const toMarkdown = (s: Summary): string => {
   return [
     `ボット ${s.runs} 回: 踏破 ${s.cleared}（${percent(s.cleared, s.runs)}）・倒れた ${s.dead}・手詰まり ${s.stuck}`,
     `平均ターン ${s.averageTurns}・終わったときの平均レベル ${s.averageLevel}`,
+    `持ち帰った素材（${s.runs} 回の合計）: ${haulText(s.haul)}`,
     "",
     "| 終わった階 | 回数 | 割合 |",
     "| --- | --- | --- |",

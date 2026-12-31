@@ -1,4 +1,6 @@
 import { displayName } from "../../domain/knowledge/knowledge.ts";
+import { halveMaterials } from "../../domain/material/materials.ts";
+import type { Materials } from "../../domain/state/material.ts";
 import type { Dungeon, GameState, Job } from "../../domain/state/types.ts";
 
 /** 終わった冒険 1 回の記録。端末に保存して一覧で見る */
@@ -19,6 +21,8 @@ export type RunRecord = {
   readonly cause?: string;
   /** そのとき持っていた物の名前 */
   readonly items: readonly string[];
+  /** 持ち帰った素材。やり遂げたら集めた分すべて、倒れたら半分（素材が入る前の記録にはない） */
+  readonly materials?: Materials;
   /** 終わった時刻（ミリ秒） */
   readonly endedAt: number;
 };
@@ -33,6 +37,12 @@ const lastAttacker = (log: readonly string[]): string | undefined =>
 /** 倒れた理由。攻撃されて倒れたらその相手、満腹度が 0 なら空腹、どちらでもなければ罠 */
 export const causeOfDeath = (state: GameState): string =>
   lastAttacker(state.log) ?? (state.fullness === 0 ? "空腹" : "罠");
+
+/** 持ち帰る素材。やり遂げたら集めた分すべて、倒れたら素材ごとに半分（切り捨て） */
+export const bringHome = (state: GameState): Materials =>
+  state.status === "cleared"
+    ? state.materials
+    : halveMaterials(state.materials);
 
 /** 終わった冒険を記録にする。まだ遊んでいる途中なら undefined */
 export const recordRun = (
@@ -51,6 +61,7 @@ export const recordRun = (
     gold: state.gold,
     ...(state.status === "dead" ? { cause: causeOfDeath(state) } : {}),
     items: state.inventory.map((i) => displayName(state.knowledge, i)),
+    materials: bringHome(state),
     endedAt,
   };
 };

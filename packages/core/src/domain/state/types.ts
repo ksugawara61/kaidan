@@ -1,4 +1,5 @@
 import type { BossState } from "./boss.ts";
+import type { Materials } from "./material.ts";
 
 export type Pos = { readonly x: number; readonly y: number };
 
@@ -204,8 +205,8 @@ export type SkillKind =
 export type Dungeon = "shallow" | "deep";
 
 export type GameState = {
-  /** 15 でボスの大技（boss）が入った。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 15;
+  /** 16 で集めた素材（materials）が入った。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 16;
   readonly seed: number;
   /** 入ったダンジョン。最下階の大部屋でボスを倒すと冒険をやり遂げる */
   readonly dungeon: Dungeon;
@@ -232,6 +233,8 @@ export type GameState = {
   readonly rooms: readonly RoomRect[];
   /** 持っているお金（ゴールド） */
   readonly gold: number;
+  /** この冒険で集めた素材。持ち物の枠は使わず、冒険が終わると持ち帰る（倒れたら半分） */
+  readonly materials: Materials;
   /** この階に落ちているお金 */
   readonly goldPiles: readonly GoldPile[];
   /** この階の店 */

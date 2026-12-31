@@ -224,6 +224,7 @@ const roleOverrides = [
             // 状態は store に持たせ、step は store の中から呼ぶ
             names: [
               "createGameStore",
+              "MATERIAL_DEFS",
               "newGame",
               "recordRun",
               "summarizeDungeons",
@@ -315,6 +316,9 @@ const roleOverrides = [
               "RunRecord",
               "Job",
               "Shortcut",
+              "bankRun",
+              "parseStash",
+              "Stash",
             ],
           },
         ],

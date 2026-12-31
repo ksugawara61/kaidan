@@ -163,4 +163,49 @@ describe("combat", () => {
       },
     },
   });
+
+  specIt(spec, "materials.gather", {
+    given: {
+      desc: "隣に体力の少ないネズミがいて、そのネズミが素材を落とすシード",
+      // シード 2 の id 1 は素材が落ちる（domain/material の drop.rare）
+      run: (): GameState => ({
+        ...fixture(["#####", "#@r.#", "#####"], { enemyHp: 1 }),
+        seed: 2,
+      }),
+    },
+    when: { desc: "ネズミを倒す", run: (s) => step(s, attackRight).state },
+    yields: [
+      {
+        desc: "獣の骨を 1 つ集め、持ち物は増えない",
+        run: (s) => {
+          expect(s.materials).toEqual({ bone: 1 });
+          expect(s.inventory).toEqual([]);
+        },
+      },
+      {
+        desc: "手に入れたことをログに出す",
+        run: (s) => expect(s.log).toContain("獣の骨 ×1を手に入れた。"),
+      },
+    ],
+  });
+
+  specIt(spec, "materials.boss", {
+    given: {
+      desc: "隣に体力の少ない岩角の獣がいる最下階",
+      run: (): GameState => ({
+        ...fixture(["######", "#@B..#", "#....#", "######"], { enemyHp: 1 }),
+        dungeon: "shallow",
+        depth: 5,
+      }),
+    },
+    when: {
+      desc: "岩角の獣を倒す",
+      run: (s: GameState) => step(s, attackRight).state,
+    },
+    yields: {
+      desc: "岩角 2 つと獣の毛皮 2 つを必ず集める",
+      run: (s: GameState) =>
+        expect(s.materials).toEqual({ "rock-horn": 2, "beast-hide": 2 }),
+    },
+  });
 });

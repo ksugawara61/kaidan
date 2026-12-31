@@ -6,7 +6,9 @@ import {
   type Job,
   JOBS,
   newGame,
+  recordRun,
   step,
+  summarizeMaterials,
   tileAt,
 } from "@kaidan/core";
 import { chooseAction } from "../bot/bot.ts";
@@ -24,6 +26,8 @@ export type RunResult = {
   readonly turns: number;
   /** 倒れたときに最後に攻撃してきた敵の名前 */
   readonly cause?: string;
+  /** 持ち帰った素材の名前と数（やり遂げたらすべて、倒れたら半分）。手詰まりは何も持ち帰らない */
+  readonly haul: Readonly<Record<string, number>>;
   /** 不変条件が破れたときの説明。空なら問題なし */
   readonly violations: readonly string[];
 };
@@ -104,7 +108,17 @@ export const playOnce = (
     state = step(state, action).state;
     for (const v of checkInvariants(state)) violations.add(v);
   }
+  return resultOf(seed, state, [...violations]);
+};
+
+/** 終わった（か手を打ち切った）状態を、1 回の冒険の結果にする */
+const resultOf = (
+  seed: number,
+  state: GameState,
+  violations: readonly string[],
+): RunResult => {
   const outcome: Outcome = state.status === "playing" ? "stuck" : state.status;
+  const haul = summarizeMaterials(recordRun(state, 0)?.materials ?? {});
   return {
     seed,
     outcome,
@@ -112,6 +126,7 @@ export const playOnce = (
     level: state.level,
     turns: state.turn,
     ...(outcome === "dead" ? { cause: causeOf(state.log) } : {}),
-    violations: [...violations],
+    haul: Object.fromEntries(haul.map((m) => [m.name, m.count])),
+    violations,
   };
 };

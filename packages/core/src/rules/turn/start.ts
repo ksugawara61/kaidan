@@ -27,7 +27,7 @@ export const newGame = (
   const bread = createItem(rng, nextId, "bread");
   const knowledge = createKnowledge(rng);
   return updateVision({
-    version: 15,
+    version: 16,
     seed,
     dungeon,
     job,
@@ -39,6 +39,7 @@ export const newGame = (
     xp: 0,
     ...placed,
     gold: 0,
+    materials: {},
     inventory: [bread],
     equipment: {},
     knowledge: wardsCurses ? { ...knowledge, seesCurses: true } : knowledge,

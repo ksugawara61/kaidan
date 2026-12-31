@@ -34,9 +34,19 @@ import {
 } from "./domain/knowledge/knowledge.ts";
 import { xpToNext as xpToNextOf } from "./domain/level/level.ts";
 import {
+  formatMaterials as formatMaterialsOf,
+  MATERIAL_DEFS as MATERIAL_DEFS_OF,
+  summarizeMaterials as summarizeMaterialsOf,
+} from "./domain/material/materials.ts";
+import {
   deserialize as deserializeOf,
   serialize as serializeOf,
 } from "./domain/save/save.ts";
+import {
+  bankRun as bankRunOf,
+  EMPTY_STASH as EMPTY_STASH_OF,
+  parseStash as parseStashOf,
+} from "./domain/stash/stash.ts";
 import { armed as armedOf } from "./rules/combat/combat.ts";
 import { recordRun as recordRunOf } from "./rules/record/record.ts";
 import { summarizeGame as summarizeGameOf } from "./rules/summary/summary.ts";
@@ -130,6 +140,24 @@ export const enemyCells = enemyCellsOf;
 /** 敵が占めるマスの一辺（ボスは 2） */
 export const enemySize = enemySizeOf;
 
+/** 素材の名前の表 */
+export const MATERIAL_DEFS = MATERIAL_DEFS_OF;
+
+/** 素材を、名前と数の並び（決まった順、0 は省く）にする */
+export const summarizeMaterials = summarizeMaterialsOf;
+
+/** 「岩角 ×2、獣の骨 ×1」の形の文（何もなければ空文字） */
+export const formatMaterials = formatMaterialsOf;
+
+/** 何も持ち帰っていない倉庫 */
+export const EMPTY_STASH = EMPTY_STASH_OF;
+
+/** 終わった冒険で持ち帰った素材を倉庫に足す（同じ冒険は二重に足さない） */
+export const bankRun = bankRunOf;
+
+/** 保存した倉庫の JSON を読む（壊れていれば空の倉庫） */
+export const parseStash = parseStashOf;
+
 export type {
   Actor,
   Dir,
@@ -159,6 +187,9 @@ export type {
   Tile,
 } from "./domain/state/types.ts";
 export type { Action, ShopAnswer } from "./domain/state/action.ts";
+export type { MaterialKind, Materials } from "./domain/state/material.ts";
+export type { MaterialLine } from "./domain/material/materials.ts";
+export type { Stash } from "./domain/stash/stash.ts";
 export type { ItemSummary } from "./domain/knowledge/knowledge.ts";
 export type { JobSummary } from "./domain/job/jobs.ts";
 export type { Catalog, DungeonSummary } from "./domain/dungeon/dungeons.ts";

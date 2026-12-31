@@ -1,6 +1,7 @@
 import {
   type Dungeon,
   type Job,
+  MATERIAL_DEFS,
   type RunRecord,
   summarizeDungeons,
   summarizeJobs,
@@ -8,6 +9,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { getRecordsData, setRecordsData } from "./datasources/records";
 import { getResumeData } from "./datasources/resume";
+import { setBankedRunData } from "./datasources/stash";
 import {
   transformDungeons,
   transformJobs,
@@ -31,8 +33,12 @@ type Entry = {
   nonce: number;
 };
 
-/** 職業とダンジョンを選ぶ画面の並び（変わらないので 1 度だけ作る） */
-const CATALOG = { jobs: summarizeJobs(), dungeons: summarizeDungeons() };
+/** 職業とダンジョンを選ぶ画面の並びと素材の名前（変わらないので 1 度だけ作る） */
+const CATALOG = {
+  jobs: summarizeJobs(),
+  dungeons: summarizeDungeons(),
+  materials: MATERIAL_DEFS,
+};
 const JOBS = CATALOG.jobs;
 
 /** まだどこにも入っていないとき（続きからの既定） */
@@ -79,6 +85,7 @@ export const useService = (_params: Params = {}) => {
   // 冒険の画面の effect が依存するので、毎回作り直さない
   const handleFinish = useCallback((record: RunRecord) => {
     setFinished(record);
+    void setBankedRunData(record);
     setRecords((rs) => {
       const next = [record, ...rs].slice(0, RECORD_LIMIT);
       void setRecordsData(next);
@@ -111,7 +118,7 @@ export const useService = (_params: Params = {}) => {
       enter(records[i]?.seed, records[i]?.job, records[i]?.dungeon),
     /** いま終わった冒険と同じダンジョンに、同じ職業でもう一度入る */
     handleRetry: () => enter(finished?.seed, finished?.job, finished?.dungeon),
-    /** 冒険が終わったら結果を出し、記録に足して保存する */
+    /** 冒険が終わったら結果を出し、記録に足して保存し、持ち帰った素材を倉庫に足す */
     handleFinish,
   };
 };

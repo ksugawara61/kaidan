@@ -77,4 +77,37 @@ describe("record", () => {
       run: (record: RunRecord | undefined) => expect(record).toBeUndefined(),
     },
   });
+
+  specIt(spec, "haul.dead", {
+    given: {
+      desc: "岩角 3 つと獣の骨 2 つを集めて、体力 1 でネズミの隣にいる",
+      run: (): GameState => ({
+        ...fixture(["#####", "#@r.#", "#####"], { playerHp: 1 }),
+        materials: { "rock-horn": 3, bone: 2 },
+      }),
+    },
+    when: { desc: "倒されて記録にする", run: waitAndRecord },
+    yields: {
+      desc: "持ち帰る素材は半分（岩角 1 つ・獣の骨 1 つ）",
+      run: (record: RunRecord | undefined) =>
+        expect(record?.materials).toEqual({ "rock-horn": 1, bone: 1 }),
+    },
+  });
+
+  specIt(spec, "haul.cleared", {
+    given: {
+      desc: "岩角 3 つを集めてボスを討ち取った",
+      run: (): GameState => ({
+        ...fixture(["#####", "#@..#", "#####"]),
+        materials: { "rock-horn": 3 },
+        status: "cleared",
+      }),
+    },
+    when: { desc: "記録にする", run: (s: GameState) => recordRun(s, ENDED) },
+    yields: {
+      desc: "集めた素材をすべて持ち帰る",
+      run: (record: RunRecord | undefined) =>
+        expect(record?.materials).toEqual({ "rock-horn": 3 }),
+    },
+  });
 });

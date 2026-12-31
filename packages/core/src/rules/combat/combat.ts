@@ -19,6 +19,11 @@ import {
   skillsLearnedAt,
 } from "../../domain/job/jobs.ts";
 import { gainXp } from "../../domain/level/level.ts";
+import {
+  addMaterials,
+  dropOf,
+  formatMaterials,
+} from "../../domain/material/materials.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type {
   Actor,
@@ -115,7 +120,19 @@ const split = (state: GameState, enemy: Enemy): GameState => {
   };
 };
 
-/** 敵を倒して経験値を得る。深い階の敵ほど多くもらえ、たまればレベルが上がる */
+/** 倒した敵が落とした素材を集める（持ち物の枠は使わない）。何も落とさなければそのまま */
+const gather = (state: GameState, enemy: Enemy): GameState => {
+  const found = dropOf(enemy.kind, state.seed, enemy.id);
+  const text = formatMaterials(found);
+  if (!text) return state;
+  return {
+    ...state,
+    materials: addMaterials(state.materials, found),
+    log: withLog(state.log, `${text}を手に入れた。`),
+  };
+};
+
+/** 敵を倒して経験値と素材を得る。深い階の敵ほど経験値を多くもらえ、たまればレベルが上がる */
 const defeat = (before: GameState, enemy: Enemy): GameState => {
   const state = dropCarried(before, enemy);
   const { name, xp } = enemyStatsAt(enemy.kind, state.depth);
@@ -156,7 +173,7 @@ export const hurtEnemy = (
     pos: enemy.pos,
     amount: Math.min(dmg, enemy.hp),
   });
-  if (hp <= 0) return defeat(state, enemy);
+  if (hp <= 0) return gather(defeat(state, enemy), enemy);
   const hurt = {
     ...state,
     // 殴られると目を覚ます
