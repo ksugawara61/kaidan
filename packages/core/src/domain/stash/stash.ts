@@ -1,20 +1,29 @@
+import { fitLoadout, GEARS } from "../gear/gear.ts";
 import { addMaterials, MATERIALS } from "../material/materials.ts";
-import type { Materials } from "../state/material.ts";
+import type { GearKind, Loadout, Materials } from "../state/material.ts";
 
 /** 覚えておく持ち帰り済みの冒険の数。これより古いものは忘れる */
 const BANKED_LIMIT = 50;
 
 /**
- * 冒険をまたいで端末に残る物（倉庫）。materials は持ち帰った素材、
- * banked は素材をもう足した冒険（runKey）で、同じ冒険を二重に足さないために覚えておく
+ * 冒険をまたいで端末に残る物（倉庫）。materials は持ち帰った素材、gear は工房で作った装備、
+ * loadout は次の冒険に持ち込む装備、banked は素材をもう足した冒険（runKey）で、同じ冒険を二重に足さないために覚えておく
  */
 export type Stash = {
   readonly version: 1;
   readonly materials: Materials;
+  readonly gear: readonly GearKind[];
+  readonly loadout: Loadout;
   readonly banked: readonly string[];
 };
 
-export const EMPTY_STASH: Stash = { version: 1, materials: {}, banked: [] };
+export const EMPTY_STASH: Stash = {
+  version: 1,
+  materials: {},
+  gear: [],
+  loadout: {},
+  banked: [],
+};
 
 /** 終わった冒険 1 回を見分ける鍵（シードと終わった時刻） */
 export const runKey = (run: {
@@ -48,12 +57,21 @@ export const parseStash = (json: string | null): Stash => {
   try {
     const value: unknown = json ? JSON.parse(json) : undefined;
     if (typeof value !== "object" || value === null) return EMPTY_STASH;
-    const { materials, banked } = value as Partial<Record<string, unknown>>;
+    const { materials, banked, gear, loadout } = value as Partial<
+      Record<string, unknown>
+    >;
     const counts = (materials ?? {}) as Partial<Record<string, unknown>>;
+    const owned = GEARS.filter((k) => Array.isArray(gear) && gear.includes(k));
+    const chosen = fitLoadout((loadout ?? {}) as Loadout);
     return {
       version: 1,
       materials: Object.fromEntries(
         MATERIALS.flatMap((k) => (isCount(counts[k]) ? [[k, counts[k]]] : [])),
+      ),
+      gear: owned,
+      // 作っていない装備は持ち込めない
+      loadout: Object.fromEntries(
+        Object.entries(chosen).filter(([, k]) => owned.includes(k)),
       ),
       banked: Array.isArray(banked)
         ? banked.filter((k) => typeof k === "string")

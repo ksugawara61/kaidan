@@ -1,5 +1,5 @@
 import type { BossState } from "./boss.ts";
-import type { Materials } from "./material.ts";
+import type { GearKind, Materials } from "./material.ts";
 
 export type Pos = { readonly x: number; readonly y: number };
 
@@ -99,7 +99,8 @@ export type ItemKind =
   | "sword"
   | "axe"
   | "wood-shield"
-  | "iron-shield";
+  | "iron-shield"
+  | GearKind;
 
 export type Item = {
   readonly id: number;

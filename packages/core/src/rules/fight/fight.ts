@@ -7,6 +7,7 @@ import {
 import { hasCondition } from "../../domain/condition/conditions.ts";
 import { cellsAt, nearestCell } from "../../domain/enemy/footprint.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
+import { equippedGear } from "../../domain/gear/gear.ts";
 import { add, DIRS, samePos } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { BossState, Telegraph } from "../../domain/state/boss.ts";
@@ -37,7 +38,7 @@ const strike = (
   const { player } = state;
   const def = BOSS_MOVES[telegraph.move];
   const atk = Math.round((boss.atk * def.power) / 100);
-  const dmg = damage(
+  const raw = damage(
     ctx.rng,
     { ...boss, atk },
     {
@@ -45,6 +46,9 @@ const strike = (
       def: player.def + ctx.armor,
     },
   );
+  // 岩角の盾は突進を、灰竜の盾は火の息を半分（切り上げ）に抑える
+  const shield = equippedGear(state.inventory, state.equipment.shield);
+  const dmg = shield?.guards === telegraph.move ? Math.ceil(raw / 2) : raw;
   const hit = withEvents(state, {
     type: "attack",
     attacker: boss.id,

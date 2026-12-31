@@ -19,8 +19,8 @@ import {
 
 export type Params = Record<string, never>;
 
-/** タイトル・ダンジョンを選ぶ・職業を選ぶ・冒険・記録のどれを出しているか */
-type Screen = "title" | "dungeons" | "jobs" | "play" | "records";
+/** タイトル・ダンジョンを選ぶ・職業を選ぶ・冒険・記録・工房のどれを出しているか */
+type Screen = "title" | "dungeons" | "jobs" | "play" | "records" | "workshop";
 
 /**
  * 新しく入るダンジョンとそのシード・職業。seed が undefined なら続きから（職業とダンジョンはセーブのもの）。
@@ -112,6 +112,7 @@ export const useService = (_params: Params = {}) => {
     handlePickJob: (i: number) => enter(Date.now(), JOBS[i]?.job, dungeon),
     handleContinue: () => enter(undefined),
     handleRecords: () => setScreen("records"),
+    handleWorkshop: () => setScreen("workshop"),
     handleTitle: () => setScreen("title"),
     /** 記録の i 番目と同じダンジョンに、同じ職業でもう一度入る */
     handleRetryRecord: (i: number) =>

@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { Dungeon } from "../dungeon";
+import { Workshop } from "../workshop";
 import { Dungeons } from "./components/dungeons";
 import { Jobs } from "./components/jobs";
 import { Records } from "./components/records";
@@ -8,7 +9,7 @@ import { Result } from "./components/result";
 import { Title } from "./components/title";
 import { useService } from "./service";
 
-/** タイトル・ダンジョンを選ぶ・職業を選ぶ・冒険・記録を切り替える。冒険の画面は入り直すたびに作り直し、終わったら結果を重ねる */
+/** タイトル・ダンジョンを選ぶ・職業を選ぶ・冒険・記録・工房を切り替える。冒険の画面は入り直すたびに作り直し、終わったら結果を重ねる */
 export const Home: FC = () => {
   const {
     screen,
@@ -22,6 +23,7 @@ export const Home: FC = () => {
     handlePickJob,
     handleContinue,
     handleRecords,
+    handleWorkshop,
     handleTitle,
     result,
     handleRetry,
@@ -37,8 +39,10 @@ export const Home: FC = () => {
           onStart={handleStart}
           onContinue={handleContinue}
           onRecords={handleRecords}
+          onWorkshop={handleWorkshop}
         />
       )}
+      {screen === "workshop" && <Workshop onBack={handleTitle} />}
       {screen === "dungeons" && (
         <Dungeons
           {...dungeons}

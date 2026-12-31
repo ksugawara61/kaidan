@@ -53,6 +53,8 @@ describe("stash", () => {
         odd: parseStash(
           JSON.stringify({
             materials: { "rock-horn": 2, bone: -1, scrap: 1.5 },
+            gear: ["horn-sword", "laser-sword"],
+            loadout: { weapon: "horn-sword", shield: "ash-shield" },
           }),
         ),
       }),
@@ -68,6 +70,13 @@ describe("stash", () => {
       {
         desc: "おかしな数の素材は捨てる",
         run: ({ odd }) => expect(odd.materials).toEqual({ "rock-horn": 2 }),
+      },
+      {
+        desc: "知らない装備と、作っていない装備の持ち込みは捨てる",
+        run: ({ odd }) => {
+          expect(odd.gear).toEqual(["horn-sword"]);
+          expect(odd.loadout).toEqual({ weapon: "horn-sword" });
+        },
       },
     ],
   });

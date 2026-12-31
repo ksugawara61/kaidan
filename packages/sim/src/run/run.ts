@@ -3,8 +3,11 @@ import {
   type Dungeon,
   enemyCells,
   type GameState,
+  GEAR_DEFS,
+  type GearKind,
   type Job,
   JOBS,
+  type Loadout,
   newGame,
   recordRun,
   step,
@@ -92,13 +95,27 @@ export const parseDungeon = (text: string): Dungeon => {
   return dungeon;
 };
 
-/** seed の冒険を、job の職業・dungeon のダンジョンでボットに最後まで遊ばせる */
+/** コマンドラインで渡された工房の装備の名前（slot の枠のもの）。空なら持ち込まない。知らない名前なら投げる */
+export const parseGear = (
+  text: string,
+  slot: "weapon" | "shield",
+): GearKind | undefined => {
+  if (!text) return undefined;
+  const kinds = (Object.keys(GEAR_DEFS) as GearKind[]).filter(
+    (k) => GEAR_DEFS[k].slot === slot,
+  );
+  const gear = kinds.find((k) => k === text);
+  if (!gear) throw new Error(`${slot} は ${kinds.join("・")} のどれか`);
+  return gear;
+};
+
+/** seed の冒険を、job の職業・dungeon のダンジョン・loadout の工房の装備でボットに最後まで遊ばせる */
 export const playOnce = (
   seed: number,
   maxSteps = DEFAULT_MAX_STEPS,
-  start: { job?: Job; dungeon?: Dungeon } = {},
+  start: { job?: Job; dungeon?: Dungeon; loadout?: Loadout } = {},
 ): RunResult => {
-  let state = newGame(seed, start.job, start.dungeon);
+  let state = newGame(seed, start.job, start.dungeon, start.loadout);
   const violations = new Set<string>();
   let waits = 0;
   for (let n = 0; n < maxSteps && state.status === "playing"; n++) {

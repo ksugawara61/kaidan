@@ -1,0 +1,243 @@
+import { specIt } from "spec-contract/vitest";
+import { describe, expect } from "vitest";
+import { freshBoss } from "../../domain/boss/bosses.ts";
+import type { Rng } from "../../domain/rng/rng.ts";
+import type {
+  GameEvent,
+  GameState,
+  ItemKind,
+} from "../../domain/state/types.ts";
+import { armed } from "../../rules/combat/combat.ts";
+import { bossTurn } from "../../rules/fight/fight.ts";
+import {
+  advance,
+  fixture,
+  shopFixture,
+  testItem,
+} from "../../rules/turn/fixture.ts";
+import { step } from "../../rules/turn/game.ts";
+import { newGame } from "../../rules/turn/start.ts";
+import { spec } from "./spec.ts";
+
+/** いつも小さいほうを返す乱数（大技はいつも出す） */
+const LOW: Rng = {
+  next: () => 0,
+  int: (min) => min,
+  pick: (xs) => xs[0] as never,
+  state: () => 1,
+};
+
+/** kind を装備した状態にする（武器か盾かは slot） */
+const wearing = (
+  state: GameState,
+  kind: ItemKind,
+  slot: "weapon" | "shield",
+): GameState => ({
+  ...state,
+  inventory: [testItem(kind, { id: 50, known: true })],
+  equipment: { [slot]: 50 },
+});
+
+/** 岩角の洞の最下階で、ボス（"B"）が fight の状態 */
+const lair = (rows: readonly string[], stunned = 0): GameState => {
+  const base = fixture(rows, { playerHp: 200 });
+  return {
+    ...base,
+    player: { ...base.player, maxHp: 200 },
+    dungeon: "shallow",
+    depth: 5,
+    boss: { ...freshBoss(), stunned },
+  };
+};
+
+const ROW = [
+  "##############",
+  "#............#",
+  "#.@.......B..#",
+  "#............#",
+  "#............#",
+  "##############",
+];
+
+const boss = (s: GameState) => {
+  const found = s.enemies[0];
+  if (!found) throw new Error("ボスがいない");
+  return found;
+};
+
+/** 突進の構えから放つまで、ボスに 2 回動かして受けた痛手 */
+const chargeTaken = (state: GameState): number => {
+  const ctx = { rng: LOW, armor: 0 };
+  const warned = bossTurn(state, ctx, boss(state)).state;
+  const hit = bossTurn(warned, ctx, boss(warned)).state;
+  return state.player.hp - hit.player.hp;
+};
+
+const damages = (events: readonly GameEvent[]): number[] =>
+  events.flatMap((e) => (e.type === "damage" ? [e.amount] : []));
+
+const attackRight = { type: "attack", dir: "right" } as const;
+
+describe("gear", () => {
+  specIt(spec, "start.carry", {
+    given: {
+      desc: "岩角の剣と岩角の盾を持ち込む",
+      run: () => ({ weapon: "horn-sword", shield: "horn-shield" }) as const,
+    },
+    when: {
+      desc: "冒険を始める",
+      run: (loadout) => ({
+        armed: newGame(7, "swordsman", "shallow", loadout),
+        bare: newGame(7, "swordsman", "shallow"),
+      }),
+    },
+    yields: [
+      {
+        desc: "2 つとも持ち物にあり、装備していて、+0 で強さが分かっている",
+        run: ({ armed: s }) => {
+          const gear = s.inventory.filter((i) => i.kind !== "bread");
+          expect(gear.map((i) => [i.kind, i.plus, i.known])).toEqual([
+            ["horn-sword", 0, true],
+            ["horn-shield", 0, true],
+          ]);
+          expect(s.equipment).toEqual({
+            weapon: gear[0]?.id,
+            shield: gear[1]?.id,
+          });
+        },
+      },
+      {
+        desc: "攻撃と防御が 4 ずつ上がる",
+        run: ({ armed: s, bare }) => {
+          expect(armed(s).atk - armed(bare).atk).toBe(4);
+          expect(armed(s).def - armed(bare).def).toBe(4);
+        },
+      },
+      {
+        desc: "持ち込まないときと同じマップで始まる",
+        run: ({ armed: s, bare }) => {
+          expect(s.map).toEqual(bare.map);
+          expect(s.rngState).toBe(bare.rngState);
+          expect(s.enemies).toEqual(bare.enemies);
+        },
+      },
+    ],
+  });
+
+  specIt(spec, "start.misfit", {
+    given: {
+      desc: "武器の枠に盾を入れた持ち込み",
+      run: () => ({ weapon: "horn-shield" }) as const,
+    },
+    when: {
+      desc: "冒険を始める",
+      run: (loadout) => newGame(7, "swordsman", "shallow", loadout),
+    },
+    yields: {
+      desc: "合わない枠の装備は持ち込まない",
+      run: (s: GameState) => {
+        expect(s.equipment).toEqual({});
+        expect(s.inventory.map((i) => i.kind)).toEqual(["bread"]);
+      },
+    },
+  });
+
+  specIt(spec, "effect.breaker", {
+    given: {
+      desc: "大技を外して隙のできたボスの隣にいる",
+      run: () => lair(["######", "#@B..#", "#....#", "######"], 2),
+    },
+    when: {
+      desc: "岩角の剣と、同じ強さの剣で 1 回ずつ殴る",
+      run: (s: GameState) => ({
+        horn: damages(
+          step(wearing(s, "horn-sword", "weapon"), attackRight).events,
+        ),
+        plain: damages(step(wearing(s, "sword", "weapon"), attackRight).events),
+      }),
+    },
+    yields: {
+      desc: "岩角の剣は 1.5 倍の痛手を与える",
+      run: ({ horn, plain }) =>
+        expect(horn[0]).toBe(Math.round((plain[0] ?? 0) * 1.5)),
+    },
+  });
+
+  specIt(spec, "effect.fire", {
+    given: {
+      desc: "灰竜の剣を装備して、体力の多い敵の隣にいる",
+      run: () =>
+        wearing(
+          fixture(["#####", "#@o.#", "#####"], { enemyHp: 99 }),
+          "ash-sword",
+          "weapon",
+        ),
+    },
+    when: { desc: "敵を殴る", run: (s: GameState) => step(s, attackRight) },
+    yields: [
+      {
+        desc: "殴った痛手のあとに、炎で 2 の痛手が続く",
+        run: ({ events }) => {
+          const hits = events.filter(
+            (e) => e.type === "damage" && e.target === 1,
+          );
+          expect(hits).toHaveLength(2);
+          expect(damages(hits)[1]).toBe(2);
+        },
+      },
+      {
+        desc: "炎のことをログに出す",
+        run: ({ state }) => expect(state.log).toContain("炎が燃え移った！"),
+      },
+    ],
+  });
+
+  specIt(spec, "effect.guard", {
+    given: {
+      desc: "岩角の獣が突進の構えで、プレイヤーが道すじに残っている",
+      run: () => lair(ROW),
+    },
+    when: {
+      desc: "岩角の盾ありとなしで、突進を受ける",
+      run: (s: GameState) => ({
+        bare: chargeTaken(s),
+        horn: chargeTaken(wearing(s, "horn-shield", "shield")),
+        ash: chargeTaken(wearing(s, "ash-shield", "shield")),
+      }),
+    },
+    yields: [
+      {
+        desc: "盾があると痛手は半分（切り上げ）",
+        run: ({ bare, horn }) => {
+          expect(bare).toBeGreaterThan(0);
+          expect(horn).toBe(Math.ceil(bare / 2));
+        },
+      },
+      {
+        desc: "灰竜の盾は突進を弱めない（火の息のための盾）",
+        run: ({ bare, ash }) => expect(ash).toBe(bare),
+      },
+    ],
+  });
+
+  specIt(spec, "shop.refuse", {
+    given: {
+      desc: "店の風呂敷の上で、工房の剣を持っている",
+      run: () => ({
+        ...shopFixture(0, { items: [] }),
+        inventory: [testItem("horn-sword", { id: 50 })],
+      }),
+    },
+    when: {
+      desc: "工房の剣を置く",
+      run: (s: GameState) => advance(s, { type: "drop", item: 50 }),
+    },
+    yields: {
+      desc: "売り物にならず、店主は買い取らない",
+      run: (s) => {
+        expect(s.items[0]?.selling).toBeUndefined();
+        expect(s.log.at(-1)).toContain("店主は工房の品を買い取らない。");
+      },
+    },
+  });
+});

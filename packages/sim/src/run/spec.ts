@@ -12,6 +12,14 @@ export const spec = defineSpec("run", {
     when: "同じシードで 2 回冒険させる",
     yields: "同じ結果になる",
   },
+  "gear.parse": {
+    when: "コマンドラインの工房の装備の名前を読む",
+    yields: [
+      "空なら持ち込まない",
+      "枠に合う名前ならその装備",
+      "枠に合わない名前は投げる",
+    ],
+  },
   "invariants.broken": {
     given: "敵が壁の中にいて、プレイヤーの HP が最大を超えている",
     when: "不変条件を確かめる",

@@ -14,6 +14,7 @@ import {
   enemySize as enemySizeOf,
 } from "./domain/enemy/footprint.ts";
 import { ENEMY_STATS as ENEMY_STATS_OF } from "./domain/enemy/stats.ts";
+import { GEAR_DEFS as GEAR_DEFS_OF } from "./domain/gear/gear.ts";
 import { index as indexOf, tileAt as tileAtOf } from "./domain/grid/grid.ts";
 import { HUNGER as HUNGER_OF } from "./domain/hunger/hunger.ts";
 import { ITEM_DEFS as ITEM_DEFS_OF } from "./domain/item/defs.ts";
@@ -47,6 +48,11 @@ import {
   EMPTY_STASH as EMPTY_STASH_OF,
   parseStash as parseStashOf,
 } from "./domain/stash/stash.ts";
+import {
+  craftGear as craftGearOf,
+  summarizeWorkshop as summarizeWorkshopOf,
+  toggleGear as toggleGearOf,
+} from "./domain/workshop/workshop.ts";
 import { armed as armedOf } from "./rules/combat/combat.ts";
 import { recordRun as recordRunOf } from "./rules/record/record.ts";
 import { summarizeGame as summarizeGameOf } from "./rules/summary/summary.ts";
@@ -158,6 +164,18 @@ export const bankRun = bankRunOf;
 /** 保存した倉庫の JSON を読む（壊れていれば空の倉庫） */
 export const parseStash = parseStashOf;
 
+/** 工房の装備の名前・強さ・作る素材・効果の表 */
+export const GEAR_DEFS = GEAR_DEFS_OF;
+
+/** 素材を使って工房の装備を作る（作れなければそのまま） */
+export const craftGear = craftGearOf;
+
+/** 作った装備を持ち込みにする・外す */
+export const toggleGear = toggleGearOf;
+
+/** 倉庫を工房の画面に出す形（素材と、作れる装備の並び）にする */
+export const summarizeWorkshop = summarizeWorkshopOf;
+
 export type {
   Actor,
   Dir,
@@ -187,7 +205,13 @@ export type {
   Tile,
 } from "./domain/state/types.ts";
 export type { Action, ShopAnswer } from "./domain/state/action.ts";
-export type { MaterialKind, Materials } from "./domain/state/material.ts";
+export type {
+  GearKind,
+  Loadout,
+  MaterialKind,
+  Materials,
+} from "./domain/state/material.ts";
+export type { GearLine, WorkshopSummary } from "./domain/workshop/workshop.ts";
 export type { MaterialLine } from "./domain/material/materials.ts";
 export type { Stash } from "./domain/stash/stash.ts";
 export type { ItemSummary } from "./domain/knowledge/knowledge.ts";

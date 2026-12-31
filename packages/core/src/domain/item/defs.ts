@@ -1,3 +1,5 @@
+import { GEAR_DEFS, GEARS } from "../gear/gear.ts";
+import type { GearKind } from "../state/material.ts";
 import type { ItemKind } from "../state/types.ts";
 
 /** 道具の分類。使ったときの動詞と、持ち物の画面での並びを決める */
@@ -23,6 +25,14 @@ export type ItemDef = {
   /** 落ちている道具を選ぶときの重み */
   readonly weight: number;
 };
+
+/** 工房の装備は落ちていないし店にも並ばない（重み 0）。強さは domain/gear の表から */
+const GEAR_ITEMS = Object.fromEntries(
+  GEARS.map((kind) => {
+    const { name, slot, power } = GEAR_DEFS[kind];
+    return [kind, { name, category: slot, power, minDepth: 999, weight: 0 }];
+  }),
+) as Record<GearKind, ItemDef>;
 
 export const ITEM_DEFS: Readonly<Record<ItemKind, ItemDef>> = {
   bread: { name: "パン", category: "food", power: 50, minDepth: 1, weight: 13 },
@@ -193,4 +203,5 @@ export const ITEM_DEFS: Readonly<Record<ItemKind, ItemDef>> = {
     minDepth: 4,
     weight: 3,
   },
+  ...GEAR_ITEMS,
 };
