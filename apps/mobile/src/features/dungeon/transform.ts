@@ -9,10 +9,11 @@ const LOG_LINES = 3;
 
 /**
  * HUD に出す数値。bossHp・bossMaxHp は最下階のボスの体力（ボスがいなければどちらも 0）、
- * bossEnraged はボスが怒っている（体力が半分を切った）
+ * bossEnraged はボスが怒っている（体力が半分を切った）、bossBroken は壊した部位の印（「角折れ」。なければ空文字）
  */
 export type HudView = Record<"bossHp" | "bossMaxHp", number> & {
   bossEnraged: boolean;
+  bossBroken: string;
 } & Pick<
     GameSummary,
     | "depth"
@@ -45,6 +46,9 @@ export type DungeonView = {
   hasSkills: boolean;
 };
 
+/** ボスのいない階の HUD のボスの欄（バーを出さない） */
+const NO_BOSS = { hp: 0, maxHp: 0, enraged: false, broken: "" } as const;
+
 /** core がまとめた値（summarizeGame）を、HUD・ログ・ボタンに出す形に分ける。ログは直近の数行だけ */
 export const transformDungeon = (summary: GameSummary): DungeonView => {
   const { inventory: _items, inventoryLimit: _limit, ...rest } = summary;
@@ -55,9 +59,10 @@ export const transformDungeon = (summary: GameSummary): DungeonView => {
   return {
     hud: {
       ...hud,
-      bossHp: boss?.hp ?? 0,
-      bossMaxHp: boss?.maxHp ?? 0,
-      bossEnraged: boss?.enraged ?? false,
+      bossHp: (boss ?? NO_BOSS).hp,
+      bossMaxHp: (boss ?? NO_BOSS).maxHp,
+      bossEnraged: (boss ?? NO_BOSS).enraged,
+      bossBroken: (boss ?? NO_BOSS).broken,
     },
     log: { conditions, log: log.slice(-LOG_LINES) },
     spot: onStairs ? "stairs" : underfoot !== undefined ? "item" : "none",

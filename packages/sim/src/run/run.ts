@@ -31,6 +31,8 @@ export type RunResult = {
   readonly cause?: string;
   /** 持ち帰った素材の名前と数（やり遂げたらすべて、倒れたら半分）。手詰まりは何も持ち帰らない */
   readonly haul: Readonly<Record<string, number>>;
+  /** ボスの部位（角・尾）を壊した */
+  readonly broke: boolean;
   /** 不変条件が破れたときの説明。空なら問題なし */
   readonly violations: readonly string[];
 };
@@ -144,6 +146,7 @@ const resultOf = (
     turns: state.turn,
     ...(outcome === "dead" ? { cause: causeOf(state.log) } : {}),
     haul: Object.fromEntries(haul.map((m) => [m.name, m.count])),
+    broke: state.boss?.broken ?? false,
     violations,
   };
 };

@@ -300,7 +300,8 @@ describe("boss", () => {
       {
         desc: "眠っているうちはボスの名前と体力を、まだ起きていないとして出す",
         run: ({ sleeping }) =>
-          expect(sleeping).toEqual({
+          // 壊した部位の印（broken）は domain/boss の part のテストで見る
+          expect(sleeping).toMatchObject({
             name: "岩角の獣",
             hp: 120,
             maxHp: 120,

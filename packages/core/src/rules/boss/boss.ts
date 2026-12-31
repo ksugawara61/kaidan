@@ -1,3 +1,4 @@
+import { brokenLabel } from "../../domain/boss/parts.ts";
 import {
   hasCondition,
   removeCondition,
@@ -147,7 +148,10 @@ export const settleLair = (state: GameState): GameState => {
   };
 };
 
-/** HUD に出すボスの名前と体力。awake は目を覚ましている、enraged は怒っている、stunned は隙がある */
+/**
+ * HUD に出すボスの名前と体力。awake は目を覚ましている、enraged は怒っている、stunned は隙がある、
+ * broken は壊した部位の印（「角折れ」。壊していなければ空文字）
+ */
 export type BossSummary = {
   readonly name: string;
   readonly hp: number;
@@ -155,6 +159,7 @@ export type BossSummary = {
   readonly awake: boolean;
   readonly enraged: boolean;
   readonly stunned: boolean;
+  readonly broken: string;
 };
 
 /** 最下階のボス。最下階でないか、倒したあとなら undefined */
@@ -168,5 +173,6 @@ export const summarizeBoss = (state: GameState): BossSummary | undefined => {
     awake: !hasCondition(boss, "sleep"),
     enraged: state.boss?.enraged ?? false,
     stunned: (state.boss?.stunned ?? 0) > 0,
+    broken: brokenLabel(state.boss, boss.kind),
   };
 };

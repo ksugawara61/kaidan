@@ -16,6 +16,7 @@ const result = (
   turns: 100,
   ...(cause ? { cause } : {}),
   haul: outcome === "cleared" ? { 岩角: 2, 獣の骨: 1 } : { 獣の骨: 1 },
+  broke: outcome === "cleared",
   violations: [],
 });
 
@@ -53,13 +54,13 @@ describe("report", () => {
     given: { desc: "まとめた結果がある", run: () => summarize(RESULTS) },
     when: { desc: "Markdown にする", run: (s) => toMarkdown(s) },
     yields: {
-      desc: "踏破の割合・持ち帰った素材の合計と、終わった階・死因の表が並ぶ",
+      desc: "踏破の割合・持ち帰った素材の合計・部位を壊した回数と、終わった階・死因の表が並ぶ",
       run: (md) => {
         expect(md).toContain("踏破 1（25%）");
         expect(md).toContain("| 3 | 2 | 50% |");
         expect(md).toContain("| オーク | 2 |");
         expect(md).toContain(
-          "持ち帰った素材（4 回の合計）: 岩角 ×2、獣の骨 ×4",
+          "持ち帰った素材（4 回の合計）: 岩角 ×2、獣の骨 ×4・部位を壊した 1 回",
         );
       },
     },
