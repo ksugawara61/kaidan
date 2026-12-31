@@ -86,6 +86,7 @@ export const transformMinimapMarks = (
     | "enemies"
     | "items"
     | "goldPiles"
+    | "materialPiles"
   >,
 ): MinimapMarksView => {
   const { map, explored, visible } = game;
@@ -96,7 +97,9 @@ export const transformMinimapMarks = (
       ? [{ x: i % map.width, y: Math.floor(i / map.width) }]
       : [],
   );
-  const things = [...game.items, ...game.goldPiles].map((t) => t.pos);
+  const things = [...game.items, ...game.goldPiles, ...game.materialPiles].map(
+    (t) => t.pos,
+  );
   return [
     ...stairs.map((p) => ({ ...p, kind: "stairs" as const })),
     ...things
@@ -122,6 +125,7 @@ export const transformMinimap = (
     | "enemies"
     | "items"
     | "goldPiles"
+    | "materialPiles"
   >,
 ): MinimapView => {
   const areas = transformMinimapAreas(game);

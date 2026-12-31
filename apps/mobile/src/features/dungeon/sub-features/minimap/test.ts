@@ -39,6 +39,7 @@ const game = (
     enemies: overrides.enemies ?? [],
     items: overrides.items ?? [],
     goldPiles: overrides.goldPiles ?? [],
+    materialPiles: overrides.materialPiles ?? [],
   };
 };
 

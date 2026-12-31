@@ -12,6 +12,7 @@ import type {
   FloorItem,
   FloorMap,
   GoldPile,
+  MaterialPile,
   Pos,
   RoomRect,
   Shop,
@@ -25,6 +26,7 @@ import {
   generateFloor,
   type Room,
 } from "../../systems/map/mapgen.ts";
+import { scatterMaterials } from "../gather/gather.ts";
 import { HOUSE_ITEMS } from "../room/room.ts";
 import { pocketGold, scatterGold, stockShop } from "../shop/stock.ts";
 import { populate } from "./spawn.ts";
@@ -38,6 +40,7 @@ export type BuiltFloor = {
   readonly rooms: readonly RoomRect[];
   readonly monsterHouse?: number;
   readonly goldPiles: GoldPile[];
+  readonly materialPiles: MaterialPile[];
   readonly shop?: Shop;
   readonly nextId: number;
 };
@@ -178,6 +181,7 @@ export const buildFloor = (
   player: Omit<Actor, "pos">,
   firstId: number,
 ): BuiltFloor => {
+  const startState = rng.state();
   const floor = generateFloor(rng, DEFAULT_MAPGEN);
   const { openRooms, house, shop, ...contents } = furnish(rng, floor, {
     depth,
@@ -188,13 +192,20 @@ export const buildFloor = (
     floor.start,
     ...contents.items.map((f) => f.pos),
   ];
+  const traps = scatterTraps(rng, openRooms, { depth, taken });
+  const goldPiles = scatterGold(rng, openRooms, { depth, taken });
   return {
     map: floor.map,
     player: { ...player, pos: floor.start },
     ...contents,
-    traps: scatterTraps(rng, openRooms, { depth, taken }),
+    traps,
     rooms: floor.rooms,
-    goldPiles: scatterGold(rng, openRooms, { depth, taken }),
+    goldPiles,
+    materialPiles: scatterMaterials(startState, openRooms, [
+      ...taken,
+      ...traps.map((t) => t.pos),
+      ...goldPiles.map((p) => p.pos),
+    ]),
     ...(house === undefined ? {} : { monsterHouse: house }),
     ...(shop ? { shop } : {}),
   };

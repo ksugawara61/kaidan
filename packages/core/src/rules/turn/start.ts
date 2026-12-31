@@ -64,7 +64,7 @@ export const newGame = (
   const knowledge = createKnowledge(rng);
   const gear = carry(job, loadout, nextId + 1);
   return updateVision({
-    version: 17,
+    version: 18,
     seed,
     dungeon,
     job,

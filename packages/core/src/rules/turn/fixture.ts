@@ -102,7 +102,7 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 17,
+    version: 18,
     seed: 1,
     dungeon: "deep",
     job: "swordsman",
@@ -120,6 +120,7 @@ export const fixture = (
     gold: 0,
     materials: {},
     goldPiles: [],
+    materialPiles: [],
     // 壁の内側をまるごと 1 つの明るい部屋とみなす
     rooms: [{ x: 1, y: 1, w: width - 2, h: rows.length - 2 }],
     inventory: overrides.inventory ?? [],

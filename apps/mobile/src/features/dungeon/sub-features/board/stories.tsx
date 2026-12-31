@@ -158,3 +158,24 @@ export const BeastFacings: Story = {
     area: AREA,
   },
 };
+
+/** 地下 1 階の最初の部屋の床に、獣の骨と鉄くずが落ちている（踏むと拾う） */
+export const FloorMaterials: Story = {
+  args: {
+    state: {
+      ...surrounded([["rat", 3, -2]]),
+      materialPiles: [
+        {
+          pos: { x: start.player.pos.x + 1, y: start.player.pos.y },
+          kind: "bone",
+        },
+        {
+          pos: { x: start.player.pos.x - 1, y: start.player.pos.y + 1 },
+          kind: "scrap",
+        },
+      ],
+    },
+    last: undefined,
+    area: AREA,
+  },
+};

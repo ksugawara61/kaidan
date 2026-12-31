@@ -3,6 +3,7 @@ import type {
   GoldPile,
   ItemKind,
   ItemLook,
+  MaterialKind,
   TrapKind,
 } from "@kaidan/core";
 
@@ -91,6 +92,11 @@ const ITEM_CELLS: Readonly<Record<ItemKind, number>> = {
   "horn-shield": 19,
   "ash-shield": 19,
 };
+/** 道中の床に落ちている素材の絵。ボスの素材は床に落ちないので絵がない */
+const MATERIAL_CELLS: Readonly<Partial<Record<MaterialKind, number>>> = {
+  bone: 23,
+  scrap: 24,
+};
 /** 床のお金（金貨の山）と、見つかった罠（種類によらず同じ絵） */
 const GOLD_CELL = 20;
 const TRAP_CELL = 21;
@@ -108,9 +114,19 @@ const SHEETS = {
   hero: { cols: 8, rows: 16 },
   enemies: { cols: 8, rows: 15 * ENEMY_VIEWS },
   bosses: { cols: 8, rows: 2 * ENEMY_VIEWS },
-  items: { cols: 8, rows: 3 },
+  items: { cols: 8, rows: 4 },
   digits: { cols: 10, rows: 1 },
 } as const;
+
+/** 絵を引く物。敵・道具の種類か薬・石板の見た目、罠、床の素材、お金の山（undefined ならプレイヤー） */
+type SpriteKind =
+  | EnemyKind
+  | ItemKind
+  | ItemLook
+  | TrapKind
+  | MaterialKind
+  | GoldPile
+  | undefined;
 
 /** 絵の並んだ画像の、どの絵を貼るかを UV のずらしと倍率にする（three の Texture の offset・repeat） */
 export type SpriteUvView = {
@@ -126,11 +142,10 @@ export type SpriteUvView = {
  * キャラクターか道具の絵が、その画像の何番目の絵か（左上から右へ数える）。
  * 敵は横向きの待機の 1 コマ目、undefined ならプレイヤーの下向きの 1 コマ目
  */
-export const transformSprite = (
-  kind: EnemyKind | ItemKind | ItemLook | TrapKind | GoldPile | undefined,
-): number => {
+export const transformSprite = (kind: SpriteKind): number => {
   if (kind === undefined) return 0;
   if (typeof kind === "object") return GOLD_CELL;
+  if (kind in MATERIAL_CELLS) return MATERIAL_CELLS[kind as MaterialKind] ?? 0;
   if (TRAP_KINDS.includes(kind as TrapKind)) return TRAP_CELL;
   if (kind in BOSS_ROWS)
     return BOSS_ROWS[kind as BossKind] * ENEMY_VIEWS * SHEETS.bosses.cols;
@@ -148,9 +163,7 @@ export const transformSprite = (
  * 敵・道具の種類か薬・石板の見た目、お金の山（undefined ならプレイヤー）の絵の UV。
  * three の UV は左下が原点なので、行は下から数え直す
  */
-export const transformSpriteUv = (
-  kind: EnemyKind | ItemKind | ItemLook | TrapKind | GoldPile | undefined,
-): SpriteUvView => {
+export const transformSpriteUv = (kind: SpriteKind): SpriteUvView => {
   const sheet =
     kind === undefined
       ? "hero"

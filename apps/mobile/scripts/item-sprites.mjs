@@ -41,6 +41,8 @@ const C = {
   gem: ramp("#7a1020", "#c02040", "#ff5070", "#ffd0d8"),
   trap: ramp("#3a1a14", "#6a3020", "#a04a2a", "#e08050"),
   feather: ramp("#8a8a8a", "#d8d8d8", "#f0f0f0", "#ffffff"),
+  bone: ramp("#6a6050", "#b8ac90", "#e4dcc4", "#fffaf0"),
+  rust: ramp("#4a2210", "#8a4420", "#c06a34", "#e8a070"),
   sparkle: ramp("#fff6c0", "#fff6c0", "#fffbe0", "#ffffff"),
   wood: "wood",
   steel: "steel",
@@ -230,6 +232,36 @@ const ITEMS = {
     part(C.whet, box(9, 20, 23, 22), { round: true, line: true }),
     part(C.whet, box(11, 21, 21, 21), { flat: true, light: 3 }),
     ...sparkle(26, 14),
+  ],
+  // 素材（獣の骨・鉄くず）。道中の床に落ちていて、踏むと拾う（持ち物の枠は使わない）
+  bone: [
+    part(C.bone, segment(10, 27, 22, 19, 1.6), { line: true }),
+    part(
+      C.bone,
+      union(
+        ellipse(9, 26, 1.8, 1.8),
+        ellipse(11, 28.5, 1.8, 1.8),
+        ellipse(21, 17.5, 1.8, 1.8),
+        ellipse(23.5, 20, 1.8, 1.8),
+      ),
+      { round: true, line: true },
+    ),
+    ...sparkle(26, 13),
+  ],
+  scrap: [
+    part(C.rust, union(box(9, 24, 15, 28), box(10, 23, 13, 23)), {
+      round: true,
+      line: true,
+    }),
+    part(C.steel, union(box(16, 22, 22, 27), box(18, 21, 21, 21)), {
+      round: true,
+      line: true,
+    }),
+    part(C.rust, box(13, 19, 17, 22), { round: true, line: true }),
+    part(C.dark, union(box(18, 24, 18, 24), box(11, 26, 11, 26)), {
+      flat: true,
+    }),
+    ...sparkle(25, 15),
   ],
 };
 

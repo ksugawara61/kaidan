@@ -138,7 +138,7 @@ export const SKILL_DEFS: Readonly<Record<SkillKind, SkillDef>> = {
     level: 1,
     pays: "fullness",
     cost: 10,
-    description: "体力を最大の 4 割戻す",
+    description: "体力を最大の 4 割戻す（ボスの前では届きにくい）",
     power: 40,
     perLevel: 0,
   },

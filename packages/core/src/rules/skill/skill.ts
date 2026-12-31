@@ -1,4 +1,4 @@
-import { spellPower } from "../../domain/boss/bosses.ts";
+import { BOSS_PRAY_PERCENT, spellPower } from "../../domain/boss/bosses.ts";
 import {
   learnedSkills,
   SKILL_DEFS,
@@ -27,12 +27,13 @@ const AIMED: Readonly<
   lull: (state, enemy) => afflictEnemy(state, enemy, "sleep"),
 };
 
-/** 祈って、最大体力の power % を戻す */
+/** 祈って、最大体力の power % を戻す。ボスの大部屋では BOSS_PRAY_PERCENT だけしか届かない（道中は変わらない） */
 const pray = (state: GameState, power: number): GameState => {
   const { player } = state;
+  const percent = state.boss ? BOSS_PRAY_PERCENT[state.dungeon] : 100;
   const hp = Math.min(
     player.maxHp,
-    player.hp + Math.ceil((player.maxHp * power) / 100),
+    player.hp + Math.ceil((player.maxHp * power * percent) / 10000),
   );
   return {
     ...state,

@@ -53,11 +53,11 @@ const wanted = (state: GameState) =>
           !isJunk(state, f.item),
       );
 
-/** 見えている床の道具・お金か、まだ見ていない所へ歩く */
+/** 見えている床の道具・お金・素材か、まだ見ていない所へ歩く */
 const wander = (state: GameState): Action | undefined =>
   move(
     firstStepTo(state, (p) =>
-      [...wanted(state), ...state.goldPiles].some(
+      [...wanted(state), ...state.goldPiles, ...state.materialPiles].some(
         (f) => f.pos.x === p.x && f.pos.y === p.y,
       ),
     ),

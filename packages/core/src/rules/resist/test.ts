@@ -4,6 +4,7 @@ import { freshBoss, spellPower } from "../../domain/boss/bosses.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
 import { bossTurn } from "../../rules/fight/fight.ts";
+import { useSkill } from "../../rules/skill/skill.ts";
 import { fixture } from "../../rules/turn/fixture.ts";
 import { afflictBoss } from "./resist.ts";
 import { spec } from "./spec.ts";
@@ -37,6 +38,10 @@ const bossOf = (s: GameState): Enemy => {
   if (!boss) throw new Error("ボスがいない");
   return boss;
 };
+
+/** 祈って戻った体力 */
+const prayed = (state: GameState): number =>
+  useSkill(state, "pray").player.hp - state.player.hp;
 
 const turn = (s: GameState) => bossTurn(s, { rng: LOW, armor: 0 }, bossOf(s));
 
@@ -125,5 +130,42 @@ describe("resist", () => {
       desc: "岩角の獣には半分の 10、魔法に強い灰の竜には 6、ネズミには 20 通る",
       run: (powers: number[]) => expect(powers).toEqual([10, 6, 20]),
     },
+  });
+
+  specIt(spec, "pray.boss", {
+    given: {
+      desc: "体力 5 / 20 の僧侶",
+      run: () =>
+        fixture(ROW, {
+          playerHp: 5,
+          fullness: 50,
+          progress: { job: "priest" },
+        }),
+    },
+    when: {
+      desc: "岩角の獣の大部屋・灰の竜の大部屋・道中で祈る",
+      run: (s: GameState) => {
+        const lair = { ...s, boss: freshBoss() };
+        return {
+          beast: prayed({ ...lair, dungeon: "shallow" }),
+          dragon: prayed({ ...lair, dungeon: "deep" }),
+          road: prayed(s),
+        };
+      },
+    },
+    yields: [
+      {
+        desc: "岩角の獣の前ではふだんの 15% しか届かず 2 戻る",
+        run: ({ beast }) => expect(beast).toBe(2),
+      },
+      {
+        desc: "灰の竜の前ではふだんの 40% で 4 戻る",
+        run: ({ dragon }) => expect(dragon).toBe(4),
+      },
+      {
+        desc: "道中ではいつもどおり最大の 4 割（8）戻る",
+        run: ({ road }) => expect(road).toBe(8),
+      },
+    ],
   });
 });

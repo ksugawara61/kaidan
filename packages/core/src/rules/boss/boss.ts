@@ -44,6 +44,7 @@ export type Lair = {
   readonly traps: [];
   readonly rooms: readonly RoomRect[];
   readonly goldPiles: [];
+  readonly materialPiles: [];
   readonly monsterHouse?: undefined;
   readonly shop?: undefined;
   readonly nextId: number;
@@ -77,6 +78,7 @@ export const buildLair = (
     traps: [],
     rooms: [arena.room],
     goldPiles: [],
+    materialPiles: [],
     nextId: firstId + 1,
   };
 };

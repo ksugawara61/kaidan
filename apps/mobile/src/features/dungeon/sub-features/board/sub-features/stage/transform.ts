@@ -161,7 +161,7 @@ export type SceneView = {
   floor: number;
 };
 
-/** 床に置いて描く物（道具・お金・見つかった罠） */
+/** 床に置いて描く物（道具・お金・素材・見つかった罠） */
 export type FloorThingsView = {
   key: string;
   x: number;
@@ -170,24 +170,22 @@ export type FloorThingsView = {
 }[];
 
 /**
- * 探索済みのマスの床の物。見つかった罠と床のお金は床の道具と同じように描く。
+ * 探索済みのマスの床の物。見つかった罠と床のお金・素材は床の道具と同じように描く。
  * 薬・石板・杖は冒険ごとの見た目で描く
  */
 export const transformFloorItems = (
-  game: Pick<
-    GameState,
-    "map" | "explored" | "items" | "knowledge" | "traps" | "goldPiles"
-  >,
+  game: Pick<GameState, "map" | "explored" | "items" | "knowledge"> &
+    Pick<GameState, "traps" | "goldPiles" | "materialPiles">,
 ): FloorThingsView => {
   const { map, explored } = game;
   return [
     ...game.traps
       .filter((t) => t.found)
       .map((t, i) => ({ key: `trap-${i}`, pos: t.pos, look: t.kind })),
-    ...game.goldPiles.map((p) => ({
-      key: `gold-${p.pos.x}-${p.pos.y}`,
+    ...[...game.goldPiles, ...game.materialPiles].map((p) => ({
+      key: `${"kind" in p ? "material" : "gold"}-${p.pos.x}-${p.pos.y}`,
       pos: p.pos,
-      look: p,
+      look: "kind" in p ? p.kind : p,
     })),
     ...game.items.map((f) => ({
       key: `item-${f.item.id}`,
@@ -212,6 +210,7 @@ export const transformScene = (
     | "knowledge"
     | "traps"
     | "goldPiles"
+    | "materialPiles"
     | "facing"
     | "job"
     | "boss"

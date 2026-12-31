@@ -1,5 +1,5 @@
 import type { BossState } from "./boss.ts";
-import type { GearKind, Materials } from "./material.ts";
+import type { GearKind, MaterialKind, Materials } from "./material.ts";
 
 export type Pos = { readonly x: number; readonly y: number };
 
@@ -157,6 +157,9 @@ export type FloorItem = {
 /** 床に落ちているお金 */
 export type GoldPile = { readonly pos: Pos; readonly amount: number };
 
+/** 道中の床に落ちている素材。踏むと 1 つ拾う（持ち物の枠は使わない） */
+export type MaterialPile = { readonly pos: Pos; readonly kind: MaterialKind };
+
 /**
  * この階の店。room は rooms の位置、keeper は店主の敵 id、angry は払わずに出たか店主を殴った。
  * mat は部屋の中に敷いた 3 × 3 の風呂敷で、売り物はここにだけ並び、ここに置いた物だけを買い取る
@@ -205,8 +208,8 @@ export type SkillKind =
 export type Dungeon = "shallow" | "deep";
 
 export type GameState = {
-  /** 17 で武器・盾が傷むようになり、呪いと +値がなくなった。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 17;
+  /** 18 で道中の床に素材が落ちるようになった（materialPiles）。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 18;
   readonly seed: number;
   /** 入ったダンジョン。最下階の大部屋でボスを倒すと冒険をやり遂げる */
   readonly dungeon: Dungeon;
@@ -237,6 +240,8 @@ export type GameState = {
   readonly materials: Materials;
   /** この階に落ちているお金 */
   readonly goldPiles: readonly GoldPile[];
+  /** この階の床に落ちている素材 */
+  readonly materialPiles: readonly MaterialPile[];
   /** この階の店 */
   readonly shop?: Shop;
   /** 最下階のボスの大技の予告・隙・怒り。ほかの階にはない */

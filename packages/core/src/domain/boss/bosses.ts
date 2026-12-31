@@ -1,5 +1,5 @@
 import type { BossMove, BossState, Resisted } from "../state/boss.ts";
-import type { Enemy, EnemyKind } from "../state/types.ts";
+import type { Dungeon, Enemy, EnemyKind } from "../state/types.ts";
 
 export type BossMoveDef = {
   readonly name: string;
@@ -80,6 +80,15 @@ export const BOSS_MAGIC_PERCENT: Readonly<Partial<Record<EnemyKind, number>>> =
     "horned-beast": 50,
     "ash-dragon": 30,
   };
+
+/**
+ * ボスの大部屋で祈ったときに戻る体力の割合（ふだんの祈りの %）。道中の祈りは変えない。
+ * 僧侶が祈り続けるだけでボスに勝てないように。灰の竜との戦いは長いので、岩角の獣ほどは下げない
+ */
+export const BOSS_PRAY_PERCENT: Readonly<Record<Dungeon, number>> = {
+  shallow: 15,
+  deep: 40,
+};
 
 /** 最下階に降りたときのボスの戦いの状態 */
 export const freshBoss = (): BossState => ({
