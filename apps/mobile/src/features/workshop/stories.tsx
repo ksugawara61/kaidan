@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { Workshop } from ".";
 import { setStashData } from "./datasources/stash";
 
-/** 工房の画面。倉庫を置いてから描く（web の AsyncStorage は localStorage） */
+/** 工房の画面。倉庫を置いてから描く（Storybook の AsyncStorage は iframe ごとのメモリー） */
 const meta = {
   component: Workshop,
   args: { onBack: () => undefined },
