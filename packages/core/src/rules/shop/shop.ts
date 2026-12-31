@@ -1,3 +1,4 @@
+import { isGearKind } from "../../domain/gear/gear.ts";
 import { samePos } from "../../domain/grid/grid.ts";
 import { displayName } from "../../domain/knowledge/knowledge.ts";
 import { priceOf, sellPriceOf } from "../../domain/shop/shop.ts";
@@ -137,6 +138,15 @@ export const shelve = (
     return {
       items: [...state.items, { pos, item }],
       log: withLog(state.log, `${name}を置いた。`),
+    };
+  // 工房の装備は帰れば元に戻るので、店では買い取らない
+  if (isGearKind(item.kind) && unpaid === undefined)
+    return {
+      items: [...state.items, { pos, item }],
+      log: withLog(
+        state.log,
+        `${name}を置いた。店主は工房の品を買い取らない。`,
+      ),
     };
   if (unpaid !== undefined)
     return {

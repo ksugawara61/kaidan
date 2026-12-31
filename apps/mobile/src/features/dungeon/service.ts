@@ -15,6 +15,7 @@ import { ImpactFeedbackStyle, impactAsync, selectionAsync } from "expo-haptics";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { type LayoutChangeEvent, Platform } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
+import { getLoadoutData } from "./datasources/loadout";
 import { getSaveData, setSaveData } from "./datasources/save-data";
 import { transformDungeon, transformSwipe } from "./transform";
 
@@ -64,9 +65,11 @@ type Panel = { selected: number | undefined; labeling: boolean } | "skills";
 export const useService = ({ seed, job, dungeon, onFinish }: Params = {}) => {
   const [store, setStore] = useState<GameStore>();
   // シードがなければセーブを読み、なければ新しく始める（シードは作り直すまで変わらない）
+  // 新しく始めるときは、工房で選んだ装備を持ち込む（同じシードでも入るたびに今の持ち込みで）
   useEffect(() => {
-    void Promise.resolve(seed === undefined && getSaveData()).then((saved) => {
-      const state = saved || newGame(seed ?? Date.now(), job, dungeon);
+    const resume = seed === undefined && getSaveData();
+    void Promise.all([resume, getLoadoutData()]).then(([saved, loadout]) => {
+      const state = saved || newGame(seed ?? Date.now(), job, dungeon, loadout);
       void setSaveData(state);
       setStore(createGameStore(state));
     });
@@ -77,9 +80,8 @@ export const useService = ({ seed, job, dungeon, onFinish }: Params = {}) => {
       void setSaveData(game);
       if (!last) return;
       void FEEL[last.action.type]?.();
-      const record =
-        last.previous.status === "playing" && recordRun(game, Date.now());
-      if (record) onFinish?.(record);
+      const record = recordRun(game, Date.now());
+      if (record && last.previous.status === "playing") onFinish?.(record);
     };
     return store?.subscribe(listener);
   }, [store, onFinish]);

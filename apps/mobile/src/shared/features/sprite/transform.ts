@@ -85,6 +85,11 @@ const ITEM_CELLS: Readonly<Record<ItemKind, number>> = {
   axe: 17,
   "wood-shield": 18,
   "iron-shield": 19,
+  // 工房の装備は、今は同じ形の剣と盾の絵を使う
+  "horn-sword": 16,
+  "ash-sword": 16,
+  "horn-shield": 19,
+  "ash-shield": 19,
 };
 /** 床のお金（金貨の山）と、見つかった罠（種類によらず同じ絵） */
 const GOLD_CELL = 20;

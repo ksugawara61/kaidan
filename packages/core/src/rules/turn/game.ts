@@ -2,6 +2,7 @@ import { digest } from "../../domain/hunger/hunger.ts";
 import { equipmentBonus } from "../../domain/item/items.ts";
 import { createRng, type Rng } from "../../domain/rng/rng.ts";
 import type { Action, ShopAnswer } from "../../domain/state/action.ts";
+import type { Loadout } from "../../domain/state/material.ts";
 import type {
   Dir,
   Dungeon,
@@ -228,9 +229,9 @@ export const step = (state: GameState, action: Action): StepResult => {
 export const replay = (
   seed: number,
   actions: readonly Action[],
-  start: { job?: Job; dungeon?: Dungeon } = {},
+  start: { job?: Job; dungeon?: Dungeon; loadout?: Loadout } = {},
 ): GameState =>
   actions.reduce(
     (state, action) => step(state, action).state,
-    newGame(seed, start.job, start.dungeon),
+    newGame(seed, start.job, start.dungeon, start.loadout),
   );

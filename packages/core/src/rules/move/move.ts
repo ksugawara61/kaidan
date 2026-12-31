@@ -1,4 +1,5 @@
-import { enemyAt } from "../../domain/enemy/footprint.ts";
+import { enemyAt, isBig } from "../../domain/enemy/footprint.ts";
+import { equippedGear } from "../../domain/gear/gear.ts";
 import { add, canStep, DIRS, reaches } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
 import type { Dir, Enemy, GameState } from "../../domain/state/types.ts";
@@ -12,9 +13,31 @@ import {
 import { stepOnItem } from "../item/inventory.ts";
 import { greet, isCalmKeeper } from "../shop/shop.ts";
 
-/** 敵を攻撃する。装備の上乗せも効く */
-const attack = (state: GameState, rng: Rng, enemy: Enemy): GameState =>
-  hurtEnemy(state, enemy, damage(rng, armed(state), enemy));
+/** 岩角の剣のような、隙のできたボスに強い武器で殴ったときの痛手（ほかはそのまま） */
+const breakerBlow = (state: GameState, enemy: Enemy, dmg: number): number => {
+  const breaker =
+    equippedGear(state.inventory, state.equipment.weapon)?.breaker ?? 0;
+  const opened = isBig(enemy) && (state.boss?.stunned ?? 0) > 0;
+  return opened ? Math.round((dmg * (100 + breaker)) / 100) : dmg;
+};
+
+/** 灰竜の剣のような、当たると炎で追い打ちする武器なら、生き残った敵を防御を無視して焼く */
+const fireFollowUp = (state: GameState, id: number): GameState => {
+  const fire = equippedGear(state.inventory, state.equipment.weapon)?.fire;
+  const target = state.enemies.find((e) => e.id === id);
+  if (!fire || !target) return state;
+  return hurtEnemy(
+    { ...state, log: withLog(state.log, "炎が燃え移った！") },
+    target,
+    fire,
+  );
+};
+
+/** 敵を攻撃する。装備の上乗せと、工房の武器の効果も効く */
+const attack = (state: GameState, rng: Rng, enemy: Enemy): GameState => {
+  const dmg = breakerBlow(state, enemy, damage(rng, armed(state), enemy));
+  return fireFollowUp(hurtEnemy(state, enemy, dmg), enemy.id);
+};
 
 export type MoveResult =
   /** 手番を使った（移動か、店主に話しかけた） */

@@ -1,7 +1,7 @@
 import { newGame } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { checkInvariants, playOnce, type RunResult } from "./run.ts";
+import { checkInvariants, parseGear, playOnce, type RunResult } from "./run.ts";
 import { spec } from "./spec.ts";
 
 /** CI で回す回数。数値の調整は pnpm --filter @kaidan/sim sim で数千回回す */
@@ -23,6 +23,31 @@ describe("run", () => {
         desc: "どの手のあとでも不変条件が破れない",
         run: (results: RunResult[]) =>
           expect(results.filter((r) => r.violations.length > 0)).toEqual([]),
+      },
+    ],
+  });
+
+  specIt(spec, "gear.parse", {
+    when: {
+      desc: "コマンドラインの工房の装備の名前を読む",
+      run: () => ({
+        none: parseGear("", "weapon"),
+        sword: parseGear("horn-sword", "weapon"),
+        wrong: () => parseGear("horn-sword", "shield"),
+      }),
+    },
+    yields: [
+      {
+        desc: "空なら持ち込まない",
+        run: ({ none }) => expect(none).toBeUndefined(),
+      },
+      {
+        desc: "枠に合う名前ならその装備",
+        run: ({ sword }) => expect(sword).toBe("horn-sword"),
+      },
+      {
+        desc: "枠に合わない名前は投げる",
+        run: ({ wrong }) => expect(wrong).toThrow("shield は"),
       },
     ],
   });
