@@ -4,7 +4,7 @@ import type { EnemyKind, Speed } from "../../../../shared/actor/types.ts";
  * 特技。split: 傷つくと分裂する。steal: 殴る代わりに道具を盗んで遠くへ逃げる。
  * rust: 殴ると装備が錆びる。magic: 離れた一直線上から魔法を撃つ。
  * drain: 殴るとレベルを下げることがある。dormant: 眠っていて、隣に来ると起きる。
- * shop: 店主。怒らせるまで動かない（rules/shop）。
+ * shop: 店主。怒らせるまで動かない（shop/rules）。
  * 封印されると使えない
  */
 export type Ability =

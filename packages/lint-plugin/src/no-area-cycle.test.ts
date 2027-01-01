@@ -38,6 +38,66 @@ const oneWay = project({
   "shared/index.ts": "export const withLog = 1;\n",
 });
 
+/** src/domain の下の rules/ だけを、フォルダーごとに 1 領域と数える */
+const nested = (() => {
+  const dir = mkdtempSync(path.join(tmpdir(), "no-area-cycle-"));
+  const files: Record<string, string> = {
+    "game/rules/turn/index.ts":
+      'import { a } from "../../sub-domains/shop/rules/index.ts";\n',
+    "game/sub-domains/shop/rules/index.ts":
+      'import { c } from "./checkout/index.ts";\nimport { t } from "../types.ts";\n',
+    "game/sub-domains/shop/rules/checkout/index.ts":
+      'import { g } from "../../../../rules/gather/index.ts";\n',
+    "game/rules/gather/index.ts": "export const g = 1;\n",
+    "game/sub-domains/shop/types.ts": "export type T = 1;\n",
+    "game/sub-domains/shop/index.ts": "export const s = 1;\n",
+  };
+  for (const [name, code] of Object.entries(files)) {
+    const file = path.join(dir, "src/domain", name);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, code);
+  }
+  return path.join(dir, "src/domain");
+})();
+const withinOptions = [{ root: "src/domain", within: "rules" }];
+
+ruleTester.run("no-area-cycle（within）", noAreaCycle, {
+  invalid: [
+    {
+      code: 'import { s } from "../../../../rules/turn/index.ts";',
+      errors: [
+        {
+          message:
+            /game\/shop\/rules\/checkout → game\/rules\/turn → game\/shop\/rules → game\/shop\/rules\/checkout/u,
+        },
+      ],
+      filename: path.join(
+        nested,
+        "game/sub-domains/shop/rules/checkout/index.ts",
+      ),
+      name: "rules/ の下のフォルダーは、持ち主の rules/ とは別の領域として輪を見る",
+      options: withinOptions,
+    },
+  ],
+  valid: [
+    {
+      code: 'import { g } from "../../../../rules/gather/index.ts";',
+      filename: path.join(
+        nested,
+        "game/sub-domains/shop/rules/checkout/index.ts",
+      ),
+      name: "一方向の rules/ どうしは許す",
+      options: withinOptions,
+    },
+    {
+      code: 'import { t } from "./types.ts";',
+      filename: path.join(nested, "game/sub-domains/shop/index.ts"),
+      name: "rules/ の外のファイルは見ない",
+      options: withinOptions,
+    },
+  ],
+});
+
 ruleTester.run("no-area-cycle", noAreaCycle, {
   invalid: [
     {

@@ -1,3 +1,15 @@
+import { armed as armedOf } from "./domain/game/rules/combat/index.ts";
+import { recordRun as recordRunOf } from "./domain/game/rules/record/index.ts";
+import {
+  summarizeGame as summarizeGameOf,
+  summarizeItem as summarizeItemOf,
+} from "./domain/game/rules/summary/index.ts";
+import { FOV_RADIUS as FOV_RADIUS_OF } from "./domain/game/rules/turn/descend.ts";
+import {
+  replay as replayOf,
+  step as stepOf,
+} from "./domain/game/rules/turn/index.ts";
+import { newGame as newGameOf } from "./domain/game/rules/turn/start.ts";
 import {
   deserialize as deserializeOf,
   serialize as serializeOf,
@@ -55,15 +67,6 @@ import {
   EMPTY_STASH as EMPTY_STASH_OF,
   parseStash as parseStashOf,
 } from "./domain/workshop/sub-domains/stash/index.ts";
-import { armed as armedOf } from "./rules/combat/index.ts";
-import { recordRun as recordRunOf } from "./rules/record/index.ts";
-import {
-  summarizeGame as summarizeGameOf,
-  summarizeItem as summarizeItemOf,
-} from "./rules/summary/index.ts";
-import { FOV_RADIUS as FOV_RADIUS_OF } from "./rules/turn/descend.ts";
-import { replay as replayOf, step as stepOf } from "./rules/turn/index.ts";
-import { newGame as newGameOf } from "./rules/turn/start.ts";
 import { createGameStore as createGameStoreOf } from "./store/game/store.ts";
 
 /** シードから新しいゲームを始める */
@@ -231,16 +234,16 @@ export type {
   Catalog,
   DungeonSummary,
 } from "./domain/game/shared/dungeon/index.ts";
-export type { BossSummary } from "./rules/boss/index.ts";
+export type { BossSummary } from "./domain/game/sub-domains/floor/sub-domains/boss/rules/index.ts";
 export type {
   ArrowSummary,
   CheckoutSummary,
   GameSummary,
   Shortcut,
   SkillSummary,
-} from "./rules/summary/index.ts";
-export type { RunRecord } from "./rules/record/index.ts";
-export type { StepResult } from "./rules/turn/index.ts";
+} from "./domain/game/rules/summary/index.ts";
+export type { RunRecord } from "./domain/game/rules/record/index.ts";
+export type { StepResult } from "./domain/game/rules/turn/index.ts";
 export type {
   GameStore,
   LastStep,

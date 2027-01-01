@@ -6,7 +6,7 @@ import type { Dir } from "../../shared/grid/types.ts";
  * ゲームの状態（domain/game の GameState）は hero の項目にこの型を入れて持つ
  */
 export type Hero = {
-  /** プレイヤーの体と強さ。装備の上乗せは含まない（rules/combat の armed で足す） */
+  /** プレイヤーの体と強さ。装備の上乗せは含まない（game/rules/combat の armed で足す） */
   readonly player: Actor;
   /** プレイヤーの向き。最後に動いた・攻撃した・向き直った方向 */
   readonly facing: Dir;
