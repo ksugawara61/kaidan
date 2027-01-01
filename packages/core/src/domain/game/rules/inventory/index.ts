@@ -4,11 +4,11 @@ import {
   DIRS,
   isWalkable,
   samePos,
-} from "../../shared/grid/index.ts";
-import { addItem, removeItem, spendOne } from "../../sub-domains/bag/index.ts";
-import { shelve } from "../../sub-domains/floor/sub-domains/shop/rules/index.ts";
-import { displayName } from "../../sub-domains/knowledge/index.ts";
-import type { FloorItem, GameState, Item, Pos } from "../../types.ts";
+} from "#game/shared/grid/index.ts";
+import { addItem, removeItem, spendOne } from "#game/sub-domains/bag/index.ts";
+import { shelve } from "#game/sub-domains/floor/sub-domains/shop/rules/index.ts";
+import { displayName } from "#game/sub-domains/knowledge/index.ts";
+import type { FloorItem, GameState, Item, Pos } from "#game/types.ts";
 import { withLog } from "../shared/index.ts";
 
 /** 持ち物から 1 つ（束なら 1 本）減らす。なくなったら装備も外す。減らした 1 つを返す */

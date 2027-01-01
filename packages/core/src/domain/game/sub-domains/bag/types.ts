@@ -1,5 +1,5 @@
-import type { Materials } from "../../../shared/material/types.ts";
-import type { Item } from "../../shared/item/types.ts";
+import type { Item } from "#game/shared/item/types.ts";
+import type { Materials } from "#shared/material/types.ts";
 
 /** 装備している持ち物の id（weapon・shield） */
 export type Equipment = Readonly<Partial<Record<"weapon" | "shield", number>>>;

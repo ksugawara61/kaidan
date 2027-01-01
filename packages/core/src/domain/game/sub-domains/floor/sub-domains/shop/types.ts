@@ -1,4 +1,4 @@
-import type { Dir, RoomRect } from "../../../../shared/grid/types.ts";
+import type { Dir, RoomRect } from "#game/shared/grid/types.ts";
 
 /**
  * この階の店。room は rooms の位置、keeper は店主の敵 id、angry は払わずに出たか店主を殴った。

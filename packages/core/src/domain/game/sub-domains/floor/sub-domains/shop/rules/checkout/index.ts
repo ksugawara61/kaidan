@@ -1,8 +1,8 @@
-import type { ShopAnswer } from "../../../../../../action.ts";
-import { withLog } from "../../../../../../rules/shared/index.ts";
-import { add, canStep, DIRS } from "../../../../../../shared/grid/index.ts";
-import type { Dir, GameState } from "../../../../../../types.ts";
-import { enemyAt } from "../../../enemy/footprint.ts";
+import type { ShopAnswer } from "#game/action.ts";
+import { withLog } from "#game/rules/shared/index.ts";
+import { add, canStep, DIRS } from "#game/shared/grid/index.ts";
+import { enemyAt } from "#game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import type { Dir, GameState } from "#game/types.ts";
 import {
   checkout,
   onOpenMat,

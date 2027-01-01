@@ -5,6 +5,12 @@
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
+  "imports": {
+    "#game/*": "./src/domain/game/*",
+    "#shared/*": "./src/domain/shared/*",
+    "#systems/*": "./src/systems/*",
+    "#workshop/*": "./src/domain/workshop/*"
+  },
   "scripts": {
     "lint": "oxlint",
     "test": "vitest run && spec-contract",

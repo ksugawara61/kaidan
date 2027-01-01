@@ -1,13 +1,13 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { Action } from "../../../action.ts";
+import type { Action } from "#game/action.ts";
 import {
   fixture,
   testItem,
   testKnowledge,
   advance,
-} from "../../../rules/turn/fixture.ts";
-import type { GameState } from "../../../types.ts";
+} from "#game/rules/turn/fixture.ts";
+import type { GameState } from "#game/types.ts";
 import { spec } from "./spec.ts";
 
 const ROOM = ["#####", "#@..#", "#####"];

@@ -1,4 +1,4 @@
-import type { Rng } from "../../../shared/rng/index.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import { ITEM_DEFS } from "./defs.ts";
 import type { Item, ItemKind } from "./types.ts";
 

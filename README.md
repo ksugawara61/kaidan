@@ -64,7 +64,18 @@ domain/
 
 `game/rules/shared` には、いくつもの出来事が使う「状態への書き方」（`withLog`・`withEvents`・`setPlayerHp`・`withBoss`）だけを置く。置ける名前は `oxlint.config.ts` の一覧で 1 つずつ許す。
 
-出来事には親子を作らない（1 つの処理をいくつもの領域が使う）。代わりに、`rules/` のフォルダーどうしで import の輪を作らない。ファイル単位では輪でなくても、フォルダーで見て `a → b → a` になれば `@kaidan/lint-plugin` の `kaidan/no-area-cycle` が報告する。`systems` は領域どうしが依存しないので、今の形のまま。
+import の `../` は 1 つまで。2 段以上さかのぼる物は、`packages/core/package.json` の `imports` の別名で書く。同じ領域・自分の子・隣の `rules/` のような近くの物は相対パスのまま書く。
+
+| 別名         | 指す場所               |
+| ------------ | ---------------------- |
+| `#game/`     | `src/domain/game/`     |
+| `#shared/`   | `src/domain/shared/`   |
+| `#workshop/` | `src/domain/workshop/` |
+| `#systems/`  | `src/systems/`         |
+
+遠い物の書き方が 1 つに決まるので、上の約束は深さを数えずに「どの別名から何を読めるか」で lint に書いてある。たとえば子の領域は `#game/shared/` と `#shared/` しか読めないので、`#game/types.ts`（親）や `#game/sub-domains/hero/`（兄弟）はエラーになる。`store` と入口（`src/index.ts`）には別名がないので、`rules/` からは読めない。TypeScript・Metro・Node がそのまま解決するので、tsconfig の `paths` は使わない。
+
+出来事には親子を作らない（1 つの処理をいくつもの領域が使う）。代わりに、`rules/` のフォルダーどうしで import の輪を作らない。ファイル単位では輪でなくても、フォルダーで見て `a → b → a` になれば `@kaidan/lint-plugin` の `kaidan/no-area-cycle` が報告する（別名で書いた import も相対パスと同じ領域へたどる）。`systems` は領域どうしが依存しないので、今の形のまま。
 
 | 層                        | 中身                                                                                                         |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------ |

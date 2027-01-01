@@ -1,5 +1,5 @@
-import type { MaterialDef } from "../../../shared/material/index.ts";
-import type { MaterialKind } from "../../../shared/material/types.ts";
+import type { MaterialDef } from "#shared/material/index.ts";
+import type { MaterialKind } from "#shared/material/types.ts";
 import type { EnemyKind } from "../actor/types.ts";
 import type { JobSummary } from "../job/index.ts";
 import type { Dungeon } from "./types.ts";

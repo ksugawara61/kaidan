@@ -5,12 +5,12 @@ import {
   fixture,
   testItem,
   withOver,
-} from "../../../../../rules/turn/fixture.ts";
-import { step } from "../../../../../rules/turn/index.ts";
-import { tileAt } from "../../../../../shared/grid/index.ts";
-import type { GameState } from "../../../../../types.ts";
-import { enemyCells } from "../../enemy/footprint.ts";
-import type { Enemy } from "../../enemy/types.ts";
+} from "#game/rules/turn/fixture.ts";
+import { step } from "#game/rules/turn/index.ts";
+import { tileAt } from "#game/shared/grid/index.ts";
+import { enemyCells } from "#game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { GameState } from "#game/types.ts";
 import { summarizeBoss } from "./index.ts";
 import { spec } from "./spec.ts";
 

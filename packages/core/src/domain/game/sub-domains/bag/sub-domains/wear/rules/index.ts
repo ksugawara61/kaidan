@@ -1,13 +1,13 @@
-import type { Rng } from "../../../../../../shared/rng/index.ts";
-import { takeOne } from "../../../../../rules/inventory/index.ts";
-import { withLog } from "../../../../../rules/shared/index.ts";
-import { chebyshev } from "../../../../../shared/grid/index.ts";
-import { ITEM_DEFS } from "../../../../../shared/item/defs.ts";
-import { JOB_DEFS } from "../../../../../shared/job/index.ts";
-import type { GameState, Item } from "../../../../../types.ts";
-import { enemyCells } from "../../../../floor/sub-domains/enemy/footprint.ts";
-import { isCalmKeeper } from "../../../../floor/sub-domains/shop/rules/index.ts";
-import { replaceItem } from "../../../index.ts";
+import { takeOne } from "#game/rules/inventory/index.ts";
+import { withLog } from "#game/rules/shared/index.ts";
+import { chebyshev } from "#game/shared/grid/index.ts";
+import { ITEM_DEFS } from "#game/shared/item/defs.ts";
+import { JOB_DEFS } from "#game/shared/job/index.ts";
+import { replaceItem } from "#game/sub-domains/bag/index.ts";
+import { enemyCells } from "#game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import { isCalmKeeper } from "#game/sub-domains/floor/sub-domains/shop/rules/index.ts";
+import type { GameState, Item } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import { isDull, rustItem, sharpenItem, WEAR, wearOnce } from "../index.ts";
 
 type Slot = "weapon" | "shield";

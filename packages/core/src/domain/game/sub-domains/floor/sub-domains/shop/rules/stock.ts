@@ -1,15 +1,15 @@
-import { roomAt } from "../../../../../../../systems/fov/vision.ts";
-import type { Rng } from "../../../../../../shared/rng/index.ts";
-import { samePos, tileAt } from "../../../../../shared/grid/index.ts";
-import { createItem, pickItemKind } from "../../../../../shared/item/index.ts";
+import { samePos, tileAt } from "#game/shared/grid/index.ts";
+import { createItem, pickItemKind } from "#game/shared/item/index.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
 import type {
   FloorItem,
   FloorMap,
   GoldPile,
   Pos,
   RoomRect,
-} from "../../../../../types.ts";
-import type { Enemy } from "../../enemy/types.ts";
+} from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
+import { roomAt } from "#systems/fov/vision.ts";
 import { GOLD, priceOf, SHOP } from "../index.ts";
 import type { Shop } from "../types.ts";
 

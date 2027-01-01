@@ -1,5 +1,5 @@
-import { ITEM_DEFS } from "../../../../shared/item/defs.ts";
-import type { Item } from "../../../../shared/item/types.ts";
+import { ITEM_DEFS } from "#game/shared/item/defs.ts";
+import type { Item } from "#game/shared/item/types.ts";
 
 /**
  * 武器・盾の傷み方。rust は錆びたときに一気に下がる段数、sharpenTurns は砥石で研ぐのにかかる手数。

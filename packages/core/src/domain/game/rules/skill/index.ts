@@ -3,13 +3,13 @@ import {
   SKILL_DEFS,
   skillCost,
   skillPower,
-} from "../../shared/job/index.ts";
+} from "#game/shared/job/index.ts";
 import {
   BOSS_PRAY_PERCENT,
   spellPower,
-} from "../../sub-domains/floor/sub-domains/boss/index.ts";
-import type { Enemy } from "../../sub-domains/floor/sub-domains/enemy/types.ts";
-import type { GameState, SkillKind } from "../../types.ts";
+} from "#game/sub-domains/floor/sub-domains/boss/index.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { GameState, SkillKind } from "#game/types.ts";
 import { hurtEnemy } from "../combat/index.ts";
 import { afflictEnemy } from "../condition/index.ts";
 import { withLog } from "../shared/index.ts";

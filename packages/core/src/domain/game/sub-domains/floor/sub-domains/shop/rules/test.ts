@@ -1,15 +1,15 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { roomAt } from "../../../../../../../systems/fov/vision.ts";
-import { createRng } from "../../../../../../shared/rng/index.ts";
 import {
   advance,
   fixture,
   shopFixture,
   testItem,
   withOver,
-} from "../../../../../rules/turn/fixture.ts";
-import type { GameState, Pos, RoomRect } from "../../../../../types.ts";
+} from "#game/rules/turn/fixture.ts";
+import type { GameState, Pos, RoomRect } from "#game/types.ts";
+import { createRng } from "#shared/rng/index.ts";
+import { roomAt } from "#systems/fov/vision.ts";
 import { spec } from "./spec.ts";
 import { stockShop } from "./stock.ts";
 

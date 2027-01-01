@@ -1,4 +1,4 @@
-import type { Speed, EnemyKind } from "../../../../shared/actor/types.ts";
+import type { Speed, EnemyKind } from "#game/shared/actor/types.ts";
 import { ENEMY_STATS, type EnemyStats } from "./stats.ts";
 
 /** 1 ターンにたまる力。ACTION_COST たまるごとに 1 回動く */

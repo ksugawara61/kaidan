@@ -1,6 +1,6 @@
-import type { MaterialKind } from "../../../shared/material/types.ts";
-import type { FloorMap, Pos, RoomRect } from "../../shared/grid/types.ts";
-import type { Item } from "../../shared/item/types.ts";
+import type { FloorMap, Pos, RoomRect } from "#game/shared/grid/types.ts";
+import type { Item } from "#game/shared/item/types.ts";
+import type { MaterialKind } from "#shared/material/types.ts";
 import type { BossState } from "./sub-domains/boss/types.ts";
 import type { Enemy } from "./sub-domains/enemy/types.ts";
 import type { Shop, ShopPrompt } from "./sub-domains/shop/types.ts";

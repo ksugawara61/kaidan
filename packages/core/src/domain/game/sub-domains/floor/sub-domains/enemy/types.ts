@@ -1,5 +1,5 @@
-import type { Actor, EnemyKind } from "../../../../shared/actor/types.ts";
-import type { Item } from "../../../../shared/item/types.ts";
+import type { Actor, EnemyKind } from "#game/shared/actor/types.ts";
+import type { Item } from "#game/shared/item/types.ts";
 
 export type Enemy = Actor & {
   readonly kind: EnemyKind;

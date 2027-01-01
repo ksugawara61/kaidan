@@ -1,10 +1,10 @@
-import type { Rng } from "../../../shared/rng/index.ts";
-import { add, canStep, DIRS } from "../../shared/grid/index.ts";
-import { ITEM_DEFS } from "../../shared/item/defs.ts";
-import { enemyAt } from "../../sub-domains/floor/sub-domains/enemy/footprint.ts";
-import type { Enemy } from "../../sub-domains/floor/sub-domains/enemy/types.ts";
-import { nameOf } from "../../sub-domains/knowledge/rules/index.ts";
-import type { Dir, GameState, Item, Pos } from "../../types.ts";
+import { add, canStep, DIRS } from "#game/shared/grid/index.ts";
+import { ITEM_DEFS } from "#game/shared/item/defs.ts";
+import { enemyAt } from "#game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
+import { nameOf } from "#game/sub-domains/knowledge/rules/index.ts";
+import type { Dir, GameState, Item, Pos } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import { damage, hurtEnemy } from "../combat/index.ts";
 import { afflictEnemy, ITEM_CONDITIONS } from "../condition/index.ts";
 import { placeItem, takeOne } from "../inventory/index.ts";

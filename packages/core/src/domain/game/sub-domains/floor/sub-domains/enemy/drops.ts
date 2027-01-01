@@ -1,10 +1,7 @@
-import { addMaterials } from "../../../../../shared/material/index.ts";
-import type {
-  MaterialKind,
-  Materials,
-} from "../../../../../shared/material/types.ts";
-import { createRng, seedToState } from "../../../../../shared/rng/index.ts";
-import type { EnemyKind } from "../../../../shared/actor/types.ts";
+import type { EnemyKind } from "#game/shared/actor/types.ts";
+import { addMaterials } from "#shared/material/index.ts";
+import type { MaterialKind, Materials } from "#shared/material/types.ts";
+import { createRng, seedToState } from "#shared/rng/index.ts";
 
 /** 敵が倒れたときに落とす素材。sure は必ず落とす（ボス）、rare は RARE_DROP_PERCENT の確率で 1 つ落とす */
 export type MaterialDrop = {

@@ -1,9 +1,9 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { roomAt } from "../../../../systems/fov/vision.ts";
-import { createRng } from "../../../shared/rng/index.ts";
-import { samePos, tileAt } from "../../shared/grid/index.ts";
-import type { GameState, Pos } from "../../types.ts";
+import { samePos, tileAt } from "#game/shared/grid/index.ts";
+import type { GameState, Pos } from "#game/types.ts";
+import { createRng } from "#shared/rng/index.ts";
+import { roomAt } from "#systems/fov/vision.ts";
 import { advance, fixture, withOver } from "../turn/fixture.ts";
 import { type BuiltFloor, buildFloor } from "../turn/floor.ts";
 import { newGame } from "../turn/start.ts";

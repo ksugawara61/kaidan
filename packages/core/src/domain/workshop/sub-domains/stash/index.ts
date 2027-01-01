@@ -1,10 +1,6 @@
-import { fitLoadout, GEARS } from "../../../shared/gear/index.ts";
-import { addMaterials, MATERIALS } from "../../../shared/material/index.ts";
-import type {
-  GearKind,
-  Loadout,
-  Materials,
-} from "../../../shared/material/types.ts";
+import { fitLoadout, GEARS } from "#shared/gear/index.ts";
+import { addMaterials, MATERIALS } from "#shared/material/index.ts";
+import type { GearKind, Loadout, Materials } from "#shared/material/types.ts";
 
 /** 覚えておく持ち帰り済みの冒険の数。これより古いものは忘れる */
 const BANKED_LIMIT = 50;

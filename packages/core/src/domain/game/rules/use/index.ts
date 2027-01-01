@@ -1,13 +1,13 @@
-import type { Rng } from "../../../shared/rng/index.ts";
-import { ITEM_DEFS } from "../../shared/item/defs.ts";
-import { slotOf, toggleEquip } from "../../sub-domains/bag/index.ts";
-import { eat } from "../../sub-domains/hero/sub-domains/hunger/index.ts";
+import { ITEM_DEFS } from "#game/shared/item/defs.ts";
+import { slotOf, toggleEquip } from "#game/sub-domains/bag/index.ts";
+import { eat } from "#game/sub-domains/hero/sub-domains/hunger/index.ts";
 import {
   identifyOne,
   learnKind,
   nameOf,
-} from "../../sub-domains/knowledge/rules/index.ts";
-import type { GameState, Item } from "../../types.ts";
+} from "#game/sub-domains/knowledge/rules/index.ts";
+import type { GameState, Item } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import {
   afflictPlayer,
   afflictVisible,

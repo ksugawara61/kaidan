@@ -1,6 +1,6 @@
-import type { BossMove } from "../../../../../shared/gear/types.ts";
-import type { Materials } from "../../../../../shared/material/types.ts";
-import type { EnemyKind } from "../../../../shared/actor/types.ts";
+import type { EnemyKind } from "#game/shared/actor/types.ts";
+import type { BossMove } from "#shared/gear/types.ts";
+import type { Materials } from "#shared/material/types.ts";
 import type { BossState } from "./types.ts";
 
 /**

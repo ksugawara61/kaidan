@@ -1,13 +1,8 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import {
-  add,
-  DIRS,
-  index,
-  isWalkable,
-} from "../../domain/game/shared/grid/index.ts";
-import type { FloorMap, Pos, Tile } from "../../domain/game/types.ts";
-import { createRng } from "../../domain/shared/rng/index.ts";
+import { add, DIRS, index, isWalkable } from "#game/shared/grid/index.ts";
+import type { FloorMap, Pos, Tile } from "#game/types.ts";
+import { createRng } from "#shared/rng/index.ts";
 import { generateArena } from "./arena.ts";
 import { routeCorridor } from "./corridor.ts";
 import { generateFloor, type Room } from "./mapgen.ts";

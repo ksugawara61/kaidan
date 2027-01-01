@@ -1,7 +1,7 @@
-import type { Rng } from "../../../../shared/rng/index.ts";
-import { withLog } from "../../../rules/shared/index.ts";
-import { itemName } from "../../../shared/item/index.ts";
-import type { GameState, Item, ItemKind } from "../../../types.ts";
+import { withLog } from "#game/rules/shared/index.ts";
+import { itemName } from "#game/shared/item/index.ts";
+import type { GameState, Item, ItemKind } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import {
   displayName,
   identify,

@@ -1,9 +1,9 @@
-import type { Rng } from "../../../shared/rng/index.ts";
-import { ITEM_DEFS } from "../../shared/item/defs.ts";
-import { holdItem, removeItem } from "../../sub-domains/bag/index.ts";
-import { isUnpaid } from "../../sub-domains/floor/sub-domains/shop/rules/index.ts";
-import { displayName } from "../../sub-domains/knowledge/index.ts";
-import type { GameState } from "../../types.ts";
+import { ITEM_DEFS } from "#game/shared/item/defs.ts";
+import { holdItem, removeItem } from "#game/sub-domains/bag/index.ts";
+import { isUnpaid } from "#game/sub-domains/floor/sub-domains/shop/rules/index.ts";
+import { displayName } from "#game/sub-domains/knowledge/index.ts";
+import type { GameState } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import { dropItem, take, underfoot } from "../inventory/index.ts";
 
 /** 持ち物か足元の道具を使う・投げる処理。手番を使わなければ undefined */

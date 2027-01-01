@@ -1,6 +1,6 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { Item } from "../../../../types.ts";
+import type { Item } from "#game/types.ts";
 import { priceOf, sellPriceOf } from "./index.ts";
 import { spec } from "./spec.ts";
 

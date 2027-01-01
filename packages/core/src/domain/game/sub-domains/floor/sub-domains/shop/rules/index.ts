@@ -1,17 +1,11 @@
-import { roomAt } from "../../../../../../../systems/fov/vision.ts";
-import { isGearKind } from "../../../../../../shared/gear/index.ts";
-import { withLog } from "../../../../../rules/shared/index.ts";
-import { samePos } from "../../../../../shared/grid/index.ts";
-import type {
-  Floor,
-  FloorItem,
-  GameState,
-  Item,
-  Pos,
-} from "../../../../../types.ts";
-import { clearUnpaid } from "../../../../bag/index.ts";
-import { displayName } from "../../../../knowledge/index.ts";
-import type { Enemy } from "../../enemy/types.ts";
+import { withLog } from "#game/rules/shared/index.ts";
+import { samePos } from "#game/shared/grid/index.ts";
+import { clearUnpaid } from "#game/sub-domains/bag/index.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
+import { displayName } from "#game/sub-domains/knowledge/index.ts";
+import type { Floor, FloorItem, GameState, Item, Pos } from "#game/types.ts";
+import { isGearKind } from "#shared/gear/index.ts";
+import { roomAt } from "#systems/fov/vision.ts";
 import { priceOf, sellPriceOf } from "../index.ts";
 
 /** 足元のお金を拾う */

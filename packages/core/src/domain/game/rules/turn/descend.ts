@@ -1,13 +1,13 @@
-import { computeVision } from "../../../../systems/fov/vision.ts";
-import type { Rng } from "../../../shared/rng/index.ts";
-import { atLair } from "../../shared/dungeon/index.ts";
-import { tileAt } from "../../shared/grid/index.ts";
-import { freshBoss } from "../../sub-domains/floor/sub-domains/boss/index.ts";
+import { atLair } from "#game/shared/dungeon/index.ts";
+import { tileAt } from "#game/shared/grid/index.ts";
+import { freshBoss } from "#game/sub-domains/floor/sub-domains/boss/index.ts";
 import {
   buildLair,
   lairLine,
-} from "../../sub-domains/floor/sub-domains/boss/rules/index.ts";
-import type { Floor, GameState } from "../../types.ts";
+} from "#game/sub-domains/floor/sub-domains/boss/rules/index.ts";
+import type { Floor, GameState } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
+import { computeVision } from "#systems/fov/vision.ts";
 import { withLog } from "../shared/index.ts";
 import { buildFloor } from "./floor.ts";
 

@@ -1,5 +1,5 @@
-import type { BossState } from "../../sub-domains/floor/sub-domains/boss/types.ts";
-import type { GameEvent, GameState } from "../../types.ts";
+import type { BossState } from "#game/sub-domains/floor/sub-domains/boss/types.ts";
+import type { GameEvent, GameState } from "#game/types.ts";
 
 /** 画面に残すログの行数 */
 export const LOG_LIMIT = 5;

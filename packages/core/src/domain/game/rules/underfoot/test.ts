@@ -1,6 +1,6 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { GameState, Item } from "../../types.ts";
+import type { GameState, Item } from "#game/types.ts";
 import {
   advance,
   fixture,

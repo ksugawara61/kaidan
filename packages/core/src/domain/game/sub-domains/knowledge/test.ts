@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { createRng } from "../../../shared/rng/index.ts";
-import type { Item, ItemKind, Knowledge } from "../../types.ts";
+import type { Item, ItemKind, Knowledge } from "#game/types.ts";
+import { createRng } from "#shared/rng/index.ts";
 import {
   createKnowledge,
   displayName,

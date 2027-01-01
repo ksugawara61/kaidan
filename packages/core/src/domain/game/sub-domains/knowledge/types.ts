@@ -1,4 +1,4 @@
-import type { ItemKind } from "../../shared/item/types.ts";
+import type { ItemKind } from "#game/shared/item/types.ts";
 
 /** 薬・石板・杖の見た目。look はアプリが絵を選ぶための鍵 */
 /** 薬・石板・杖の見た目。look はアプリが絵を選ぶための鍵 */

@@ -1,7 +1,7 @@
-import type { Rng } from "../../../shared/rng/index.ts";
-import { ITEM_DEFS, type ItemCategory } from "../../shared/item/defs.ts";
-import { itemName } from "../../shared/item/index.ts";
-import type { Item, ItemKind } from "../../shared/item/types.ts";
+import { ITEM_DEFS, type ItemCategory } from "#game/shared/item/defs.ts";
+import { itemName } from "#game/shared/item/index.ts";
+import type { Item, ItemKind } from "#game/shared/item/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import type { Appearance, Knowledge } from "./types.ts";
 
 /** 薬の見た目の候補。冒険ごとに混ぜて種類に割り当てる */

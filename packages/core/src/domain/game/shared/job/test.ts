@@ -1,6 +1,6 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { Job } from "../../types.ts";
+import type { Job } from "#game/types.ts";
 import {
   type JobSummary,
   learnedSkills,

@@ -143,3 +143,89 @@ ruleTester.run("no-area-cycle", noAreaCycle, {
     },
   ],
 });
+
+/** 上と同じ形を、2 段以上さかのぼる所だけ別名で書いた一時ディレクトリ */
+const aliased = (() => {
+  const dir = mkdtempSync(path.join(tmpdir(), "no-area-cycle-"));
+  const files: Record<string, string> = {
+    "game/rules/turn/index.ts":
+      'import { a } from "#game/sub-domains/shop/rules/index.ts";\n',
+    "game/sub-domains/shop/rules/index.ts":
+      'import { c } from "./checkout/index.ts";\nimport { t } from "../types.ts";\n',
+    "game/sub-domains/shop/rules/checkout/index.ts":
+      'import { g } from "#game/rules/gather/index.ts";\nimport { r } from "#shared/rng/index.ts";\n',
+    "game/rules/gather/index.ts":
+      'import { x } from "#systems/map/index.ts";\nimport { v } from "vitest";\n',
+    "game/sub-domains/shop/types.ts": "export type T = 1;\n",
+    "shared/rng/index.ts": "export const r = 1;\n",
+  };
+  for (const [name, code] of Object.entries(files)) {
+    const file = path.join(dir, "src/domain", name);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, code);
+  }
+  return path.join(dir, "src/domain");
+})();
+const aliasOptions = [
+  {
+    aliases: { "#game/": "game/", "#shared/": "shared/" },
+    root: "src/domain",
+    within: "rules",
+  },
+];
+
+ruleTester.run("no-area-cycle（aliases）", noAreaCycle, {
+  invalid: [
+    {
+      code: 'import { s } from "#game/rules/turn/index.ts";',
+      errors: [
+        {
+          message:
+            /game\/shop\/rules\/checkout → game\/rules\/turn → game\/shop\/rules → game\/shop\/rules\/checkout/u,
+        },
+      ],
+      filename: path.join(
+        aliased,
+        "game/sub-domains/shop/rules/checkout/index.ts",
+      ),
+      name: "別名で書いた import も、相対パスと同じ領域へたどって輪を見る",
+      options: aliasOptions,
+    },
+    {
+      code: 'import { s } from "../../../../rules/turn/index.ts";',
+      errors: [{ message: /game\/rules\/turn → game\/shop\/rules/u }],
+      filename: path.join(
+        aliased,
+        "game/sub-domains/shop/rules/checkout/index.ts",
+      ),
+      name: "相対パスの import も、別名で書かれた辺とつないで輪を見る",
+      options: aliasOptions,
+    },
+  ],
+  valid: [
+    {
+      code: 'import { g } from "#game/rules/gather/index.ts";',
+      filename: path.join(
+        aliased,
+        "game/sub-domains/shop/rules/checkout/index.ts",
+      ),
+      name: "一方向なら別名でも許す",
+      options: aliasOptions,
+    },
+    {
+      code: 'import { x } from "#systems/map/index.ts";\nimport { v } from "vitest";',
+      filename: path.join(aliased, "game/rules/gather/index.ts"),
+      name: "aliases にない別名と外部の module は数えない",
+      options: aliasOptions,
+    },
+    {
+      code: 'import { s } from "#game/rules/turn/index.ts";',
+      filename: path.join(
+        aliased,
+        "game/sub-domains/shop/rules/checkout/index.ts",
+      ),
+      name: "aliases を渡さなければ、別名はたどらない",
+      options: [{ root: "src/domain", within: "rules" }],
+    },
+  ],
+});
