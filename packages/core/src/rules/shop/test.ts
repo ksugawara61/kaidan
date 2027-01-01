@@ -121,15 +121,15 @@ describe("shop", () => {
       {
         desc: "乗っただけでは拾わない",
         run: ({ on }) => {
-          expect(on.inventory).toEqual([]);
+          expect(on.bag.inventory).toEqual([]);
           expect(on.items).toHaveLength(1);
         },
       },
       {
         desc: "拾った物はまだ払っていない物になり、使えない",
         run: ({ picked, used }) => {
-          expect(picked.inventory.at(-1)?.unpaid).toBe(50);
-          expect(used.inventory).toEqual(picked.inventory);
+          expect(picked.bag.inventory.at(-1)?.unpaid).toBe(50);
+          expect(used.bag.inventory).toEqual(picked.bag.inventory);
           expect(used.turn).toBe(picked.turn);
         },
       },
@@ -143,7 +143,7 @@ describe("shop", () => {
         shopFixture(80, {
           items: [],
           player: { ...PLAYER, pos: NEXT },
-          inventory: [testItem("bread", { unpaid: 50 })],
+          bag: { inventory: [testItem("bread", { unpaid: 50 })] },
         }),
     },
     when: {
@@ -154,8 +154,8 @@ describe("shop", () => {
       {
         desc: "その場で代金を払い、払った物になる",
         run: (next: GameState) => {
-          expect(next.gold).toBe(30);
-          expect(next.inventory[0]?.unpaid).toBeUndefined();
+          expect(next.bag.gold).toBe(30);
+          expect(next.bag.inventory[0]?.unpaid).toBeUndefined();
           expect(next.shop?.angry).toBe(false);
         },
       },
@@ -191,7 +191,7 @@ describe("shop", () => {
         shopFixture(0, {
           items: [],
           facing: "right",
-          inventory: [testItem("arrow", { count: 5 })],
+          bag: { inventory: [testItem("arrow", { count: 5 })] },
         }),
     },
     when: {
@@ -225,7 +225,7 @@ describe("shop", () => {
       {
         desc: "お金が増え、山はなくなる",
         run: (next: GameState) => {
-          expect(next.gold).toBe(40);
+          expect(next.bag.gold).toBe(40);
           expect(next.goldPiles).toEqual([]);
         },
       },
@@ -239,7 +239,10 @@ describe("shop", () => {
         const shop = shopFixture(0);
         return {
           ...shop,
-          inventory: [testItem("arrow", { id: 7, count: 3, unpaid: 30 })],
+          bag: {
+            ...shop.bag,
+            inventory: [testItem("arrow", { id: 7, count: 3, unpaid: 30 })],
+          },
           items: [
             ...shop.items,
             {
@@ -278,7 +281,7 @@ describe("shop", () => {
       {
         desc: "持ち物の払っていない印が外れる",
         run: (s) =>
-          expect(s.inventory.map((i) => i.unpaid)).toEqual([undefined]),
+          expect(s.bag.inventory.map((i) => i.unpaid)).toEqual([undefined]),
       },
     ],
   });

@@ -120,7 +120,7 @@ const summarizeCheckout = (state: GameState): CheckoutSummary | undefined => {
   if (!state.prompt) return undefined;
   const owed = owedOf(state);
   const sales = salesOf(state);
-  return { owed, sales, canPay: state.gold + sales >= owed };
+  return { owed, sales, canPay: state.bag.gold + sales >= owed };
 };
 
 /** 拾ってからでないと使えない分類（武器・盾は装備、砥石は研ぐ） */
@@ -130,7 +130,11 @@ const HELD_ONLY: readonly ItemCategory[] = ["weapon", "shield", "tool"];
 const summarizeUnderfoot = (state: GameState): ItemSummary | undefined => {
   const here = underfoot(state);
   if (!here) return undefined;
-  const summary = summarizeItem(here.item, state);
+  const summary = summarizeItem(
+    here.item,
+    state.bag.equipment,
+    state.knowledge,
+  );
   const { category } = ITEM_DEFS[here.item.kind];
   return {
     ...summary,
@@ -163,7 +167,7 @@ const ARROW_KINDS = (Object.keys(ITEM_DEFS) as ItemKind[]).filter(
 /** 矢の種類ごとに、持っている束の本数と撃てるかをまとめる（束は種類ごとに 1 つ） */
 const summarizeArrows = (state: GameState): ArrowSummary[] =>
   ARROW_KINDS.map((kind) => {
-    const bundle = state.inventory.find((i) => i.kind === kind);
+    const bundle = state.bag.inventory.find((i) => i.kind === kind);
     return {
       kind,
       name: ITEM_DEFS[kind].name,
@@ -196,14 +200,16 @@ export const summarizeGame = (state: GameState): GameSummary => {
     def,
     fullness: state.fullness,
     maxFullness: state.maxFullness,
-    gold: state.gold,
+    gold: state.bag.gold,
     conditions: conditionNames(player),
     log: state.log,
     status: state.status,
     facing: state.facing,
     onStairs: tileAt(state.map, player.pos) === "stairs",
     underfoot: summarizeUnderfoot(state),
-    inventory: state.inventory.map((i) => summarizeItem(i, state)),
+    inventory: state.bag.inventory.map((i) =>
+      summarizeItem(i, state.bag.equipment, state.knowledge),
+    ),
     inventoryLimit: INVENTORY_LIMIT,
     checkout: summarizeCheckout(state),
   };

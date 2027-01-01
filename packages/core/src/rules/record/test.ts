@@ -19,7 +19,10 @@ describe("record", () => {
         ...fixture(["#####", "#@r.#", "#####"], { playerHp: 1 }),
         depth: 3,
         seed: 42,
-        inventory: [testItem("bread")],
+        bag: {
+          ...fixture(["#####", "#@r.#", "#####"], { playerHp: 1 }).bag,
+          inventory: [testItem("bread")],
+        },
       }),
     },
     when: { desc: "待ってネズミに倒され、記録にする", run: waitAndRecord },
@@ -83,7 +86,10 @@ describe("record", () => {
       desc: "岩角 3 つと獣の骨 2 つを集めて、体力 1 でネズミの隣にいる",
       run: (): GameState => ({
         ...fixture(["#####", "#@r.#", "#####"], { playerHp: 1 }),
-        materials: { "rock-horn": 3, bone: 2 },
+        bag: {
+          ...fixture(["#####", "#@r.#", "#####"], { playerHp: 1 }).bag,
+          materials: { "rock-horn": 3, bone: 2 },
+        },
       }),
     },
     when: { desc: "倒されて記録にする", run: waitAndRecord },
@@ -99,7 +105,10 @@ describe("record", () => {
       desc: "岩角 3 つを集めてボスを討ち取った",
       run: (): GameState => ({
         ...fixture(["#####", "#@..#", "#####"]),
-        materials: { "rock-horn": 3 },
+        bag: {
+          ...fixture(["#####", "#@..#", "#####"]).bag,
+          materials: { "rock-horn": 3 },
+        },
         status: "cleared",
       }),
     },

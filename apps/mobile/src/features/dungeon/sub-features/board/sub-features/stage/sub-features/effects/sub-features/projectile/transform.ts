@@ -1,4 +1,4 @@
-import type { Action, GameState, Item, Pos } from "@kaidan/core";
+import type { Action, Bag, GameState, Item, Pos } from "@kaidan/core";
 import {
   type SpriteUvView,
   transformSpriteUv,
@@ -58,7 +58,7 @@ export const transformThrownUv = (
 
 /** この手で飛ばした物（投げた物・撃った矢・振った杖）。飛ばしていなければ undefined */
 export const transformLaunched = (
-  previous: Pick<GameState, "inventory">,
+  previous: Pick<Bag, "inventory">,
   action: Action | undefined,
 ): Item | undefined => {
   if (action?.type !== "throw" && action?.type !== "use") return undefined;
@@ -76,7 +76,7 @@ const AIMED_SKILLS: readonly string[] = ["fireball", "gust", "lull"];
 export const transformProjectiles = (
   previous: Pick<
     GameState,
-    "player" | "enemies" | "map" | "facing" | "inventory" | "knowledge"
+    "player" | "enemies" | "map" | "facing" | "bag" | "knowledge"
   >,
   action: Action | undefined,
 ): ProjectilesView => {
@@ -88,7 +88,7 @@ export const transformProjectiles = (
     return [
       { key: `skill-${action.skill}`, from, to, uv: undefined, angle: 0 },
     ];
-  const item = transformLaunched(previous, action);
+  const item = transformLaunched(previous.bag, action);
   if (!item) return [];
   const zap = action?.type === "use" && item.kind.startsWith("staff-");
   // 矢の絵は上向きなので、飛ぶ向きに回す

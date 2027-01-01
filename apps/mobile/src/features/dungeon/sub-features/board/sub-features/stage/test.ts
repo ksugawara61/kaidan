@@ -1,4 +1,4 @@
-import type { Enemy, GameState } from "@kaidan/core";
+import type { Enemy, GameState, Item } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
@@ -24,7 +24,7 @@ const enemy = (id: number, x: number, y: number, hp = 5): Enemy => ({
 
 /** 横 4 マス × 縦 1 マスの床にプレイヤー（x=1）と敵を置いた状態 */
 const game = (
-  overrides: Partial<GameState> & { hp?: number } = {},
+  overrides: Partial<GameState> & { hp?: number; inventory?: Item[] } = {},
 ): Pick<
   GameState,
   | "map"
@@ -40,7 +40,7 @@ const game = (
   | "goldPiles"
   | "materialPiles"
   | "facing"
-  | "inventory"
+  | "bag"
   | "job"
 > => ({
   map: { width: 4, height: 1, tiles: ["floor", "floor", "floor", "floor"] },
@@ -61,7 +61,12 @@ const game = (
   materialPiles: [],
   facing: "right",
   job: "swordsman",
-  inventory: overrides.inventory ?? [],
+  bag: {
+    inventory: overrides.inventory ?? [],
+    equipment: {},
+    gold: 0,
+    materials: {},
+  },
   turn: overrides.turn ?? 1,
   depth: overrides.depth ?? 1,
   knowledge: {

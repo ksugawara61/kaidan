@@ -1,25 +1,32 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { GameState, Item } from "../../domain/state/types.ts";
-import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
+import {
+  advance,
+  fixture,
+  type Over,
+  testItem,
+  withOver,
+} from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const HERE = { x: 1, y: 1 };
 const KEEPER = 99;
 
 /** 足元に foot が落ちていて、持ち物が inventory */
-const standing = (
-  foot: Item,
-  over: Partial<GameState> = {},
-  price?: number,
-): GameState => ({
-  ...fixture(["#####", "#@..#", "#####"]),
-  items: [{ pos: HERE, item: foot, ...(price === undefined ? {} : { price }) }],
-  ...over,
-});
+const standing = (foot: Item, over: Over = {}, price?: number): GameState =>
+  withOver(
+    {
+      ...fixture(["#####", "#@..#", "#####"]),
+      items: [
+        { pos: HERE, item: foot, ...(price === undefined ? {} : { price }) },
+      ],
+    },
+    over,
+  );
 
 /** 部屋全体が店（左の 2 マスが風呂敷）で、店主は右端に立つ */
-const shop: Partial<GameState> = {
+const shop: Over = {
   rooms: [{ x: 1, y: 1, w: 3, h: 1 }],
   shop: {
     room: 0,
@@ -48,7 +55,7 @@ describe("underfoot", () => {
   specIt(spec, "swap", {
     given: {
       desc: "薬を持ち、足元にパンが落ちている",
-      run: () => standing(BREAD, { inventory: [POTION] }),
+      run: () => standing(BREAD, { bag: { inventory: [POTION] } }),
     },
     when: {
       desc: "薬と足元のパンを交換する",
@@ -61,7 +68,7 @@ describe("underfoot", () => {
       {
         desc: "パンが持ち物に入り、薬が足元に置かれる",
         run: ({ next }) => {
-          expect(next.inventory).toEqual([BREAD]);
+          expect(next.bag.inventory).toEqual([BREAD]);
           expect(next.items).toEqual([{ pos: HERE, item: POTION }]);
         },
       },
@@ -75,7 +82,8 @@ describe("underfoot", () => {
   specIt(spec, "eat", {
     given: {
       desc: "おなかが減っていて、足元にパンが落ちている",
-      run: () => standing(BREAD, { fullness: 20, inventory: [POTION] }),
+      run: () =>
+        standing(BREAD, { fullness: 20, bag: { inventory: [POTION] } }),
     },
     when: {
       desc: "足元のパンを拾わずに食べる",
@@ -86,7 +94,7 @@ describe("underfoot", () => {
       run: (next: GameState) => {
         expect(next.fullness).toBeGreaterThan(20);
         expect(next.items).toEqual([]);
-        expect(next.inventory).toEqual([POTION]);
+        expect(next.bag.inventory).toEqual([POTION]);
       },
     },
   });
@@ -106,7 +114,7 @@ describe("underfoot", () => {
       run: (next: GameState) => {
         const here = next.items.find((f) => f.pos.x === HERE.x);
         expect(here?.item).toMatchObject({ kind: "arrow", count: 4 });
-        expect(next.inventory).toEqual([]);
+        expect(next.bag.inventory).toEqual([]);
       },
     },
   });
@@ -126,7 +134,7 @@ describe("underfoot", () => {
     yields: {
       desc: "装備できず、ターンも進まない",
       run: ({ state, next }) => {
-        expect(next.equipment).toEqual({});
+        expect(next.bag.equipment).toEqual({});
         expect(next.turn).toBe(state.turn);
         expect(next.log.at(-1)).toContain("拾わないと装備できない");
       },
@@ -155,7 +163,7 @@ describe("underfoot", () => {
   specIt(spec, "shop.swap", {
     given: {
       desc: "店の中で、薬を持ち、足元に売り物のパンがある",
-      run: () => standing(BREAD, { ...shop, inventory: [POTION] }, 50),
+      run: () => standing(BREAD, { ...shop, bag: { inventory: [POTION] } }, 50),
     },
     when: {
       desc: "薬と足元のパンを交換する",
@@ -165,7 +173,7 @@ describe("underfoot", () => {
       {
         desc: "パンは払っていない物として持ち物に入る",
         run: (next) =>
-          expect(next.inventory).toEqual([{ ...BREAD, unpaid: 50 }]),
+          expect(next.bag.inventory).toEqual([{ ...BREAD, unpaid: 50 }]),
       },
       {
         desc: "薬は売り場に置かれ、まだお金は受け取らない",
@@ -173,7 +181,7 @@ describe("underfoot", () => {
           expect(next.items).toEqual([
             { pos: HERE, item: POTION, selling: 25 },
           ]);
-          expect(next.gold).toBe(0);
+          expect(next.bag.gold).toBe(0);
         },
       },
     ],

@@ -125,7 +125,7 @@ const fileKindOverrides = [
         imports: [
           { from: "./*.ts" },
           { from: "../item/*.ts" },
-          { from: "../state/material.ts", typeOnly: true },
+          { from: "../material/types.ts", typeOnly: true },
         ],
         role: "domain（持ち物と装備）",
       }),

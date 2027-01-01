@@ -18,7 +18,7 @@ const repeat = (state: GameState, action: Action, times: number) =>
   );
 
 const itemOf = (state: GameState, id: number): Item | undefined =>
-  state.inventory.find((i) => i.id === id);
+  state.bag.inventory.find((i) => i.id === id);
 
 /** 剣（1）と鉄の盾（2）と砥石（3）。剣と盾は装備している */
 const kit = (sword: Partial<Item> = {}, shield: Partial<Item> = {}) => ({
@@ -150,7 +150,7 @@ describe("wear-rules", () => {
       {
         desc: "剣と盾が元の強さに戻り、砥石はなくなる",
         run: ({ after }) =>
-          expect(after.inventory).toEqual([
+          expect(after.bag.inventory).toEqual([
             testItem("sword", { id: 1, plus: 0, wear: 0 }),
             testItem("iron-shield", { id: 2, plus: 0, wear: 0 }),
           ]),
@@ -178,7 +178,7 @@ describe("wear-rules", () => {
       desc: "敵の前では研げず、手番も使わず、砥石も残る",
       run: ({ before, after }) => {
         expect(after.turn).toBe(before.turn);
-        expect(after.inventory).toEqual(before.inventory);
+        expect(after.bag.inventory).toEqual(before.bag.inventory);
         expect(after.log.at(-1)).toBe("敵が近くて研げない。");
       },
     },

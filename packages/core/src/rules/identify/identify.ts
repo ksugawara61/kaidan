@@ -27,7 +27,7 @@ export const learnKind = (state: GameState, kind: ItemKind): GameState => {
 
 /** 分かっていない持ち物から 1 つ選んで識別する。なければ何も起きない */
 export const identifyOne = (state: GameState, rng: Rng): GameState => {
-  const unknown = state.inventory.filter((i) =>
+  const unknown = state.bag.inventory.filter((i) =>
     isUnknownItem(state.knowledge, i),
   );
   const target = unknown[rng.int(0, unknown.length - 1)];
@@ -52,7 +52,7 @@ export const labelItem = (
   id: number,
   text: string,
 ): GameState | undefined => {
-  const item = state.inventory.find((i) => i.id === id);
+  const item = state.bag.inventory.find((i) => i.id === id);
   if (!item || !isUnidentifiedKind(item.kind)) return undefined;
   if (isIdentified(state.knowledge, item.kind)) return undefined;
   const label = text.trim().slice(0, LABEL_LIMIT);

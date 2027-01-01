@@ -97,14 +97,19 @@ describe("knowledge", () => {
     given: {
       desc: "剣を装備し、パンを持っている",
       run: () => ({
-        inventory: [item("sword", { id: 1 }), item("bread", { id: 2 })],
-        equipment: { weapon: 1 },
+        bag: {
+          inventory: [item("sword", { id: 1 }), item("bread", { id: 2 })],
+          equipment: { weapon: 1 },
+        },
         knowledge: createKnowledge(createRng(1)),
       }),
     },
     when: {
       desc: "持ち物の画面に出す形にまとめる",
-      run: (state) => state.inventory.map((i) => summarizeItem(i, state)),
+      run: (state) =>
+        state.bag.inventory.map((i) =>
+          summarizeItem(i, state.bag.equipment, state.knowledge),
+        ),
     },
     yields: [
       {

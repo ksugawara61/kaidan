@@ -1,4 +1,4 @@
-import type { Dir, Pos } from "./types.ts";
+import type { Dir, Pos } from "../grid/types.ts";
 
 /** ボスの大技。名前・溜める手数・強さは domain/boss の表に書く */
 export type BossMove = "charge" | "sweep" | "breath";

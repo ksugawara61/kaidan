@@ -3,11 +3,12 @@ import { HUNGER } from "../../domain/hunger/hunger.ts";
 import { createItem } from "../../domain/item/items.ts";
 import { JOB_DEFS } from "../../domain/job/jobs.ts";
 import { createKnowledge } from "../../domain/knowledge/knowledge.ts";
+import type { Loadout } from "../../domain/material/types.ts";
 import { createRng, seedToState } from "../../domain/rng/rng.ts";
-import type { Loadout } from "../../domain/state/material.ts";
 import type {
   Dungeon,
   Equipment,
+  Bag,
   GameState,
   Item,
   Job,
@@ -41,6 +42,14 @@ const carry = (
   };
 };
 
+/** 最初に持ち歩く物。パンと職業・工房の装備だけで、お金も素材もない */
+const startBag = (bread: Item, gear: ReturnType<typeof carry>): Bag => ({
+  inventory: [bread, ...gear.items],
+  equipment: gear.equipment,
+  gold: 0,
+  materials: {},
+});
+
 /**
  * シードと職業とダンジョンから新しい冒険を始める。loadout は工房から持ち込む装備で、ゲームの乱数を引かない
  * （持ち込んでも、同じシードなら同じマップで始まる）。職業で Lv 1 の能力と初期装備が決まる。
@@ -64,7 +73,7 @@ export const newGame = (
   const knowledge = createKnowledge(rng);
   const gear = carry(job, loadout, nextId + 1);
   return updateVision({
-    version: 18,
+    version: 19,
     seed,
     dungeon,
     job,
@@ -75,10 +84,7 @@ export const newGame = (
     level: 1,
     xp: 0,
     ...placed,
-    gold: 0,
-    materials: {},
-    inventory: [bread, ...gear.items],
-    equipment: gear.equipment,
+    bag: startBag(bread, gear),
     knowledge,
     fullness: HUNGER.max,
     maxFullness: HUNGER.max,

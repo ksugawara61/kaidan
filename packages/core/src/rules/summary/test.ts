@@ -72,14 +72,19 @@ describe("summary", () => {
         desc: "払っていない束は撃てない",
         run: (s) => {
           const unpaid = { ...testItem("arrow"), count: 7, unpaid: 21 };
-          const [arrow] = summarizeGame({ ...s, inventory: [unpaid] }).arrows;
+          const [arrow] = summarizeGame({
+            ...s,
+            bag: { ...s.bag, inventory: [unpaid] },
+          }).arrows;
           expect(arrow?.usable).toBe(false);
         },
       },
       {
         desc: "持っていなければ 0 本で、撃てない",
         run: (s) =>
-          expect(summarizeGame({ ...s, inventory: [] }).arrows).toEqual([
+          expect(
+            summarizeGame({ ...s, bag: { ...s.bag, inventory: [] } }).arrows,
+          ).toEqual([
             {
               kind: "arrow",
               name: "木の矢",

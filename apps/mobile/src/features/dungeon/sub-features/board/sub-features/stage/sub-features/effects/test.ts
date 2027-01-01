@@ -3,6 +3,7 @@ import type {
   Enemy,
   GameEvent,
   GameState,
+  Item,
   LastStep,
 } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
@@ -21,13 +22,17 @@ const enemy = (id: number, x: number, y: number, hp = 5): Enemy => ({
   def: 0,
 });
 
+const NO_BAG = { equipment: {}, gold: 0, materials: {} };
+const LOOKS = {
+  "potion-heal": { name: "青い薬", look: "blue-flask" },
+} as const;
+const FLOORS = ["floor", "floor", "floor", "floor"] as const;
+
 /** 横 4 マス × 縦 1 マスの床にプレイヤー（x=1）と敵を置いた状態 */
-const game = (overrides: Partial<GameState> & { hp?: number } = {}) => ({
-  map: {
-    width: 4,
-    height: 1,
-    tiles: ["floor", "floor", "floor", "floor"] as const,
-  },
+const game = (
+  overrides: Partial<GameState> & { hp?: number; inventory?: Item[] } = {},
+) => ({
+  map: { width: 4, height: 1, tiles: FLOORS },
   visible: [true, true, true, false],
   explored: [true, true, true, false],
   player: {
@@ -43,16 +48,10 @@ const game = (overrides: Partial<GameState> & { hp?: number } = {}) => ({
   traps: overrides.traps ?? [],
   goldPiles: overrides.goldPiles ?? [],
   facing: "right" as const,
-  inventory: overrides.inventory ?? [],
+  bag: { ...NO_BAG, inventory: overrides.inventory ?? [] },
   turn: overrides.turn ?? 1,
   depth: overrides.depth ?? 1,
-  knowledge: {
-    appearances: {
-      "potion-heal": { name: "青い薬", look: "blue-flask" as const },
-    },
-    identified: [],
-    notes: {},
-  },
+  knowledge: { appearances: LOOKS, identified: [], notes: {} },
 });
 
 /** 1 手前の状態（previous）とその手（action）・起きたこと（events）を、最後の 1 手にする */

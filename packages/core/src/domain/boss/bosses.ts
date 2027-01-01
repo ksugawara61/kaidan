@@ -1,5 +1,5 @@
-import type { BossMove, BossState, Resisted } from "../state/boss.ts";
 import type { Dungeon, Enemy, EnemyKind } from "../state/types.ts";
+import type { BossMove, BossState, Resisted } from "./types.ts";
 
 export type BossMoveDef = {
   readonly name: string;

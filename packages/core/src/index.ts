@@ -178,6 +178,7 @@ export const summarizeWorkshop = summarizeWorkshopOf;
 
 export type {
   Actor,
+  Bag,
   Dir,
   Dungeon,
   Enemy,
@@ -211,7 +212,7 @@ export type {
   Loadout,
   MaterialKind,
   Materials,
-} from "./domain/state/material.ts";
+} from "./domain/material/types.ts";
 export type { GearLine, WorkshopSummary } from "./domain/workshop/workshop.ts";
 export type { MaterialLine } from "./domain/material/materials.ts";
 export type { Stash } from "./domain/stash/stash.ts";

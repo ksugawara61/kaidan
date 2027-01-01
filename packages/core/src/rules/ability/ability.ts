@@ -54,8 +54,8 @@ export const steal = (
   rng: Rng,
   enemy: Enemy,
 ): GameState | undefined => {
-  const { weapon, shield } = state.equipment;
-  const loose = state.inventory.filter(
+  const { weapon, shield } = state.bag.equipment;
+  const loose = state.bag.inventory.filter(
     (i) => i.id !== weapon && i.id !== shield,
   );
   const item = loose[rng.int(0, loose.length - 1)];
@@ -65,7 +65,7 @@ export const steal = (
   return replaceEnemy(
     {
       ...state,
-      ...removeItem(state, item.id),
+      bag: removeItem(state.bag, item.id),
       log: withLog(state.log, line),
     },
     { ...enemy, pos: to, carrying: item },

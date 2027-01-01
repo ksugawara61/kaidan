@@ -1,13 +1,9 @@
+import type { Equipment } from "../bag/types.ts";
 import { ITEM_DEFS, type ItemCategory } from "../item/defs.ts";
 import { itemName } from "../item/items.ts";
+import type { Item, ItemKind } from "../item/types.ts";
 import type { Rng } from "../rng/rng.ts";
-import type {
-  Appearance,
-  Equipment,
-  Item,
-  ItemKind,
-  Knowledge,
-} from "../state/types.ts";
+import type { Appearance, Knowledge } from "./types.ts";
 
 /** 薬の見た目の候補。冒険ごとに混ぜて種類に割り当てる */
 const POTION_LOOKS: readonly Appearance[] = [
@@ -126,9 +122,9 @@ export type ItemSummary = {
 /** 持ち物の 1 つを、見える名前・使うときの動詞・装備しているかにまとめる */
 export const summarizeItem = (
   item: Item,
-  state: { equipment: Equipment; knowledge: Knowledge },
+  equipment: Equipment,
+  knowledge: Knowledge,
 ): ItemSummary => {
-  const { equipment, knowledge } = state;
   const equipped = equipment.weapon === item.id || equipment.shield === item.id;
   const verb = equipped ? "外す" : VERBS[ITEM_DEFS[item.kind].category];
   return {

@@ -20,14 +20,16 @@ type Slot = "weapon" | "shield";
 
 /** 装備している武器・盾 */
 const equipped = (state: GameState): Item[] =>
-  state.inventory.filter(
-    (i) => i.id === state.equipment.weapon || i.id === state.equipment.shield,
+  state.bag.inventory.filter(
+    (i) =>
+      i.id === state.bag.equipment.weapon ||
+      i.id === state.bag.equipment.shield,
   );
 
 /** 持ち物の同じ id を item に入れ替えた状態 */
 const withItem = (state: GameState, item: Item): GameState => ({
   ...state,
-  ...replaceItem(state, item),
+  bag: replaceItem(state.bag, item),
 });
 
 /** 傷んで強さが下がったときの記録 */
@@ -41,7 +43,9 @@ const DULL_LINES: Readonly<Record<Slot, string>> = {
  * 職業ごとの回数がたまると強さが 1 下がり、記録に出す。装備していなければそのまま
  */
 export const wearSlot = (state: GameState, slot: Slot): GameState => {
-  const item = state.inventory.find((i) => i.id === state.equipment[slot]);
+  const item = state.bag.inventory.find(
+    (i) => i.id === state.bag.equipment[slot],
+  );
   if (!item) return state;
   const worn = wearOnce(item, JOB_DEFS[state.job].wearEvery);
   const replaced = withItem(state, worn);

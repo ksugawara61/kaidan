@@ -1,4 +1,4 @@
-import type { GearKind } from "../state/material.ts";
+import type { GearKind } from "../material/types.ts";
 
 /** 道具の種類。名前と効き目は domain/item の表に書く */
 export type ItemKind =

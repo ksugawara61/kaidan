@@ -72,7 +72,7 @@ describe("bot", () => {
       desc: "体力が減っていて、回復の薬を持っている",
       run: () => {
         const s = fixture(["####", "#@.#", "####"], {
-          inventory: [item(1, "potion-heal")],
+          bag: { inventory: [item(1, "potion-heal")] },
         });
         return { ...s, player: { ...s.player, hp: 3 } };
       },
@@ -89,8 +89,10 @@ describe("bot", () => {
       desc: "短剣を装備していて、岩角の剣も持っている",
       run: () =>
         fixture(["####", "#@.#", "####"], {
-          inventory: [item(1, "dagger"), item(2, "horn-sword")],
-          equipment: { weapon: 1 },
+          bag: {
+            inventory: [item(1, "dagger"), item(2, "horn-sword")],
+            equipment: { weapon: 1 },
+          },
         }),
     },
     when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },
@@ -104,8 +106,10 @@ describe("bot", () => {
     given: {
       desc: "傷んだ剣を装備し、砥石を持っている",
       run: () => ({
-        inventory: [item(1, "sword", -1), item(2, "whetstone")],
-        equipment: { weapon: 1 },
+        bag: {
+          inventory: [item(1, "sword", -1), item(2, "whetstone")],
+          equipment: { weapon: 1 },
+        },
       }),
     },
     when: {
@@ -132,7 +136,7 @@ describe("bot", () => {
       desc: "まだ分からない薬を持ち、敵が見えない階段の上にいる",
       run: () => {
         const s = fixture(["####", "#=.#", "####"], {
-          inventory: [item(1, "potion-heal")],
+          bag: { inventory: [item(1, "potion-heal")] },
         });
         return { ...s, knowledge: { ...s.knowledge, identified: [] } };
       },
@@ -149,7 +153,7 @@ describe("bot", () => {
       desc: "矢を持ち、離れた一直線上に敵がいる",
       run: () =>
         fixture(["#######", "#@...r#", "#######"], {
-          inventory: [item(1, "arrow")],
+          bag: { inventory: [item(1, "arrow")] },
         }),
     },
     when: {

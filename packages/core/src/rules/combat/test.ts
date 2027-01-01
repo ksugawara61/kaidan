@@ -178,8 +178,8 @@ describe("combat", () => {
       {
         desc: "獣の骨を 1 つ集め、持ち物は増えない",
         run: (s) => {
-          expect(s.materials).toEqual({ bone: 1 });
-          expect(s.inventory).toEqual([]);
+          expect(s.bag.materials).toEqual({ bone: 1 });
+          expect(s.bag.inventory).toEqual([]);
         },
       },
       {
@@ -205,7 +205,7 @@ describe("combat", () => {
     yields: {
       desc: "岩角 2 つと獣の毛皮 2 つを必ず集める",
       run: (s: GameState) =>
-        expect(s.materials).toEqual({ "rock-horn": 2, "beast-hide": 2 }),
+        expect(s.bag.materials).toEqual({ "rock-horn": 2, "beast-hide": 2 }),
     },
   });
 });

@@ -44,7 +44,7 @@ const adjacentEnemy = (state: GameState): Dir | undefined => {
 
 /** 拾いに行く床の道具。持ち物がいっぱいなら拾わず、売り物・売るために置いた物・役に立たない物も除く */
 const wanted = (state: GameState) =>
-  state.inventory.length >= INVENTORY_LIMIT
+  state.bag.inventory.length >= INVENTORY_LIMIT
     ? []
     : state.items.filter(
         (f) =>

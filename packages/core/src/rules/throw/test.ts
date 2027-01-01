@@ -30,7 +30,7 @@ describe("throw", () => {
       {
         desc: "パンはなくなる",
         run: (next: GameState) => {
-          expect(next.inventory).toEqual([]);
+          expect(next.bag.inventory).toEqual([]);
           expect(next.items).toEqual([]);
         },
       },
@@ -77,7 +77,7 @@ describe("throw", () => {
       },
       {
         desc: "束が 1 本減る",
-        run: (next: GameState) => expect(next.inventory[0]?.count).toBe(4),
+        run: (next: GameState) => expect(next.bag.inventory[0]?.count).toBe(4),
       },
     ],
   });

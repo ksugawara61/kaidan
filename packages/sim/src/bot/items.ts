@@ -25,7 +25,7 @@ const TRY_ABOVE = 0.7;
 
 /** 種類が分かっている持ち物から探す（分からない薬・石板は中身を知らない扱い） */
 const find = (state: GameState, kinds: readonly ItemKind[]) =>
-  state.inventory.find(
+  state.bag.inventory.find(
     (i) => kinds.includes(i.kind) && isIdentified(state.knowledge, i.kind),
   );
 
@@ -38,8 +38,10 @@ const strength = (item: Item): number => ITEM_DEFS[item.kind].power + item.plus;
 /** 今の装備より強い武器・盾があれば、それを装備する */
 const betterGear = (state: GameState): Action | undefined => {
   for (const slot of ["weapon", "shield"] as const) {
-    const current = state.inventory.find((i) => i.id === state.equipment[slot]);
-    const best = state.inventory
+    const current = state.bag.inventory.find(
+      (i) => i.id === state.bag.equipment[slot],
+    );
+    const best = state.bag.inventory
       .filter((i) => ITEM_DEFS[i.kind].category === slot)
       .reduce<Item | undefined>(
         (a, b) => (a && strength(a) >= strength(b) ? a : b),
@@ -70,7 +72,7 @@ const enemyInLine = (state: GameState, dir: Dir): boolean => {
 
 /** 一直線上の敵に向けて振る杖。回数が残っていて種類が分かっているもの（封印は特技を持つ敵向けなので使わない） */
 const staffFor = (state: GameState): Item | undefined =>
-  state.inventory.find(
+  state.bag.inventory.find(
     (i) =>
       ITEM_DEFS[i.kind].category === "staff" &&
       i.kind !== "staff-seal" &&
@@ -94,8 +96,8 @@ const visibleEnemies = (state: GameState): number =>
 
 /** 装備している武器か盾が傷んでいて、見える所に敵がいなければ砥石で研ぐ */
 const sharpen = (state: GameState): Action | undefined => {
-  const { weapon, shield } = state.equipment;
-  const dull = state.inventory.some(
+  const { weapon, shield } = state.bag.equipment;
+  const dull = state.bag.inventory.some(
     (i) => (i.id === weapon || i.id === shield) && i.plus < 0,
   );
   if (!dull || visibleEnemies(state) > 0) return undefined;
@@ -108,7 +110,7 @@ const tryUnknown = (state: GameState): Action | undefined => {
   if (tileAt(state.map, state.player.pos) !== "stairs") return undefined;
   if (hp < maxHp * TRY_ABOVE || visibleEnemies(state) > 0) return undefined;
   return use(
-    state.inventory.find((i) => !isIdentified(state.knowledge, i.kind)),
+    state.bag.inventory.find((i) => !isIdentified(state.knowledge, i.kind)),
   );
 };
 
@@ -147,8 +149,8 @@ const HARMFUL: readonly ItemKind[] = [
 const equippedStrength = (state: GameState, item: Item): number => {
   const category = ITEM_DEFS[item.kind].category;
   if (category !== "weapon" && category !== "shield") return -1;
-  const id = state.equipment[category];
-  const current = state.inventory.find((i) => i.id === id);
+  const id = state.bag.equipment[category];
+  const current = state.bag.inventory.find((i) => i.id === id);
   return current ? strength(current) : -1;
 };
 
@@ -158,7 +160,10 @@ const equippedStrength = (state: GameState, item: Item): number => {
  */
 export const isJunk = (state: GameState, item: Item): boolean => {
   const { category } = ITEM_DEFS[item.kind];
-  if (item.id === state.equipment.weapon || item.id === state.equipment.shield)
+  if (
+    item.id === state.bag.equipment.weapon ||
+    item.id === state.bag.equipment.shield
+  )
     return false;
   if (category === "weapon" || category === "shield")
     return strength(item) <= equippedStrength(state, item);
@@ -170,20 +175,20 @@ export const isJunk = (state: GameState, item: Item): boolean => {
 
 /** 持ち物がいっぱいなら、役に立たない物を足元（空いていれば）に置いて空ける */
 const discard = (state: GameState): Action | undefined => {
-  if (state.inventory.length < INVENTORY_LIMIT) return undefined;
+  if (state.bag.inventory.length < INVENTORY_LIMIT) return undefined;
   const { x, y } = state.player.pos;
   if (state.items.some((f) => f.pos.x === x && f.pos.y === y)) return undefined;
-  const junk = state.inventory.find((i) => isJunk(state, i));
+  const junk = state.bag.inventory.find((i) => isJunk(state, i));
   return junk && { type: "drop", item: junk.id };
 };
 
 /** 払えない物を店で拾ってしまったら、最後に拾った物を足元（空いていれば）に戻す */
 const putBack = (state: GameState): Action | undefined => {
-  const owed = state.inventory.reduce((sum, i) => sum + (i.unpaid ?? 0), 0);
-  const item = state.inventory.findLast((i) => i.unpaid !== undefined);
+  const owed = state.bag.inventory.reduce((sum, i) => sum + (i.unpaid ?? 0), 0);
+  const item = state.bag.inventory.findLast((i) => i.unpaid !== undefined);
   const { x, y } = state.player.pos;
   const free = !state.items.some((f) => f.pos.x === x && f.pos.y === y);
-  return item && free && owed > state.gold
+  return item && free && owed > state.bag.gold
     ? { type: "drop", item: item.id }
     : undefined;
 };
@@ -196,7 +201,10 @@ const paidOnly = (state: GameState): GameState => {
   const calm = state.shop && !state.shop.angry ? state.shop.keeper : -1;
   return {
     ...state,
-    inventory: state.inventory.filter((i) => i.unpaid === undefined),
+    bag: {
+      ...state.bag,
+      inventory: state.bag.inventory.filter((i) => i.unpaid === undefined),
+    },
     enemies: state.enemies.filter((e) => e.id !== calm),
   };
 };

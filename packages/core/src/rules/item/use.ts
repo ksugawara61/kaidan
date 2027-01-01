@@ -71,11 +71,11 @@ const read = (state: GameState, rng: Rng, item: Item): GameState => {
 
 /** 武器・盾を装備する。装備していれば外す */
 const equip = (state: GameState, item: Item): GameState => {
-  const off = state.equipment[slotOf(item)] === item.id;
+  const off = state.bag.equipment[slotOf(item)] === item.id;
   const name = nameOf(state, item);
   return {
     ...state,
-    ...toggleEquip(state, item),
+    bag: toggleEquip(state.bag, item),
     log: withLog(state.log, off ? `${name}を外した。` : `${name}を装備した。`),
   };
 };
@@ -90,7 +90,7 @@ export const useItem = (
   rng: Rng,
   id: number,
 ): GameState | undefined => {
-  const item = state.inventory.find((i) => i.id === id);
+  const item = state.bag.inventory.find((i) => i.id === id);
   if (!item) return undefined;
   switch (ITEM_DEFS[item.kind].category) {
     case "food":

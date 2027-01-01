@@ -110,7 +110,10 @@ describe("gather", () => {
       desc: "獣の骨の隣にいる",
       run: (): GameState => ({
         ...fixture(["#####", "#@..#", "#####"]),
-        materials: { bone: 1 },
+        bag: {
+          ...fixture(["#####", "#@..#", "#####"]).bag,
+          materials: { bone: 1 },
+        },
         materialPiles: [{ pos: { x: 2, y: 1 }, kind: "bone" }],
       }),
     },
@@ -125,14 +128,14 @@ describe("gather", () => {
       {
         desc: "獣の骨が 1 つ増え、床の骨はなくなる",
         run: ({ next }) => {
-          expect(next.materials).toEqual({ bone: 2 });
+          expect(next.bag.materials).toEqual({ bone: 2 });
           expect(next.materialPiles).toEqual([]);
         },
       },
       {
         desc: "持ち物は増えない",
         run: ({ before, next }) =>
-          expect(next.inventory).toEqual(before.inventory),
+          expect(next.bag.inventory).toEqual(before.bag.inventory),
       },
       {
         desc: "拾ったことがログに出る",

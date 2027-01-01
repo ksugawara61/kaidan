@@ -1,6 +1,6 @@
 import { fitLoadout, GEARS } from "../gear/gear.ts";
 import { addMaterials, MATERIALS } from "../material/materials.ts";
-import type { GearKind, Loadout, Materials } from "../state/material.ts";
+import type { GearKind, Loadout, Materials } from "../material/types.ts";
 
 /** 覚えておく持ち帰り済みの冒険の数。これより古いものは忘れる */
 const BANKED_LIMIT = 50;

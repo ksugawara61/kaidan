@@ -5,18 +5,16 @@ import type { Bag, Equipment } from "./types.ts";
 
 /*
  * 持ち物と装備（Bag）を書き換える関数。どれも Bag を受け取って次の Bag を返す純粋な関数で、
- * ログ・床の道具・お金は扱わない（それは呼び出し側の rules が書く）。
- * GameState は Bag を平らに合わせた型なので、そのまま渡して `{ ...state, ...next }` で戻せる
+ * ログ・床の道具は扱わない（それは呼び出し側の rules が書く）。
+ * 呼び出し側は state.bag を渡し、`{ ...state, bag: next }` で戻す
  */
 
-/**
- * 持ち物と装備の 2 つだけの Bag。呼び出し側は GameState 全体を渡すので、渡された値を広げて返すと
- * ほかの項目の古い値まで返り、呼び出し側で広げたときに新しい値を上書きしてしまう。どの関数もこれで返す
- */
-const bagOf = (inventory: readonly Item[], equipment: Equipment): Bag => ({
-  inventory,
-  equipment,
-});
+/** 持ち物と装備を入れ替えた Bag。お金と素材はそのまま */
+const bagOf = (
+  bag: Bag,
+  inventory: readonly Item[],
+  equipment: Equipment,
+): Bag => ({ ...bag, inventory, equipment });
 
 /** id の装備を外した装備。どちらの枠にもなければそのまま */
 const unequip = (equipment: Equipment, id: number): Equipment => {
@@ -31,6 +29,7 @@ const unequip = (equipment: Equipment, id: number): Equipment => {
 /** 持ち物から id をなくす。装備していたら外す */
 export const removeItem = (bag: Bag, id: number): Bag =>
   bagOf(
+    bag,
     bag.inventory.filter((i) => i.id !== id),
     unequip(bag.equipment, id),
   );
@@ -38,6 +37,7 @@ export const removeItem = (bag: Bag, id: number): Bag =>
 /** id の数（束の本数・杖の回数）を 1 減らす。0 になっても持ち物に残す */
 export const decrementItem = (bag: Bag, id: number): Bag =>
   bagOf(
+    bag,
     bag.inventory.map((i) => (i.id === id ? { ...i, count: i.count - 1 } : i)),
     bag.equipment,
   );
@@ -58,6 +58,7 @@ export const addItem = (bag: Bag, item: Item): Bag | undefined => {
       : undefined;
   if (bundle)
     return bagOf(
+      bag,
       bag.inventory.map((i) =>
         i.id === bundle.id
           ? { ...i, count: i.count + item.count, ...mergeUnpaid(i, item) }
@@ -66,7 +67,7 @@ export const addItem = (bag: Bag, item: Item): Bag | undefined => {
       bag.equipment,
     );
   if (bag.inventory.length >= INVENTORY_LIMIT) return undefined;
-  return bagOf([...bag.inventory, item], bag.equipment);
+  return bagOf(bag, [...bag.inventory, item], bag.equipment);
 };
 
 /**
@@ -74,11 +75,12 @@ export const addItem = (bag: Bag, item: Item): Bag | undefined => {
  * 使い終わったら removeItem で戻す
  */
 export const holdItem = (bag: Bag, item: Item): Bag =>
-  bagOf([...bag.inventory, item], bag.equipment);
+  bagOf(bag, [...bag.inventory, item], bag.equipment);
 
 /** 同じ id の持ち物を item に入れ替える（傷み・錆び・研ぎ） */
 export const replaceItem = (bag: Bag, item: Item): Bag =>
   bagOf(
+    bag,
     bag.inventory.map((i) => (i.id === item.id ? item : i)),
     bag.equipment,
   );
@@ -91,7 +93,7 @@ export const slotOf = (item: Item): "weapon" | "shield" =>
 export const toggleEquip = (bag: Bag, item: Item): Bag => {
   const slot = slotOf(item);
   const off = bag.equipment[slot] === item.id;
-  return bagOf(bag.inventory, {
+  return bagOf(bag, bag.inventory, {
     ...bag.equipment,
     [slot]: off ? undefined : item.id,
   });
@@ -100,6 +102,7 @@ export const toggleEquip = (bag: Bag, item: Item): Bag => {
 /** 払っていない物の印をすべて外す（払った・払わずに出た・店がなくなった） */
 export const clearUnpaid = (bag: Bag): Bag =>
   bagOf(
+    bag,
     bag.inventory.map(({ unpaid: _paid, ...item }) => item),
     bag.equipment,
   );
