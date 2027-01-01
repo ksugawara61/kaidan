@@ -7,15 +7,20 @@ import { defineConfig } from "oxlint";
  *
  * - 入口: src/index.ts。アプリが import する公開 API。下の層の値を公開名で export するだけ
  * - store: 状態を 1 つ持ち、行動（action）を rules の step（reducer）に通して入れ替え、購読側に知らせる（flux の store）
- * - rules: 1 手ずつのターン処理（行動 → 次の状態）。systems と domain を使う
- * - systems: マップ生成・視界・経路探索。domain だけを使う
- * - domain: 型・乱数・座標・セーブなど、ほかに依存しない部品
+ * - domain の rules/: 1 手ずつのターン処理（行動 → 次の状態）という出来事。domain の部品と systems を使う
+ * - systems: マップ生成・視界・経路探索。domain の部品だけを使う
+ * - domain（rules/ 以外）: 型・乱数・座標・セーブなど、ほかに依存しない部品
  *
  * どの層も外部の module を使わない（Hermes・Node・ブラウザのどこでも同じに動く純粋な TS にする）。
- * systems・rules・store は src/<層>/<領域>/<file> の深さに固定する（allowed-files）。
- * domain と rules の領域の中心は index.ts に書き、名前の付いたファイルはその領域の独自の概念だけにする
+ * systems・store は src/<層>/<領域>/<file> の深さに固定する（allowed-files）。
+ * domain の領域と rules の領域の中心は index.ts に書き、名前の付いたファイルはその領域の独自の概念だけにする
  * （DOMAIN_CONCEPTS・RULES_CONCEPTS）。フォルダー名をくり返した bag/bag.ts や
- * rules/shop/shop.ts のようなファイルは置けない。
+ * shop/rules/shop.ts のようなファイルは置けない。
+ *
+ * 出来事（rules）は、その出来事の持ち主の domain の隣に rules/ として置く（コロケーション）。
+ * 持ち主が 1 つの領域なら、その領域の rules/ に（店の精算は shop/rules/checkout/）、
+ * いくつもの領域にまたがるなら、兄弟を束ねる親の game/rules/ に置く（turn・combat・throw など）。
+ * 領域の rules/ 直下はその領域のいちばんの出来事、rules/<名前>/ はほかの出来事。
  *
  * domain は親子関係を置き場所で表す。子の領域は親の sub-domains/ に、いくつかの領域が使う部品は shared/ に置く。
  *
@@ -29,9 +34,12 @@ import { defineConfig } from "oxlint";
  *
  * 依存の約束:
  * 1. 親は自分の子（./sub-domains/<子>/）を読める。孫は読まない（子が束ねて出す）
- * 2. 子は親も兄弟も読めない。兄弟にまたがる処理は rules が書く
+ * 2. 子は親も兄弟も読めない。兄弟にまたがる処理は親の rules/ が書く
  * 3. shared を読めるのは、それを置いた領域とその子孫だけ（workshop は game/shared を読めない）
  * 4. shared から読めるのは、同じ shared と、それより上の shared だけ
+ * 5. 1〜4 は rules/ 以外のファイルの約束。rules/ は GameState を受け取るので、domain のどこでも・systems・
+ *    ほかの rules/ を読める。その代わり、rules/ 以外（domain の部品・systems）は rules/ を読めない
+ * 6. rules/ のフォルダーどうしで import の輪を作らない（kaidan/no-area-cycle）
  */
 
 /**
@@ -59,19 +67,34 @@ const DOMAIN_FILES = [...NESTED_AREAS, ...SHARED_AREAS].flatMap((area) =>
     (name) => `${area}${name}.ts`,
   ),
 );
+/**
+ * 出来事（rules/）の置き場所。親子の領域の rules/ 直下（その領域のいちばんの出来事）と、
+ * rules/<名前>/（ほかの出来事）。shared の領域は出来事を持たない
+ */
+const RULES_AREAS = NESTED_AREAS.flatMap((area) => [
+  `${area}rules/`,
+  `${area}rules/*/`,
+]);
 /** rules の各領域に置けるファイル。domain と同じ考え方で、独自の概念は名前で 1 つずつ許す */
-const RULES_FILES = ["index", "spec", "test", "fixture"].map(
-  (name) => `rules/*/${name}.ts`,
+const RULES_FILES = RULES_AREAS.flatMap((area) =>
+  ["index", "spec", "test", "fixture"].map((name) => `${area}${name}.ts`),
 );
+const GAME_RULES = "domain/game/rules";
+const BOSS = "domain/game/sub-domains/floor/sub-domains/boss";
+const SHOP = "domain/game/sub-domains/floor/sub-domains/shop";
 const RULES_CONCEPTS = [
-  "rules/fight/moves.ts",
-  "rules/shop/stock.ts",
-  "rules/skill/martial.ts",
-  "rules/turn/descend.ts",
-  "rules/turn/enemy-turn.ts",
-  "rules/turn/floor.ts",
-  "rules/turn/spawn.ts",
-  "rules/turn/start.ts",
+  `${BOSS}/rules/fight/moves.ts`,
+  `${SHOP}/rules/stock.ts`,
+  `${GAME_RULES}/skill/martial.ts`,
+  ...[
+    "descend",
+    "enemy-turn",
+    "finish",
+    "floor",
+    "scatter",
+    "spawn",
+    "start",
+  ].map((name) => `${GAME_RULES}/turn/${name}.ts`),
 ];
 /**
  * rules/shared に置ける物。いくつもの領域が使う「状態への書き方」（ログ・起きたこと・体力・ボスの戦いの状態を
@@ -185,8 +208,19 @@ const sharedOverrides = [
     },
   },
 ];
-const systems = [{ from: "../../systems/*/*.ts" }];
-const rules = [{ from: "../../rules/*/*.ts" }];
+/** rules/ 以外が rules/ を読まないように、domain を読む glob から rules/ を引く */
+const NOT_RULES = ["**/rules/**"];
+
+/**
+ * rules/ のファイルが読めるもの: 同じフォルダー・自分の下の rules/・上にある domain の全部と systems。
+ * 深さがまちまちなので、上へたどる ../ は数を決めずに許し、上の層（store・入口）だけを外す
+ */
+const rulesImports = [
+  { from: "./*.ts" },
+  { from: "./*/*.ts" },
+  { from: "../*.ts" },
+  { from: "../**/*.ts", not: ["**/store/**", "**/src/index.ts"] },
+];
 
 const layerOverrides = [
   ...nestedOverrides,
@@ -196,17 +230,20 @@ const layerOverrides = [
     files: ["src/systems/**"],
     rules: {
       "file-contract/file-contract": contract({
-        imports: [...sameLayer, ...domain],
+        imports: [
+          ...sameLayer,
+          { from: "../../domain/**/*.ts", not: NOT_RULES },
+        ],
         role: "systems（生成・視界・探索）",
       }),
     },
   },
   {
     excludeFiles: notLayerCode,
-    files: ["src/rules/**"],
+    files: ["src/domain/**/rules/**"],
     rules: {
       "file-contract/file-contract": contract({
-        imports: [...sameLayer, ...domain, ...systems],
+        imports: rulesImports,
         role: "rules（ターン処理）",
       }),
     },
@@ -216,7 +253,7 @@ const layerOverrides = [
     files: ["src/store/**"],
     rules: {
       "file-contract/file-contract": contract({
-        imports: [...sameLayer, ...domain, ...rules],
+        imports: [...sameLayer, ...domain],
         role: "store（状態の入れ物）",
       }),
     },
@@ -230,11 +267,7 @@ const entryOverrides = [
       "file-contract/file-contract": contract({
         declarations: ["constant", "type"],
         exports: [{ kind: "constant" }, { kind: "type" }],
-        imports: [
-          { from: "./domain/**/*.ts" },
-          { from: "./rules/*/*.ts" },
-          { from: "./store/*/*.ts" },
-        ],
+        imports: [{ from: "./domain/**/*.ts" }, { from: "./store/*/*.ts" }],
         role: "公開 API の入口（index.ts）",
       }),
     },
@@ -262,7 +295,7 @@ const fileKindOverrides = [
     },
   },
   {
-    files: ["src/rules/shared/index.ts"],
+    files: [`src/${GAME_RULES}/shared/index.ts`],
     rules: {
       "file-contract/file-contract": contract({
         exports: [
@@ -275,8 +308,11 @@ const fileKindOverrides = [
             name,
           })),
         ],
-        imports: [{ from: "../../domain/**/*.ts", typeOnly: true }],
-        role: "rules/shared（状態への書き方）",
+        imports: [
+          { from: "../../*.ts", typeOnly: true },
+          { from: "../../**/*.ts", not: NOT_RULES, typeOnly: true },
+        ],
+        role: "game/rules/shared（状態への書き方）",
       }),
     },
   },
@@ -295,7 +331,7 @@ const fileKindOverrides = [
     files: ["src/**/fixture.ts"],
     rules: {
       "file-contract/file-contract": contract({
-        imports: [...sameLayer, ...domain, ...systems],
+        imports: rulesImports,
         maxLinesPerFunction: undefined,
         role: "テスト用の状態づくり（fixture.ts）",
       }),
@@ -311,7 +347,9 @@ const fileKindOverrides = [
           { from: "vitest" },
           { from: "spec-contract/vitest", names: ["specIt"] },
           { from: "./*.ts" },
-          { from: "./sub-domains/**/*.ts" },
+          { from: "./*/*.ts" },
+          { from: "./*/**/*.ts" },
+          { from: "../*.ts" },
           { from: "../**/*.ts" },
         ],
         maxLines: TEST_MAX_LINES,
@@ -359,13 +397,17 @@ export default defineConfig({
       },
     },
     {
-      // rules の領域には親子がない（1 つの処理をいくつもの領域が使う）代わりに、領域どうしで輪を作らない。
-      // ファイル単位では輪でなくても、領域で見て A → B → A になれば報告する。テストは数えない
-      files: ["src/rules/**"],
+      // 出来事（rules/）には親子がない（1 つの処理をいくつもの領域が使う）代わりに、rules/ のフォルダーどうしで
+      // 輪を作らない。ファイル単位では輪でなくても、フォルダーで見て A → B → A になれば報告する。テストは数えない
+      files: ["src/domain/**/rules/**"],
       rules: {
         "kaidan/no-area-cycle": [
           "error",
-          { ignore: ["fixture.ts", "spec.ts", "test.ts"], root: "src/rules" },
+          {
+            ignore: ["fixture.ts", "spec.ts", "test.ts"],
+            root: "src/domain",
+            within: "rules",
+          },
         ],
       },
     },

@@ -3,7 +3,7 @@ import type { Dir, SkillKind } from "./types.ts";
 /** 店主の確認への答え。払う（売る）・風呂敷に戻る・払わずに出る */
 export type ShopAnswer = "pay" | "back" | "leave";
 
-/** プレイヤーの 1 手。step（rules/turn/index.ts）に渡す */
+/** プレイヤーの 1 手。step（game/rules/turn/index.ts）に渡す */
 export type Action =
   | { readonly type: "move"; readonly dir: Dir }
   /** 手番を使わずに向きだけ変える */

@@ -1,6 +1,6 @@
 import type { Action } from "../../domain/game/action.ts";
+import { step } from "../../domain/game/rules/turn/index.ts";
 import type { GameEvent, GameState } from "../../domain/game/types.ts";
-import { step } from "../../rules/turn/index.ts";
 
 /** 最後の 1 手。その手（action）と、1 手前の状態と、その手で起きたこと */
 export type LastStep = {

@@ -203,7 +203,7 @@ export const ITEM_DEFS: Readonly<Record<ItemKind, ItemDef>> = {
     minDepth: 1,
     weight: 6,
   },
-  /** 研ぐと、装備している武器と盾の傷みが消える（rules/wear） */
+  /** 研ぐと、装備している武器と盾の傷みが消える（wear/rules） */
   whetstone: {
     name: "砥石",
     category: "tool",

@@ -30,37 +30,49 @@ core の層の分け方・file-contract と spec-contract・`@kaidan/lint-plugin
 
 ### packages/core のレイヤー
 
-`systems`・`rules`・`store` は `src/<層>/<領域>/<file>` の深さに固定し、上の層から下の層にだけ依存する（`oxlint.config.ts` の file-contract で強制）。
+`systems`・`store` は `src/<層>/<領域>/<file>` の深さに固定し、上の層から下の層にだけ依存する（`oxlint.config.ts` の file-contract で強制）。ターン処理（rules）は `domain` の中に、その出来事の持ち主の隣に置く（コロケーション）。
 
-`domain` は親子関係を置き場所で表す。子の領域は親の `sub-domains/` に、いくつかの領域が使う部品は `shared/` に置く。
+`domain` は親子関係を置き場所で表す。子の領域は親の `sub-domains/` に、いくつかの領域が使う部品は `shared/` に、出来事は持ち主の `rules/` に置く。
 
 ```
 domain/
   shared/          冒険と工房の両方が使う（material・gear・rng）
   game/            ゲームの状態（types.ts・action.ts）とセーブ（save.ts）
     shared/        冒険の中だけで使う（grid・actor・condition・item・job・dungeon）
-    sub-domains/   hero（level・hunger）・bag（wear）・knowledge・floor（enemy・boss・shop・trap）
+    rules/         いくつもの領域にまたがる出来事（turn・combat・throw・skill など）と、状態への書き方（shared）
+    sub-domains/
+      hero/        （level・hunger）
+      bag/         （wear。wear/rules/ に傷みと研ぐ）
+      knowledge/   （rules/ に識別と名付け）
+      floor/       （rules/ にモンスターハウス）
+        sub-domains/
+          enemy/   （rules/ に敵の特技）
+          boss/    （rules/ に大部屋、rules/fight/ に大技、rules/resist/ に状態異常の効きにくさ）
+          shop/    （rules/ に店と品ぞろえ、rules/checkout/ に精算）
+          trap/    （rules/ に罠を踏む・探す）
   workshop/        冒険の外の工房
     sub-domains/   stash
 ```
 
-- 親は自分の子を読める。子は親も兄弟も読めない（兄弟にまたがる処理は `rules` が書く）
+- 親は自分の子を読める。子は親も兄弟も読めない（兄弟にまたがる処理は親の `rules/` が書く）
 - `shared` を読めるのは、それを置いた領域とその子孫だけ（`workshop` は `game/shared` を読めない）
 - `shared` から読めるのは、同じ `shared` と、それより上の `shared` だけ
 - `shared` には 2 つ以上の領域が使う物だけを、使う領域が全部入るいちばん下の段に置く
+- ここまでは `rules/` 以外の約束。`rules/` は `GameState` を受け取るので、`domain` のどこでも・`systems`・ほかの `rules/` を読める。その代わり、`rules/` 以外（`domain` の部品・`systems`）は `rules/` を読めない
 
-`domain` と `rules` の各領域は、中心を `index.ts`（domain の型は `types.ts`）に書く。名前の付いたファイル（`enemy/footprint.ts`・`item/defs.ts`・`game/save.ts`・`shop/stock.ts`・`turn/descend.ts` など）はその領域の独自の概念だけで、`oxlint.config.ts` の `DOMAIN_CONCEPTS`・`RULES_CONCEPTS` に 1 つずつ並べたものしか置けない。
+`domain` の各領域と `rules/` の各フォルダーは、中心を `index.ts`（domain の型は `types.ts`）に書く。名前の付いたファイル（`enemy/footprint.ts`・`item/defs.ts`・`game/save.ts`・`shop/rules/stock.ts`・`turn/descend.ts` など）はその領域の独自の概念だけで、`oxlint.config.ts` の `DOMAIN_CONCEPTS`・`RULES_CONCEPTS` に 1 つずつ並べたものしか置けない。
 
-`rules/shared` には、いくつもの領域が使う「状態への書き方」（`withLog`・`withEvents`・`setPlayerHp`・`withBoss`）だけを置く。置ける名前は `oxlint.config.ts` の一覧で 1 つずつ許す。
+`game/rules/shared` には、いくつもの出来事が使う「状態への書き方」（`withLog`・`withEvents`・`setPlayerHp`・`withBoss`）だけを置く。置ける名前は `oxlint.config.ts` の一覧で 1 つずつ許す。
 
-`rules` には親子を作らない（1 つの処理をいくつもの領域が使う）。代わりに、領域どうしで import の輪を作らない。ファイル単位では輪でなくても、領域で見て `a → b → a` になれば `@kaidan/lint-plugin` の `kaidan/no-area-cycle` が報告する。`systems` は領域どうしが依存しないので、今の形のまま。
+出来事には親子を作らない（1 つの処理をいくつもの領域が使う）。代わりに、`rules/` のフォルダーどうしで import の輪を作らない。ファイル単位では輪でなくても、フォルダーで見て `a → b → a` になれば `@kaidan/lint-plugin` の `kaidan/no-area-cycle` が報告する。`systems` は領域どうしが依存しないので、今の形のまま。
 
-| 層         | 中身                                                                                                         |
-| ---------- | ------------------------------------------------------------------------------------------------------------ |
-| `index.ts` | 公開 API。下の層の値を公開名で export するだけ                                                               |
-| `rules`    | 1 手ずつのターン処理（プレイヤーの行動 → 敵の手番 → 視界）                                                   |
-| `systems`  | 部屋と通路のマップ生成・シャドウキャスティングの視界・BFS の経路探索                                         |
-| `domain`   | 状態の型・シード付き乱数（mulberry32）・座標・敵の能力と階ごとの伸び・レベルと経験値・セーブ（古い版の移行） |
+| 層                        | 中身                                                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `index.ts`                | 公開 API。下の層の値を公開名で export するだけ                                                               |
+| `store`                   | 状態を 1 つ持ち、行動をターン処理（`step`）に通して入れ替え、購読側に知らせる                                |
+| `domain` の `rules/`      | 1 手ずつのターン処理（プレイヤーの行動 → 敵の手番 → 視界）                                                   |
+| `systems`                 | 部屋と通路のマップ生成・シャドウキャスティングの視界・BFS の経路探索                                         |
+| `domain`（`rules/` 以外） | 状態の型・シード付き乱数（mulberry32）・座標・敵の能力と階ごとの伸び・レベルと経験値・セーブ（古い版の移行） |
 
 ### apps/mobile の role
 

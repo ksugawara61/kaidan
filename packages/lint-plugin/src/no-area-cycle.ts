@@ -7,6 +7,11 @@ type Options = {
   readonly root: string;
   /** 依存に数えないファイル名（テストなど） */
   readonly ignore?: readonly string[];
+  /**
+   * 指定すると、root の下でこの名前のフォルダー（rules など）の中にあるファイルだけを見て、
+   * ファイルのあるフォルダーごとに 1 つの領域と数える（`a/rules/` と `a/rules/b/` は別の領域）
+   */
+  readonly within?: string;
 };
 
 const SPECIFIER = /(?:import|export)\s[^;]*?from\s*"(\.[^"]+)"/gu;
@@ -18,11 +23,23 @@ const filesIn = (dir: string): string[] =>
     return /\.tsx?$/u.test(entry.name) ? [full] : [];
   });
 
-/** rootDir の中のファイルの領域（rootDir 直下のディレクトリ名）。外なら undefined */
-const areaOf = (rootDir: string, file: string): string | undefined => {
+/**
+ * rootDir の中のファイルの領域。within がなければ rootDir 直下のディレクトリ名、
+ * あれば within のフォルダーの中のファイルのあるフォルダー（root からの相対パス）。どちらでもなければ undefined
+ */
+const areaOf = (
+  rootDir: string,
+  file: string,
+  within?: string,
+): string | undefined => {
   const rel = path.relative(rootDir, file);
   if (rel.startsWith("..") || path.isAbsolute(rel)) return undefined;
-  const [area, ...rest] = rel.split(path.sep);
+  const segments = rel.split(path.sep);
+  if (within !== undefined)
+    return segments.slice(0, -1).includes(within)
+      ? segments.slice(0, -1).join("/")
+      : undefined;
+  const [area, ...rest] = segments;
   return rest.length > 0 ? area : undefined;
 };
 
@@ -30,11 +47,12 @@ const areaOf = (rootDir: string, file: string): string | undefined => {
 const areaGraph = (
   rootDir: string,
   ignore: readonly string[],
+  within?: string,
 ): Map<string, Set<string>> => {
   const graph = new Map<string, Set<string>>();
   for (const file of filesIn(rootDir)) {
     if (ignore.includes(path.basename(file))) continue;
-    const from = areaOf(rootDir, file);
+    const from = areaOf(rootDir, file, within);
     if (from === undefined) continue;
     const edges = graph.get(from) ?? new Set<string>();
     graph.set(from, edges);
@@ -44,6 +62,7 @@ const areaGraph = (
       const to = areaOf(
         rootDir,
         path.resolve(path.dirname(file), specifier ?? ""),
+        within,
       );
       if (to !== undefined && to !== from) edges.add(to);
     }
@@ -77,6 +96,9 @@ const pathBetween = (
 
 type Source = ESTree.ImportDeclaration["source"];
 
+/** メッセージに出す領域の名前。入れ子の sub-domains/ は省く */
+const short = (area: string): string => area.replaceAll("sub-domains/", "");
+
 /**
  * 領域どうしで import の輪を作らない。ファイル単位では輪になっていなくても、
  * 領域 A のどれかのファイルが領域 B を読み、B のどれかのファイルが A を読んでいれば輪とみなす。
@@ -91,6 +113,7 @@ export const noAreaCycle = defineRule({
         properties: {
           root: { type: "string" },
           ignore: { type: "array", items: { type: "string" } },
+          within: { type: "string" },
         },
         additionalProperties: false,
       },
@@ -104,7 +127,8 @@ export const noAreaCycle = defineRule({
     const rootDir = context.filename.slice(0, index + marker.length - 1);
     const ignore = options.ignore ?? [];
     if (ignore.includes(path.basename(context.filename))) return {};
-    const from = areaOf(rootDir, context.filename);
+    const { within } = options;
+    const from = areaOf(rootDir, context.filename, within);
     if (from === undefined) return {};
     let graph: Map<string, Set<string>> | undefined;
     const check = (source: Source | null | undefined) => {
@@ -112,13 +136,14 @@ export const noAreaCycle = defineRule({
       const to = areaOf(
         rootDir,
         path.resolve(path.dirname(context.filename), String(source.value)),
+        within,
       );
       if (to === undefined || to === from) return;
-      graph ??= areaGraph(rootDir, ignore);
+      graph ??= areaGraph(rootDir, ignore, within);
       const back = pathBetween(graph, to, from);
       if (!back) return;
       context.report({
-        message: `領域 "${from}" から "${to}" を読むと、領域どうしの輪になります（${[from, ...back].join(" → ")}）。共通の書き方は shared に出すか、どちらか片方の領域へ寄せてください`,
+        message: `領域 "${short(from)}" から "${short(to)}" を読むと、領域どうしの輪になります（${[from, ...back].map(short).join(" → ")}）。共通の書き方は shared に出すか、どちらか片方の領域へ寄せてください`,
         node: source,
       });
     };
