@@ -13,8 +13,9 @@ import { defineConfig } from "oxlint";
  *
  * どの層も外部の module を使わない（Hermes・Node・ブラウザのどこでも同じに動く純粋な TS にする）。
  * 各層は src/<層>/<領域>/<file> の深さに固定する（allowed-files）。
- * domain の領域の中心は index.ts に書き、名前の付いたファイルはその領域の独自の概念だけにする
- * （DOMAIN_CONCEPTS）。フォルダー名をくり返した domain/bag/bag.ts のようなファイルは置けない。
+ * domain と rules の領域の中心は index.ts に書き、名前の付いたファイルはその領域の独自の概念だけにする
+ * （DOMAIN_CONCEPTS・RULES_CONCEPTS）。フォルダー名をくり返した domain/bag/bag.ts や
+ * rules/shop/shop.ts のようなファイルは置けない。
  * 深さが決まっているので、相対パスの glob だけで依存の向きを書ける。
  */
 
@@ -25,6 +26,23 @@ import { defineConfig } from "oxlint";
 const DOMAIN_FILES = ["index", "types", "spec", "test", "fixture"].map(
   (name) => `domain/*/${name}.ts`,
 );
+/** rules の各領域に置けるファイル。domain と同じ考え方で、独自の概念は名前で 1 つずつ許す */
+const RULES_FILES = ["index", "spec", "test", "fixture"].map(
+  (name) => `rules/*/${name}.ts`,
+);
+/** rules/item は持ち物の出し入れ（inventory）と使う（use）が並ぶ領域で、中心の index.ts を持たない */
+const RULES_CONCEPTS = [
+  "rules/fight/moves.ts",
+  "rules/item/inventory.ts",
+  "rules/item/use.ts",
+  "rules/shop/stock.ts",
+  "rules/skill/martial.ts",
+  "rules/turn/descend.ts",
+  "rules/turn/enemy-turn.ts",
+  "rules/turn/floor.ts",
+  "rules/turn/spawn.ts",
+  "rules/turn/start.ts",
+];
 const DOMAIN_CONCEPTS = [
   "domain/boss/parts.ts",
   "domain/enemy/footprint.ts",
@@ -266,7 +284,8 @@ export default defineConfig({
               ...DOMAIN_FILES,
               ...DOMAIN_CONCEPTS,
               "systems/*/*.ts",
-              "rules/*/*.ts",
+              ...RULES_FILES,
+              ...RULES_CONCEPTS,
               "store/*/*.ts",
             ],
             locale: "ja",

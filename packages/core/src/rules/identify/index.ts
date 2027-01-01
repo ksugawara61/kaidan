@@ -8,7 +8,7 @@ import {
 } from "../../domain/knowledge/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
 import type { GameState, Item, ItemKind } from "../../domain/state/types.ts";
-import { withLog } from "../combat/combat.ts";
+import { withLog } from "../combat/index.ts";
 
 /** 付けられる名前の長さ */
 export const LABEL_LIMIT = 12;

@@ -3,15 +3,15 @@ import { eat } from "../../domain/hunger/index.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import type { Rng } from "../../domain/rng/index.ts";
 import type { GameState, Item } from "../../domain/state/types.ts";
-import { setPlayerHp, withLog } from "../combat/combat.ts";
+import { setPlayerHp, withLog } from "../combat/index.ts";
 import {
   afflictPlayer,
   afflictVisible,
   ITEM_CONDITIONS,
-} from "../condition/condition.ts";
-import { identifyOne, learnKind, nameOf } from "../identify/identify.ts";
-import { blast, zapStaff } from "../staff/staff.ts";
-import { throwItem } from "../throw/throw.ts";
+} from "../condition/index.ts";
+import { identifyOne, learnKind, nameOf } from "../identify/index.ts";
+import { blast, zapStaff } from "../staff/index.ts";
+import { throwItem } from "../throw/index.ts";
 import { takeOne } from "./inventory.ts";
 
 /** 食べる・飲む・読むと、持ち物から 1 つ減る。薬・石板は種類が分かる */

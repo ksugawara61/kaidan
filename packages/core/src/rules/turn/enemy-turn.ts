@@ -29,12 +29,12 @@ import {
   replaceEnemy,
   steal,
   wakeIfNear,
-} from "../ability/ability.ts";
-import { bigStepToward, wakeBoss } from "../boss/boss.ts";
-import { damage, setPlayerHp, withEvents, withLog } from "../combat/combat.ts";
-import { bossTurn } from "../fight/fight.ts";
-import { isCalmKeeper } from "../shop/shop.ts";
-import { wearSlot } from "../wear/wear.ts";
+} from "../ability/index.ts";
+import { bigStepToward, wakeBoss } from "../boss/index.ts";
+import { damage, setPlayerHp, withEvents, withLog } from "../combat/index.ts";
+import { bossTurn } from "../fight/index.ts";
+import { isCalmKeeper } from "../shop/index.ts";
+import { wearSlot } from "../wear/index.ts";
 
 export type EnemyTurnContext = {
   readonly rng: Rng;

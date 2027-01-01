@@ -3,7 +3,7 @@ import { describe, expect } from "vitest";
 import { createRng } from "../../domain/rng/index.ts";
 import type { GameState } from "../../domain/state/types.ts";
 import { fixture, advance } from "../../rules/turn/fixture.ts";
-import { planHouse } from "./room.ts";
+import { planHouse } from "./index.ts";
 import { spec } from "./spec.ts";
 
 const ROOMS = [0, 1, 2, 3].map((i) => ({ x: i * 10, y: 1, w: 5, h: 5 }));

@@ -9,8 +9,8 @@ import {
   testItem,
   withOver,
 } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
-import { summarizeBoss } from "./boss.ts";
+import { step } from "../../rules/turn/index.ts";
+import { summarizeBoss } from "./index.ts";
 import { spec } from "./spec.ts";
 
 const wait = { type: "wait" } as const;

@@ -6,7 +6,7 @@ import {
 import { CONDITIONS } from "../../domain/condition/index.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import type { Condition, Enemy, GameState } from "../../domain/state/types.ts";
-import { withLog } from "../combat/combat.ts";
+import { withLog } from "../combat/index.ts";
 
 /** ボスにかけた状態異常が何手効くか。眠り・鈍足はかけるたびに短くなり、封印は決まった手数、ほかは効かない */
 const turnsFor = (state: GameState, condition: Condition): number => {

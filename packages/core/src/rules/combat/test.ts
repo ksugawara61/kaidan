@@ -2,7 +2,7 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { GameState } from "../../domain/state/types.ts";
 import { fixture, withOver } from "../../rules/turn/fixture.ts";
-import { type StepResult, step } from "../../rules/turn/game.ts";
+import { type StepResult, step } from "../../rules/turn/index.ts";
 import { spec } from "./spec.ts";
 
 const wait = { type: "wait" } as const;

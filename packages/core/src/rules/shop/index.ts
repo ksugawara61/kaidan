@@ -12,7 +12,7 @@ import type {
   Pos,
 } from "../../domain/state/types.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
-import { withLog } from "../combat/combat.ts";
+import { withLog } from "../combat/index.ts";
 
 /** 足元のお金を拾う */
 export const collectGold = (state: GameState): GameState => {

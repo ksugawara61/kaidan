@@ -26,8 +26,8 @@ import {
   generateFloor,
   type Room,
 } from "../../systems/map/mapgen.ts";
-import { scatterMaterials } from "../gather/gather.ts";
-import { HOUSE_ITEMS } from "../room/room.ts";
+import { scatterMaterials } from "../gather/index.ts";
+import { HOUSE_ITEMS } from "../room/index.ts";
 import { pocketGold, scatterGold, stockShop } from "../shop/stock.ts";
 import { populate } from "./spawn.ts";
 

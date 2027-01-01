@@ -13,8 +13,8 @@ import type {
   Item,
   Pos,
 } from "../../domain/state/types.ts";
-import { withLog } from "../combat/combat.ts";
-import { shelve } from "../shop/shop.ts";
+import { withLog } from "../combat/index.ts";
+import { shelve } from "../shop/index.ts";
 
 /** 持ち物から 1 つ（束なら 1 本）減らす。なくなったら装備も外す。減らした 1 つを返す */
 export const takeOne = (

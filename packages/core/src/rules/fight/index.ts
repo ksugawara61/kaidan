@@ -13,8 +13,8 @@ import { equippedGear } from "../../domain/gear/index.ts";
 import { add, DIRS, samePos } from "../../domain/grid/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
-import { damage, setPlayerHp, withEvents, withLog } from "../combat/combat.ts";
-import { wearSlot } from "../wear/wear.ts";
+import { damage, setPlayerHp, withEvents, withLog } from "../combat/index.ts";
+import { wearSlot } from "../wear/index.ts";
 import { chargePath, moveArea } from "./moves.ts";
 
 /** ボスの手番で使う乱数と、盾による防御の上乗せ */

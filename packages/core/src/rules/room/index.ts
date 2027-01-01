@@ -8,7 +8,7 @@ import type {
   RoomRect,
 } from "../../domain/state/types.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
-import { withLog } from "../combat/combat.ts";
+import { withLog } from "../combat/index.ts";
 
 /** モンスターハウスが出る深さと確率（1 / HOUSE_ODDS） */
 export const HOUSE_MIN_DEPTH = 3;

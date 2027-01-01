@@ -5,8 +5,8 @@ import type { BossState } from "../../domain/boss/types.ts";
 import type { Rng } from "../../domain/rng/index.ts";
 import type { Enemy, EnemyKind, GameState } from "../../domain/state/types.ts";
 import { fixture } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
-import { type BossTurn, bossTurn } from "./fight.ts";
+import { step } from "../../rules/turn/index.ts";
+import { type BossTurn, bossTurn } from "./index.ts";
 import { spec } from "./spec.ts";
 
 /** いつも小さいほうを返す乱数（大技はいつも出す） */

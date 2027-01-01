@@ -4,7 +4,7 @@ import { displayName } from "../../domain/knowledge/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
 import type { GameState } from "../../domain/state/types.ts";
 import { dropItem, take, underfoot } from "../item/inventory.ts";
-import { isUnpaid } from "../shop/shop.ts";
+import { isUnpaid } from "../shop/index.ts";
 
 /** 持ち物か足元の道具を使う・投げる処理。手番を使わなければ undefined */
 type ItemFn = (state: GameState, rng: Rng, id: number) => GameState | undefined;

@@ -1,10 +1,10 @@
 import { nearestCell, occupies, seenBy } from "../../domain/enemy/footprint.ts";
 import { add, DIRS, reaches } from "../../domain/grid/index.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
-import { armed, hurtEnemy, withEvents, withLog } from "../combat/combat.ts";
-import { afflictEnemy } from "../condition/condition.ts";
-import { isCalmKeeper } from "../shop/shop.ts";
-import { wearSlot } from "../wear/wear.ts";
+import { armed, hurtEnemy, withEvents, withLog } from "../combat/index.ts";
+import { afflictEnemy } from "../condition/index.ts";
+import { isCalmKeeper } from "../shop/index.ts";
+import { wearSlot } from "../wear/index.ts";
 
 /** 装備を足した攻撃力に bonus を上乗せし、相手の防御を引いた強さ（最低 1） */
 const blow = (state: GameState, enemy: Enemy, bonus: number): number =>

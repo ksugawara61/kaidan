@@ -11,7 +11,7 @@ import {
   type Room,
   roomCenter,
 } from "../../systems/map/mapgen.ts";
-import { houseSpawns, planHouse } from "../room/room.ts";
+import { houseSpawns, planHouse } from "../room/index.ts";
 
 /** 眠った状態で出る敵の眠りの長さ（実質、起こされるまで） */
 const DORMANT_TURNS = 9999;

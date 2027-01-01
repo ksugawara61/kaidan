@@ -12,9 +12,9 @@ import {
   WEAR,
   wearOnce,
 } from "../../domain/wear/index.ts";
-import { withLog } from "../combat/combat.ts";
+import { withLog } from "../combat/index.ts";
 import { takeOne } from "../item/inventory.ts";
-import { isCalmKeeper } from "../shop/shop.ts";
+import { isCalmKeeper } from "../shop/index.ts";
 
 type Slot = "weapon" | "shield";
 

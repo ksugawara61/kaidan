@@ -2,7 +2,7 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { Action } from "../../domain/state/action.ts";
 import type { GameState, Item } from "../../domain/state/types.ts";
-import { summarizeGame } from "../../rules/summary/summary.ts";
+import { summarizeGame } from "../../rules/summary/index.ts";
 import { advance, fixture, testItem } from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 

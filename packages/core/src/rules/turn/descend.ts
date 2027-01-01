@@ -4,8 +4,8 @@ import { tileAt } from "../../domain/grid/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
 import type { Floor, GameState } from "../../domain/state/types.ts";
 import { computeVision } from "../../systems/fov/vision.ts";
-import { buildLair, lairLine } from "../boss/boss.ts";
-import { withLog } from "../combat/combat.ts";
+import { buildLair, lairLine } from "../boss/index.ts";
+import { withLog } from "../combat/index.ts";
 import { buildFloor } from "./floor.ts";
 
 /** 敵がプレイヤーに気づいて動き出す距離（見通しが通っていれば、暗い通路でも） */

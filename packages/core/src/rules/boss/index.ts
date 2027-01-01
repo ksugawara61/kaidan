@@ -25,7 +25,7 @@ import type {
   RoomRect,
 } from "../../domain/state/types.ts";
 import { generateArena } from "../../systems/map/arena.ts";
-import { withLog } from "../combat/combat.ts";
+import { withLog } from "../combat/index.ts";
 
 /** プレイヤーがボスからこのマス数まで近づくと、ボスが目を覚ます（殴っても起きる） */
 export const BOSS_WAKE_DISTANCE = 3;

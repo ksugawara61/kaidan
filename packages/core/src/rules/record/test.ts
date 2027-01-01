@@ -7,7 +7,7 @@ import {
   testItem,
   withOver,
 } from "../../rules/turn/fixture.ts";
-import { type RunRecord, recordRun } from "./record.ts";
+import { type RunRecord, recordRun } from "./index.ts";
 import { spec } from "./spec.ts";
 
 const ENDED = 1_766_700_000_000;

@@ -3,7 +3,7 @@ import { describe, expect } from "vitest";
 import { deserialize, serialize } from "../../domain/save/index.ts";
 import type { ShopAnswer } from "../../domain/state/action.ts";
 import type { GameState } from "../../domain/state/types.ts";
-import { summarizeGame } from "../../rules/summary/summary.ts";
+import { summarizeGame } from "../../rules/summary/index.ts";
 import {
   advance,
   fixture,

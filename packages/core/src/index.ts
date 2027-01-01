@@ -53,11 +53,11 @@ import {
   summarizeWorkshop as summarizeWorkshopOf,
   toggleGear as toggleGearOf,
 } from "./domain/workshop/index.ts";
-import { armed as armedOf } from "./rules/combat/combat.ts";
-import { recordRun as recordRunOf } from "./rules/record/record.ts";
-import { summarizeGame as summarizeGameOf } from "./rules/summary/summary.ts";
+import { armed as armedOf } from "./rules/combat/index.ts";
+import { recordRun as recordRunOf } from "./rules/record/index.ts";
+import { summarizeGame as summarizeGameOf } from "./rules/summary/index.ts";
 import { FOV_RADIUS as FOV_RADIUS_OF } from "./rules/turn/descend.ts";
-import { replay as replayOf, step as stepOf } from "./rules/turn/game.ts";
+import { replay as replayOf, step as stepOf } from "./rules/turn/index.ts";
 import { newGame as newGameOf } from "./rules/turn/start.ts";
 import { createGameStore as createGameStoreOf } from "./store/game/store.ts";
 
@@ -221,16 +221,16 @@ export type { Stash } from "./domain/stash/index.ts";
 export type { ItemSummary } from "./domain/knowledge/index.ts";
 export type { JobSummary } from "./domain/job/index.ts";
 export type { Catalog, DungeonSummary } from "./domain/dungeon/index.ts";
-export type { BossSummary } from "./rules/boss/boss.ts";
+export type { BossSummary } from "./rules/boss/index.ts";
 export type {
   ArrowSummary,
   CheckoutSummary,
   GameSummary,
   Shortcut,
   SkillSummary,
-} from "./rules/summary/summary.ts";
-export type { RunRecord } from "./rules/record/record.ts";
-export type { StepResult } from "./rules/turn/game.ts";
+} from "./rules/summary/index.ts";
+export type { RunRecord } from "./rules/record/index.ts";
+export type { StepResult } from "./rules/turn/index.ts";
 export type {
   GameStore,
   LastStep,

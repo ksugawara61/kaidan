@@ -22,10 +22,10 @@ import type {
   SkillKind,
   Status,
 } from "../../domain/state/types.ts";
-import { type BossSummary, summarizeBoss } from "../boss/boss.ts";
-import { armed } from "../combat/combat.ts";
+import { type BossSummary, summarizeBoss } from "../boss/index.ts";
+import { armed } from "../combat/index.ts";
 import { underfoot } from "../item/inventory.ts";
-import { isUnpaid, owedOf, salesOf } from "../shop/shop.ts";
+import { isUnpaid, owedOf, salesOf } from "../shop/index.ts";
 
 /** 技の画面の 1 行。pays は満腹度か体力のどちらで払うか、usable は足りていて今使える */
 export type SkillSummary = {

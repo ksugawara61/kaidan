@@ -23,7 +23,7 @@ import type {
   Tile,
 } from "../../domain/state/types.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
-import { step } from "./game.ts";
+import { step } from "./index.ts";
 
 const ENEMY_CHARS: Readonly<Record<string, EnemyKind>> = {
   r: "rat",

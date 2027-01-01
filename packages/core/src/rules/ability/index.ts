@@ -14,9 +14,9 @@ import {
 } from "../../domain/grid/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
 import type { Enemy, GameState, Pos } from "../../domain/state/types.ts";
-import { damage, setPlayerHp, withLog } from "../combat/combat.ts";
-import { nameOf } from "../identify/identify.ts";
-import { rustGear } from "../wear/wear.ts";
+import { damage, setPlayerHp, withLog } from "../combat/index.ts";
+import { nameOf } from "../identify/index.ts";
+import { rustGear } from "../wear/index.ts";
 
 /** 影の術師の魔法が届くマス数 */
 export const MAGIC_RANGE = 6;

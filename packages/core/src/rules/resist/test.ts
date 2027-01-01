@@ -3,10 +3,10 @@ import { describe, expect } from "vitest";
 import { freshBoss, spellPower } from "../../domain/boss/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
-import { bossTurn } from "../../rules/fight/fight.ts";
-import { useSkill } from "../../rules/skill/skill.ts";
+import { bossTurn } from "../../rules/fight/index.ts";
+import { useSkill } from "../../rules/skill/index.ts";
 import { fixture, withOver } from "../../rules/turn/fixture.ts";
-import { afflictBoss } from "./resist.ts";
+import { afflictBoss } from "./index.ts";
 import { spec } from "./spec.ts";
 
 /** いつも小さいほうを返す乱数（大技はいつも出す） */

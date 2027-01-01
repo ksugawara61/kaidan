@@ -15,8 +15,8 @@ import type {
   GameState,
   ItemKind,
 } from "../../domain/state/types.ts";
-import { withLog } from "../combat/combat.ts";
-import { afflictBoss } from "../resist/resist.ts";
+import { withLog } from "../combat/index.ts";
+import { afflictBoss } from "../resist/index.ts";
 
 /** 飲むと自分に、投げて当てると敵にかかる状態異常 */
 export const ITEM_CONDITIONS: Readonly<Partial<Record<ItemKind, Condition>>> = {
