@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@kaidan/lint-plugin": "workspace:*",
     "eslint-plugin-file-contract": "0.0.17",
     "oxlint": "^1.99.0",
     "spec-contract": "0.0.5",

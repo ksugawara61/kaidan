@@ -34,7 +34,7 @@ import type {
 } from "../../domain/game/types.ts";
 import { type BossSummary, summarizeBoss } from "../boss/index.ts";
 import { armed } from "../combat/index.ts";
-import { underfoot } from "../item/inventory.ts";
+import { underfoot } from "../inventory/index.ts";
 import { isUnpaid, owedOf, salesOf } from "../shop/index.ts";
 
 /** 技の画面の 1 行。pays は満腹度か体力のどちらで払うか、usable は足りていて今使える */

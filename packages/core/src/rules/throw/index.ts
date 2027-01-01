@@ -7,7 +7,7 @@ import type { Rng } from "../../domain/shared/rng/index.ts";
 import { damage, hurtEnemy } from "../combat/index.ts";
 import { afflictEnemy, ITEM_CONDITIONS } from "../condition/index.ts";
 import { nameOf } from "../identify/index.ts";
-import { placeItem, takeOne } from "../item/inventory.ts";
+import { placeItem, takeOne } from "../inventory/index.ts";
 import { withLog } from "../shared/index.ts";
 
 /** 投げた・撃ったものが飛ぶ最大のマス数 */

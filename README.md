@@ -49,9 +49,11 @@ domain/
 - `shared` から読めるのは、同じ `shared` と、それより上の `shared` だけ
 - `shared` には 2 つ以上の領域が使う物だけを、使う領域が全部入るいちばん下の段に置く
 
-`domain` と `rules` の各領域は、中心を `index.ts`（domain の型は `types.ts`）に書く。名前の付いたファイル（`enemy/footprint.ts`・`item/defs.ts`・`game/save.ts`・`shop/stock.ts`・`turn/descend.ts` など）はその領域の独自の概念だけで、`oxlint.config.ts` の `DOMAIN_CONCEPTS`・`RULES_CONCEPTS` に 1 つずつ並べたものしか置けない。`rules/item` は `inventory.ts` と `use.ts` が並ぶ領域で、`index.ts` を持たない。
+`domain` と `rules` の各領域は、中心を `index.ts`（domain の型は `types.ts`）に書く。名前の付いたファイル（`enemy/footprint.ts`・`item/defs.ts`・`game/save.ts`・`shop/stock.ts`・`turn/descend.ts` など）はその領域の独自の概念だけで、`oxlint.config.ts` の `DOMAIN_CONCEPTS`・`RULES_CONCEPTS` に 1 つずつ並べたものしか置けない。
 
 `rules/shared` には、いくつもの領域が使う「状態への書き方」（`withLog`・`withEvents`・`setPlayerHp`・`withBoss`）だけを置く。置ける名前は `oxlint.config.ts` の一覧で 1 つずつ許す。
+
+`rules` には親子を作らない（1 つの処理をいくつもの領域が使う）。代わりに、領域どうしで import の輪を作らない。ファイル単位では輪でなくても、領域で見て `a → b → a` になれば `@kaidan/lint-plugin` の `kaidan/no-area-cycle` が報告する。`systems` は領域どうしが依存しないので、今の形のまま。
 
 | 層         | 中身                                                                                                         |
 | ---------- | ------------------------------------------------------------------------------------------------------------ |
