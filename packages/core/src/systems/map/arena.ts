@@ -1,4 +1,4 @@
-import { index } from "../../domain/grid/grid.ts";
+import { index } from "../../domain/grid/index.ts";
 import type {
   FloorMap,
   Pos,

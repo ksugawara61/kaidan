@@ -1,5 +1,5 @@
-import { displayName } from "../../domain/knowledge/knowledge.ts";
-import { halveMaterials } from "../../domain/material/materials.ts";
+import { displayName } from "../../domain/knowledge/index.ts";
+import { halveMaterials } from "../../domain/material/index.ts";
 import type { Materials } from "../../domain/material/types.ts";
 import type { Dungeon, GameState, Job } from "../../domain/state/types.ts";
 

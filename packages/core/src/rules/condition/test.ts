@@ -1,6 +1,6 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { CONDITIONS } from "../../domain/condition/conditions.ts";
+import { CONDITIONS } from "../../domain/condition/index.ts";
 import type { Action } from "../../domain/state/action.ts";
 import type { GameState } from "../../domain/state/types.ts";
 import {

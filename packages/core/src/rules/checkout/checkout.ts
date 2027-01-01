@@ -1,5 +1,5 @@
 import { enemyAt } from "../../domain/enemy/footprint.ts";
-import { add, canStep, DIRS } from "../../domain/grid/grid.ts";
+import { add, canStep, DIRS } from "../../domain/grid/index.ts";
 import type { ShopAnswer } from "../../domain/state/action.ts";
 import type { Dir, GameState } from "../../domain/state/types.ts";
 import { withLog } from "../combat/combat.ts";

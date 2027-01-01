@@ -1,10 +1,10 @@
-import { samePos } from "../../domain/grid/grid.ts";
+import { samePos } from "../../domain/grid/index.ts";
 import {
   addMaterials,
   FLOOR_MATERIALS,
   MATERIAL_DEFS,
-} from "../../domain/material/materials.ts";
-import { createRng } from "../../domain/rng/rng.ts";
+} from "../../domain/material/index.ts";
+import { createRng } from "../../domain/rng/index.ts";
 import type {
   GameState,
   MaterialPile,

@@ -7,7 +7,7 @@ export type Equipment = Readonly<Partial<Record<"weapon" | "shield", number>>>;
 /**
  * 持ち歩いている物（持ち物・装備・お金・素材）。階を降りても変わらない。
  * ゲームの状態（domain/state の GameState）は bag の項目にこの型を入れて持つ。
- * bag は親の状態を知らず、持ち物と装備を書き換える関数は domain/bag/bag.ts にまとめる
+ * bag は親の状態を知らず、持ち物と装備を書き換える関数は domain/bag/index.ts にまとめる
  */
 export type Bag = {
   /** 持ち物。並びは拾った順 */

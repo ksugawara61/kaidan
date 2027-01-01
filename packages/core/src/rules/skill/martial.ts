@@ -1,5 +1,5 @@
 import { nearestCell, occupies, seenBy } from "../../domain/enemy/footprint.ts";
-import { add, DIRS, reaches } from "../../domain/grid/grid.ts";
+import { add, DIRS, reaches } from "../../domain/grid/index.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
 import { armed, hurtEnemy, withEvents, withLog } from "../combat/combat.ts";
 import { afflictEnemy } from "../condition/condition.ts";

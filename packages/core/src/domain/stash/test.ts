@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
+import { bankRun, EMPTY_STASH, parseStash, type Stash } from "./index.ts";
 import { spec } from "./spec.ts";
-import { bankRun, EMPTY_STASH, parseStash, type Stash } from "./stash.ts";
 
 const RUN = { seed: 7, endedAt: 1000, materials: { "rock-horn": 2 } };
 

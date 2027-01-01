@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { Item } from "../../domain/state/types.ts";
-import { priceOf, sellPriceOf } from "./shop.ts";
+import { priceOf, sellPriceOf } from "./index.ts";
 import { spec } from "./spec.ts";
 
 const item = (kind: Item["kind"], over: Partial<Item> = {}): Item => ({

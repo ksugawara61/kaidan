@@ -3,8 +3,8 @@ import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import {
   createKnowledge,
   isUnidentifiedKind,
-} from "../../domain/knowledge/knowledge.ts";
-import { createRng } from "../../domain/rng/rng.ts";
+} from "../../domain/knowledge/index.ts";
+import { createRng } from "../../domain/rng/index.ts";
 import type { Action } from "../../domain/state/action.ts";
 import type {
   Bag,

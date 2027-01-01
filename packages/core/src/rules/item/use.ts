@@ -1,7 +1,7 @@
-import { slotOf, toggleEquip } from "../../domain/bag/bag.ts";
-import { eat } from "../../domain/hunger/hunger.ts";
+import { slotOf, toggleEquip } from "../../domain/bag/index.ts";
+import { eat } from "../../domain/hunger/index.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type { GameState, Item } from "../../domain/state/types.ts";
 import { setPlayerHp, withLog } from "../combat/combat.ts";
 import {

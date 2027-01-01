@@ -1,12 +1,12 @@
-import { addItem, removeItem, spendOne } from "../../domain/bag/bag.ts";
+import { addItem, removeItem, spendOne } from "../../domain/bag/index.ts";
 import {
   ALL_DIRS,
   add,
   DIRS,
   isWalkable,
   samePos,
-} from "../../domain/grid/grid.ts";
-import { displayName } from "../../domain/knowledge/knowledge.ts";
+} from "../../domain/grid/index.ts";
+import { displayName } from "../../domain/knowledge/index.ts";
 import type {
   FloorItem,
   GameState,

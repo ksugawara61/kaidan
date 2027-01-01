@@ -1,10 +1,10 @@
-import { BOSS_PRAY_PERCENT, spellPower } from "../../domain/boss/bosses.ts";
+import { BOSS_PRAY_PERCENT, spellPower } from "../../domain/boss/index.ts";
 import {
   learnedSkills,
   SKILL_DEFS,
   skillCost,
   skillPower,
-} from "../../domain/job/jobs.ts";
+} from "../../domain/job/index.ts";
 import type { Enemy, GameState, SkillKind } from "../../domain/state/types.ts";
 import { hurtEnemy, withLog } from "../combat/combat.ts";
 import { afflictEnemy } from "../condition/condition.ts";

@@ -1,7 +1,7 @@
-import { freshBoss } from "../../domain/boss/bosses.ts";
-import { atLair } from "../../domain/dungeon/dungeons.ts";
-import { tileAt } from "../../domain/grid/grid.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+import { freshBoss } from "../../domain/boss/index.ts";
+import { atLair } from "../../domain/dungeon/index.ts";
+import { tileAt } from "../../domain/grid/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type { Floor, GameState } from "../../domain/state/types.ts";
 import { computeVision } from "../../systems/fov/vision.ts";
 import { buildLair, lairLine } from "../boss/boss.ts";

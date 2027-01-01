@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { replay } from "../../rules/turn/game.ts";
-import { deserialize, serialize } from "./save.ts";
+import { deserialize, serialize } from "./index.ts";
 import { spec } from "./spec.ts";
 
 describe("save", () => {

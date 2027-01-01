@@ -1,4 +1,4 @@
-import { inBounds, index } from "../../domain/grid/grid.ts";
+import { inBounds, index } from "../../domain/grid/index.ts";
 import type { FloorMap, Pos, RoomRect } from "../../domain/state/types.ts";
 
 /** 通路で見える範囲（マス） */

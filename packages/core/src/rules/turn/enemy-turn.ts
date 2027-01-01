@@ -2,13 +2,13 @@ import {
   hasCondition,
   shiftSpeed,
   tickConditions,
-} from "../../domain/condition/conditions.ts";
-import { actionsThisTurn } from "../../domain/enemy/enemies.ts";
+} from "../../domain/condition/index.ts";
 import {
   enemyCells,
   isBig,
   nearestCell,
 } from "../../domain/enemy/footprint.ts";
+import { actionsThisTurn } from "../../domain/enemy/index.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import {
   ALL_DIRS,
@@ -17,8 +17,8 @@ import {
   DIRS,
   reaches,
   samePos,
-} from "../../domain/grid/grid.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+} from "../../domain/grid/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
 import { nextStepToward } from "../../systems/path/path.ts";
 import {

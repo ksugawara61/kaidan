@@ -6,7 +6,7 @@ import {
   formatMaterials,
   halveMaterials,
   RARE_DROP_PERCENT,
-} from "./materials.ts";
+} from "./index.ts";
 import { spec } from "./spec.ts";
 
 describe("material", () => {

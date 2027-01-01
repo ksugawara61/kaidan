@@ -1,6 +1,6 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
+import { INVENTORY_LIMIT } from "../../domain/item/index.ts";
 import type { Item } from "../../domain/item/types.ts";
 import { testItem } from "../../rules/turn/fixture.ts";
 import {
@@ -12,7 +12,7 @@ import {
   replaceItem,
   spendOne,
   toggleEquip,
-} from "./bag.ts";
+} from "./index.ts";
 import { spec } from "./spec.ts";
 import type { Bag } from "./types.ts";
 

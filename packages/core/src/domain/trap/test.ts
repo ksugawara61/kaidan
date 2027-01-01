@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
+import { TRAP_DEFS, trapKindsAt, trapsPerFloorAt } from "./index.ts";
 import { spec } from "./spec.ts";
-import { TRAP_DEFS, trapKindsAt, trapsPerFloorAt } from "./traps.ts";
 
 describe("trap", () => {
   specIt(spec, "kinds", {

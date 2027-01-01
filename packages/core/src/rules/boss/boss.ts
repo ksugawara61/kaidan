@@ -1,9 +1,6 @@
 import { brokenLabel } from "../../domain/boss/parts.ts";
-import {
-  hasCondition,
-  removeCondition,
-} from "../../domain/condition/conditions.ts";
-import { atLair, DUNGEON_DEFS } from "../../domain/dungeon/dungeons.ts";
+import { hasCondition, removeCondition } from "../../domain/condition/index.ts";
+import { atLair, DUNGEON_DEFS } from "../../domain/dungeon/index.ts";
 import {
   cellsAt,
   distanceTo,
@@ -17,7 +14,7 @@ import {
   DIRS,
   isWalkable,
   samePos,
-} from "../../domain/grid/grid.ts";
+} from "../../domain/grid/index.ts";
 import type {
   Actor,
   Dungeon,

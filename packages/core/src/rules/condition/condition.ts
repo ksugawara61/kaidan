@@ -3,11 +3,11 @@ import {
   CONDITIONS,
   hasCondition,
   tickConditions,
-} from "../../domain/condition/conditions.ts";
+} from "../../domain/condition/index.ts";
 import { isBig, seenBy } from "../../domain/enemy/footprint.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
-import { ALL_DIRS } from "../../domain/grid/grid.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+import { ALL_DIRS } from "../../domain/grid/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type { Action } from "../../domain/state/action.ts";
 import type {
   Condition,

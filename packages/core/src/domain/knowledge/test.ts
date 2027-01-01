@@ -1,13 +1,13 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { createRng } from "../../domain/rng/rng.ts";
+import { createRng } from "../../domain/rng/index.ts";
 import type { Item, ItemKind, Knowledge } from "../../domain/state/types.ts";
 import {
   createKnowledge,
   displayName,
   identify,
   summarizeItem,
-} from "./knowledge.ts";
+} from "./index.ts";
 import { spec } from "./spec.ts";
 
 const item = (kind: ItemKind, overrides: Partial<Item> = {}): Item => ({

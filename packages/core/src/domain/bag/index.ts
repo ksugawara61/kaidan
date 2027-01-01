@@ -1,5 +1,5 @@
 import { ITEM_DEFS } from "../item/defs.ts";
-import { INVENTORY_LIMIT } from "../item/items.ts";
+import { INVENTORY_LIMIT } from "../item/index.ts";
 import type { Item } from "../item/types.ts";
 import type { Bag, Equipment } from "./types.ts";
 

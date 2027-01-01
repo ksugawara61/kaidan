@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { samePos, tileAt } from "../../domain/grid/grid.ts";
-import { createRng } from "../../domain/rng/rng.ts";
+import { samePos, tileAt } from "../../domain/grid/index.ts";
+import { createRng } from "../../domain/rng/index.ts";
 import type { GameState, Pos } from "../../domain/state/types.ts";
 import { advance, fixture, withOver } from "../../rules/turn/fixture.ts";
 import { type BuiltFloor, buildFloor } from "../../rules/turn/floor.ts";

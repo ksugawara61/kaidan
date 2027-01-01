@@ -13,8 +13,25 @@ import { defineConfig } from "oxlint";
  *
  * どの層も外部の module を使わない（Hermes・Node・ブラウザのどこでも同じに動く純粋な TS にする）。
  * 各層は src/<層>/<領域>/<file> の深さに固定する（allowed-files）。
+ * domain の領域の中心は index.ts に書き、名前の付いたファイルはその領域の独自の概念だけにする
+ * （DOMAIN_CONCEPTS）。フォルダー名をくり返した domain/bag/bag.ts のようなファイルは置けない。
  * 深さが決まっているので、相対パスの glob だけで依存の向きを書ける。
  */
+
+/**
+ * domain の各領域に置けるファイル。中心の index.ts・型の types.ts・仕様とテストのほかは、
+ * 領域の独自の概念として名前で 1 つずつ許す。新しい概念のファイルを足すときはここに足す
+ */
+const DOMAIN_FILES = ["index", "types", "spec", "test", "fixture"].map(
+  (name) => `domain/*/${name}.ts`,
+);
+const DOMAIN_CONCEPTS = [
+  "domain/boss/parts.ts",
+  "domain/enemy/footprint.ts",
+  "domain/enemy/stats.ts",
+  "domain/item/defs.ts",
+  "domain/state/action.ts",
+];
 
 const sameLayer = [{ from: "./*.ts" }, { from: "../*/*.ts" }];
 const domain = [{ from: "../../domain/*/*.ts" }];
@@ -246,7 +263,8 @@ export default defineConfig({
           {
             allowed: [
               "index.ts",
-              "domain/*/*.ts",
+              ...DOMAIN_FILES,
+              ...DOMAIN_CONCEPTS,
               "systems/*/*.ts",
               "rules/*/*.ts",
               "store/*/*.ts",

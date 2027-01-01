@@ -1,4 +1,4 @@
-import { GEAR_DEFS, GEARS } from "../gear/gear.ts";
+import { GEAR_DEFS, GEARS } from "../gear/index.ts";
 import type { GearKind } from "../material/types.ts";
 import type { ItemKind } from "./types.ts";
 

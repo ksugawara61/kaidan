@@ -1,8 +1,5 @@
-import { removeItem } from "../../domain/bag/bag.ts";
-import {
-  hasCondition,
-  removeCondition,
-} from "../../domain/condition/conditions.ts";
+import { removeItem } from "../../domain/bag/index.ts";
+import { hasCondition, removeCondition } from "../../domain/condition/index.ts";
 import { enemyAt, enemyCells } from "../../domain/enemy/footprint.ts";
 import { type Ability, ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import {
@@ -14,8 +11,8 @@ import {
   index,
   isWalkable,
   samePos,
-} from "../../domain/grid/grid.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+} from "../../domain/grid/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type { Enemy, GameState, Pos } from "../../domain/state/types.ts";
 import { damage, setPlayerHp, withLog } from "../combat/combat.ts";
 import { nameOf } from "../identify/identify.ts";

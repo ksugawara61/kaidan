@@ -1,6 +1,6 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { index } from "../../domain/grid/grid.ts";
+import { index } from "../../domain/grid/index.ts";
 import type { FloorMap, Tile } from "../../domain/state/types.ts";
 import { computeFov } from "./fov.ts";
 import { spec } from "./spec.ts";

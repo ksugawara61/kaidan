@@ -1,7 +1,7 @@
-import { decrementItem } from "../../domain/bag/bag.ts";
-import { spellPower } from "../../domain/boss/bosses.ts";
+import { decrementItem } from "../../domain/bag/index.ts";
+import { spellPower } from "../../domain/boss/index.ts";
 import { enemyAt, isBig, seenBy } from "../../domain/enemy/footprint.ts";
-import { add, canStep, DIRS } from "../../domain/grid/grid.ts";
+import { add, canStep, DIRS } from "../../domain/grid/index.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import type {
   Condition,

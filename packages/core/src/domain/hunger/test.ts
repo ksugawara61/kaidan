@@ -2,7 +2,7 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { GameState } from "../../domain/state/types.ts";
 import { fixture, advance } from "../../rules/turn/fixture.ts";
-import { digest, eat, HUNGER } from "./hunger.ts";
+import { digest, eat, HUNGER } from "./index.ts";
 import { spec } from "./spec.ts";
 
 const wait = { type: "wait" } as const;

@@ -3,15 +3,15 @@ import {
   BOSS_MOVES,
   BOSS_TEMPO,
   freshBoss,
-} from "../../domain/boss/bosses.ts";
+} from "../../domain/boss/index.ts";
 import { movePower } from "../../domain/boss/parts.ts";
 import type { BossState, Telegraph } from "../../domain/boss/types.ts";
-import { hasCondition } from "../../domain/condition/conditions.ts";
+import { hasCondition } from "../../domain/condition/index.ts";
 import { cellsAt, nearestCell } from "../../domain/enemy/footprint.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
-import { equippedGear } from "../../domain/gear/gear.ts";
-import { add, DIRS, samePos } from "../../domain/grid/grid.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+import { equippedGear } from "../../domain/gear/index.ts";
+import { add, DIRS, samePos } from "../../domain/grid/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
 import { damage, setPlayerHp, withEvents, withLog } from "../combat/combat.ts";
 import { wearSlot } from "../wear/wear.ts";

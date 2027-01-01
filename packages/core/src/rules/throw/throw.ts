@@ -1,7 +1,7 @@
 import { enemyAt } from "../../domain/enemy/footprint.ts";
-import { add, canStep, DIRS } from "../../domain/grid/grid.ts";
+import { add, canStep, DIRS } from "../../domain/grid/index.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type {
   Dir,
   Enemy,

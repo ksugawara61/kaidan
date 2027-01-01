@@ -7,7 +7,7 @@ import {
   conditionNames,
   shiftSpeed,
   tickConditions,
-} from "./conditions.ts";
+} from "./index.ts";
 import { spec } from "./spec.ts";
 
 const actor = (conditions: Actor["conditions"] = {}): Actor => ({

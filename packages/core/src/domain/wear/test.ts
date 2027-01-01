@@ -1,8 +1,8 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { Item } from "../../domain/state/types.ts";
+import { isDull, rustItem, sharpenItem, wearOnce } from "./index.ts";
 import { spec } from "./spec.ts";
-import { isDull, rustItem, sharpenItem, wearOnce } from "./wear.ts";
 
 const sword: Item = { id: 1, kind: "horn-sword", count: 1, plus: 0 };
 const ashSword: Item = { id: 2, kind: "ash-sword", count: 1, plus: 0 };

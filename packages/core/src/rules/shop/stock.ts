@@ -1,7 +1,7 @@
-import { samePos, tileAt } from "../../domain/grid/grid.ts";
-import { createItem, pickItemKind } from "../../domain/item/items.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
-import { GOLD, priceOf, SHOP } from "../../domain/shop/shop.ts";
+import { samePos, tileAt } from "../../domain/grid/index.ts";
+import { createItem, pickItemKind } from "../../domain/item/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
+import { GOLD, priceOf, SHOP } from "../../domain/shop/index.ts";
 import type {
   Enemy,
   FloorItem,

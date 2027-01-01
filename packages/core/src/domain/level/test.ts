@@ -1,13 +1,13 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { JOB_DEFS } from "../../domain/job/jobs.ts";
+import { JOB_DEFS } from "../../domain/job/index.ts";
 import type { Actor } from "../../domain/state/types.ts";
 import {
   gainXp,
   type LevelUpResult,
   type Progress,
   xpToNext,
-} from "./level.ts";
+} from "./index.ts";
 import { spec } from "./spec.ts";
 
 const player: Actor = {

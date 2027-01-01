@@ -1,8 +1,8 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { EMPTY_STASH, type Stash } from "../../domain/stash/stash.ts";
+import { EMPTY_STASH, type Stash } from "../../domain/stash/index.ts";
+import { craftGear, summarizeWorkshop, toggleGear } from "./index.ts";
 import { spec } from "./spec.ts";
-import { craftGear, summarizeWorkshop, toggleGear } from "./workshop.ts";
 
 const stashWith = (over: Partial<Stash>): Stash => ({
   ...EMPTY_STASH,

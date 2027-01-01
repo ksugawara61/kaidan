@@ -1,5 +1,5 @@
 import type { Equipment } from "../bag/types.ts";
-import type { Rng } from "../rng/rng.ts";
+import type { Rng } from "../rng/index.ts";
 import { ITEM_DEFS } from "./defs.ts";
 import type { Item, ItemKind } from "./types.ts";
 

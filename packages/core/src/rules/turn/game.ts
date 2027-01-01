@@ -1,7 +1,7 @@
-import { digest, nextHp } from "../../domain/hunger/hunger.ts";
-import { equipmentBonus } from "../../domain/item/items.ts";
+import { digest, nextHp } from "../../domain/hunger/index.ts";
+import { equipmentBonus } from "../../domain/item/index.ts";
 import type { Loadout } from "../../domain/material/types.ts";
-import { createRng, type Rng } from "../../domain/rng/rng.ts";
+import { createRng, type Rng } from "../../domain/rng/index.ts";
 import type { Action, ShopAnswer } from "../../domain/state/action.ts";
 import type {
   Dir,

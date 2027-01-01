@@ -1,6 +1,6 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { createRng } from "../../domain/rng/rng.ts";
+import { createRng } from "../../domain/rng/index.ts";
 import type { GameState, Pos, RoomRect } from "../../domain/state/types.ts";
 import {
   advance,

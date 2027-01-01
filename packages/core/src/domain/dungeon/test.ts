@@ -1,6 +1,6 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { atLair, goalDepth, summarizeDungeons } from "./dungeons.ts";
+import { atLair, goalDepth, summarizeDungeons } from "./index.ts";
 import { spec } from "./spec.ts";
 
 describe("dungeon", () => {

@@ -1,6 +1,6 @@
-import { enemyKindsAt } from "../../domain/enemy/enemies.ts";
-import { samePos } from "../../domain/grid/grid.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+import { enemyKindsAt } from "../../domain/enemy/index.ts";
+import { samePos } from "../../domain/grid/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type {
   EnemyKind,
   GameState,

@@ -1,19 +1,19 @@
-import { conditionNames } from "../../domain/condition/conditions.ts";
-import { DUNGEON_DEFS, goalDepth } from "../../domain/dungeon/dungeons.ts";
-import { tileAt } from "../../domain/grid/grid.ts";
+import { conditionNames } from "../../domain/condition/index.ts";
+import { DUNGEON_DEFS, goalDepth } from "../../domain/dungeon/index.ts";
+import { tileAt } from "../../domain/grid/index.ts";
 import { ITEM_DEFS, type ItemCategory } from "../../domain/item/defs.ts";
-import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
+import { INVENTORY_LIMIT } from "../../domain/item/index.ts";
 import {
   JOB_DEFS,
   learnedSkills,
   SKILL_DEFS,
   skillCost,
-} from "../../domain/job/jobs.ts";
+} from "../../domain/job/index.ts";
 import {
   type ItemSummary,
   summarizeItem,
-} from "../../domain/knowledge/knowledge.ts";
-import { xpToNext } from "../../domain/level/level.ts";
+} from "../../domain/knowledge/index.ts";
+import { xpToNext } from "../../domain/level/index.ts";
 import type {
   Dir,
   GameState,
