@@ -1,5 +1,5 @@
-import type { BossMove, BossState } from "../state/boss.ts";
-import type { Materials } from "../state/material.ts";
+import type { BossMove, BossState } from "./types.ts";
+import type { Materials } from "../material/types.ts";
 import type { EnemyKind } from "../state/types.ts";
 
 /**

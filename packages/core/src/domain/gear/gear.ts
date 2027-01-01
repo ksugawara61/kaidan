@@ -1,6 +1,6 @@
 import type { Item } from "../item/types.ts";
-import type { BossMove } from "../state/boss.ts";
-import type { GearKind, Loadout, Materials } from "../state/material.ts";
+import type { BossMove } from "../boss/types.ts";
+import type { GearKind, Loadout, Materials } from "../material/types.ts";
 
 /**
  * 工房の装備。slot は武器か盾、power は攻撃・防御の上乗せ、recipe は作るのに使う素材、effect は画面に出す効果の説明。

@@ -1,35 +1,14 @@
 import type { Bag } from "../bag/types.ts";
-import type { Item, ItemKind } from "../item/types.ts";
-import type { BossState } from "./boss.ts";
-import type { MaterialKind, Materials } from "./material.ts";
+import type { BossState } from "../boss/types.ts";
+import type { Dir, FloorMap, Pos, RoomRect } from "../grid/types.ts";
+import type { Item } from "../item/types.ts";
+import type { Knowledge } from "../knowledge/types.ts";
+import type { MaterialKind, Materials } from "../material/types.ts";
 
 export type { Bag, Equipment } from "../bag/types.ts";
+export type { Dir, FloorMap, Pos, RoomRect, Tile } from "../grid/types.ts";
 export type { Item, ItemKind } from "../item/types.ts";
-
-export type Pos = { readonly x: number; readonly y: number };
-
-export type Tile = "wall" | "floor" | "stairs";
-
-/** 8 方向。斜めは縦と横をつないで書く */
-export type Dir =
-  | "up"
-  | "down"
-  | "left"
-  | "right"
-  | "up-left"
-  | "up-right"
-  | "down-left"
-  | "down-right";
-
-/** 部屋の範囲（壁を含まない床の矩形） */
-export type RoomRect = Pos & { readonly w: number; readonly h: number };
-
-export type FloorMap = {
-  readonly width: number;
-  readonly height: number;
-  /** y * width + x の 1 次元配列 */
-  readonly tiles: readonly Tile[];
-};
+export type { Appearance, ItemLook, Knowledge } from "../knowledge/types.ts";
 
 export type EnemyKind =
   | "rat"
@@ -75,32 +54,6 @@ export type Enemy = Actor & {
   readonly carrying?: Item;
   /** 持っているお金。倒すと落とす */
   readonly gold?: number;
-};
-
-/** 薬・石板・杖の見た目。look はアプリが絵を選ぶための鍵 */
-export type ItemLook =
-  | "red-flask"
-  | "green-flask"
-  | "blue-flask"
-  | "gray-flask"
-  | "red-vial"
-  | "green-vial"
-  | "blue-vial"
-  | "gray-vial"
-  | "tablet"
-  | "tomb"
-  | "violet-staff"
-  | "crooked-staff";
-
-export type Appearance = { readonly name: string; readonly look: ItemLook };
-
-/** 冒険ごとに決まる、薬・石板の見た目と、分かった種類・付けた名前 */
-export type Knowledge = {
-  readonly appearances: Readonly<Partial<Record<ItemKind, Appearance>>>;
-  /** 使うか鑑定して、本当の名前が分かった種類 */
-  readonly identified: readonly ItemKind[];
-  /** プレイヤーが付けた名前（「たぶん回復」など） */
-  readonly notes: Readonly<Partial<Record<ItemKind, string>>>;
 };
 
 /** 床に落ちている道具。1 マスに 1 つまで */

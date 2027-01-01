@@ -1,6 +1,6 @@
 import type { JobSummary } from "../job/jobs.ts";
 import type { MaterialDef } from "../material/materials.ts";
-import type { MaterialKind } from "../state/material.ts";
+import type { MaterialKind } from "../material/types.ts";
 import type { Dungeon, EnemyKind } from "../state/types.ts";
 
 export type DungeonDef = {

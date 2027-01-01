@@ -4,7 +4,7 @@ import { createItem } from "../../domain/item/items.ts";
 import { JOB_DEFS } from "../../domain/job/jobs.ts";
 import { createKnowledge } from "../../domain/knowledge/knowledge.ts";
 import { createRng, seedToState } from "../../domain/rng/rng.ts";
-import type { Loadout } from "../../domain/state/material.ts";
+import type { Loadout } from "../../domain/material/types.ts";
 import type {
   Dungeon,
   Equipment,

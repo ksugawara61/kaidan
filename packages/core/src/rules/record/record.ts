@@ -1,6 +1,6 @@
 import { displayName } from "../../domain/knowledge/knowledge.ts";
 import { halveMaterials } from "../../domain/material/materials.ts";
-import type { Materials } from "../../domain/state/material.ts";
+import type { Materials } from "../../domain/material/types.ts";
 import type { Dungeon, GameState, Job } from "../../domain/state/types.ts";
 
 /** 終わった冒険 1 回の記録。端末に保存して一覧で見る */

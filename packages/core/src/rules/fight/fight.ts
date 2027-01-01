@@ -11,7 +11,7 @@ import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import { equippedGear } from "../../domain/gear/gear.ts";
 import { add, DIRS, samePos } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
-import type { BossState, Telegraph } from "../../domain/state/boss.ts";
+import type { BossState, Telegraph } from "../../domain/boss/types.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
 import { damage, setPlayerHp, withEvents, withLog } from "../combat/combat.ts";
 import { wearSlot } from "../wear/wear.ts";

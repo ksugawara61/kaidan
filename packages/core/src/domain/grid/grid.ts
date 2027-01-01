@@ -1,4 +1,4 @@
-import type { Dir, FloorMap, Pos, Tile } from "../state/types.ts";
+import type { Dir, FloorMap, Pos, Tile } from "./types.ts";
 
 export const index = (map: Pick<FloorMap, "width">, p: Pos): number =>
   p.y * map.width + p.x;

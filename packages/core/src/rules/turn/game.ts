@@ -2,7 +2,7 @@ import { digest, nextHp } from "../../domain/hunger/hunger.ts";
 import { equipmentBonus } from "../../domain/item/items.ts";
 import { createRng, type Rng } from "../../domain/rng/rng.ts";
 import type { Action, ShopAnswer } from "../../domain/state/action.ts";
-import type { Loadout } from "../../domain/state/material.ts";
+import type { Loadout } from "../../domain/material/types.ts";
 import type {
   Dir,
   Dungeon,

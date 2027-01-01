@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { Rng } from "../../domain/rng/rng.ts";
-import type { BossState } from "../../domain/state/boss.ts";
+import type { BossState } from "../../domain/boss/types.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
 import { summarizeBoss } from "../../rules/boss/boss.ts";
 import { bossTurn } from "../../rules/fight/fight.ts";

@@ -1,13 +1,9 @@
 import { ITEM_DEFS, type ItemCategory } from "../item/defs.ts";
 import { itemName } from "../item/items.ts";
 import type { Rng } from "../rng/rng.ts";
-import type {
-  Appearance,
-  Equipment,
-  Item,
-  ItemKind,
-  Knowledge,
-} from "../state/types.ts";
+import type { Equipment } from "../bag/types.ts";
+import type { Item, ItemKind } from "../item/types.ts";
+import type { Appearance, Knowledge } from "./types.ts";
 
 /** 薬の見た目の候補。冒険ごとに混ぜて種類に割り当てる */
 const POTION_LOOKS: readonly Appearance[] = [
