@@ -2,7 +2,8 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
 import type { Item } from "../../domain/item/types.ts";
-import { testItem } from "../../rules/turn/fixture.ts";
+import type { GameState } from "../../domain/state/types.ts";
+import { shopFixture, testItem } from "../../rules/turn/fixture.ts";
 import {
   addItem,
   clearUnpaid,
@@ -215,6 +216,40 @@ describe("bag", () => {
       desc: "どの持ち物にも印がない",
       run: (bag: Bag) =>
         expect(bag.inventory.every((i) => !("unpaid" in i))).toBe(true),
+    },
+  });
+
+  specIt(spec, "only.bag", {
+    given: {
+      desc: "ゲームの状態全体（店・床の道具・ログなども入っている）",
+      run: (): GameState => ({
+        ...shopFixture(0),
+        inventory: [sword, testItem("arrow", { id: 4, count: 2, unpaid: 10 })],
+        equipment: { weapon: 1 },
+      }),
+    },
+    when: {
+      desc: "bag のどの関数にもそのまま渡す",
+      run: (state: GameState) => [
+        removeItem(state, 1),
+        spendOne(state, sword),
+        decrementItem(state, 4),
+        addItem(state, testItem("arrow", { id: 9 })),
+        holdItem(state, bread),
+        replaceItem(state, { ...sword, plus: -1 }),
+        toggleEquip(state, sword),
+        clearUnpaid(state),
+      ],
+    },
+    yields: {
+      desc: "どれも持ち物と装備の 2 つだけを返す（ほかの項目の古い値を返さない）",
+      run: (bags: readonly (Bag | undefined)[]) => {
+        for (const bag of bags)
+          expect(Object.keys(bag ?? {}).sort()).toEqual([
+            "equipment",
+            "inventory",
+          ]);
+      },
     },
   });
 });
