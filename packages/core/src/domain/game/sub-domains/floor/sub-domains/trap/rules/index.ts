@@ -1,10 +1,10 @@
-import type { Rng } from "../../../../../../shared/rng/index.ts";
-import { afflictPlayer } from "../../../../../rules/condition/index.ts";
-import { setPlayerHp, withLog } from "../../../../../rules/shared/index.ts";
-import { chebyshev, samePos } from "../../../../../shared/grid/index.ts";
-import type { GameState } from "../../../../../types.ts";
-import { rustGear } from "../../../../bag/sub-domains/wear/rules/index.ts";
-import { randomFloor } from "../../enemy/rules/index.ts";
+import { afflictPlayer } from "#game/rules/condition/index.ts";
+import { setPlayerHp, withLog } from "#game/rules/shared/index.ts";
+import { chebyshev, samePos } from "#game/shared/grid/index.ts";
+import { rustGear } from "#game/sub-domains/bag/sub-domains/wear/rules/index.ts";
+import { randomFloor } from "#game/sub-domains/floor/sub-domains/enemy/rules/index.ts";
+import type { GameState } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import { HUNGER_TRAP_LOSS, POISON_TRAP_DAMAGE, TRAP_DEFS } from "../index.ts";
 import type { Trap } from "../types.ts";
 

@@ -1,6 +1,6 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { Speed } from "../../../../shared/actor/types.ts";
+import type { Speed } from "#game/shared/actor/types.ts";
 import { dropOf, dropRoll, RARE_DROP_PERCENT } from "./drops.ts";
 import { distanceTo, enemyAt, enemyCells, enemyCenter } from "./footprint.ts";
 import {

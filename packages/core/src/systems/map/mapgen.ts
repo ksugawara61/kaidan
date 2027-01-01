@@ -1,6 +1,6 @@
-import { index } from "../../domain/game/shared/grid/index.ts";
-import type { FloorMap, Pos, Tile } from "../../domain/game/types.ts";
-import type { Rng } from "../../domain/shared/rng/index.ts";
+import { index } from "#game/shared/grid/index.ts";
+import type { FloorMap, Pos, Tile } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import { type Grid, routeCorridor } from "./corridor.ts";
 
 export type Room = {

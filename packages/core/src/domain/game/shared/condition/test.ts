@@ -1,6 +1,6 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { Actor } from "../../types.ts";
+import type { Actor } from "#game/types.ts";
 import {
   addCondition,
   CONDITIONS,

@@ -1,6 +1,6 @@
-import type { BossMove } from "../../../../../shared/gear/types.ts";
-import type { EnemyKind } from "../../../../shared/actor/types.ts";
-import type { Dungeon } from "../../../../shared/dungeon/types.ts";
+import type { EnemyKind } from "#game/shared/actor/types.ts";
+import type { Dungeon } from "#game/shared/dungeon/types.ts";
+import type { BossMove } from "#shared/gear/types.ts";
 import type { BossState, Resisted } from "./types.ts";
 
 export type BossMoveDef = {

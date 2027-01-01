@@ -1,30 +1,30 @@
-import { conditionNames } from "../../shared/condition/index.ts";
-import { DUNGEON_DEFS, goalDepth } from "../../shared/dungeon/index.ts";
-import { tileAt } from "../../shared/grid/index.ts";
-import { ITEM_DEFS, type ItemCategory } from "../../shared/item/defs.ts";
-import { INVENTORY_LIMIT } from "../../shared/item/index.ts";
+import { conditionNames } from "#game/shared/condition/index.ts";
+import { DUNGEON_DEFS, goalDepth } from "#game/shared/dungeon/index.ts";
+import { tileAt } from "#game/shared/grid/index.ts";
+import { ITEM_DEFS, type ItemCategory } from "#game/shared/item/defs.ts";
+import { INVENTORY_LIMIT } from "#game/shared/item/index.ts";
 import {
   JOB_DEFS,
   learnedSkills,
   SKILL_DEFS,
   skillCost,
-} from "../../shared/job/index.ts";
-import { isEquipped } from "../../sub-domains/bag/index.ts";
-import type { Equipment } from "../../sub-domains/bag/types.ts";
+} from "#game/shared/job/index.ts";
+import { isEquipped } from "#game/sub-domains/bag/index.ts";
+import type { Equipment } from "#game/sub-domains/bag/types.ts";
 import {
   type BossSummary,
   summarizeBoss,
-} from "../../sub-domains/floor/sub-domains/boss/rules/index.ts";
+} from "#game/sub-domains/floor/sub-domains/boss/rules/index.ts";
 import {
   isUnpaid,
   owedOf,
   salesOf,
-} from "../../sub-domains/floor/sub-domains/shop/rules/index.ts";
-import { xpToNext } from "../../sub-domains/hero/sub-domains/level/index.ts";
+} from "#game/sub-domains/floor/sub-domains/shop/rules/index.ts";
+import { xpToNext } from "#game/sub-domains/hero/sub-domains/level/index.ts";
 import {
   describeItem,
   type ItemSummary,
-} from "../../sub-domains/knowledge/index.ts";
+} from "#game/sub-domains/knowledge/index.ts";
 import type {
   Dir,
   GameState,
@@ -34,7 +34,7 @@ import type {
   Knowledge,
   SkillKind,
   Status,
-} from "../../types.ts";
+} from "#game/types.ts";
 import { armed } from "../combat/index.ts";
 import { underfoot } from "../inventory/index.ts";
 

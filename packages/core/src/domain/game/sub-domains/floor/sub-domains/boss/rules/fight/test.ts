@@ -1,12 +1,12 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { Rng } from "../../../../../../../shared/rng/index.ts";
-import { fixture } from "../../../../../../rules/turn/fixture.ts";
-import { step } from "../../../../../../rules/turn/index.ts";
-import type { EnemyKind, GameState } from "../../../../../../types.ts";
-import type { Enemy } from "../../../enemy/types.ts";
-import { freshBoss } from "../../index.ts";
-import type { BossState } from "../../types.ts";
+import { fixture } from "#game/rules/turn/fixture.ts";
+import { step } from "#game/rules/turn/index.ts";
+import { freshBoss } from "#game/sub-domains/floor/sub-domains/boss/index.ts";
+import type { BossState } from "#game/sub-domains/floor/sub-domains/boss/types.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { EnemyKind, GameState } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import { type BossTurn, bossTurn } from "./index.ts";
 import { spec } from "./spec.ts";
 

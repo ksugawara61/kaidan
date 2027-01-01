@@ -1,11 +1,11 @@
-import { GEAR_DEFS, GEARS } from "../shared/gear/index.ts";
+import { GEAR_DEFS, GEARS } from "#shared/gear/index.ts";
 import {
   formatMaterials,
   MATERIALS,
   type MaterialLine,
   summarizeMaterials,
-} from "../shared/material/index.ts";
-import type { GearKind, Materials } from "../shared/material/types.ts";
+} from "#shared/material/index.ts";
+import type { GearKind, Materials } from "#shared/material/types.ts";
 import type { Stash } from "./sub-domains/stash/index.ts";
 
 /** 素材が作るのに足りているか */

@@ -1,15 +1,15 @@
-import { add, canStep, DIRS } from "../../shared/grid/index.ts";
-import { ITEM_DEFS } from "../../shared/item/defs.ts";
-import { decrementItem } from "../../sub-domains/bag/index.ts";
-import { spellPower } from "../../sub-domains/floor/sub-domains/boss/index.ts";
+import { add, canStep, DIRS } from "#game/shared/grid/index.ts";
+import { ITEM_DEFS } from "#game/shared/item/defs.ts";
+import { decrementItem } from "#game/sub-domains/bag/index.ts";
+import { spellPower } from "#game/sub-domains/floor/sub-domains/boss/index.ts";
 import {
   enemyAt,
   isBig,
   seenBy,
-} from "../../sub-domains/floor/sub-domains/enemy/footprint.ts";
-import type { Enemy } from "../../sub-domains/floor/sub-domains/enemy/types.ts";
-import { learnKind, nameOf } from "../../sub-domains/knowledge/rules/index.ts";
-import type { Condition, Dir, GameState, Item, ItemKind } from "../../types.ts";
+} from "#game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
+import { learnKind, nameOf } from "#game/sub-domains/knowledge/rules/index.ts";
+import type { Condition, Dir, GameState, Item, ItemKind } from "#game/types.ts";
 import { hurtEnemy } from "../combat/index.ts";
 import { afflictEnemy } from "../condition/index.ts";
 import { withLog } from "../shared/index.ts";

@@ -1,4 +1,4 @@
-import type { Pos, Tile } from "../../domain/game/types.ts";
+import type { Pos, Tile } from "#game/types.ts";
 
 /**
  * 1 マス幅の通路を掘るための経路探索。

@@ -1,18 +1,16 @@
-import type { Loadout } from "../../../shared/material/types.ts";
-import { createRng, type Rng } from "../../../shared/rng/index.ts";
-import type { Action, ShopAnswer } from "../../action.ts";
+import type { Action, ShopAnswer } from "#game/action.ts";
 import {
   isWhetstone,
   refuseSharpen,
   sharpen,
-} from "../../sub-domains/bag/sub-domains/wear/rules/index.ts";
-import { settleLair } from "../../sub-domains/floor/sub-domains/boss/rules/index.ts";
+} from "#game/sub-domains/bag/sub-domains/wear/rules/index.ts";
+import { settleLair } from "#game/sub-domains/floor/sub-domains/boss/rules/index.ts";
 import {
   answerPrompt,
   promptLeave,
-} from "../../sub-domains/floor/sub-domains/shop/rules/checkout/index.ts";
-import { searchAround } from "../../sub-domains/floor/sub-domains/trap/rules/index.ts";
-import { labelItem } from "../../sub-domains/knowledge/rules/index.ts";
+} from "#game/sub-domains/floor/sub-domains/shop/rules/checkout/index.ts";
+import { searchAround } from "#game/sub-domains/floor/sub-domains/trap/rules/index.ts";
+import { labelItem } from "#game/sub-domains/knowledge/rules/index.ts";
 import type {
   Dir,
   Dungeon,
@@ -21,7 +19,9 @@ import type {
   Item,
   Job,
   SkillKind,
-} from "../../types.ts";
+} from "#game/types.ts";
+import type { Loadout } from "#shared/material/types.ts";
+import { createRng, type Rng } from "#shared/rng/index.ts";
 import { disturbAction } from "../condition/index.ts";
 import { dropItem, pickUp, pickUpHere } from "../inventory/index.ts";
 import { playerAttack, playerMove } from "../move/index.ts";

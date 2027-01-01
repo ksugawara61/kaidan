@@ -1,5 +1,5 @@
-import type { BossMove } from "../../../../../shared/gear/types.ts";
-import type { Dir, Pos } from "../../../../shared/grid/types.ts";
+import type { Dir, Pos } from "#game/shared/grid/types.ts";
+import type { BossMove } from "#shared/gear/types.ts";
 
 /**
  * 大技の予告。cells の床が赤くなり、ボスが wait 回動くと放つ（その前にプレイヤーはよけられる）。

@@ -1,8 +1,8 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { createRng } from "../../../shared/rng/index.ts";
-import { equipmentBonus } from "../../sub-domains/bag/index.ts";
-import type { Item } from "../../types.ts";
+import { equipmentBonus } from "#game/sub-domains/bag/index.ts";
+import type { Item } from "#game/types.ts";
+import { createRng } from "#shared/rng/index.ts";
 import { ITEM_DEFS } from "./defs.ts";
 import { createItem, itemName, pickItemKind } from "./index.ts";
 import { spec } from "./spec.ts";

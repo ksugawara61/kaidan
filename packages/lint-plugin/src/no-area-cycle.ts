@@ -12,9 +12,32 @@ type Options = {
    * ファイルのあるフォルダーごとに 1 つの領域と数える（`a/rules/` と `a/rules/b/` は別の領域）
    */
   readonly within?: string;
+  /**
+   * package.json の imports の別名。別名の頭（`#game/`）から root の中のディレクトリ（`game/`）への対応。
+   * 相対パスと同じように領域へたどる。ここにない別名と外部の module は数えない
+   */
+  readonly aliases?: Readonly<Record<string, string>>;
 };
 
-const SPECIFIER = /(?:import|export)\s[^;]*?from\s*"(\.[^"]+)"/gu;
+const SPECIFIER = /(?:import|export)\s[^;]*?from\s*"([^"]+)"/gu;
+
+/** import の書き方から、読むファイルのパス。相対パスと aliases の別名だけをたどり、ほかは undefined */
+const resolveSpecifier = (
+  rootDir: string,
+  file: string,
+  specifier: string,
+  aliases: Readonly<Record<string, string>>,
+): string | undefined => {
+  if (specifier.startsWith("."))
+    return path.resolve(path.dirname(file), specifier);
+  const prefix = Object.keys(aliases).find((key) => specifier.startsWith(key));
+  if (prefix === undefined) return undefined;
+  return path.resolve(
+    rootDir,
+    aliases[prefix] ?? "",
+    specifier.slice(prefix.length),
+  );
+};
 
 const filesIn = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -47,6 +70,7 @@ const areaOf = (
 const areaGraph = (
   rootDir: string,
   ignore: readonly string[],
+  aliases: Readonly<Record<string, string>>,
   within?: string,
 ): Map<string, Set<string>> => {
   const graph = new Map<string, Set<string>>();
@@ -59,11 +83,9 @@ const areaGraph = (
     for (const [, specifier] of readFileSync(file, "utf8").matchAll(
       SPECIFIER,
     )) {
-      const to = areaOf(
-        rootDir,
-        path.resolve(path.dirname(file), specifier ?? ""),
-        within,
-      );
+      const target = resolveSpecifier(rootDir, file, specifier ?? "", aliases);
+      const to =
+        target === undefined ? undefined : areaOf(rootDir, target, within);
       if (to !== undefined && to !== from) edges.add(to);
     }
   }
@@ -114,6 +136,10 @@ export const noAreaCycle = defineRule({
           root: { type: "string" },
           ignore: { type: "array", items: { type: "string" } },
           within: { type: "string" },
+          aliases: {
+            type: "object",
+            additionalProperties: { type: "string" },
+          },
         },
         additionalProperties: false,
       },
@@ -128,18 +154,22 @@ export const noAreaCycle = defineRule({
     const ignore = options.ignore ?? [];
     if (ignore.includes(path.basename(context.filename))) return {};
     const { within } = options;
+    const aliases = options.aliases ?? {};
     const from = areaOf(rootDir, context.filename, within);
     if (from === undefined) return {};
     let graph: Map<string, Set<string>> | undefined;
     const check = (source: Source | null | undefined) => {
-      if (!source || !String(source.value).startsWith(".")) return;
-      const to = areaOf(
+      if (!source) return;
+      const target = resolveSpecifier(
         rootDir,
-        path.resolve(path.dirname(context.filename), String(source.value)),
-        within,
+        context.filename,
+        String(source.value),
+        aliases,
       );
+      if (target === undefined) return;
+      const to = areaOf(rootDir, target, within);
       if (to === undefined || to === from) return;
-      graph ??= areaGraph(rootDir, ignore, within);
+      graph ??= areaGraph(rootDir, ignore, aliases, within);
       const back = pathBetween(graph, to, from);
       if (!back) return;
       context.report({

@@ -1,13 +1,11 @@
-import { computeFov } from "../../../../systems/fov/fov.ts";
-import { createRng } from "../../../shared/rng/index.ts";
-import type { Action } from "../../action.ts";
-import { ITEM_DEFS } from "../../shared/item/defs.ts";
-import { ENEMY_STATS } from "../../sub-domains/floor/sub-domains/enemy/stats.ts";
-import type { Enemy } from "../../sub-domains/floor/sub-domains/enemy/types.ts";
+import type { Action } from "#game/action.ts";
+import { ITEM_DEFS } from "#game/shared/item/defs.ts";
+import { ENEMY_STATS } from "#game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
 import {
   createKnowledge,
   isUnidentifiedKind,
-} from "../../sub-domains/knowledge/index.ts";
+} from "#game/sub-domains/knowledge/index.ts";
 import type {
   Bag,
   Dir,
@@ -22,7 +20,9 @@ import type {
   Knowledge,
   Pos,
   Tile,
-} from "../../types.ts";
+} from "#game/types.ts";
+import { createRng } from "#shared/rng/index.ts";
+import { computeFov } from "#systems/fov/fov.ts";
 import { step } from "./index.ts";
 
 const ENEMY_CHARS: Readonly<Record<string, EnemyKind>> = {

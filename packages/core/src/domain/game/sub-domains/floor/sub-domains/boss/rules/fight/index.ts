@@ -1,23 +1,33 @@
-import type { Rng } from "../../../../../../../shared/rng/index.ts";
-import { damage } from "../../../../../../rules/combat/index.ts";
+import { damage } from "#game/rules/combat/index.ts";
 import {
   setPlayerHp,
   withBoss,
   withEvents,
   withLog,
-} from "../../../../../../rules/shared/index.ts";
-import { hasCondition } from "../../../../../../shared/condition/index.ts";
-import { add, DIRS, samePos } from "../../../../../../shared/grid/index.ts";
-import type { GameState } from "../../../../../../types.ts";
-import { equippedGear } from "../../../../../bag/index.ts";
-import { wearSlot } from "../../../../../bag/sub-domains/wear/rules/index.ts";
-import { cellsAt, nearestCell } from "../../../enemy/footprint.ts";
-import { ENEMY_STATS } from "../../../enemy/stats.ts";
-import type { Enemy } from "../../../enemy/types.ts";
-import { BOSS_KITS, BOSS_MOVES, BOSS_TEMPO, freshBoss } from "../../index.ts";
-import { movePower } from "../../parts.ts";
-import type { BossState, Telegraph } from "../../types.ts";
-import { chargePath, moveArea } from "./moves.ts";
+} from "#game/rules/shared/index.ts";
+import { hasCondition } from "#game/shared/condition/index.ts";
+import { add, DIRS, samePos } from "#game/shared/grid/index.ts";
+import { equippedGear } from "#game/sub-domains/bag/index.ts";
+import { wearSlot } from "#game/sub-domains/bag/sub-domains/wear/rules/index.ts";
+import {
+  BOSS_MOVES,
+  BOSS_TEMPO,
+  freshBoss,
+} from "#game/sub-domains/floor/sub-domains/boss/index.ts";
+import { movePower } from "#game/sub-domains/floor/sub-domains/boss/parts.ts";
+import type {
+  BossState,
+  Telegraph,
+} from "#game/sub-domains/floor/sub-domains/boss/types.ts";
+import {
+  cellsAt,
+  nearestCell,
+} from "#game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import { ENEMY_STATS } from "#game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { GameState } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
+import { chargePath, movesInReach } from "./moves.ts";
 
 /** ボスの手番で使う乱数と、盾による防御の上乗せ */
 export type BossContext = { readonly rng: Rng; readonly armor: number };
@@ -150,9 +160,7 @@ const warn = (
   fight: BossState,
 ): GameState | undefined => {
   const tempo = fight.enraged ? BOSS_TEMPO.enraged : BOSS_TEMPO.calm;
-  const ready = (BOSS_KITS[boss.kind] ?? [])
-    .map((move) => ({ move, ...moveArea(state, boss, move) }))
-    .filter((m) => m.cells.some((c) => samePos(c, state.hero.player.pos)));
+  const ready = movesInReach(state, boss);
   const pick = ready[ctx.rng.int(0, Math.max(0, ready.length - 1))];
   if (!pick || ctx.rng.int(1, 100) > tempo.chance) return undefined;
   const def = BOSS_MOVES[pick.move];

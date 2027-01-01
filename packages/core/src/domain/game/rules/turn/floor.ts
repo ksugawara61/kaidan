@@ -1,22 +1,14 @@
-import { roomAt } from "../../../../systems/fov/vision.ts";
-import {
-  DEFAULT_MAPGEN,
-  type GeneratedFloor,
-  generateFloor,
-  type Room,
-} from "../../../../systems/map/mapgen.ts";
-import type { Rng } from "../../../shared/rng/index.ts";
-import { ITEMS_PER_FLOOR } from "../../shared/item/index.ts";
-import { HOUSE_ITEMS } from "../../sub-domains/floor/rules/index.ts";
-import type { Enemy } from "../../sub-domains/floor/sub-domains/enemy/types.ts";
-import { SHOP } from "../../sub-domains/floor/sub-domains/shop/index.ts";
+import { ITEMS_PER_FLOOR } from "#game/shared/item/index.ts";
+import { HOUSE_ITEMS } from "#game/sub-domains/floor/rules/index.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
+import { SHOP } from "#game/sub-domains/floor/sub-domains/shop/index.ts";
 import {
   pocketGold,
   scatterGold,
   stockShop,
-} from "../../sub-domains/floor/sub-domains/shop/rules/stock.ts";
-import type { Shop } from "../../sub-domains/floor/sub-domains/shop/types.ts";
-import type { Trap } from "../../sub-domains/floor/sub-domains/trap/types.ts";
+} from "#game/sub-domains/floor/sub-domains/shop/rules/stock.ts";
+import type { Shop } from "#game/sub-domains/floor/sub-domains/shop/types.ts";
+import type { Trap } from "#game/sub-domains/floor/sub-domains/trap/types.ts";
 import type {
   Actor,
   FloorItem,
@@ -25,7 +17,15 @@ import type {
   MaterialPile,
   Pos,
   RoomRect,
-} from "../../types.ts";
+} from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
+import { roomAt } from "#systems/fov/vision.ts";
+import {
+  DEFAULT_MAPGEN,
+  type GeneratedFloor,
+  generateFloor,
+  type Room,
+} from "#systems/map/mapgen.ts";
 import { scatterMaterials } from "../gather/index.ts";
 import { scatterItems, scatterTraps } from "./scatter.ts";
 import { populate } from "./spawn.ts";

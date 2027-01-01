@@ -40,6 +40,12 @@ import { defineConfig } from "oxlint";
  * 5. 1〜4 は rules/ 以外のファイルの約束。rules/ は GameState を受け取るので、domain のどこでも・systems・
  *    ほかの rules/ を読める。その代わり、rules/ 以外（domain の部品・systems）は rules/ を読めない
  * 6. rules/ のフォルダーどうしで import の輪を作らない（kaidan/no-area-cycle）
+ *
+ * import の書き方: ../ は 1 つまで。2 段以上さかのぼる物は package.json の imports の別名で書く。
+ *   #game/ → src/domain/game/、#shared/ → src/domain/shared/、#workshop/ → src/domain/workshop/、
+ *   #systems/ → src/systems/
+ * 同じ領域・自分の子・隣の rules/ のような近くの物は相対のまま書く。別名は書き方が 1 つに決まるので、
+ * 約束 1〜5 は深さを数えずに「どの別名から何を読めるか」で書ける（親は #game/ の自分より上を読めない、など）
  */
 
 /**
@@ -119,7 +125,19 @@ const DOMAIN_CONCEPTS = [
 ];
 
 const sameLayer = [{ from: "./*.ts" }, { from: "../*/*.ts" }];
-const domain = [{ from: "../../domain/**/*.ts" }];
+/**
+ * 別名で読む domain の全部。「#game/ の下の全部」は #game/ 直下のファイルに当たらないので、直下も並べる。
+ * not を渡すと、その glob に当たる物を外す（rules/ 以外が rules/ を読まないように）
+ */
+const aliased = (top: string, not?: string[]) => [
+  { from: `${top}*.ts`, not },
+  { from: `${top}**/*.ts`, not },
+];
+const domain = ["#game/", "#shared/", "#workshop/"].flatMap((top) =>
+  aliased(top),
+);
+/** ../ は 1 つまで。「../ の下の全部」は ../../ にも当たるので外す */
+const UP_ONCE = { from: "../**/*.ts", not: ["../../**"] };
 
 /** サイズの上限。空行とコメントは数えない（コメントを削って収める方向に働かせないため） */
 const MAX_LINES = { max: 200, skipBlankLines: true, skipComments: true };
@@ -153,31 +171,33 @@ const tests = ["src/**/test.ts", "src/**/fixture.ts"];
 const specs = ["src/**/spec.ts"];
 const notLayerCode = [...tests, ...specs];
 
-/** domain の深さ（sub-domains のくり返しの段数）。game・workshop は 0、その子は 1、孫は 2 */
-const DOMAIN_LEVELS = [0, 1, 2];
-const up = (n: number): string => "../".repeat(n);
-
 /**
- * level 段目の親子の領域が読めるもの: 自分の領域・自分の子・自分と祖先の shared。
- * 祖先の領域は 2 段（../../）ごとにあり、いちばん上の domain/shared はさらに 1 段上にある
+ * 親子の領域が読めるもの: 自分の領域・自分の子・自分の shared と、上の shared（別名）。
+ * 上の領域（親）と兄弟へは ./ からも別名からもたどれない。game/shared は game の子孫だけが読める
  */
-const nestedImports = (level: number) => [
+const nestedImports = (shared: string[]) => [
   { from: "./*.ts" },
   { from: "./sub-domains/*/*.ts" },
-  ...Array.from({ length: level + 1 }, (_, i) => ({
-    from: i === 0 ? "./shared/*/*.ts" : `${up(2 * i)}shared/*/*.ts`,
-  })),
-  { from: `${up(2 * level + 1)}shared/*/*.ts` },
+  { from: "./shared/*/*.ts" },
+  ...shared.map((top) => ({ from: `${top}*/*.ts` })),
 ];
 
-const nestedOverrides = DOMAIN_LEVELS.map((level) => ({
+const nestedOverrides = [
+  {
+    files: ["src/domain/game/**"],
+    imports: nestedImports(["#game/shared/", "#shared/"]),
+    role: "domain/game の親子の領域",
+  },
+  {
+    files: ["src/domain/workshop/**"],
+    imports: nestedImports(["#shared/"]),
+    role: "domain/workshop の親子の領域",
+  },
+].map(({ files, imports, role }) => ({
   excludeFiles: notLayerCode,
-  files: [`src/domain/*/${"sub-domains/*/".repeat(level)}*.ts`],
+  files,
   rules: {
-    "file-contract/file-contract": contract({
-      imports: nestedImports(level),
-      role: level === 0 ? "domain の領域" : `domain の ${level} 段下の子の領域`,
-    }),
+    "file-contract/file-contract": contract({ imports, role }),
   },
 }));
 
@@ -201,7 +221,7 @@ const sharedOverrides = [
         imports: [
           { from: "./*.ts" },
           { from: "../*/*.ts" },
-          { from: "../../../shared/*/*.ts" },
+          { from: "#shared/*/*.ts" },
         ],
         role: "domain/game/shared（冒険の中だけで使う）",
       }),
@@ -212,14 +232,16 @@ const sharedOverrides = [
 const NOT_RULES = ["**/rules/**"];
 
 /**
- * rules/ のファイルが読めるもの: 同じフォルダー・自分の下の rules/・上にある domain の全部と systems。
- * 深さがまちまちなので、上へたどる ../ は数を決めずに許し、上の層（store・入口）だけを外す
+ * rules/ のファイルが読めるもの: 同じフォルダー・自分の下の rules/・1 つ上、それより遠い domain の全部と
+ * systems は別名で。store と入口（src/index.ts）には別名がないので読めない
  */
 const rulesImports = [
   { from: "./*.ts" },
   { from: "./*/*.ts" },
   { from: "../*.ts" },
-  { from: "../**/*.ts", not: ["**/store/**", "**/src/index.ts"] },
+  UP_ONCE,
+  ...domain,
+  { from: "#systems/*/*.ts" },
 ];
 
 const layerOverrides = [
@@ -232,7 +254,9 @@ const layerOverrides = [
       "file-contract/file-contract": contract({
         imports: [
           ...sameLayer,
-          { from: "../../domain/**/*.ts", not: NOT_RULES },
+          ...["#game/", "#shared/", "#workshop/"].flatMap((top) =>
+            aliased(top, NOT_RULES),
+          ),
         ],
         role: "systems（生成・視界・探索）",
       }),
@@ -288,7 +312,7 @@ const fileKindOverrides = [
           { from: "./*.ts", typeOnly: true },
           { from: "./sub-domains/*/types.ts", typeOnly: true },
           { from: "./shared/*/types.ts", typeOnly: true },
-          { from: "../shared/*/types.ts", typeOnly: true },
+          { from: "#shared/*/types.ts", typeOnly: true },
         ],
         role: "ゲームの状態の型（game/types.ts）",
       }),
@@ -308,10 +332,10 @@ const fileKindOverrides = [
             name,
           })),
         ],
-        imports: [
-          { from: "../../*.ts", typeOnly: true },
-          { from: "../../**/*.ts", not: NOT_RULES, typeOnly: true },
-        ],
+        imports: aliased("#game/", NOT_RULES).map((entry) => ({
+          ...entry,
+          typeOnly: true,
+        })),
         role: "game/rules/shared（状態への書き方）",
       }),
     },
@@ -350,7 +374,9 @@ const fileKindOverrides = [
           { from: "./*/*.ts" },
           { from: "./*/**/*.ts" },
           { from: "../*.ts" },
-          { from: "../**/*.ts" },
+          UP_ONCE,
+          ...domain,
+          { from: "#systems/*/*.ts" },
         ],
         maxLines: TEST_MAX_LINES,
         maxLinesPerFunction: undefined,
@@ -404,6 +430,12 @@ export default defineConfig({
         "kaidan/no-area-cycle": [
           "error",
           {
+            // package.json の imports のうち domain の中を指す物。別名で書いた import も相対パスと同じ領域へたどる
+            aliases: {
+              "#game/": "game/",
+              "#shared/": "shared/",
+              "#workshop/": "workshop/",
+            },
             ignore: ["fixture.ts", "spec.ts", "test.ts"],
             root: "src/domain",
             within: "rules",

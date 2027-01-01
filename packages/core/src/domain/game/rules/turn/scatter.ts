@@ -1,17 +1,17 @@
-import type { Room } from "../../../../systems/map/mapgen.ts";
-import type { Rng } from "../../../shared/rng/index.ts";
-import { samePos } from "../../shared/grid/index.ts";
+import { samePos } from "#game/shared/grid/index.ts";
 import {
   createItem,
   ITEMS_PER_FLOOR,
   pickItemKind,
-} from "../../shared/item/index.ts";
+} from "#game/shared/item/index.ts";
 import {
   trapKindsAt,
   trapsPerFloorAt,
-} from "../../sub-domains/floor/sub-domains/trap/index.ts";
-import type { Trap } from "../../sub-domains/floor/sub-domains/trap/types.ts";
-import type { FloorItem, Pos } from "../../types.ts";
+} from "#game/sub-domains/floor/sub-domains/trap/index.ts";
+import type { Trap } from "#game/sub-domains/floor/sub-domains/trap/types.ts";
+import type { FloorItem, Pos } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
+import type { Room } from "#systems/map/mapgen.ts";
 
 /** 部屋のどれかのランダムなマス */
 const randomCell = (rng: Rng, rooms: readonly Room[]): Pos => {

@@ -1,9 +1,9 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { Rng } from "../../../../../shared/rng/index.ts";
-import { fixture } from "../../../../rules/turn/fixture.ts";
-import { step } from "../../../../rules/turn/index.ts";
-import type { GameState } from "../../../../types.ts";
+import { fixture } from "#game/rules/turn/fixture.ts";
+import { step } from "#game/rules/turn/index.ts";
+import type { GameState } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import type { Enemy } from "../enemy/types.ts";
 import { freshBoss } from "./index.ts";
 import { BOSS_PARTS, movePower, wearPart } from "./parts.ts";

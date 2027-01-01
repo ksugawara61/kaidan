@@ -1,10 +1,7 @@
-import { fitLoadout } from "../../../shared/gear/index.ts";
-import type { Loadout } from "../../../shared/material/types.ts";
-import { createRng, seedToState } from "../../../shared/rng/index.ts";
-import { createItem } from "../../shared/item/index.ts";
-import { JOB_DEFS } from "../../shared/job/index.ts";
-import { HUNGER } from "../../sub-domains/hero/sub-domains/hunger/index.ts";
-import { createKnowledge } from "../../sub-domains/knowledge/index.ts";
+import { createItem } from "#game/shared/item/index.ts";
+import { JOB_DEFS } from "#game/shared/job/index.ts";
+import { HUNGER } from "#game/sub-domains/hero/sub-domains/hunger/index.ts";
+import { createKnowledge } from "#game/sub-domains/knowledge/index.ts";
 import type {
   Dungeon,
   Equipment,
@@ -12,7 +9,10 @@ import type {
   GameState,
   Item,
   Job,
-} from "../../types.ts";
+} from "#game/types.ts";
+import { fitLoadout } from "#shared/gear/index.ts";
+import type { Loadout } from "#shared/material/types.ts";
+import { createRng, seedToState } from "#shared/rng/index.ts";
 import { updateVision } from "./descend.ts";
 import { buildFloor } from "./floor.ts";
 

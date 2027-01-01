@@ -1,17 +1,21 @@
-import { generateArena } from "../../../../../../../systems/map/arena.ts";
-import { withLog } from "../../../../../rules/shared/index.ts";
-import {
-  hasCondition,
-  removeCondition,
-} from "../../../../../shared/condition/index.ts";
-import { atLair, DUNGEON_DEFS } from "../../../../../shared/dungeon/index.ts";
+import { withLog } from "#game/rules/shared/index.ts";
+import { hasCondition, removeCondition } from "#game/shared/condition/index.ts";
+import { atLair, DUNGEON_DEFS } from "#game/shared/dungeon/index.ts";
 import {
   ALL_DIRS,
   add,
   DIRS,
   isWalkable,
   samePos,
-} from "../../../../../shared/grid/index.ts";
+} from "#game/shared/grid/index.ts";
+import {
+  cellsAt,
+  distanceTo,
+  enemyCells,
+  isBig,
+} from "#game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import { ENEMY_STATS } from "#game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
 import type {
   Actor,
   Dungeon,
@@ -19,15 +23,8 @@ import type {
   GameState,
   Pos,
   RoomRect,
-} from "../../../../../types.ts";
-import {
-  cellsAt,
-  distanceTo,
-  enemyCells,
-  isBig,
-} from "../../enemy/footprint.ts";
-import { ENEMY_STATS } from "../../enemy/stats.ts";
-import type { Enemy } from "../../enemy/types.ts";
+} from "#game/types.ts";
+import { generateArena } from "#systems/map/arena.ts";
 import { brokenLabel } from "../parts.ts";
 
 /** プレイヤーがボスからこのマス数まで近づくと、ボスが目を覚ます（殴っても起きる） */

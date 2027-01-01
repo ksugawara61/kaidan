@@ -1,15 +1,15 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { ShopAnswer } from "../../../../../../action.ts";
-import { summarizeGame } from "../../../../../../rules/summary/index.ts";
+import type { ShopAnswer } from "#game/action.ts";
+import { summarizeGame } from "#game/rules/summary/index.ts";
 import {
   advance,
   fixture,
   shopFixture,
   testItem,
-} from "../../../../../../rules/turn/fixture.ts";
-import { deserialize, serialize } from "../../../../../../save.ts";
-import type { GameState } from "../../../../../../types.ts";
+} from "#game/rules/turn/fixture.ts";
+import { deserialize, serialize } from "#game/save.ts";
+import type { GameState } from "#game/types.ts";
 import { spec } from "./spec.ts";
 
 const PLAYER = fixture(["#@#"]).hero.player;

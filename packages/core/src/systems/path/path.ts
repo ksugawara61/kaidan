@@ -6,8 +6,8 @@ import {
   index,
   inBounds,
   samePos,
-} from "../../domain/game/shared/grid/index.ts";
-import type { FloorMap, Pos } from "../../domain/game/types.ts";
+} from "#game/shared/grid/index.ts";
+import type { FloorMap, Pos } from "#game/types.ts";
 
 /** 縦横を先に試すので、同じ長さの経路なら縦横の 1 歩を選ぶ */
 const STEPS = ALL_DIRS.map((d) => DIRS[d]);

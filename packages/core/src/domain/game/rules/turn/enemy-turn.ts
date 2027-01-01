@@ -1,10 +1,8 @@
-import { nextStepToward } from "../../../../systems/path/path.ts";
-import type { Rng } from "../../../shared/rng/index.ts";
 import {
   hasCondition,
   shiftSpeed,
   tickConditions,
-} from "../../shared/condition/index.ts";
+} from "#game/shared/condition/index.ts";
 import {
   ALL_DIRS,
   add,
@@ -12,19 +10,19 @@ import {
   DIRS,
   reaches,
   samePos,
-} from "../../shared/grid/index.ts";
-import { wearSlot } from "../../sub-domains/bag/sub-domains/wear/rules/index.ts";
-import { bossTurn } from "../../sub-domains/floor/sub-domains/boss/rules/fight/index.ts";
+} from "#game/shared/grid/index.ts";
+import { wearSlot } from "#game/sub-domains/bag/sub-domains/wear/rules/index.ts";
+import { bossTurn } from "#game/sub-domains/floor/sub-domains/boss/rules/fight/index.ts";
 import {
   bigStepToward,
   wakeBoss,
-} from "../../sub-domains/floor/sub-domains/boss/rules/index.ts";
+} from "#game/sub-domains/floor/sub-domains/boss/rules/index.ts";
 import {
   enemyCells,
   isBig,
   nearestCell,
-} from "../../sub-domains/floor/sub-domains/enemy/footprint.ts";
-import { actionsThisTurn } from "../../sub-domains/floor/sub-domains/enemy/index.ts";
+} from "#game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import { actionsThisTurn } from "#game/sub-domains/floor/sub-domains/enemy/index.ts";
 import {
   abilityOf,
   afterHit,
@@ -33,11 +31,13 @@ import {
   replaceEnemy,
   steal,
   wakeIfNear,
-} from "../../sub-domains/floor/sub-domains/enemy/rules/index.ts";
-import { ENEMY_STATS } from "../../sub-domains/floor/sub-domains/enemy/stats.ts";
-import type { Enemy } from "../../sub-domains/floor/sub-domains/enemy/types.ts";
-import { isCalmKeeper } from "../../sub-domains/floor/sub-domains/shop/rules/index.ts";
-import type { GameState } from "../../types.ts";
+} from "#game/sub-domains/floor/sub-domains/enemy/rules/index.ts";
+import { ENEMY_STATS } from "#game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
+import { isCalmKeeper } from "#game/sub-domains/floor/sub-domains/shop/rules/index.ts";
+import type { GameState } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
+import { nextStepToward } from "#systems/path/path.ts";
 import { damage } from "../combat/index.ts";
 import { setPlayerHp, withEvents, withLog } from "../shared/index.ts";
 

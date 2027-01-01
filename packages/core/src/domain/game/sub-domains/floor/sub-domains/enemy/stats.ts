@@ -1,4 +1,4 @@
-import type { EnemyKind, Speed } from "../../../../shared/actor/types.ts";
+import type { EnemyKind, Speed } from "#game/shared/actor/types.ts";
 
 /**
  * 特技。split: 傷つくと分裂する。steal: 殴る代わりに道具を盗んで遠くへ逃げる。

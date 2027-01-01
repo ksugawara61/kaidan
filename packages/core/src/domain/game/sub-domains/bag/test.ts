@@ -1,8 +1,8 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { testItem } from "../../rules/turn/fixture.ts";
-import { INVENTORY_LIMIT } from "../../shared/item/index.ts";
-import type { Item } from "../../shared/item/types.ts";
+import { testItem } from "#game/rules/turn/fixture.ts";
+import { INVENTORY_LIMIT } from "#game/shared/item/index.ts";
+import type { Item } from "#game/shared/item/types.ts";
 import {
   addItem,
   clearUnpaid,

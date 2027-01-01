@@ -1,18 +1,14 @@
-import type { BossMove } from "../../../../../../../shared/gear/types.ts";
-import {
-  add,
-  DIRS,
-  isWalkable,
-  samePos,
-} from "../../../../../../shared/grid/index.ts";
-import type { Dir, GameState, Pos } from "../../../../../../types.ts";
+import { add, DIRS, isWalkable, samePos } from "#game/shared/grid/index.ts";
+import { BOSS_KITS } from "#game/sub-domains/floor/sub-domains/boss/index.ts";
 import {
   cellsAt,
   enemyCenter,
   distanceTo,
   occupies,
-} from "../../../enemy/footprint.ts";
-import type { Enemy } from "../../../enemy/types.ts";
+} from "#game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { Dir, GameState, Pos } from "#game/types.ts";
+import type { BossMove } from "#shared/gear/types.ts";
 
 /** 突進で進む最大のマス数 */
 export const CHARGE_RANGE = 10;
@@ -126,3 +122,12 @@ export const moveArea = (
   }
   return { cells: around(state, boss, 1), dir: facingTo(boss, target, false) };
 };
+
+/** ボスの持ち技のうち、届くところにプレイヤーがいる大技（届くマスと向きつき） */
+export const movesInReach = (
+  state: GameState,
+  boss: Enemy,
+): ({ move: BossMove } & ReturnType<typeof moveArea>)[] =>
+  (BOSS_KITS[boss.kind] ?? [])
+    .map((move) => ({ move, ...moveArea(state, boss, move) }))
+    .filter((m) => m.cells.some((c) => samePos(c, state.hero.player.pos)));

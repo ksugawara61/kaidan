@@ -1,11 +1,7 @@
-import {
-  GEAR_DEFS,
-  type GearDef,
-  isGearKind,
-} from "../../../shared/gear/index.ts";
-import { ITEM_DEFS } from "../../shared/item/defs.ts";
-import { INVENTORY_LIMIT } from "../../shared/item/index.ts";
-import type { Item } from "../../shared/item/types.ts";
+import { ITEM_DEFS } from "#game/shared/item/defs.ts";
+import { INVENTORY_LIMIT } from "#game/shared/item/index.ts";
+import type { Item } from "#game/shared/item/types.ts";
+import { GEAR_DEFS, type GearDef, isGearKind } from "#shared/gear/index.ts";
 import type { Bag, Equipment } from "./types.ts";
 
 /*

@@ -1,9 +1,9 @@
-import { addMaterials, MATERIAL_DEFS } from "../../../shared/material/index.ts";
-import { createRng } from "../../../shared/rng/index.ts";
-import { samePos } from "../../shared/grid/index.ts";
-import { FLOOR_MATERIALS } from "../../sub-domains/floor/index.ts";
-import { collectGold } from "../../sub-domains/floor/sub-domains/shop/rules/index.ts";
-import type { GameState, MaterialPile, Pos, RoomRect } from "../../types.ts";
+import { samePos } from "#game/shared/grid/index.ts";
+import { FLOOR_MATERIALS } from "#game/sub-domains/floor/index.ts";
+import { collectGold } from "#game/sub-domains/floor/sub-domains/shop/rules/index.ts";
+import type { GameState, MaterialPile, Pos, RoomRect } from "#game/types.ts";
+import { addMaterials, MATERIAL_DEFS } from "#shared/material/index.ts";
+import { createRng } from "#shared/rng/index.ts";
 import { withLog } from "../shared/index.ts";
 
 /** 床の素材を置く乱数の種を、ゲームの乱数の状態からずらす数 */

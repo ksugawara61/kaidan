@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect, type Mock, vi } from "vitest";
-import { fixture } from "../../domain/game/rules/turn/fixture.ts";
-import { step } from "../../domain/game/rules/turn/index.ts";
+import { fixture } from "#game/rules/turn/fixture.ts";
+import { step } from "#game/rules/turn/index.ts";
 import { spec } from "./spec.ts";
 import { createGameStore, type StoreListener } from "./store.ts";
 

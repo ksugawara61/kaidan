@@ -1,5 +1,5 @@
-import { chebyshev, samePos } from "../../../../shared/grid/index.ts";
-import type { Pos } from "../../../../shared/grid/types.ts";
+import { chebyshev, samePos } from "#game/shared/grid/index.ts";
+import type { Pos } from "#game/shared/grid/types.ts";
 import { ENEMY_STATS } from "./stats.ts";
 import type { Enemy } from "./types.ts";
 

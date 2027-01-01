@@ -1,19 +1,19 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { armed } from "../../game/rules/combat/index.ts";
+import { armed } from "#game/rules/combat/index.ts";
 import {
   advance,
   fixture,
   shopFixture,
   testItem,
   withOver,
-} from "../../game/rules/turn/fixture.ts";
-import { step } from "../../game/rules/turn/index.ts";
-import { newGame } from "../../game/rules/turn/start.ts";
-import { JOBS } from "../../game/shared/job/index.ts";
-import { freshBoss } from "../../game/sub-domains/floor/sub-domains/boss/index.ts";
-import { bossTurn } from "../../game/sub-domains/floor/sub-domains/boss/rules/fight/index.ts";
-import type { GameEvent, GameState, ItemKind } from "../../game/types.ts";
+} from "#game/rules/turn/fixture.ts";
+import { step } from "#game/rules/turn/index.ts";
+import { newGame } from "#game/rules/turn/start.ts";
+import { JOBS } from "#game/shared/job/index.ts";
+import { freshBoss } from "#game/sub-domains/floor/sub-domains/boss/index.ts";
+import { bossTurn } from "#game/sub-domains/floor/sub-domains/boss/rules/fight/index.ts";
+import type { GameEvent, GameState, ItemKind } from "#game/types.ts";
 import type { Rng } from "../rng/index.ts";
 import { spec } from "./spec.ts";
 

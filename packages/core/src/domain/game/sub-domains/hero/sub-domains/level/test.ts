@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { JOB_DEFS } from "../../../../shared/job/index.ts";
-import type { Actor } from "../../../../types.ts";
+import { JOB_DEFS } from "#game/shared/job/index.ts";
+import type { Actor } from "#game/types.ts";
 import {
   gainXp,
   type LevelUpResult,

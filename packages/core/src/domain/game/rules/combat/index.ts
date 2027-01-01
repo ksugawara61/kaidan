@@ -1,33 +1,30 @@
-import {
-  addMaterials,
-  formatMaterials,
-} from "../../../shared/material/index.ts";
-import type { Rng } from "../../../shared/rng/index.ts";
-import { hasCondition, removeCondition } from "../../shared/condition/index.ts";
+import { hasCondition, removeCondition } from "#game/shared/condition/index.ts";
 import {
   ALL_DIRS,
   add,
   DIRS,
   isWalkable,
   samePos,
-} from "../../shared/grid/index.ts";
+} from "#game/shared/grid/index.ts";
 import {
   JOB_DEFS,
   SKILL_DEFS,
   skillsLearnedAt,
-} from "../../shared/job/index.ts";
-import { equipmentBonus } from "../../sub-domains/bag/index.ts";
-import { wearPart } from "../../sub-domains/floor/sub-domains/boss/parts.ts";
-import { dropOf } from "../../sub-domains/floor/sub-domains/enemy/drops.ts";
+} from "#game/shared/job/index.ts";
+import { equipmentBonus } from "#game/sub-domains/bag/index.ts";
+import { wearPart } from "#game/sub-domains/floor/sub-domains/boss/parts.ts";
+import { dropOf } from "#game/sub-domains/floor/sub-domains/enemy/drops.ts";
 import {
   enemyAt,
   isBig,
-} from "../../sub-domains/floor/sub-domains/enemy/footprint.ts";
-import { enemyStatsAt } from "../../sub-domains/floor/sub-domains/enemy/index.ts";
-import { ENEMY_STATS } from "../../sub-domains/floor/sub-domains/enemy/stats.ts";
-import type { Enemy } from "../../sub-domains/floor/sub-domains/enemy/types.ts";
-import { gainXp } from "../../sub-domains/hero/sub-domains/level/index.ts";
-import type { Actor, GameEvent, GameState, Pos } from "../../types.ts";
+} from "#game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import { enemyStatsAt } from "#game/sub-domains/floor/sub-domains/enemy/index.ts";
+import { ENEMY_STATS } from "#game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
+import { gainXp } from "#game/sub-domains/hero/sub-domains/level/index.ts";
+import type { Actor, GameEvent, GameState, Pos } from "#game/types.ts";
+import { addMaterials, formatMaterials } from "#shared/material/index.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import { withEvents, withLog } from "../shared/index.ts";
 
 /** 攻撃力 − 防御力 ± 1。最低でも 1 は通る */

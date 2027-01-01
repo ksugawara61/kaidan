@@ -1,5 +1,5 @@
-import { GEAR_DEFS, GEARS } from "../../../shared/gear/index.ts";
-import type { GearKind } from "../../../shared/material/types.ts";
+import { GEAR_DEFS, GEARS } from "#shared/gear/index.ts";
+import type { GearKind } from "#shared/material/types.ts";
 import type { ItemKind } from "./types.ts";
 
 /** 道具の分類。使ったときの動詞と、持ち物の画面での並びを決める */

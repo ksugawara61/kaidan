@@ -1,10 +1,6 @@
-import type { Rng } from "../../../../../../shared/rng/index.ts";
-import { damage } from "../../../../../rules/combat/index.ts";
-import { setPlayerHp, withLog } from "../../../../../rules/shared/index.ts";
-import {
-  hasCondition,
-  removeCondition,
-} from "../../../../../shared/condition/index.ts";
+import { damage } from "#game/rules/combat/index.ts";
+import { setPlayerHp, withLog } from "#game/rules/shared/index.ts";
+import { hasCondition, removeCondition } from "#game/shared/condition/index.ts";
 import {
   add,
   canStep,
@@ -14,11 +10,12 @@ import {
   index,
   isWalkable,
   samePos,
-} from "../../../../../shared/grid/index.ts";
-import type { GameState, Pos } from "../../../../../types.ts";
-import { removeItem } from "../../../../bag/index.ts";
-import { rustGear } from "../../../../bag/sub-domains/wear/rules/index.ts";
-import { nameOf } from "../../../../knowledge/rules/index.ts";
+} from "#game/shared/grid/index.ts";
+import { removeItem } from "#game/sub-domains/bag/index.ts";
+import { rustGear } from "#game/sub-domains/bag/sub-domains/wear/rules/index.ts";
+import { nameOf } from "#game/sub-domains/knowledge/rules/index.ts";
+import type { GameState, Pos } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import { enemyAt, enemyCells } from "../footprint.ts";
 import { type Ability, ENEMY_STATS } from "../stats.ts";
 import type { Enemy } from "../types.ts";

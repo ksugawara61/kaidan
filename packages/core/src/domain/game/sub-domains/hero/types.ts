@@ -1,5 +1,5 @@
-import type { Actor } from "../../shared/actor/types.ts";
-import type { Dir } from "../../shared/grid/types.ts";
+import type { Actor } from "#game/shared/actor/types.ts";
+import type { Dir } from "#game/shared/grid/types.ts";
 
 /**
  * プレイヤーその人。体と強さ・向き・レベル・満腹度で、階を降りても変わらない。

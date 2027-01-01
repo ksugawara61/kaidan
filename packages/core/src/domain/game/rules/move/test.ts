@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { Action } from "../../action.ts";
-import type { GameState } from "../../types.ts";
+import type { Action } from "#game/action.ts";
+import type { GameState } from "#game/types.ts";
 import { fixture, advance } from "../turn/fixture.ts";
 import { spec } from "./spec.ts";
 

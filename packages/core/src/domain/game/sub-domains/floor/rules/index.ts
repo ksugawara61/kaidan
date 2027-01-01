@@ -1,8 +1,8 @@
-import { roomAt } from "../../../../../systems/fov/vision.ts";
-import type { Rng } from "../../../../shared/rng/index.ts";
-import { withLog } from "../../../rules/shared/index.ts";
-import { samePos } from "../../../shared/grid/index.ts";
-import type { EnemyKind, GameState, Pos, RoomRect } from "../../../types.ts";
+import { withLog } from "#game/rules/shared/index.ts";
+import { samePos } from "#game/shared/grid/index.ts";
+import type { EnemyKind, GameState, Pos, RoomRect } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
+import { roomAt } from "#systems/fov/vision.ts";
 import { enemyKindsAt } from "../sub-domains/enemy/index.ts";
 
 /** モンスターハウスが出る深さと確率（1 / HOUSE_ODDS） */

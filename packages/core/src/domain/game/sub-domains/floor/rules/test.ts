@@ -1,8 +1,8 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { createRng } from "../../../../shared/rng/index.ts";
-import { fixture, advance } from "../../../rules/turn/fixture.ts";
-import type { GameState } from "../../../types.ts";
+import { fixture, advance } from "#game/rules/turn/fixture.ts";
+import type { GameState } from "#game/types.ts";
+import { createRng } from "#shared/rng/index.ts";
 import { planHouse } from "./index.ts";
 import { spec } from "./spec.ts";
 

@@ -1,13 +1,9 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { Action } from "../../../../../action.ts";
-import { summarizeGame } from "../../../../../rules/summary/index.ts";
-import {
-  advance,
-  fixture,
-  testItem,
-} from "../../../../../rules/turn/fixture.ts";
-import type { GameState, Item } from "../../../../../types.ts";
+import type { Action } from "#game/action.ts";
+import { summarizeGame } from "#game/rules/summary/index.ts";
+import { advance, fixture, testItem } from "#game/rules/turn/fixture.ts";
+import type { GameState, Item } from "#game/types.ts";
 import { spec } from "./spec.ts";
 
 const hitRight: Action = { type: "attack", dir: "right" };

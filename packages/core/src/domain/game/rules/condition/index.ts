@@ -1,20 +1,20 @@
-import type { Rng } from "../../../shared/rng/index.ts";
-import type { Action } from "../../action.ts";
+import type { Action } from "#game/action.ts";
 import {
   addCondition,
   CONDITIONS,
   hasCondition,
   tickConditions,
-} from "../../shared/condition/index.ts";
-import { ALL_DIRS } from "../../shared/grid/index.ts";
-import { afflictBoss } from "../../sub-domains/floor/sub-domains/boss/rules/resist/index.ts";
+} from "#game/shared/condition/index.ts";
+import { ALL_DIRS } from "#game/shared/grid/index.ts";
+import { afflictBoss } from "#game/sub-domains/floor/sub-domains/boss/rules/resist/index.ts";
 import {
   isBig,
   seenBy,
-} from "../../sub-domains/floor/sub-domains/enemy/footprint.ts";
-import { ENEMY_STATS } from "../../sub-domains/floor/sub-domains/enemy/stats.ts";
-import type { Enemy } from "../../sub-domains/floor/sub-domains/enemy/types.ts";
-import type { Condition, GameState, ItemKind } from "../../types.ts";
+} from "#game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import { ENEMY_STATS } from "#game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { Condition, GameState, ItemKind } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
 import { withLog } from "../shared/index.ts";
 
 /** 飲むと自分に、投げて当てると敵にかかる状態異常 */

@@ -1,14 +1,14 @@
-import { computeFov } from "../../../../systems/fov/fov.ts";
-import type { Rng } from "../../../shared/rng/index.ts";
-import { equipmentBonus } from "../../sub-domains/bag/index.ts";
-import { enterHouse } from "../../sub-domains/floor/rules/index.ts";
-import { watchShop } from "../../sub-domains/floor/sub-domains/shop/rules/index.ts";
-import { stepOnTrap } from "../../sub-domains/floor/sub-domains/trap/rules/index.ts";
+import { equipmentBonus } from "#game/sub-domains/bag/index.ts";
+import { enterHouse } from "#game/sub-domains/floor/rules/index.ts";
+import { watchShop } from "#game/sub-domains/floor/sub-domains/shop/rules/index.ts";
+import { stepOnTrap } from "#game/sub-domains/floor/sub-domains/trap/rules/index.ts";
 import {
   digest,
   nextHp,
-} from "../../sub-domains/hero/sub-domains/hunger/index.ts";
-import type { GameState } from "../../types.ts";
+} from "#game/sub-domains/hero/sub-domains/hunger/index.ts";
+import type { GameState } from "#game/types.ts";
+import type { Rng } from "#shared/rng/index.ts";
+import { computeFov } from "#systems/fov/fov.ts";
 import { enemyRounds, tickPlayer } from "../condition/index.ts";
 import { collectUnderfoot } from "../gather/index.ts";
 import { setPlayerHp, withLog } from "../shared/index.ts";

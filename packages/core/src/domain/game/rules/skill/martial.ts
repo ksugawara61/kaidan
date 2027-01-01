@@ -1,13 +1,13 @@
-import { add, DIRS, reaches } from "../../shared/grid/index.ts";
-import { wearSlot } from "../../sub-domains/bag/sub-domains/wear/rules/index.ts";
+import { add, DIRS, reaches } from "#game/shared/grid/index.ts";
+import { wearSlot } from "#game/sub-domains/bag/sub-domains/wear/rules/index.ts";
 import {
   nearestCell,
   occupies,
   seenBy,
-} from "../../sub-domains/floor/sub-domains/enemy/footprint.ts";
-import type { Enemy } from "../../sub-domains/floor/sub-domains/enemy/types.ts";
-import { isCalmKeeper } from "../../sub-domains/floor/sub-domains/shop/rules/index.ts";
-import type { GameState } from "../../types.ts";
+} from "#game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
+import { isCalmKeeper } from "#game/sub-domains/floor/sub-domains/shop/rules/index.ts";
+import type { GameState } from "#game/types.ts";
 import { armed, hurtEnemy } from "../combat/index.ts";
 import { afflictEnemy } from "../condition/index.ts";
 import { withEvents, withLog } from "../shared/index.ts";
