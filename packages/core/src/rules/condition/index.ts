@@ -3,11 +3,11 @@ import {
   CONDITIONS,
   hasCondition,
   tickConditions,
-} from "../../domain/condition/conditions.ts";
+} from "../../domain/condition/index.ts";
 import { isBig, seenBy } from "../../domain/enemy/footprint.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
-import { ALL_DIRS } from "../../domain/grid/grid.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+import { ALL_DIRS } from "../../domain/grid/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type { Action } from "../../domain/state/action.ts";
 import type {
   Condition,
@@ -15,8 +15,8 @@ import type {
   GameState,
   ItemKind,
 } from "../../domain/state/types.ts";
-import { withLog } from "../combat/combat.ts";
-import { afflictBoss } from "../resist/resist.ts";
+import { withLog } from "../combat/index.ts";
+import { afflictBoss } from "../resist/index.ts";
 
 /** 飲むと自分に、投げて当てると敵にかかる状態異常 */
 export const ITEM_CONDITIONS: Readonly<Partial<Record<ItemKind, Condition>>> = {

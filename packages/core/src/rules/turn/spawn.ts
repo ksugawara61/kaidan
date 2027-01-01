@@ -2,16 +2,16 @@ import {
   enemiesPerRoomAt,
   enemyKindsAt,
   enemyStatsAt,
-} from "../../domain/enemy/enemies.ts";
-import { samePos } from "../../domain/grid/grid.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+} from "../../domain/enemy/index.ts";
+import { samePos } from "../../domain/grid/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type { Enemy, EnemyKind, Pos } from "../../domain/state/types.ts";
 import {
   type GeneratedFloor,
   type Room,
   roomCenter,
 } from "../../systems/map/mapgen.ts";
-import { houseSpawns, planHouse } from "../room/room.ts";
+import { houseSpawns, planHouse } from "../room/index.ts";
 
 /** 眠った状態で出る敵の眠りの長さ（実質、起こされるまで） */
 const DORMANT_TURNS = 9999;

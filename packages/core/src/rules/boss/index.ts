@@ -1,9 +1,6 @@
 import { brokenLabel } from "../../domain/boss/parts.ts";
-import {
-  hasCondition,
-  removeCondition,
-} from "../../domain/condition/conditions.ts";
-import { atLair, DUNGEON_DEFS } from "../../domain/dungeon/dungeons.ts";
+import { hasCondition, removeCondition } from "../../domain/condition/index.ts";
+import { atLair, DUNGEON_DEFS } from "../../domain/dungeon/index.ts";
 import {
   cellsAt,
   distanceTo,
@@ -17,7 +14,7 @@ import {
   DIRS,
   isWalkable,
   samePos,
-} from "../../domain/grid/grid.ts";
+} from "../../domain/grid/index.ts";
 import type {
   Actor,
   Dungeon,
@@ -28,7 +25,7 @@ import type {
   RoomRect,
 } from "../../domain/state/types.ts";
 import { generateArena } from "../../systems/map/arena.ts";
-import { withLog } from "../combat/combat.ts";
+import { withLog } from "../combat/index.ts";
 
 /** プレイヤーがボスからこのマス数まで近づくと、ボスが目を覚ます（殴っても起きる） */
 export const BOSS_WAKE_DISTANCE = 3;

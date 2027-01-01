@@ -8,7 +8,7 @@ import {
   skillPower,
   skillsLearnedAt,
   summarizeJobs,
-} from "./jobs.ts";
+} from "./index.ts";
 import { spec } from "./spec.ts";
 
 describe("job", () => {

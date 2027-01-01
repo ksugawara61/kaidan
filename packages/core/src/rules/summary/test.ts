@@ -1,8 +1,8 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { fixture, testItem } from "../../rules/turn/fixture.ts";
+import { summarizeGame } from "./index.ts";
 import { spec } from "./spec.ts";
-import { summarizeGame } from "./summary.ts";
 
 describe("summary", () => {
   specIt(spec, "armed", {

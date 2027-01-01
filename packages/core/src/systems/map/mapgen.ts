@@ -1,5 +1,5 @@
-import { index } from "../../domain/grid/grid.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+import { index } from "../../domain/grid/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type { FloorMap, Pos, Tile } from "../../domain/state/types.ts";
 import { type Grid, routeCorridor } from "./corridor.ts";
 

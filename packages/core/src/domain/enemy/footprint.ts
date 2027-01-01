@@ -1,4 +1,4 @@
-import { chebyshev, samePos } from "../grid/grid.ts";
+import { chebyshev, samePos } from "../grid/index.ts";
 import type { Pos } from "../grid/types.ts";
 import { ENEMY_STATS } from "./stats.ts";
 import type { Enemy } from "./types.ts";

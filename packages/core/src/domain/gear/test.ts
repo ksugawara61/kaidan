@@ -1,15 +1,15 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { freshBoss } from "../../domain/boss/bosses.ts";
-import { JOBS } from "../../domain/job/jobs.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+import { freshBoss } from "../../domain/boss/index.ts";
+import { JOBS } from "../../domain/job/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type {
   GameEvent,
   GameState,
   ItemKind,
 } from "../../domain/state/types.ts";
-import { armed } from "../../rules/combat/combat.ts";
-import { bossTurn } from "../../rules/fight/fight.ts";
+import { armed } from "../../rules/combat/index.ts";
+import { bossTurn } from "../../rules/fight/index.ts";
 import {
   advance,
   fixture,
@@ -17,7 +17,7 @@ import {
   testItem,
   withOver,
 } from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/game.ts";
+import { step } from "../../rules/turn/index.ts";
 import { newGame } from "../../rules/turn/start.ts";
 import { spec } from "./spec.ts";
 

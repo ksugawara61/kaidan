@@ -1,4 +1,4 @@
-import { inBounds, index, tileAt } from "../../domain/grid/grid.ts";
+import { inBounds, index, tileAt } from "../../domain/grid/index.ts";
 import type { FloorMap, Pos } from "../../domain/state/types.ts";
 
 /** 八分円の座標変換 [xx, xy, yx, yy] */

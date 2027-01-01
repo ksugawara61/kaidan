@@ -32,6 +32,8 @@ core の層の分け方・file-contract と spec-contract・`@kaidan/lint-plugin
 
 `src/<層>/<領域>/<file>` の深さに固定し、上の層から下の層にだけ依存する（`oxlint.config.ts` の file-contract で強制）。
 
+`domain` と `rules` の各領域は、中心を `index.ts`（domain の型は `types.ts`）に書く。名前の付いたファイル（`enemy/footprint.ts`・`item/defs.ts`・`shop/stock.ts`・`turn/descend.ts` など）はその領域の独自の概念だけで、`oxlint.config.ts` の `DOMAIN_CONCEPTS`・`RULES_CONCEPTS` に 1 つずつ並べたものしか置けない。`rules/item` は `inventory.ts` と `use.ts` が並ぶ領域で、`index.ts` を持たない。
+
 | 層         | 中身                                                                                                         |
 | ---------- | ------------------------------------------------------------------------------------------------------------ |
 | `index.ts` | 公開 API。下の層の値を公開名で export するだけ                                                               |

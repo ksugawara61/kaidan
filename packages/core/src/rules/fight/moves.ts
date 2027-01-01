@@ -5,7 +5,7 @@ import {
   distanceTo,
   occupies,
 } from "../../domain/enemy/footprint.ts";
-import { add, DIRS, isWalkable, samePos } from "../../domain/grid/grid.ts";
+import { add, DIRS, isWalkable, samePos } from "../../domain/grid/index.ts";
 import type { Dir, Enemy, GameState, Pos } from "../../domain/state/types.ts";
 
 /** 突進で進む最大のマス数 */

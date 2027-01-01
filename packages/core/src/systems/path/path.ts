@@ -6,7 +6,7 @@ import {
   index,
   inBounds,
   samePos,
-} from "../../domain/grid/grid.ts";
+} from "../../domain/grid/index.ts";
 import type { FloorMap, Pos } from "../../domain/state/types.ts";
 
 /** 縦横を先に試すので、同じ長さの経路なら縦横の 1 歩を選ぶ */

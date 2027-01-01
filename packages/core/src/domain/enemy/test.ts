@@ -1,12 +1,12 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
+import { distanceTo, enemyAt, enemyCells, enemyCenter } from "./footprint.ts";
 import {
   actionsThisTurn,
   enemiesPerRoomAt,
   enemyKindsAt,
   enemyStatsAt,
-} from "./enemies.ts";
-import { distanceTo, enemyAt, enemyCells, enemyCenter } from "./footprint.ts";
+} from "./index.ts";
 import { spec } from "./spec.ts";
 import { ENEMY_STATS, type Speed } from "./stats.ts";
 

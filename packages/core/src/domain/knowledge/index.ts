@@ -1,8 +1,8 @@
 import type { Equipment } from "../bag/types.ts";
 import { ITEM_DEFS, type ItemCategory } from "../item/defs.ts";
-import { itemName } from "../item/items.ts";
+import { itemName } from "../item/index.ts";
 import type { Item, ItemKind } from "../item/types.ts";
-import type { Rng } from "../rng/rng.ts";
+import type { Rng } from "../rng/index.ts";
 import type { Appearance, Knowledge } from "./types.ts";
 
 /** 薬の見た目の候補。冒険ごとに混ぜて種類に割り当てる */

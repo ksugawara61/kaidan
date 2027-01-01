@@ -1,11 +1,11 @@
-import { samePos } from "../../domain/grid/grid.ts";
+import { samePos } from "../../domain/grid/index.ts";
 import {
   createItem,
   ITEMS_PER_FLOOR,
   pickItemKind,
-} from "../../domain/item/items.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
-import { SHOP } from "../../domain/shop/shop.ts";
+} from "../../domain/item/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
+import { SHOP } from "../../domain/shop/index.ts";
 import type {
   Actor,
   Enemy,
@@ -18,7 +18,7 @@ import type {
   Shop,
   Trap,
 } from "../../domain/state/types.ts";
-import { trapKindsAt, trapsPerFloorAt } from "../../domain/trap/traps.ts";
+import { trapKindsAt, trapsPerFloorAt } from "../../domain/trap/index.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
 import {
   DEFAULT_MAPGEN,
@@ -26,8 +26,8 @@ import {
   generateFloor,
   type Room,
 } from "../../systems/map/mapgen.ts";
-import { scatterMaterials } from "../gather/gather.ts";
-import { HOUSE_ITEMS } from "../room/room.ts";
+import { scatterMaterials } from "../gather/index.ts";
+import { HOUSE_ITEMS } from "../room/index.ts";
 import { pocketGold, scatterGold, stockShop } from "../shop/stock.ts";
 import { populate } from "./spawn.ts";
 

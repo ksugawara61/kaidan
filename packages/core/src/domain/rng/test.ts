@@ -1,6 +1,6 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { createRng, type Rng, seedToState } from "./rng.ts";
+import { createRng, type Rng, seedToState } from "./index.ts";
 import { spec } from "./spec.ts";
 
 const draw = (rng: ReturnType<typeof createRng>, n: number) =>

@@ -1,15 +1,15 @@
-import { chebyshev, samePos } from "../../domain/grid/grid.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+import { chebyshev, samePos } from "../../domain/grid/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type { GameState, Trap } from "../../domain/state/types.ts";
 import {
   HUNGER_TRAP_LOSS,
   POISON_TRAP_DAMAGE,
   TRAP_DEFS,
-} from "../../domain/trap/traps.ts";
-import { randomFloor } from "../ability/ability.ts";
-import { setPlayerHp, withLog } from "../combat/combat.ts";
-import { afflictPlayer } from "../condition/condition.ts";
-import { rustGear } from "../wear/wear.ts";
+} from "../../domain/trap/index.ts";
+import { randomFloor } from "../ability/index.ts";
+import { setPlayerHp, withLog } from "../combat/index.ts";
+import { afflictPlayer } from "../condition/index.ts";
+import { rustGear } from "../wear/index.ts";
 
 /** 罠を踏んだ結果。fell なら落とし穴で次の階へ落ちる */
 export type TrapResult = { readonly state: GameState; readonly fell: boolean };

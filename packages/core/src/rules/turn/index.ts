@@ -1,7 +1,7 @@
-import { digest, nextHp } from "../../domain/hunger/hunger.ts";
-import { equipmentBonus } from "../../domain/item/items.ts";
+import { digest, nextHp } from "../../domain/hunger/index.ts";
+import { equipmentBonus } from "../../domain/item/index.ts";
 import type { Loadout } from "../../domain/material/types.ts";
-import { createRng, type Rng } from "../../domain/rng/rng.ts";
+import { createRng, type Rng } from "../../domain/rng/index.ts";
 import type { Action, ShopAnswer } from "../../domain/state/action.ts";
 import type {
   Dir,
@@ -13,26 +13,22 @@ import type {
   SkillKind,
 } from "../../domain/state/types.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
-import { settleLair } from "../boss/boss.ts";
-import { answerPrompt, promptLeave } from "../checkout/checkout.ts";
-import { setPlayerHp, withLog } from "../combat/combat.ts";
-import {
-  disturbAction,
-  enemyRounds,
-  tickPlayer,
-} from "../condition/condition.ts";
-import { collectUnderfoot } from "../gather/gather.ts";
-import { labelItem } from "../identify/identify.ts";
+import { settleLair } from "../boss/index.ts";
+import { answerPrompt, promptLeave } from "../checkout/index.ts";
+import { setPlayerHp, withLog } from "../combat/index.ts";
+import { disturbAction, enemyRounds, tickPlayer } from "../condition/index.ts";
+import { collectUnderfoot } from "../gather/index.ts";
+import { labelItem } from "../identify/index.ts";
 import { dropItem, pickUp, pickUpHere } from "../item/inventory.ts";
 import { useItem } from "../item/use.ts";
-import { playerAttack, playerMove } from "../move/move.ts";
-import { enterHouse } from "../room/room.ts";
-import { watchShop } from "../shop/shop.ts";
-import { refuseSkill, useSkill } from "../skill/skill.ts";
-import { throwItem } from "../throw/throw.ts";
-import { searchAround, stepOnTrap } from "../trap/trap.ts";
-import { fromUnderfoot, refuseUse, swapItem } from "../underfoot/underfoot.ts";
-import { isWhetstone, refuseSharpen, sharpen } from "../wear/wear.ts";
+import { playerAttack, playerMove } from "../move/index.ts";
+import { enterHouse } from "../room/index.ts";
+import { watchShop } from "../shop/index.ts";
+import { refuseSkill, useSkill } from "../skill/index.ts";
+import { throwItem } from "../throw/index.ts";
+import { searchAround, stepOnTrap } from "../trap/index.ts";
+import { fromUnderfoot, refuseUse, swapItem } from "../underfoot/index.ts";
+import { isWhetstone, refuseSharpen, sharpen } from "../wear/index.ts";
 import { descend, FOV_RADIUS, goDown, updateVision } from "./descend.ts";
 import { enemiesAct } from "./enemy-turn.ts";
 import { newGame } from "./start.ts";

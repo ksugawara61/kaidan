@@ -7,57 +7,57 @@ import {
   DUNGEON_DEFS as DUNGEON_DEFS_OF,
   goalDepth as goalDepthOf,
   summarizeDungeons as summarizeDungeonsOf,
-} from "./domain/dungeon/dungeons.ts";
+} from "./domain/dungeon/index.ts";
 import {
   enemyAt as enemyAtOf,
   enemyCells as enemyCellsOf,
   enemySize as enemySizeOf,
 } from "./domain/enemy/footprint.ts";
 import { ENEMY_STATS as ENEMY_STATS_OF } from "./domain/enemy/stats.ts";
-import { GEAR_DEFS as GEAR_DEFS_OF } from "./domain/gear/gear.ts";
-import { index as indexOf, tileAt as tileAtOf } from "./domain/grid/grid.ts";
-import { HUNGER as HUNGER_OF } from "./domain/hunger/hunger.ts";
+import { GEAR_DEFS as GEAR_DEFS_OF } from "./domain/gear/index.ts";
+import { index as indexOf, tileAt as tileAtOf } from "./domain/grid/index.ts";
+import { HUNGER as HUNGER_OF } from "./domain/hunger/index.ts";
 import { ITEM_DEFS as ITEM_DEFS_OF } from "./domain/item/defs.ts";
 import {
   INVENTORY_LIMIT as INVENTORY_LIMIT_OF,
   itemName as itemNameOf,
-} from "./domain/item/items.ts";
+} from "./domain/item/index.ts";
 import {
   JOB_DEFS as JOB_DEFS_OF,
   JOBS as JOBS_OF,
   SKILL_DEFS as SKILL_DEFS_OF,
   summarizeJobs as summarizeJobsOf,
-} from "./domain/job/jobs.ts";
+} from "./domain/job/index.ts";
 import {
   displayName as displayNameOf,
   isIdentified as isIdentifiedOf,
   summarizeItem as summarizeItemOf,
-} from "./domain/knowledge/knowledge.ts";
-import { xpToNext as xpToNextOf } from "./domain/level/level.ts";
+} from "./domain/knowledge/index.ts";
+import { xpToNext as xpToNextOf } from "./domain/level/index.ts";
 import {
   formatMaterials as formatMaterialsOf,
   MATERIAL_DEFS as MATERIAL_DEFS_OF,
   summarizeMaterials as summarizeMaterialsOf,
-} from "./domain/material/materials.ts";
+} from "./domain/material/index.ts";
 import {
   deserialize as deserializeOf,
   serialize as serializeOf,
-} from "./domain/save/save.ts";
+} from "./domain/save/index.ts";
 import {
   bankRun as bankRunOf,
   EMPTY_STASH as EMPTY_STASH_OF,
   parseStash as parseStashOf,
-} from "./domain/stash/stash.ts";
+} from "./domain/stash/index.ts";
 import {
   craftGear as craftGearOf,
   summarizeWorkshop as summarizeWorkshopOf,
   toggleGear as toggleGearOf,
-} from "./domain/workshop/workshop.ts";
-import { armed as armedOf } from "./rules/combat/combat.ts";
-import { recordRun as recordRunOf } from "./rules/record/record.ts";
-import { summarizeGame as summarizeGameOf } from "./rules/summary/summary.ts";
+} from "./domain/workshop/index.ts";
+import { armed as armedOf } from "./rules/combat/index.ts";
+import { recordRun as recordRunOf } from "./rules/record/index.ts";
+import { summarizeGame as summarizeGameOf } from "./rules/summary/index.ts";
 import { FOV_RADIUS as FOV_RADIUS_OF } from "./rules/turn/descend.ts";
-import { replay as replayOf, step as stepOf } from "./rules/turn/game.ts";
+import { replay as replayOf, step as stepOf } from "./rules/turn/index.ts";
 import { newGame as newGameOf } from "./rules/turn/start.ts";
 import { createGameStore as createGameStoreOf } from "./store/game/store.ts";
 
@@ -215,22 +215,22 @@ export type {
   MaterialKind,
   Materials,
 } from "./domain/material/types.ts";
-export type { GearLine, WorkshopSummary } from "./domain/workshop/workshop.ts";
-export type { MaterialLine } from "./domain/material/materials.ts";
-export type { Stash } from "./domain/stash/stash.ts";
-export type { ItemSummary } from "./domain/knowledge/knowledge.ts";
-export type { JobSummary } from "./domain/job/jobs.ts";
-export type { Catalog, DungeonSummary } from "./domain/dungeon/dungeons.ts";
-export type { BossSummary } from "./rules/boss/boss.ts";
+export type { GearLine, WorkshopSummary } from "./domain/workshop/index.ts";
+export type { MaterialLine } from "./domain/material/index.ts";
+export type { Stash } from "./domain/stash/index.ts";
+export type { ItemSummary } from "./domain/knowledge/index.ts";
+export type { JobSummary } from "./domain/job/index.ts";
+export type { Catalog, DungeonSummary } from "./domain/dungeon/index.ts";
+export type { BossSummary } from "./rules/boss/index.ts";
 export type {
   ArrowSummary,
   CheckoutSummary,
   GameSummary,
   Shortcut,
   SkillSummary,
-} from "./rules/summary/summary.ts";
-export type { RunRecord } from "./rules/record/record.ts";
-export type { StepResult } from "./rules/turn/game.ts";
+} from "./rules/summary/index.ts";
+export type { RunRecord } from "./rules/record/index.ts";
+export type { StepResult } from "./rules/turn/index.ts";
 export type {
   GameStore,
   LastStep,

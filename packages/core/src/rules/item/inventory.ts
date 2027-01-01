@@ -1,20 +1,20 @@
-import { addItem, removeItem, spendOne } from "../../domain/bag/bag.ts";
+import { addItem, removeItem, spendOne } from "../../domain/bag/index.ts";
 import {
   ALL_DIRS,
   add,
   DIRS,
   isWalkable,
   samePos,
-} from "../../domain/grid/grid.ts";
-import { displayName } from "../../domain/knowledge/knowledge.ts";
+} from "../../domain/grid/index.ts";
+import { displayName } from "../../domain/knowledge/index.ts";
 import type {
   FloorItem,
   GameState,
   Item,
   Pos,
 } from "../../domain/state/types.ts";
-import { withLog } from "../combat/combat.ts";
-import { shelve } from "../shop/shop.ts";
+import { withLog } from "../combat/index.ts";
+import { shelve } from "../shop/index.ts";
 
 /** 持ち物から 1 つ（束なら 1 本）減らす。なくなったら装備も外す。減らした 1 つを返す */
 export const takeOne = (

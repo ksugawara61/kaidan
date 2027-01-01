@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { add, DIRS, index, isWalkable } from "../../domain/grid/grid.ts";
-import { createRng } from "../../domain/rng/rng.ts";
+import { add, DIRS, index, isWalkable } from "../../domain/grid/index.ts";
+import { createRng } from "../../domain/rng/index.ts";
 import type { FloorMap, Pos, Tile } from "../../domain/state/types.ts";
 import { generateArena } from "./arena.ts";
 import { routeCorridor } from "./corridor.ts";

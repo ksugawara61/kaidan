@@ -1,10 +1,7 @@
 import { wearPart } from "../../domain/boss/parts.ts";
-import {
-  hasCondition,
-  removeCondition,
-} from "../../domain/condition/conditions.ts";
-import { enemyStatsAt } from "../../domain/enemy/enemies.ts";
+import { hasCondition, removeCondition } from "../../domain/condition/index.ts";
 import { enemyAt, isBig } from "../../domain/enemy/footprint.ts";
+import { enemyStatsAt } from "../../domain/enemy/index.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import {
   ALL_DIRS,
@@ -12,20 +9,20 @@ import {
   DIRS,
   isWalkable,
   samePos,
-} from "../../domain/grid/grid.ts";
-import { equipmentBonus } from "../../domain/item/items.ts";
+} from "../../domain/grid/index.ts";
+import { equipmentBonus } from "../../domain/item/index.ts";
 import {
   JOB_DEFS,
   SKILL_DEFS,
   skillsLearnedAt,
-} from "../../domain/job/jobs.ts";
-import { gainXp } from "../../domain/level/level.ts";
+} from "../../domain/job/index.ts";
+import { gainXp } from "../../domain/level/index.ts";
 import {
   addMaterials,
   dropOf,
   formatMaterials,
-} from "../../domain/material/materials.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+} from "../../domain/material/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type {
   Actor,
   Enemy,

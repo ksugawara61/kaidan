@@ -1,7 +1,7 @@
 import { enemyAt, isBig } from "../../domain/enemy/footprint.ts";
-import { equippedGear } from "../../domain/gear/gear.ts";
-import { add, canStep, DIRS, reaches } from "../../domain/grid/grid.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+import { equippedGear } from "../../domain/gear/index.ts";
+import { add, canStep, DIRS, reaches } from "../../domain/grid/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type { Dir, Enemy, GameState } from "../../domain/state/types.ts";
 import {
   armed,
@@ -9,10 +9,10 @@ import {
   hurtEnemy,
   withEvents,
   withLog,
-} from "../combat/combat.ts";
+} from "../combat/index.ts";
 import { stepOnItem } from "../item/inventory.ts";
-import { greet, isCalmKeeper } from "../shop/shop.ts";
-import { wearSlot } from "../wear/wear.ts";
+import { greet, isCalmKeeper } from "../shop/index.ts";
+import { wearSlot } from "../wear/index.ts";
 
 /** 岩角の剣のような、隙のできたボスに強い武器で殴ったときの痛手（ほかはそのまま） */
 const breakerBlow = (state: GameState, enemy: Enemy, dmg: number): number => {

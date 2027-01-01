@@ -1,7 +1,7 @@
 import { enemyAt } from "../../domain/enemy/footprint.ts";
-import { add, canStep, DIRS } from "../../domain/grid/grid.ts";
+import { add, canStep, DIRS } from "../../domain/grid/index.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type {
   Dir,
   Enemy,
@@ -9,9 +9,9 @@ import type {
   Item,
   Pos,
 } from "../../domain/state/types.ts";
-import { damage, hurtEnemy, withLog } from "../combat/combat.ts";
-import { afflictEnemy, ITEM_CONDITIONS } from "../condition/condition.ts";
-import { nameOf } from "../identify/identify.ts";
+import { damage, hurtEnemy, withLog } from "../combat/index.ts";
+import { afflictEnemy, ITEM_CONDITIONS } from "../condition/index.ts";
+import { nameOf } from "../identify/index.ts";
 import { placeItem, takeOne } from "../item/inventory.ts";
 
 /** 投げた・撃ったものが飛ぶ最大のマス数 */

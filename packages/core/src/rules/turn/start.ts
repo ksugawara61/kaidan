@@ -1,10 +1,10 @@
-import { fitLoadout } from "../../domain/gear/gear.ts";
-import { HUNGER } from "../../domain/hunger/hunger.ts";
-import { createItem } from "../../domain/item/items.ts";
-import { JOB_DEFS } from "../../domain/job/jobs.ts";
-import { createKnowledge } from "../../domain/knowledge/knowledge.ts";
+import { fitLoadout } from "../../domain/gear/index.ts";
+import { HUNGER } from "../../domain/hunger/index.ts";
+import { createItem } from "../../domain/item/index.ts";
+import { JOB_DEFS } from "../../domain/job/index.ts";
+import { createKnowledge } from "../../domain/knowledge/index.ts";
 import type { Loadout } from "../../domain/material/types.ts";
-import { createRng, seedToState } from "../../domain/rng/rng.ts";
+import { createRng, seedToState } from "../../domain/rng/index.ts";
 import type {
   Dungeon,
   Equipment,

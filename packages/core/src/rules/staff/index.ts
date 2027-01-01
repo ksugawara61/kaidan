@@ -1,7 +1,7 @@
-import { decrementItem } from "../../domain/bag/bag.ts";
-import { spellPower } from "../../domain/boss/bosses.ts";
+import { decrementItem } from "../../domain/bag/index.ts";
+import { spellPower } from "../../domain/boss/index.ts";
 import { enemyAt, isBig, seenBy } from "../../domain/enemy/footprint.ts";
-import { add, canStep, DIRS } from "../../domain/grid/grid.ts";
+import { add, canStep, DIRS } from "../../domain/grid/index.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import type {
   Condition,
@@ -11,10 +11,10 @@ import type {
   Item,
   ItemKind,
 } from "../../domain/state/types.ts";
-import { hurtEnemy, withLog } from "../combat/combat.ts";
-import { afflictEnemy } from "../condition/condition.ts";
-import { learnKind, nameOf } from "../identify/identify.ts";
-import { flight } from "../throw/throw.ts";
+import { hurtEnemy, withLog } from "../combat/index.ts";
+import { afflictEnemy } from "../condition/index.ts";
+import { learnKind, nameOf } from "../identify/index.ts";
+import { flight } from "../throw/index.ts";
 
 /** 吹き飛ばしの杖で飛ばされる最大のマス数 */
 export const KNOCK_DISTANCE = 5;

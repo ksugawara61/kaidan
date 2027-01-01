@@ -3,7 +3,7 @@ import { describe, expect } from "vitest";
 import type { Action } from "../../domain/state/action.ts";
 import type { GameState } from "../../domain/state/types.ts";
 import { fixture, advance } from "./fixture.ts";
-import { replay } from "./game.ts";
+import { replay } from "./index.ts";
 import { spec } from "./spec.ts";
 import { newGame } from "./start.ts";
 

@@ -1,9 +1,9 @@
-import { replaceItem } from "../../domain/bag/bag.ts";
+import { replaceItem } from "../../domain/bag/index.ts";
 import { enemyCells } from "../../domain/enemy/footprint.ts";
-import { chebyshev } from "../../domain/grid/grid.ts";
+import { chebyshev } from "../../domain/grid/index.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
-import { JOB_DEFS } from "../../domain/job/jobs.ts";
-import type { Rng } from "../../domain/rng/rng.ts";
+import { JOB_DEFS } from "../../domain/job/index.ts";
+import type { Rng } from "../../domain/rng/index.ts";
 import type { GameState, Item } from "../../domain/state/types.ts";
 import {
   isDull,
@@ -11,10 +11,10 @@ import {
   sharpenItem,
   WEAR,
   wearOnce,
-} from "../../domain/wear/wear.ts";
-import { withLog } from "../combat/combat.ts";
+} from "../../domain/wear/index.ts";
+import { withLog } from "../combat/index.ts";
 import { takeOne } from "../item/inventory.ts";
-import { isCalmKeeper } from "../shop/shop.ts";
+import { isCalmKeeper } from "../shop/index.ts";
 
 type Slot = "weapon" | "shield";
 

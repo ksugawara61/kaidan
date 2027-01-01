@@ -1,15 +1,15 @@
-import { BOSS_PRAY_PERCENT, spellPower } from "../../domain/boss/bosses.ts";
+import { BOSS_PRAY_PERCENT, spellPower } from "../../domain/boss/index.ts";
 import {
   learnedSkills,
   SKILL_DEFS,
   skillCost,
   skillPower,
-} from "../../domain/job/jobs.ts";
+} from "../../domain/job/index.ts";
 import type { Enemy, GameState, SkillKind } from "../../domain/state/types.ts";
-import { hurtEnemy, withLog } from "../combat/combat.ts";
-import { afflictEnemy } from "../condition/condition.ts";
-import { blast, knock } from "../staff/staff.ts";
-import { flight } from "../throw/throw.ts";
+import { hurtEnemy, withLog } from "../combat/index.ts";
+import { afflictEnemy } from "../condition/index.ts";
+import { blast, knock } from "../staff/index.ts";
+import { flight } from "../throw/index.ts";
 import { roar, smash, sweep } from "./martial.ts";
 
 /** 向いている方向の最初の敵への効き目（火の玉・吹き飛ばし・眠り） */

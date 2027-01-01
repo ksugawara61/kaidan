@@ -1,8 +1,8 @@
 import { enemyAt } from "../../domain/enemy/footprint.ts";
-import { add, canStep, DIRS } from "../../domain/grid/grid.ts";
+import { add, canStep, DIRS } from "../../domain/grid/index.ts";
 import type { ShopAnswer } from "../../domain/state/action.ts";
 import type { Dir, GameState } from "../../domain/state/types.ts";
-import { withLog } from "../combat/combat.ts";
+import { withLog } from "../combat/index.ts";
 import {
   checkout,
   onOpenMat,
@@ -10,7 +10,7 @@ import {
   pending,
   runOff,
   salesOf,
-} from "../shop/shop.ts";
+} from "../shop/index.ts";
 
 /** 店主が確かめるときの言葉 */
 const askLine = (state: GameState): string => {

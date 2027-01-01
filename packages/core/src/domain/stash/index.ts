@@ -1,5 +1,5 @@
-import { fitLoadout, GEARS } from "../gear/gear.ts";
-import { addMaterials, MATERIALS } from "../material/materials.ts";
+import { fitLoadout, GEARS } from "../gear/index.ts";
+import { addMaterials, MATERIALS } from "../material/index.ts";
 import type { GearKind, Loadout, Materials } from "../material/types.ts";
 
 /** 覚えておく持ち帰り済みの冒険の数。これより古いものは忘れる */
