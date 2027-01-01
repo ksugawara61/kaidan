@@ -1,11 +1,11 @@
-import { freshBoss } from "../../domain/boss/index.ts";
-import { atLair } from "../../domain/dungeon/index.ts";
-import { tileAt } from "../../domain/grid/index.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import type { Floor, GameState } from "../../domain/state/types.ts";
+import { atLair } from "../../domain/game/shared/dungeon/index.ts";
+import { tileAt } from "../../domain/game/shared/grid/index.ts";
+import { freshBoss } from "../../domain/game/sub-domains/floor/sub-domains/boss/index.ts";
+import type { Floor, GameState } from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
 import { computeVision } from "../../systems/fov/vision.ts";
 import { buildLair, lairLine } from "../boss/index.ts";
-import { withLog } from "../combat/index.ts";
+import { withLog } from "../shared/index.ts";
 import { buildFloor } from "./floor.ts";
 
 /** 敵がプレイヤーに気づいて動き出す距離（見通しが通っていれば、暗い通路でも） */

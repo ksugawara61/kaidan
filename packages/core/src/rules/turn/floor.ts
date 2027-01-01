@@ -1,13 +1,17 @@
-import type { Enemy } from "../../domain/enemy/types.ts";
-import { samePos } from "../../domain/grid/index.ts";
+import { samePos } from "../../domain/game/shared/grid/index.ts";
 import {
   createItem,
   ITEMS_PER_FLOOR,
   pickItemKind,
-} from "../../domain/item/index.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import { SHOP } from "../../domain/shop/index.ts";
-import type { Shop } from "../../domain/shop/types.ts";
+} from "../../domain/game/shared/item/index.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import { SHOP } from "../../domain/game/sub-domains/floor/sub-domains/shop/index.ts";
+import type { Shop } from "../../domain/game/sub-domains/floor/sub-domains/shop/types.ts";
+import {
+  trapKindsAt,
+  trapsPerFloorAt,
+} from "../../domain/game/sub-domains/floor/sub-domains/trap/index.ts";
+import type { Trap } from "../../domain/game/sub-domains/floor/sub-domains/trap/types.ts";
 import type {
   Actor,
   FloorItem,
@@ -16,9 +20,8 @@ import type {
   MaterialPile,
   Pos,
   RoomRect,
-} from "../../domain/state/types.ts";
-import { trapKindsAt, trapsPerFloorAt } from "../../domain/trap/index.ts";
-import type { Trap } from "../../domain/trap/types.ts";
+} from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
 import {
   DEFAULT_MAPGEN,

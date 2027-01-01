@@ -1,13 +1,8 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { CONDITIONS } from "../../domain/condition/index.ts";
-import type { GameState } from "../../domain/state/types.ts";
-import {
-  fixture,
-  testItem,
-  testKnowledge,
-  advance,
-} from "../../rules/turn/fixture.ts";
+import { CONDITIONS } from "../../domain/game/shared/condition/index.ts";
+import type { GameState } from "../../domain/game/types.ts";
+import { fixture, testItem, testKnowledge, advance } from "../turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const zap = (s: GameState, item = 100) => advance(s, { type: "use", item });

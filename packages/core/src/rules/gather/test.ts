@@ -1,12 +1,12 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { samePos, tileAt } from "../../domain/grid/index.ts";
-import { createRng } from "../../domain/rng/index.ts";
-import type { GameState, Pos } from "../../domain/state/types.ts";
-import { advance, fixture, withOver } from "../../rules/turn/fixture.ts";
-import { type BuiltFloor, buildFloor } from "../../rules/turn/floor.ts";
-import { newGame } from "../../rules/turn/start.ts";
+import { samePos, tileAt } from "../../domain/game/shared/grid/index.ts";
+import type { GameState, Pos } from "../../domain/game/types.ts";
+import { createRng } from "../../domain/shared/rng/index.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
+import { advance, fixture, withOver } from "../turn/fixture.ts";
+import { type BuiltFloor, buildFloor } from "../turn/floor.ts";
+import { newGame } from "../turn/start.ts";
 import { spec } from "./spec.ts";
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1);

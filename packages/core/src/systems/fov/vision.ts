@@ -1,5 +1,5 @@
-import { inBounds, index } from "../../domain/grid/index.ts";
-import type { FloorMap, Pos, RoomRect } from "../../domain/state/types.ts";
+import { inBounds, index } from "../../domain/game/shared/grid/index.ts";
+import type { FloorMap, Pos, RoomRect } from "../../domain/game/types.ts";
 
 /** 通路で見える範囲（マス） */
 export const CORRIDOR_SIGHT = 1;

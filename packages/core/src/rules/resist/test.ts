@@ -1,12 +1,15 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { freshBoss, spellPower } from "../../domain/boss/index.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import type { GameState } from "../../domain/state/types.ts";
-import { bossTurn } from "../../rules/fight/index.ts";
-import { useSkill } from "../../rules/skill/index.ts";
-import { fixture, withOver } from "../../rules/turn/fixture.ts";
+import {
+  freshBoss,
+  spellPower,
+} from "../../domain/game/sub-domains/floor/sub-domains/boss/index.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { GameState } from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
+import { bossTurn } from "../fight/index.ts";
+import { useSkill } from "../skill/index.ts";
+import { fixture, withOver } from "../turn/fixture.ts";
 import { afflictBoss } from "./index.ts";
 import { spec } from "./spec.ts";
 

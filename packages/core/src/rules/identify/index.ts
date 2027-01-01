@@ -1,14 +1,14 @@
-import { itemName } from "../../domain/item/index.ts";
+import { itemName } from "../../domain/game/shared/item/index.ts";
 import {
   displayName,
   identify,
   isIdentified,
   isUnknownItem,
   isUnidentifiedKind,
-} from "../../domain/knowledge/index.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import type { GameState, Item, ItemKind } from "../../domain/state/types.ts";
-import { withLog } from "../combat/index.ts";
+} from "../../domain/game/sub-domains/knowledge/index.ts";
+import type { GameState, Item, ItemKind } from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
+import { withLog } from "../shared/index.ts";
 
 /** 付けられる名前の長さ */
 export const LABEL_LIMIT = 12;

@@ -1,19 +1,24 @@
-import { decrementItem } from "../../domain/bag/index.ts";
-import { spellPower } from "../../domain/boss/index.ts";
-import { enemyAt, isBig, seenBy } from "../../domain/enemy/footprint.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
-import { add, canStep, DIRS } from "../../domain/grid/index.ts";
-import { ITEM_DEFS } from "../../domain/item/defs.ts";
+import { add, canStep, DIRS } from "../../domain/game/shared/grid/index.ts";
+import { ITEM_DEFS } from "../../domain/game/shared/item/defs.ts";
+import { decrementItem } from "../../domain/game/sub-domains/bag/index.ts";
+import { spellPower } from "../../domain/game/sub-domains/floor/sub-domains/boss/index.ts";
+import {
+  enemyAt,
+  isBig,
+  seenBy,
+} from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
 import type {
   Condition,
   Dir,
   GameState,
   Item,
   ItemKind,
-} from "../../domain/state/types.ts";
-import { hurtEnemy, withLog } from "../combat/index.ts";
+} from "../../domain/game/types.ts";
+import { hurtEnemy } from "../combat/index.ts";
 import { afflictEnemy } from "../condition/index.ts";
 import { learnKind, nameOf } from "../identify/index.ts";
+import { withLog } from "../shared/index.ts";
 import { flight } from "../throw/index.ts";
 
 /** 吹き飛ばしの杖で飛ばされる最大のマス数 */

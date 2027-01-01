@@ -1,16 +1,11 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { enemyCells } from "../../domain/enemy/footprint.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
-import { tileAt } from "../../domain/grid/index.ts";
-import type { GameState } from "../../domain/state/types.ts";
-import {
-  advance,
-  fixture,
-  testItem,
-  withOver,
-} from "../../rules/turn/fixture.ts";
-import { step } from "../../rules/turn/index.ts";
+import { tileAt } from "../../domain/game/shared/grid/index.ts";
+import { enemyCells } from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { GameState } from "../../domain/game/types.ts";
+import { advance, fixture, testItem, withOver } from "../turn/fixture.ts";
+import { step } from "../turn/index.ts";
 import { summarizeBoss } from "./index.ts";
 import { spec } from "./spec.ts";
 

@@ -1,13 +1,18 @@
 import {
+  add,
+  DIRS,
+  isWalkable,
+  samePos,
+} from "../../domain/game/shared/grid/index.ts";
+import {
   cellsAt,
   enemyCenter,
   distanceTo,
   occupies,
-} from "../../domain/enemy/footprint.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
-import type { BossMove } from "../../domain/gear/types.ts";
-import { add, DIRS, isWalkable, samePos } from "../../domain/grid/index.ts";
-import type { Dir, GameState, Pos } from "../../domain/state/types.ts";
+} from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { Dir, GameState, Pos } from "../../domain/game/types.ts";
+import type { BossMove } from "../../domain/shared/gear/types.ts";
 
 /** 突進で進む最大のマス数 */
 export const CHARGE_RANGE = 10;

@@ -2,15 +2,7 @@ import {
   hasCondition,
   shiftSpeed,
   tickConditions,
-} from "../../domain/condition/index.ts";
-import {
-  enemyCells,
-  isBig,
-  nearestCell,
-} from "../../domain/enemy/footprint.ts";
-import { actionsThisTurn } from "../../domain/enemy/index.ts";
-import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
+} from "../../domain/game/shared/condition/index.ts";
 import {
   ALL_DIRS,
   add,
@@ -18,9 +10,17 @@ import {
   DIRS,
   reaches,
   samePos,
-} from "../../domain/grid/index.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import type { GameState } from "../../domain/state/types.ts";
+} from "../../domain/game/shared/grid/index.ts";
+import {
+  enemyCells,
+  isBig,
+  nearestCell,
+} from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import { actionsThisTurn } from "../../domain/game/sub-domains/floor/sub-domains/enemy/index.ts";
+import { ENEMY_STATS } from "../../domain/game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { GameState } from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
 import { nextStepToward } from "../../systems/path/path.ts";
 import {
   abilityOf,
@@ -32,8 +32,9 @@ import {
   wakeIfNear,
 } from "../ability/index.ts";
 import { bigStepToward, wakeBoss } from "../boss/index.ts";
-import { damage, setPlayerHp, withEvents, withLog } from "../combat/index.ts";
+import { damage } from "../combat/index.ts";
 import { bossTurn } from "../fight/index.ts";
+import { setPlayerHp, withEvents, withLog } from "../shared/index.ts";
 import { isCalmKeeper } from "../shop/index.ts";
 import { wearSlot } from "../wear/index.ts";
 

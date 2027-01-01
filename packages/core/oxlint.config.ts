@@ -12,19 +12,52 @@ import { defineConfig } from "oxlint";
  * - domain: 型・乱数・座標・セーブなど、ほかに依存しない部品
  *
  * どの層も外部の module を使わない（Hermes・Node・ブラウザのどこでも同じに動く純粋な TS にする）。
- * 各層は src/<層>/<領域>/<file> の深さに固定する（allowed-files）。
+ * systems・rules・store は src/<層>/<領域>/<file> の深さに固定する（allowed-files）。
  * domain と rules の領域の中心は index.ts に書き、名前の付いたファイルはその領域の独自の概念だけにする
- * （DOMAIN_CONCEPTS・RULES_CONCEPTS）。フォルダー名をくり返した domain/bag/bag.ts や
+ * （DOMAIN_CONCEPTS・RULES_CONCEPTS）。フォルダー名をくり返した bag/bag.ts や
  * rules/shop/shop.ts のようなファイルは置けない。
- * 深さが決まっているので、相対パスの glob だけで依存の向きを書ける。
+ *
+ * domain は親子関係を置き場所で表す。子の領域は親の sub-domains/ に、いくつかの領域が使う部品は shared/ に置く。
+ *
+ *   domain/
+ *     shared/          冒険と工房の両方が使う（DOMAIN_SHARED）
+ *     game/            ゲームの状態とセーブ（親）
+ *       shared/        冒険の中だけで使う（GAME_SHARED）
+ *       sub-domains/   hero（level・hunger）・bag（wear）・knowledge・floor（enemy・boss・shop・trap）
+ *     workshop/        冒険の外の工房
+ *       sub-domains/   stash
+ *
+ * 依存の約束:
+ * 1. 親は自分の子（./sub-domains/<子>/）を読める。孫は読まない（子が束ねて出す）
+ * 2. 子は親も兄弟も読めない。兄弟にまたがる処理は rules が書く
+ * 3. shared を読めるのは、それを置いた領域とその子孫だけ（workshop は game/shared を読めない）
+ * 4. shared から読めるのは、同じ shared と、それより上の shared だけ
  */
+
+/**
+ * shared に置く領域。2 つ以上の領域が使う物だけを、使う領域が全部入るいちばん下の段に置く。
+ * 1 つの領域しか使わなくなったら、その領域へ戻す。floor/shared のような 3 段目は、入れる物ができたら足す
+ */
+const DOMAIN_SHARED = ["gear", "material", "rng"];
+const GAME_SHARED = ["actor", "condition", "dungeon", "grid", "item", "job"];
+
+/** 親子の領域の置き場所。game と workshop の下に、sub-domains/<子>/ を何段でもくり返せる */
+const NESTED_AREAS = ["domain/game/", "domain/workshop/"].map(
+  (top) => `${top}*(sub-domains/*/)`,
+);
+const SHARED_AREAS = [
+  ...DOMAIN_SHARED.map((name) => `domain/shared/${name}/`),
+  ...GAME_SHARED.map((name) => `domain/game/shared/${name}/`),
+];
 
 /**
  * domain の各領域に置けるファイル。中心の index.ts・型の types.ts・仕様とテストのほかは、
  * 領域の独自の概念として名前で 1 つずつ許す。新しい概念のファイルを足すときはここに足す
  */
-const DOMAIN_FILES = ["index", "types", "spec", "test", "fixture"].map(
-  (name) => `domain/*/${name}.ts`,
+const DOMAIN_FILES = [...NESTED_AREAS, ...SHARED_AREAS].flatMap((area) =>
+  ["index", "types", "spec", "test", "fixture"].map(
+    (name) => `${area}${name}.ts`,
+  ),
 );
 /** rules の各領域に置けるファイル。domain と同じ考え方で、独自の概念は名前で 1 つずつ許す */
 const RULES_FILES = ["index", "spec", "test", "fixture"].map(
@@ -43,19 +76,30 @@ const RULES_CONCEPTS = [
   "rules/turn/spawn.ts",
   "rules/turn/start.ts",
 ];
+/**
+ * rules/shared に置ける物。いくつもの領域が使う「状態への書き方」（ログ・起きたこと・体力・ボスの戦いの状態を
+ * 入れ替える）だけを 1 つずつ許す。2 か所以上が使う処理をすべてここに集めるのではない。
+ * 戦い・状態異常のような手番の処理はそれぞれの領域に置く
+ */
+const RULES_SHARED_CONSTANTS = ["LOG_LIMIT"];
+const RULES_SHARED_FUNCTIONS = [
+  "setPlayerHp",
+  "withBoss",
+  "withEvents",
+  "withLog",
+];
 const DOMAIN_CONCEPTS = [
-  "domain/boss/parts.ts",
-  "domain/enemy/drops.ts",
-  "domain/enemy/footprint.ts",
-  "domain/enemy/stats.ts",
-  "domain/item/defs.ts",
-  "domain/state/action.ts",
+  "domain/game/action.ts",
+  "domain/game/save.ts",
+  "domain/game/shared/item/defs.ts",
+  "domain/game/sub-domains/floor/sub-domains/boss/parts.ts",
+  "domain/game/sub-domains/floor/sub-domains/enemy/drops.ts",
+  "domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts",
+  "domain/game/sub-domains/floor/sub-domains/enemy/stats.ts",
 ];
 
 const sameLayer = [{ from: "./*.ts" }, { from: "../*/*.ts" }];
-const domain = [{ from: "../../domain/*/*.ts" }];
-const systems = [{ from: "../../systems/*/*.ts" }];
-const rules = [{ from: "../../rules/*/*.ts" }];
+const domain = [{ from: "../../domain/**/*.ts" }];
 
 /** サイズの上限。空行とコメントは数えない（コメントを削って収める方向に働かせないため） */
 const MAX_LINES = { max: 200, skipBlankLines: true, skipComments: true };
@@ -89,17 +133,67 @@ const tests = ["src/**/test.ts", "src/**/fixture.ts"];
 const specs = ["src/**/spec.ts"];
 const notLayerCode = [...tests, ...specs];
 
-const layerOverrides = [
+/** domain の深さ（sub-domains のくり返しの段数）。game・workshop は 0、その子は 1、孫は 2 */
+const DOMAIN_LEVELS = [0, 1, 2];
+const up = (n: number): string => "../".repeat(n);
+
+/**
+ * level 段目の親子の領域が読めるもの: 自分の領域・自分の子・自分と祖先の shared。
+ * 祖先の領域は 2 段（../../）ごとにあり、いちばん上の domain/shared はさらに 1 段上にある
+ */
+const nestedImports = (level: number) => [
+  { from: "./*.ts" },
+  { from: "./sub-domains/*/*.ts" },
+  ...Array.from({ length: level + 1 }, (_, i) => ({
+    from: i === 0 ? "./shared/*/*.ts" : `${up(2 * i)}shared/*/*.ts`,
+  })),
+  { from: `${up(2 * level + 1)}shared/*/*.ts` },
+];
+
+const nestedOverrides = DOMAIN_LEVELS.map((level) => ({
+  excludeFiles: notLayerCode,
+  files: [`src/domain/*/${"sub-domains/*/".repeat(level)}*.ts`],
+  rules: {
+    "file-contract/file-contract": contract({
+      imports: nestedImports(level),
+      role: level === 0 ? "domain の領域" : `domain の ${level} 段下の子の領域`,
+    }),
+  },
+}));
+
+/** shared の領域が読めるもの: 同じ shared と、それより上の shared だけ */
+const sharedOverrides = [
   {
     excludeFiles: notLayerCode,
-    files: ["src/domain/**"],
+    files: ["src/domain/shared/**"],
     rules: {
       "file-contract/file-contract": contract({
-        imports: sameLayer,
-        role: "domain",
+        imports: [{ from: "./*.ts" }, { from: "../*/*.ts" }],
+        role: "domain/shared（冒険と工房の両方が使う）",
       }),
     },
   },
+  {
+    excludeFiles: notLayerCode,
+    files: ["src/domain/game/shared/**"],
+    rules: {
+      "file-contract/file-contract": contract({
+        imports: [
+          { from: "./*.ts" },
+          { from: "../*/*.ts" },
+          { from: "../../../shared/*/*.ts" },
+        ],
+        role: "domain/game/shared（冒険の中だけで使う）",
+      }),
+    },
+  },
+];
+const systems = [{ from: "../../systems/*/*.ts" }];
+const rules = [{ from: "../../rules/*/*.ts" }];
+
+const layerOverrides = [
+  ...nestedOverrides,
+  ...sharedOverrides,
   {
     excludeFiles: notLayerCode,
     files: ["src/systems/**"],
@@ -140,7 +234,7 @@ const entryOverrides = [
         declarations: ["constant", "type"],
         exports: [{ kind: "constant" }, { kind: "type" }],
         imports: [
-          { from: "./domain/*/*.ts" },
+          { from: "./domain/**/*.ts" },
           { from: "./rules/*/*.ts" },
           { from: "./store/*/*.ts" },
         ],
@@ -153,69 +247,39 @@ const entryOverrides = [
 /** ファイル種別ごとの契約。層の契約より後に書いて、同じファイルでは種別の契約を優先させる */
 const fileKindOverrides = [
   {
-    excludeFiles: notLayerCode,
-    files: ["src/domain/bag/**"],
-    rules: {
-      // 持ち物と装備（bag）は親のゲームの状態（domain/state/types.ts）を読まない。親が bag の型を束ねる
-      "file-contract/file-contract": contract({
-        imports: [
-          { from: "./*.ts" },
-          { from: "../gear/index.ts" },
-          { from: "../item/*.ts" },
-          { from: "../material/types.ts", typeOnly: true },
-        ],
-        role: "domain（持ち物と装備）",
-      }),
-    },
-  },
-  {
-    excludeFiles: notLayerCode,
-    files: ["src/domain/hero/**"],
-    rules: {
-      // プレイヤーその人（hero）は親のゲームの状態（domain/state/types.ts）を読まない。親が hero の型を束ねる
-      "file-contract/file-contract": contract({
-        imports: [
-          { from: "./*.ts" },
-          { from: "../actor/types.ts", typeOnly: true },
-          { from: "../grid/types.ts", typeOnly: true },
-        ],
-        role: "domain（プレイヤーその人）",
-      }),
-    },
-  },
-  {
-    excludeFiles: notLayerCode,
-    files: ["src/domain/floor/**"],
-    rules: {
-      // 今いる階（floor）は親のゲームの状態（domain/state/types.ts）を読まない。親が floor の型を束ねる
-      "file-contract/file-contract": contract({
-        imports: [
-          { from: "./*.ts" },
-          { from: "../boss/types.ts", typeOnly: true },
-          { from: "../enemy/types.ts", typeOnly: true },
-          { from: "../grid/types.ts", typeOnly: true },
-          { from: "../item/types.ts", typeOnly: true },
-          { from: "../material/types.ts", typeOnly: true },
-          { from: "../shop/types.ts", typeOnly: true },
-          { from: "../trap/types.ts", typeOnly: true },
-        ],
-        role: "domain（今いる階）",
-      }),
-    },
-  },
-  {
-    files: ["src/domain/state/types.ts"],
+    files: ["src/domain/game/types.ts"],
     rules: {
       "file-contract/file-contract": contract({
         declarations: ["type"],
         exports: [{ kind: "type" }],
-        // 行数の上限に収めるため、状態の一部の型（ボス）は隣のファイルに置いて型だけ読む。
-        // 子の領域（bag・item）は自分の型を types.ts に持ち、親の状態がそれを型だけ読んで束ねる
+        // 子の領域（bag・hero・floor・knowledge）は自分の型を types.ts に持ち、親の状態がそれを型だけ読んで束ねる。
+        // 行動の型（action.ts）は隣のファイルに置く
         imports: [
           { from: "./*.ts", typeOnly: true },
-          { from: "../*/types.ts", typeOnly: true },
+          { from: "./sub-domains/*/types.ts", typeOnly: true },
+          { from: "./shared/*/types.ts", typeOnly: true },
+          { from: "../shared/*/types.ts", typeOnly: true },
         ],
-        role: "ゲームの状態の型（types.ts）",
+        role: "ゲームの状態の型（game/types.ts）",
+      }),
+    },
+  },
+  {
+    files: ["src/rules/shared/index.ts"],
+    rules: {
+      "file-contract/file-contract": contract({
+        exports: [
+          ...RULES_SHARED_CONSTANTS.map((name) => ({
+            kind: "constant" as const,
+            name,
+          })),
+          ...RULES_SHARED_FUNCTIONS.map((name) => ({
+            kind: "function" as const,
+            name,
+          })),
+        ],
+        imports: [{ from: "../../domain/**/*.ts", typeOnly: true }],
+        role: "rules/shared（状態への書き方）",
       }),
     },
   },
@@ -250,7 +314,8 @@ const fileKindOverrides = [
           { from: "vitest" },
           { from: "spec-contract/vitest", names: ["specIt"] },
           { from: "./*.ts" },
-          { from: "../../*/*/*.ts" },
+          { from: "./sub-domains/**/*.ts" },
+          { from: "../**/*.ts" },
         ],
         maxLines: TEST_MAX_LINES,
         maxLinesPerFunction: undefined,

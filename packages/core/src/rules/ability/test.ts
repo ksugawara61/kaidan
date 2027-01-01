@@ -1,13 +1,8 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { Action } from "../../domain/state/action.ts";
-import type { GameState } from "../../domain/state/types.ts";
-import {
-  advance,
-  fixture,
-  testItem,
-  withOver,
-} from "../../rules/turn/fixture.ts";
+import type { Action } from "../../domain/game/action.ts";
+import type { GameState } from "../../domain/game/types.ts";
+import { advance, fixture, testItem, withOver } from "../turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const WAIT: Action = { type: "wait" };

@@ -1,8 +1,7 @@
-import { removeItem } from "../../domain/bag/index.ts";
-import { hasCondition, removeCondition } from "../../domain/condition/index.ts";
-import { enemyAt, enemyCells } from "../../domain/enemy/footprint.ts";
-import { type Ability, ENEMY_STATS } from "../../domain/enemy/stats.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
+import {
+  hasCondition,
+  removeCondition,
+} from "../../domain/game/shared/condition/index.ts";
 import {
   add,
   canStep,
@@ -12,11 +11,22 @@ import {
   index,
   isWalkable,
   samePos,
-} from "../../domain/grid/index.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import type { GameState, Pos } from "../../domain/state/types.ts";
-import { damage, setPlayerHp, withLog } from "../combat/index.ts";
+} from "../../domain/game/shared/grid/index.ts";
+import { removeItem } from "../../domain/game/sub-domains/bag/index.ts";
+import {
+  enemyAt,
+  enemyCells,
+} from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import {
+  type Ability,
+  ENEMY_STATS,
+} from "../../domain/game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { GameState, Pos } from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
+import { damage } from "../combat/index.ts";
 import { nameOf } from "../identify/index.ts";
+import { setPlayerHp, withLog } from "../shared/index.ts";
 import { rustGear } from "../wear/index.ts";
 
 /** 影の術師の魔法が届くマス数 */

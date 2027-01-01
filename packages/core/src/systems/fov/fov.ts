@@ -1,5 +1,9 @@
-import { inBounds, index, tileAt } from "../../domain/grid/index.ts";
-import type { FloorMap, Pos } from "../../domain/state/types.ts";
+import {
+  inBounds,
+  index,
+  tileAt,
+} from "../../domain/game/shared/grid/index.ts";
+import type { FloorMap, Pos } from "../../domain/game/types.ts";
 
 /** 八分円の座標変換 [xx, xy, yx, yy] */
 type Octant = readonly [number, number, number, number];

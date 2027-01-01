@@ -1,14 +1,18 @@
-import { BOSS_PRAY_PERCENT, spellPower } from "../../domain/boss/index.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
 import {
   learnedSkills,
   SKILL_DEFS,
   skillCost,
   skillPower,
-} from "../../domain/job/index.ts";
-import type { GameState, SkillKind } from "../../domain/state/types.ts";
-import { hurtEnemy, withLog } from "../combat/index.ts";
+} from "../../domain/game/shared/job/index.ts";
+import {
+  BOSS_PRAY_PERCENT,
+  spellPower,
+} from "../../domain/game/sub-domains/floor/sub-domains/boss/index.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { GameState, SkillKind } from "../../domain/game/types.ts";
+import { hurtEnemy } from "../combat/index.ts";
 import { afflictEnemy } from "../condition/index.ts";
+import { withLog } from "../shared/index.ts";
 import { blast, knock } from "../staff/index.ts";
 import { flight } from "../throw/index.ts";
 import { roar, smash, sweep } from "./martial.ts";

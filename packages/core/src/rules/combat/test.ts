@@ -1,8 +1,8 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { GameState } from "../../domain/state/types.ts";
-import { fixture, withOver } from "../../rules/turn/fixture.ts";
-import { type StepResult, step } from "../../rules/turn/index.ts";
+import type { GameState } from "../../domain/game/types.ts";
+import { fixture, withOver } from "../turn/fixture.ts";
+import { type StepResult, step } from "../turn/index.ts";
 import { spec } from "./spec.ts";
 
 const wait = { type: "wait" } as const;
@@ -176,7 +176,7 @@ describe("combat", () => {
   specIt(spec, "materials.gather", {
     given: {
       desc: "隣に体力の少ないネズミがいて、そのネズミが素材を落とすシード",
-      // シード 2 の id 1 は素材が落ちる（domain/material の drop.rare）
+      // シード 2 の id 1 は素材が落ちる（domain/enemy の drop.rare）
       run: (): GameState => ({
         ...fixture(["#####", "#@r.#", "#####"], { enemyHp: 1 }),
         seed: 2,

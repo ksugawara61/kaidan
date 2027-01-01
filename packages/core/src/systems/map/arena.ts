@@ -1,10 +1,5 @@
-import { index } from "../../domain/grid/index.ts";
-import type {
-  FloorMap,
-  Pos,
-  RoomRect,
-  Tile,
-} from "../../domain/state/types.ts";
+import { index } from "../../domain/game/shared/grid/index.ts";
+import type { FloorMap, Pos, RoomRect, Tile } from "../../domain/game/types.ts";
 
 /** 最下階の大部屋。lair はボス（2 × 2）の左上のマス、start はプレイヤーが降り立つマス */
 export type Arena = {

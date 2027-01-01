@@ -1,21 +1,27 @@
-import { brokenLabel } from "../../domain/boss/parts.ts";
-import { hasCondition, removeCondition } from "../../domain/condition/index.ts";
-import { atLair, DUNGEON_DEFS } from "../../domain/dungeon/index.ts";
 import {
-  cellsAt,
-  distanceTo,
-  enemyCells,
-  isBig,
-} from "../../domain/enemy/footprint.ts";
-import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
+  hasCondition,
+  removeCondition,
+} from "../../domain/game/shared/condition/index.ts";
+import {
+  atLair,
+  DUNGEON_DEFS,
+} from "../../domain/game/shared/dungeon/index.ts";
 import {
   ALL_DIRS,
   add,
   DIRS,
   isWalkable,
   samePos,
-} from "../../domain/grid/index.ts";
+} from "../../domain/game/shared/grid/index.ts";
+import { brokenLabel } from "../../domain/game/sub-domains/floor/sub-domains/boss/parts.ts";
+import {
+  cellsAt,
+  distanceTo,
+  enemyCells,
+  isBig,
+} from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import { ENEMY_STATS } from "../../domain/game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
 import type {
   Actor,
   Dungeon,
@@ -23,9 +29,9 @@ import type {
   GameState,
   Pos,
   RoomRect,
-} from "../../domain/state/types.ts";
+} from "../../domain/game/types.ts";
 import { generateArena } from "../../systems/map/arena.ts";
-import { withLog } from "../combat/index.ts";
+import { withLog } from "../shared/index.ts";
 
 /** プレイヤーがボスからこのマス数まで近づくと、ボスが目を覚ます（殴っても起きる） */
 export const BOSS_WAKE_DISTANCE = 3;

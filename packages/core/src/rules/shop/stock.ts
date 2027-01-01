@@ -1,16 +1,23 @@
-import type { Enemy } from "../../domain/enemy/types.ts";
-import { samePos, tileAt } from "../../domain/grid/index.ts";
-import { createItem, pickItemKind } from "../../domain/item/index.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import { GOLD, priceOf, SHOP } from "../../domain/shop/index.ts";
-import type { Shop } from "../../domain/shop/types.ts";
+import { samePos, tileAt } from "../../domain/game/shared/grid/index.ts";
+import {
+  createItem,
+  pickItemKind,
+} from "../../domain/game/shared/item/index.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import {
+  GOLD,
+  priceOf,
+  SHOP,
+} from "../../domain/game/sub-domains/floor/sub-domains/shop/index.ts";
+import type { Shop } from "../../domain/game/sub-domains/floor/sub-domains/shop/types.ts";
 import type {
   FloorItem,
   FloorMap,
   GoldPile,
   Pos,
   RoomRect,
-} from "../../domain/state/types.ts";
+} from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
 
 /** 店主の強さ（深さによらない） */

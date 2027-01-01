@@ -1,7 +1,7 @@
-import { displayName } from "../../domain/knowledge/index.ts";
-import { halveMaterials } from "../../domain/material/index.ts";
-import type { Materials } from "../../domain/material/types.ts";
-import type { Dungeon, GameState, Job } from "../../domain/state/types.ts";
+import { displayName } from "../../domain/game/sub-domains/knowledge/index.ts";
+import type { Dungeon, GameState, Job } from "../../domain/game/types.ts";
+import { halveMaterials } from "../../domain/shared/material/index.ts";
+import type { Materials } from "../../domain/shared/material/types.ts";
 
 /** 終わった冒険 1 回の記録。端末に保存して一覧で見る */
 export type RunRecord = {

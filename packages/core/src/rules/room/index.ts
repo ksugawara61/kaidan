@@ -1,14 +1,14 @@
-import { enemyKindsAt } from "../../domain/enemy/index.ts";
-import { samePos } from "../../domain/grid/index.ts";
-import type { Rng } from "../../domain/rng/index.ts";
+import { samePos } from "../../domain/game/shared/grid/index.ts";
+import { enemyKindsAt } from "../../domain/game/sub-domains/floor/sub-domains/enemy/index.ts";
 import type {
   EnemyKind,
   GameState,
   Pos,
   RoomRect,
-} from "../../domain/state/types.ts";
+} from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
-import { withLog } from "../combat/index.ts";
+import { withLog } from "../shared/index.ts";
 
 /** モンスターハウスが出る深さと確率（1 / HOUSE_ODDS） */
 export const HOUSE_MIN_DEPTH = 3;
