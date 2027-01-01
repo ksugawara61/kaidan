@@ -33,7 +33,7 @@ const isFrontier = (state: GameState, p: Pos): boolean =>
 
 /** 隣にいて角をまたがずに殴れる敵の向き */
 const adjacentEnemy = (state: GameState): Dir | undefined => {
-  const p = state.player.pos;
+  const p = state.hero.player.pos;
   const calm = state.shop && !state.shop.angry ? state.shop.keeper : -1;
   return STEPS.find((s) => {
     const n = { x: p.x + s.x, y: p.y + s.y };
@@ -66,7 +66,7 @@ const wander = (state: GameState): Action | undefined =>
 
 /** 階段の上なら降り、見えていれば向かう */
 const toStairs = (state: GameState): Action | undefined => {
-  if (tileAt(state.map, state.player.pos) === "stairs")
+  if (tileAt(state.map, state.hero.player.pos) === "stairs")
     return { type: "descend" };
   return move(firstStepTo(state, (p) => tileAt(state.map, p) === "stairs"));
 };
@@ -80,7 +80,7 @@ const answerKeeper = (state: GameState): Action | undefined => {
 
 /** お腹に余裕があるうちは道具を拾い階を見て回り、余裕がなくなったか見終えたら階段へ向かう。どれもできなければ待つ */
 const explore = (state: GameState): Action => {
-  const full = state.fullness >= EXPLORE_WHILE_FULL;
+  const full = state.hero.fullness >= EXPLORE_WHILE_FULL;
   const next = full
     ? (wander(state) ?? toStairs(state))
     : (toStairs(state) ?? wander(state));

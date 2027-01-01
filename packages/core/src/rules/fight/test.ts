@@ -26,7 +26,7 @@ const arena = (
   const base = fixture(rows, { playerHp: 200 });
   return {
     ...base,
-    player: { ...base.player, maxHp: 200 },
+    hero: { ...base.hero, player: { ...base.hero.player, maxHp: 200 } },
     dungeon: "shallow",
     depth: 5,
     boss: { ...freshBoss(), ...over.fight },
@@ -131,7 +131,7 @@ describe("fight", () => {
         desc: "プレイヤーの手前まで突っ込み、大きなダメージを与える",
         run: (next) => {
           expect(bossOf(next).pos.x).toBe(3);
-          expect(next.player.hp).toBeLessThanOrEqual(200 - 10);
+          expect(next.hero.player.hp).toBeLessThanOrEqual(200 - 10);
         },
       },
       {
@@ -147,7 +147,13 @@ describe("fight", () => {
   specIt(spec, "charge.miss", {
     given: {
       desc: "突進の予告中で、プレイヤーが道すじの外へよけた",
-      run: () => ({ ...turn(arena(ROW)).state, player: arena(OFF_ROW).player }),
+      run: () => ({
+        ...turn(arena(ROW)).state,
+        hero: {
+          ...turn(arena(ROW)).state.hero,
+          player: arena(OFF_ROW).hero.player,
+        },
+      }),
     },
     when: { desc: "ボスの手番", run: (s: GameState) => turn(s).state },
     yields: [
@@ -156,7 +162,7 @@ describe("fight", () => {
         run: (next) => {
           expect(bossOf(next).pos.x).toBe(1);
           expect(next.log).toContain("岩角の獣は壁に激突した！");
-          expect(next.player.hp).toBe(200);
+          expect(next.hero.player.hp).toBe(200);
         },
       },
       {
@@ -177,7 +183,7 @@ describe("fight", () => {
         desc: "殴ってこない",
         run: ({ state, done }) => {
           expect(done).toBe(true);
-          expect(state.player.hp).toBe(200);
+          expect(state.hero.player.hp).toBe(200);
         },
       },
       {
@@ -208,14 +214,17 @@ describe("fight", () => {
       run: () => {
         const warned = turn(arena(NEAR, { kind: "ash-dragon" })).state;
         const pos = { x: 1, y: 5 };
-        return { ...warned, player: { ...warned.player, pos } };
+        return {
+          ...warned,
+          hero: { ...warned.hero, player: { ...warned.hero.player, pos } },
+        };
       },
     },
     when: { desc: "ボスの手番", run: (s: GameState) => turn(s).state },
     yields: {
       desc: "空を切り、2 手動けない（近づき直して殴れる）",
       run: (next) => {
-        expect(next.player.hp).toBe(200);
+        expect(next.hero.player.hp).toBe(200);
         expect(next.boss?.stunned).toBe(2);
       },
     },
@@ -262,9 +271,9 @@ describe("fight", () => {
       {
         desc: "1 回目の手番では放たず、2 回目の手番で放つ",
         run: ({ first, second }) => {
-          expect(first.player.hp).toBe(200);
+          expect(first.hero.player.hp).toBe(200);
           expect(first.boss?.telegraph?.wait).toBe(1);
-          expect(second.player.hp).toBeLessThan(200);
+          expect(second.hero.player.hp).toBeLessThan(200);
           expect(second.boss?.telegraph).toBeUndefined();
         },
       },

@@ -28,7 +28,7 @@ const lair = (
   const base = fixture(rows, { playerHp: 200 });
   return {
     ...base,
-    player: { ...base.player, maxHp: 200 },
+    hero: { ...base.hero, player: { ...base.hero.player, maxHp: 200 } },
     dungeon: dragon ? "deep" : "shallow",
     depth: dragon ? 25 : 5,
     boss: { ...freshBoss(), ...fight },
@@ -59,7 +59,7 @@ const chargeTaken = (state: GameState): number => {
   const ctx = { rng: LOW, armor: 0 };
   const warned = bossTurn(state, ctx, bossOf(state)).state;
   const hit = bossTurn(warned, ctx, bossOf(warned)).state;
-  return state.player.hp - hit.player.hp;
+  return state.hero.player.hp - hit.hero.player.hp;
 };
 
 const attackRight = { type: "attack", dir: "right" } as const;

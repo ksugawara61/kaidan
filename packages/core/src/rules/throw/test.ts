@@ -1,7 +1,12 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { GameState } from "../../domain/state/types.ts";
-import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
+import {
+  advance,
+  fixture,
+  testItem,
+  withOver,
+} from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const use = (item: number) => ({ type: "use", item }) as const;
@@ -10,13 +15,18 @@ describe("throw", () => {
   specIt(spec, "throw.hit", {
     given: {
       desc: "向いている方向の離れた所に敵がいる",
-      run: () => ({
-        ...fixture(["#######", "#@...o#", "#######"], {
-          enemyHp: 10,
-          inventory: [testItem("bread")],
-        }),
-        facing: "right" as const,
-      }),
+      run: () =>
+        withOver(
+          fixture(["#######", "#@...o#", "#######"], {
+            enemyHp: 10,
+            inventory: [testItem("bread")],
+          }),
+          {
+            hero: {
+              facing: "right" as const,
+            },
+          },
+        ),
     },
     when: {
       desc: "パンを投げる",
@@ -40,12 +50,17 @@ describe("throw", () => {
   specIt(spec, "throw.miss", {
     given: {
       desc: "向いている方向に敵がおらず、先に壁がある",
-      run: () => ({
-        ...fixture(["######", "#@...#", "######"], {
-          inventory: [testItem("bread")],
-        }),
-        facing: "right" as const,
-      }),
+      run: () =>
+        withOver(
+          fixture(["######", "#@...#", "######"], {
+            inventory: [testItem("bread")],
+          }),
+          {
+            hero: {
+              facing: "right" as const,
+            },
+          },
+        ),
     },
     when: {
       desc: "パンを投げる",
@@ -61,13 +76,18 @@ describe("throw", () => {
   specIt(spec, "shoot.arrow", {
     given: {
       desc: "矢の束を持ち、向いている方向に敵がいる",
-      run: () => ({
-        ...fixture(["#######", "#@...o#", "#######"], {
-          enemyHp: 30,
-          inventory: [testItem("arrow", { count: 5 })],
-        }),
-        facing: "right" as const,
-      }),
+      run: () =>
+        withOver(
+          fixture(["#######", "#@...o#", "#######"], {
+            enemyHp: 30,
+            inventory: [testItem("arrow", { count: 5 })],
+          }),
+          {
+            hero: {
+              facing: "right" as const,
+            },
+          },
+        ),
     },
     when: { desc: "矢を使う", run: (s) => advance(s, use(100)) },
     yields: [

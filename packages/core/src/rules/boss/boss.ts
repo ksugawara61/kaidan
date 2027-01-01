@@ -89,7 +89,7 @@ export const lairLine = (dungeon: Dungeon): string =>
 
 /** 眠っているボスは、プレイヤーが近づくと目を覚ます。ボスでなければそのまま */
 export const wakeBoss = (state: GameState, enemy: Enemy): GameState => {
-  const near = distanceTo(enemy, state.player.pos) <= BOSS_WAKE_DISTANCE;
+  const near = distanceTo(enemy, state.hero.player.pos) <= BOSS_WAKE_DISTANCE;
   const woke = near && hasCondition(enemy, "sleep");
   const next = woke ? removeCondition(enemy, "sleep") : enemy;
   return {
@@ -114,7 +114,7 @@ const fits = (state: GameState, boss: Enemy, pos: Pos): boolean => {
   return cellsAt(boss, pos).every(
     (c) =>
       isWalkable(state.map, c) &&
-      !samePos(c, state.player.pos) &&
+      !samePos(c, state.hero.player.pos) &&
       !others.some((o) => samePos(o, c)),
   );
 };
@@ -127,12 +127,12 @@ export const bigStepToward = (
   state: GameState,
   boss: Enemy,
 ): Pos | undefined => {
-  const here = distanceTo(boss, state.player.pos);
+  const here = distanceTo(boss, state.hero.player.pos);
   let best: { pos: Pos; dist: number } | undefined;
   for (const dir of ALL_DIRS) {
     const pos = add(boss.pos, DIRS[dir]);
     if (!fits(state, boss, pos)) continue;
-    const dist = distanceTo({ kind: boss.kind, pos }, state.player.pos);
+    const dist = distanceTo({ kind: boss.kind, pos }, state.hero.player.pos);
     if (dist < (best?.dist ?? here)) best = { pos, dist };
   }
   return best?.pos;

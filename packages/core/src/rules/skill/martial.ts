@@ -27,15 +27,15 @@ const each = (
 
 /** 渾身の一撃。向いている隣の敵を、攻撃力の 2 倍（と power）で殴る。当てた武器は傷む */
 export const smash = (state: GameState, power: number): GameState => {
-  const from = state.player.pos;
-  const to = add(from, DIRS[state.facing]);
+  const from = state.hero.player.pos;
+  const to = add(from, DIRS[state.hero.facing]);
   const [enemy] = foes(
     state,
     (e) => occupies(e, to) && reaches(state.map, from, to),
   );
   const swing = {
     type: "attack",
-    attacker: state.player.id,
+    attacker: state.hero.player.id,
     from,
     to,
   } as const;
@@ -51,7 +51,7 @@ export const smash = (state: GameState, power: number): GameState => {
 
 /** なぎ払い。角をまたがずに届く周りの敵すべてを殴る（武器は当てた敵の数だけ傷む） */
 export const sweep = (state: GameState, power: number): GameState => {
-  const from = state.player.pos;
+  const from = state.hero.player.pos;
   const near = foes(state, (e) =>
     reaches(state.map, from, nearestCell(e, from)),
   );

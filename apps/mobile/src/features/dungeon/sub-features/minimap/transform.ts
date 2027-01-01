@@ -82,7 +82,7 @@ export const transformMinimapMarks = (
     | "map"
     | "explored"
     | "visible"
-    | "player"
+    | "hero"
     | "enemies"
     | "items"
     | "goldPiles"
@@ -109,7 +109,7 @@ export const transformMinimapMarks = (
       .map((e) => e.pos)
       .filter(at(visible))
       .map((p) => ({ ...p, kind: "enemy" as const })),
-    { ...game.player.pos, kind: "player" },
+    { ...game.hero.player.pos, kind: "player" },
   ];
 };
 
@@ -121,7 +121,7 @@ export const transformMinimap = (
     | "explored"
     | "visible"
     | "rooms"
-    | "player"
+    | "hero"
     | "enemies"
     | "items"
     | "goldPiles"

@@ -33,7 +33,7 @@ describe("turn", () => {
     yields: [
       {
         desc: "1 マス進む",
-        run: (next) => expect(next.player.pos).toEqual({ x: 2, y: 1 }),
+        run: (next) => expect(next.hero.player.pos).toEqual({ x: 2, y: 1 }),
       },
       { desc: "ターンが 1 進む", run: (next) => expect(next.turn).toBe(1) },
     ],
@@ -46,7 +46,10 @@ describe("turn", () => {
       run: (s) => advance(s, { type: "move", dir: "up" }),
     },
     yields: [
-      { desc: "向きだけ変わる", run: (next) => expect(next.facing).toBe("up") },
+      {
+        desc: "向きだけ変わる",
+        run: (next) => expect(next.hero.facing).toBe("up"),
+      },
       { desc: "ターンが進まない", run: (next) => expect(next.turn).toBe(0) },
     ],
   });
@@ -85,7 +88,7 @@ describe("turn", () => {
       {
         desc: "その階に応じた経験値が入る",
         // ネズミは 1 階で 2、1 階降りるごとに 12% 増える: 2 + ⌊2 × 60%⌋ = 3
-        run: (next) => expect(next.xp).toBe(3),
+        run: (next) => expect(next.hero.xp).toBe(3),
       },
       {
         desc: "得た経験値がログに出る",
@@ -107,9 +110,9 @@ describe("turn", () => {
       {
         desc: "レベルが上がって強くなる",
         run: (next: GameState, s: GameState) => {
-          expect(next).toMatchObject({ level: 2, xp: 1 });
-          expect(next.player.maxHp).toBeGreaterThan(s.player.maxHp);
-          expect(next.player.atk).toBeGreaterThan(s.player.atk);
+          expect(next.hero).toMatchObject({ level: 2, xp: 1 });
+          expect(next.hero.player.maxHp).toBeGreaterThan(s.hero.player.maxHp);
+          expect(next.hero.player.atk).toBeGreaterThan(s.hero.player.atk);
         },
       },
       {
@@ -155,7 +158,7 @@ describe("turn", () => {
     yields: {
       desc: "プレイヤーの体力が減る",
       run: (next: GameState, s: GameState) =>
-        expect(next.player.hp).toBeLessThan(s.player.hp),
+        expect(next.hero.player.hp).toBeLessThan(s.hero.player.hp),
     },
   });
 
@@ -176,7 +179,10 @@ describe("turn", () => {
             ),
           },
         };
-        return advance({ ...onStairs, level: 3, xp: 7 }, { type: "descend" });
+        return advance(
+          { ...onStairs, hero: { ...onStairs.hero, level: 3, xp: 7 } },
+          { type: "descend" },
+        );
       },
     },
     yields: [
@@ -190,14 +196,14 @@ describe("turn", () => {
           expect(next.map.width).not.toBe(s.map.width);
           expect(
             next.visible[
-              next.player.pos.y * next.map.width + next.player.pos.x
+              next.hero.player.pos.y * next.map.width + next.hero.player.pos.x
             ],
           ).toBe(true);
         },
       },
       {
         desc: "レベルと経験値はそのまま",
-        run: (next) => expect(next).toMatchObject({ level: 3, xp: 7 }),
+        run: (next) => expect(next.hero).toMatchObject({ level: 3, xp: 7 }),
       },
     ],
   });

@@ -89,14 +89,14 @@ export const transformToward = (from: Pos, to: Pos): DirectionView => ({
 
 /** この手の攻撃ごとに、攻撃した側が相手のほうへ踏み込む。同じキャラクターが 2 回殴っても踏み込みは 1 回 */
 export const transformLunges = (
-  next: Pick<GameState, "player">,
+  next: Pick<GameState, "hero">,
   events: readonly GameEvent[],
 ): LungesView => {
   const lunges: LungesView = [];
   for (const e of events) {
     if (e.type !== "attack") continue;
     const actor =
-      e.attacker === next.player.id ? "player" : `enemy-${e.attacker}`;
+      e.attacker === next.hero.player.id ? "player" : `enemy-${e.attacker}`;
     if (lunges.some((l) => l.actor === actor)) continue;
     lunges.push({ actor, ...transformToward(e.from, e.to) });
   }
@@ -105,7 +105,7 @@ export const transformLunges = (
 
 /** この手で体力が減ったキャラクターごとに、減った分を合わせた数字を出す */
 export const transformHits = (
-  next: Pick<GameState, "player">,
+  next: Pick<GameState, "hero">,
   events: readonly GameEvent[],
 ): HitsView => {
   const taken = new Map<number, { pos: Pos; amount: number }>();
@@ -118,7 +118,7 @@ export const transformHits = (
     });
   }
   return [...taken].map(([id, { pos, amount }]) =>
-    transformHit({ id, pos }, { amount, player: id === next.player.id }),
+    transformHit({ id, pos }, { amount, player: id === next.hero.player.id }),
   );
 };
 
@@ -139,13 +139,13 @@ export const transformFallen = (events: readonly GameEvent[]): FallenListView =>
 
 /** プレイヤーが空を切った手（相手のいない攻撃）なら、振った先のマスと向き */
 export const transformSwing = (
-  next: Pick<GameState, "player">,
+  next: Pick<GameState, "hero">,
   events: readonly GameEvent[],
 ): SwingView | undefined => {
   const air = events.find(
     (e) =>
       e.type === "attack" &&
-      e.attacker === next.player.id &&
+      e.attacker === next.hero.player.id &&
       e.target === undefined,
   );
   if (air?.type !== "attack") return undefined;
@@ -157,7 +157,7 @@ export const transformSwing = (
  * 矢・杖が飛ぶ線は、1 手前の状態とその手の行動から引く。階が変わった直後やまだ 1 手も進めていないときは何も出さない
  */
 export const transformEffects = (
-  next: Pick<GameState, "turn" | "depth" | "player">,
+  next: Pick<GameState, "turn" | "depth" | "hero">,
   last: LastStep | undefined,
 ): EffectsView => {
   const nonce = next.turn;

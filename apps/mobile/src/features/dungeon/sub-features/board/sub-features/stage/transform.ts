@@ -204,14 +204,13 @@ export const transformScene = (
     | "map"
     | "visible"
     | "explored"
-    | "player"
+    | "hero"
     | "enemies"
     | "items"
     | "knowledge"
     | "traps"
     | "goldPiles"
     | "materialPiles"
-    | "facing"
     | "job"
     | "boss"
   >,
@@ -230,22 +229,22 @@ export const transformScene = (
         e,
         aim && transformEnemyPlace(e).scale > 1
           ? { pos: transformAimAt(e, aim.dir) }
-          : game.player,
+          : game.hero.player,
       ),
     }));
   const player = {
     key: "player",
-    ...game.player.pos,
+    ...game.hero.player.pos,
     scale: 1,
     uv: transformSpriteUv(undefined),
-    tint: transformTint(game.player),
-    facing: FACING_ANGLES[game.facing],
-    frames: transformHeroFrames(game.facing, game.job),
+    tint: transformTint(game.hero.player),
+    facing: FACING_ANGLES[game.hero.facing],
+    frames: transformHeroFrames(game.hero.facing, game.job),
   };
   return {
     items: transformFloorItems(game),
     actors: [...enemies, player],
-    focus: game.player.pos,
+    focus: game.hero.player.pos,
     camera: CAMERA,
     floor: FLOOR_HEIGHT,
   };

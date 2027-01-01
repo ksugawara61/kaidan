@@ -37,7 +37,7 @@ const strike = (
   boss: Enemy,
   telegraph: Telegraph,
 ): GameState => {
-  const { player } = state;
+  const { player } = state.hero;
   const def = BOSS_MOVES[telegraph.move];
   // 部位を壊していれば、その部位を使う大技は弱まる
   const power = movePower(state.boss, boss.kind, telegraph.move, def.power);
@@ -83,7 +83,8 @@ const charge = (
 ): { state: GameState; hit: boolean } => {
   let pos = boss.pos;
   for (const next of chargePath(state, boss, telegraph.dir)) {
-    if (cellsAt(boss, next).some((c) => samePos(c, state.player.pos))) break;
+    if (cellsAt(boss, next).some((c) => samePos(c, state.hero.player.pos)))
+      break;
     pos = next;
   }
   const moved = { ...boss, pos };
@@ -93,7 +94,9 @@ const charge = (
   };
   // 止まった所の 1 つ先にプレイヤーがいれば、ぶつかった
   const ahead = add(pos, DIRS[telegraph.dir]);
-  const hit = cellsAt(boss, ahead).some((c) => samePos(c, state.player.pos));
+  const hit = cellsAt(boss, ahead).some((c) =>
+    samePos(c, state.hero.player.pos),
+  );
   return {
     state: hit ? strike(placed, ctx, moved, telegraph) : placed,
     hit,
@@ -114,7 +117,7 @@ const unleash = (
     telegraph.move === "charge"
       ? charge(state, ctx, boss, telegraph)
       : {
-          hit: telegraph.cells.some((c) => samePos(c, state.player.pos)),
+          hit: telegraph.cells.some((c) => samePos(c, state.hero.player.pos)),
           state,
         };
   const struck =
@@ -150,7 +153,7 @@ const warn = (
   const tempo = fight.enraged ? BOSS_TEMPO.enraged : BOSS_TEMPO.calm;
   const ready = (BOSS_KITS[boss.kind] ?? [])
     .map((move) => ({ move, ...moveArea(state, boss, move) }))
-    .filter((m) => m.cells.some((c) => samePos(c, state.player.pos)));
+    .filter((m) => m.cells.some((c) => samePos(c, state.hero.player.pos)));
   const pick = ready[ctx.rng.int(0, Math.max(0, ready.length - 1))];
   if (!pick || ctx.rng.int(1, 100) > tempo.chance) return undefined;
   const def = BOSS_MOVES[pick.move];

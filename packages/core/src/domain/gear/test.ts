@@ -15,6 +15,7 @@ import {
   fixture,
   shopFixture,
   testItem,
+  withOver,
 } from "../../rules/turn/fixture.ts";
 import { step } from "../../rules/turn/game.ts";
 import { newGame } from "../../rules/turn/start.ts";
@@ -53,7 +54,7 @@ const lair = (rows: readonly string[], stunned = 0): GameState => {
   const base = fixture(rows, { playerHp: 200 });
   return {
     ...base,
-    player: { ...base.player, maxHp: 200 },
+    hero: { ...base.hero, player: { ...base.hero.player, maxHp: 200 } },
     dungeon: "shallow",
     depth: 5,
     boss: { ...freshBoss(), stunned },
@@ -80,7 +81,7 @@ const chargeTaken = (state: GameState): number => {
   const ctx = { rng: LOW, armor: 0 };
   const warned = bossTurn(state, ctx, boss(state)).state;
   const hit = bossTurn(warned, ctx, boss(warned)).state;
-  return state.player.hp - hit.player.hp;
+  return state.hero.player.hp - hit.hero.player.hp;
 };
 
 const damages = (events: readonly GameEvent[]): number[] =>
@@ -197,7 +198,13 @@ describe("gear", () => {
         plain: damages(
           step(
             wearing(
-              { ...s, player: { ...s.player, atk: s.player.atk + 1 } },
+              {
+                ...s,
+                hero: {
+                  ...s.hero,
+                  player: { ...s.hero.player, atk: s.hero.player.atk + 1 },
+                },
+              },
               "axe",
               "weapon",
             ),
@@ -273,13 +280,12 @@ describe("gear", () => {
   specIt(spec, "shop.refuse", {
     given: {
       desc: "店の風呂敷の上で、工房の剣を持っている",
-      run: () => ({
-        ...shopFixture(0, { items: [] }),
-        bag: {
-          ...shopFixture(0, { items: [] }).bag,
-          inventory: [testItem("horn-sword", { id: 50 })],
-        },
-      }),
+      run: () =>
+        withOver(shopFixture(0, { items: [] }), {
+          bag: {
+            inventory: [testItem("horn-sword", { id: 50 })],
+          },
+        }),
     },
     when: {
       desc: "工房の剣を置く",

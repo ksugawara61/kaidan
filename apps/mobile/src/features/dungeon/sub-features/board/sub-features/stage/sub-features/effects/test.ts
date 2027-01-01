@@ -26,6 +26,14 @@ const NO_BAG = { equipment: {}, gold: 0, materials: {} };
 const LOOKS = {
   "potion-heal": { name: "青い薬", look: "blue-flask" },
 } as const;
+const BODY = { id: 0, pos: { x: 1, y: 0 }, maxHp: 20, atk: 4, def: 1 };
+const HERO = {
+  facing: "right",
+  level: 1,
+  xp: 0,
+  fullness: 9,
+  maxFullness: 9,
+} as const;
 const FLOORS = ["floor", "floor", "floor", "floor"] as const;
 
 /** 横 4 マス × 縦 1 マスの床にプレイヤー（x=1）と敵を置いた状態 */
@@ -35,19 +43,11 @@ const game = (
   map: { width: 4, height: 1, tiles: FLOORS },
   visible: [true, true, true, false],
   explored: [true, true, true, false],
-  player: {
-    id: 0,
-    pos: { x: 1, y: 0 },
-    hp: overrides.hp ?? 20,
-    maxHp: 20,
-    atk: 4,
-    def: 1,
-  },
+  hero: { ...HERO, player: { ...BODY, hp: overrides.hp ?? 20 } },
   enemies: overrides.enemies ?? [enemy(1, 2, 0)],
   items: overrides.items ?? [],
   traps: overrides.traps ?? [],
   goldPiles: overrides.goldPiles ?? [],
-  facing: "right" as const,
   bag: { ...NO_BAG, inventory: overrides.inventory ?? [] },
   turn: overrides.turn ?? 1,
   depth: overrides.depth ?? 1,

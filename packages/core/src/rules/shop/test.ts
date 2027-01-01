@@ -37,7 +37,7 @@ const gap = (rect: RoomRect, p: Pos): number =>
   Math.max(rect.x - p.x, 0, p.x - (rect.x + rect.w - 1)) +
   Math.max(rect.y - p.y, 0, p.y - (rect.y + rect.h - 1));
 
-const PLAYER = fixture(["#@#"]).player;
+const PLAYER = fixture(["#@#"]).hero.player;
 const NEXT = { x: 5, y: 1 };
 
 describe("shop", () => {
@@ -142,7 +142,7 @@ describe("shop", () => {
       run: () =>
         shopFixture(80, {
           items: [],
-          player: { ...PLAYER, pos: NEXT },
+          hero: { player: { ...PLAYER, pos: NEXT } },
           bag: { inventory: [testItem("bread", { unpaid: 50 })] },
         }),
     },
@@ -166,7 +166,10 @@ describe("shop", () => {
     given: {
       desc: "店の中で、店主の隣にいる",
       run: () =>
-        shopFixture(0, { items: [], player: { ...PLAYER, pos: NEXT } }),
+        shopFixture(0, {
+          items: [],
+          hero: { player: { ...PLAYER, pos: NEXT } },
+        }),
     },
     when: {
       desc: "店主のほうへ歩く",
@@ -190,7 +193,7 @@ describe("shop", () => {
       run: () =>
         shopFixture(0, {
           items: [],
-          facing: "right",
+          hero: { facing: "right" },
           bag: { inventory: [testItem("arrow", { count: 5 })] },
         }),
     },

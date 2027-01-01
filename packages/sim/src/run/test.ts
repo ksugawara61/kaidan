@@ -75,9 +75,12 @@ describe("run", () => {
         };
         return {
           ...s,
-          player: { ...s.player, hp: s.player.maxHp + 1 },
+          hero: {
+            ...s.hero,
+            player: { ...s.hero.player, hp: s.hero.player.maxHp + 1 },
+          },
           enemies: [
-            { ...s.player, id: 99, kind: "rat" as const, pos, energy: 0 },
+            { ...s.hero.player, id: 99, kind: "rat" as const, pos, energy: 0 },
           ],
         };
       },

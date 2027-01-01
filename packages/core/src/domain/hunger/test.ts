@@ -55,7 +55,7 @@ describe("hunger", () => {
     yields: [
       {
         desc: "毎ターン体力が 1 減り、自然には回復しない",
-        run: ([ten]) => expect(ten.player.hp).toBe(2),
+        run: ([ten]) => expect(ten.hero.player.hp).toBe(2),
       },
       {
         desc: "空腹のまま体力が尽きると力尽きる",

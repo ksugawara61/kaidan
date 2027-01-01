@@ -3,7 +3,12 @@ import { describe, expect } from "vitest";
 import { CONDITIONS } from "../../domain/condition/conditions.ts";
 import type { Action } from "../../domain/state/action.ts";
 import type { GameState } from "../../domain/state/types.ts";
-import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
+import {
+  advance,
+  fixture,
+  testItem,
+  withOver,
+} from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const run = (state: GameState, actions: readonly Action[]) =>
@@ -16,7 +21,13 @@ describe("condition-rules", () => {
       desc: "プレイヤーが眠っていて、隣に敵がいる",
       run: () => {
         const s = fixture(["#####", "#@r.#", "#####"], { enemyHp: 5 });
-        return { ...s, player: { ...s.player, conditions: { sleep: 3 } } };
+        return {
+          ...s,
+          hero: {
+            ...s.hero,
+            player: { ...s.hero.player, conditions: { sleep: 3 } },
+          },
+        };
       },
     },
     when: {
@@ -34,7 +45,7 @@ describe("condition-rules", () => {
       {
         desc: "眠りが 1 減る",
         run: (next: GameState) =>
-          expect(next.player.conditions).toEqual({ sleep: 2 }),
+          expect(next.hero.player.conditions).toEqual({ sleep: 2 }),
       },
     ],
   });
@@ -44,7 +55,13 @@ describe("condition-rules", () => {
       desc: "混乱したプレイヤーが四方を壁に囲まれている",
       run: () => {
         const s = fixture(["###", "#@#", "###"]);
-        return { ...s, player: { ...s.player, conditions: { confused: 3 } } };
+        return {
+          ...s,
+          hero: {
+            ...s.hero,
+            player: { ...s.hero.player, conditions: { confused: 3 } },
+          },
+        };
       },
     },
     when: {
@@ -55,7 +72,7 @@ describe("condition-rules", () => {
       desc: "壁によろけても手番を使う",
       run: (next: GameState) => {
         expect(next.turn).toBe(1);
-        expect(next.player.pos).toEqual({ x: 1, y: 1 });
+        expect(next.hero.player.pos).toEqual({ x: 1, y: 1 });
       },
     },
   });
@@ -65,7 +82,13 @@ describe("condition-rules", () => {
       desc: "混乱したプレイヤーが広い部屋にいる",
       run: () => {
         const s = fixture(["#####", "#...#", "#.@.#", "#...#", "#####"]);
-        return { ...s, player: { ...s.player, conditions: { confused: 20 } } };
+        return {
+          ...s,
+          hero: {
+            ...s.hero,
+            player: { ...s.hero.player, conditions: { confused: 20 } },
+          },
+        };
       },
     },
     when: {
@@ -82,7 +105,9 @@ describe("condition-rules", () => {
     yields: {
       desc: "攻撃する向きがでたらめになる",
       run: (states: GameState[]) =>
-        expect(new Set(states.map((s) => s.facing)).size).toBeGreaterThan(1),
+        expect(new Set(states.map((s) => s.hero.facing)).size).toBeGreaterThan(
+          1,
+        ),
     },
   });
 
@@ -91,7 +116,13 @@ describe("condition-rules", () => {
       desc: "プレイヤーが倍速で、離れた所に敵がいる",
       run: () => {
         const s = fixture(["########", "#@....r#", "########"]);
-        return { ...s, player: { ...s.player, conditions: { fast: 5 } } };
+        return {
+          ...s,
+          hero: {
+            ...s.hero,
+            player: { ...s.hero.player, conditions: { fast: 5 } },
+          },
+        };
       },
     },
     when: { desc: "2 ターン待つ", run: (s) => run(s, [WAIT, WAIT]) },
@@ -104,16 +135,21 @@ describe("condition-rules", () => {
   specIt(spec, "enemy.sleep", {
     given: {
       desc: "眠り薬を持ち、向いている方向の離れた所に敵がいる",
-      run: () => ({
-        ...fixture(["########", "#@....r#", "########"], {
-          enemyHp: 30,
-          inventory: [
-            testItem("potion-sleep", { id: 1 }),
-            testItem("arrow", { id: 2, count: 3 }),
-          ],
-        }),
-        facing: "right" as const,
-      }),
+      run: () =>
+        withOver(
+          fixture(["########", "#@....r#", "########"], {
+            enemyHp: 30,
+            inventory: [
+              testItem("potion-sleep", { id: 1 }),
+              testItem("arrow", { id: 2, count: 3 }),
+            ],
+          }),
+          {
+            hero: {
+              facing: "right" as const,
+            },
+          },
+        ),
     },
     when: {
       desc: "眠り薬を投げてから、もう 1 ターン待ち、矢を撃つ",
@@ -171,7 +207,9 @@ describe("condition-rules", () => {
     yields: {
       desc: "プレイヤーが倍速になる",
       run: (next: GameState) =>
-        expect(next.player.conditions?.fast).toBe(CONDITIONS.fast.turns - 1),
+        expect(next.hero.player.conditions?.fast).toBe(
+          CONDITIONS.fast.turns - 1,
+        ),
     },
   });
 });

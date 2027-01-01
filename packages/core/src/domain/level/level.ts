@@ -1,5 +1,5 @@
+import type { Actor } from "../actor/types.ts";
 import { type Growth, JOB_DEFS } from "../job/jobs.ts";
-import type { Actor } from "../state/types.ts";
 
 /** level から次のレベルに上がるのに要る経験値。Lv 1 → 2 は 10、Lv 2 → 3 は 20 と、10 ずつ増える */
 export const xpToNext = (level: number): number => level * 10;

@@ -16,7 +16,7 @@ const inDanger = (state: GameState, p: Pos): boolean =>
  * 危なくなければ undefined
  */
 export const dodge = (state: GameState): Action | undefined => {
-  if (!inDanger(state, state.player.pos)) return undefined;
+  if (!inDanger(state, state.hero.player.pos)) return undefined;
   return move(
     firstStepTo(
       state,

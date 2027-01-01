@@ -21,13 +21,13 @@ describe("move", () => {
       {
         desc: "斜めに 1 マス進む",
         run: (next) => {
-          expect(next.player.pos).toEqual({ x: 2, y: 2 });
+          expect(next.hero.player.pos).toEqual({ x: 2, y: 2 });
           expect(next.turn).toBe(1);
         },
       },
       {
         desc: "その方向を向く",
-        run: (next) => expect(next.facing).toBe("down-right"),
+        run: (next) => expect(next.hero.facing).toBe("down-right"),
       },
     ],
   });
@@ -44,12 +44,12 @@ describe("move", () => {
     yields: [
       {
         desc: "角をまたげず進まない",
-        run: (next) => expect(next.player.pos).toEqual({ x: 1, y: 1 }),
+        run: (next) => expect(next.hero.player.pos).toEqual({ x: 1, y: 1 }),
       },
       {
         desc: "向きだけ変わり、ターンが進まない",
         run: (next) => {
-          expect(next.facing).toBe("down-right");
+          expect(next.hero.facing).toBe("down-right");
           expect(next.turn).toBe(0);
         },
       },
@@ -106,8 +106,8 @@ describe("move", () => {
         desc: "殴らずに向きだけ変わる",
         run: (next: GameState) => {
           expect(next.enemies).toHaveLength(1);
-          expect(next.player.pos).toEqual({ x: 1, y: 1 });
-          expect(next.facing).toBe("right");
+          expect(next.hero.player.pos).toEqual({ x: 1, y: 1 });
+          expect(next.hero.facing).toBe("right");
         },
       },
       {
@@ -132,7 +132,7 @@ describe("move", () => {
     yields: [
       {
         desc: "その方向を向く",
-        run: (next) => expect(next.facing).toBe("up-left"),
+        run: (next) => expect(next.hero.facing).toBe("up-left"),
       },
       {
         desc: "ターンが進まず、敵も動かない",
@@ -165,7 +165,7 @@ describe("move", () => {
       {
         desc: "その場から動かない",
         run: (next: GameState) =>
-          expect(next.player.pos).toEqual({ x: 1, y: 1 }),
+          expect(next.hero.player.pos).toEqual({ x: 1, y: 1 }),
       },
     ],
   });
@@ -183,7 +183,7 @@ describe("move", () => {
       {
         desc: "空を切り、その場から動かない",
         run: (next: GameState) => {
-          expect(next.player.pos).toEqual({ x: 1, y: 1 });
+          expect(next.hero.player.pos).toEqual({ x: 1, y: 1 });
           expect(next.log.at(-1)).toBe("空を切った。");
         },
       },
@@ -206,7 +206,7 @@ describe("move", () => {
     yields: [
       {
         desc: "右を向く",
-        run: (next: GameState) => expect(next.facing).toBe("right"),
+        run: (next: GameState) => expect(next.hero.facing).toBe("right"),
       },
       {
         desc: "敵を倒す",
@@ -224,7 +224,7 @@ describe("move", () => {
     yields: {
       desc: "敵が斜めから攻撃してくる",
       run: (next: GameState, s: GameState) =>
-        expect(next.player.hp).toBeLessThan(s.player.hp),
+        expect(next.hero.player.hp).toBeLessThan(s.hero.player.hp),
     },
   });
 
@@ -238,7 +238,7 @@ describe("move", () => {
       {
         desc: "敵は攻撃してこない",
         run: (next: GameState, s: GameState) =>
-          expect(next.player.hp).toBe(s.player.hp),
+          expect(next.hero.player.hp).toBe(s.hero.player.hp),
       },
       {
         desc: "敵は角を回り込んで縦か横の隣に来る",

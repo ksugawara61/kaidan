@@ -31,7 +31,7 @@ export const afflictPlayer = (
   condition: Condition,
 ): GameState => ({
   ...state,
-  player: addCondition(state.player, condition),
+  hero: { ...state.hero, player: addCondition(state.hero.player, condition) },
   log: withLog(state.log, `${CONDITIONS[condition].start}。`),
 });
 
@@ -73,12 +73,12 @@ export const disturbAction = (
   rng: Rng,
   action: TurnAction,
 ): TurnAction => {
-  if (hasCondition(state.player, "sleep")) return { type: "wait" };
+  if (hasCondition(state.hero.player, "sleep")) return { type: "wait" };
   const swings = action.type === "move" || action.type === "attack";
-  if (swings && hasCondition(state.player, "confused"))
+  if (swings && hasCondition(state.hero.player, "confused"))
     return {
       type: action.type,
-      dir: ALL_DIRS[rng.int(0, ALL_DIRS.length - 1)] ?? state.facing,
+      dir: ALL_DIRS[rng.int(0, ALL_DIRS.length - 1)] ?? state.hero.facing,
     };
   return action;
 };
@@ -88,17 +88,22 @@ export const disturbAction = (
  * 鈍足なら 1 ターンに 2 回
  */
 export const enemyRounds = (state: GameState): number => {
-  if (hasCondition(state.player, "slow")) return 2;
-  if (hasCondition(state.player, "fast")) return state.turn % 2 === 0 ? 1 : 0;
+  if (hasCondition(state.hero.player, "slow")) return 2;
+  if (hasCondition(state.hero.player, "fast"))
+    return state.turn % 2 === 0 ? 1 : 0;
   return 1;
 };
 
 /** プレイヤーの状態異常を 1 ターン進め、切れたものを記録に出す */
 export const tickPlayer = (state: GameState): GameState => {
-  const { actor, ended } = tickConditions(state.player);
-  if (ended.length === 0 && actor === state.player) return state;
+  const { actor, ended } = tickConditions(state.hero.player);
+  if (ended.length === 0 && actor === state.hero.player) return state;
   const lines = ended.map((c) => `${CONDITIONS[c].end}。`);
-  return { ...state, player: actor, log: withLog(state.log, ...lines) };
+  return {
+    ...state,
+    hero: { ...state.hero, player: actor },
+    log: withLog(state.log, ...lines),
+  };
 };
 
 /** 見えている敵すべてに状態異常をかける */

@@ -37,7 +37,7 @@ export const replaceEnemy = (state: GameState, enemy: Enemy): GameState => ({
 
 /** 誰もいない床のうち 1 つ */
 export const randomFloor = (state: GameState, rng: Rng): Pos | undefined => {
-  const taken = [state.player.pos, ...state.enemies.flatMap(enemyCells)];
+  const taken = [state.hero.player.pos, ...state.enemies.flatMap(enemyCells)];
   const free: Pos[] = [];
   for (let y = 0; y < state.map.height; y++)
     for (let x = 0; x < state.map.width; x++) {
@@ -74,18 +74,21 @@ export const steal = (
 
 /** レベルを 1 下げる。最大体力・攻撃力も 1 レベル分下がる */
 const drain = (state: GameState): GameState => {
-  if (state.level <= 1) return state;
-  const { player } = state;
+  if (state.hero.level <= 1) return state;
+  const { player } = state.hero;
   const maxHp = Math.max(1, player.maxHp - 4);
   return {
     ...state,
-    level: state.level - 1,
-    xp: 0,
-    player: {
-      ...player,
-      maxHp,
-      hp: Math.min(player.hp, maxHp),
-      atk: Math.max(1, player.atk - 1),
+    hero: {
+      ...state.hero,
+      level: state.hero.level - 1,
+      xp: 0,
+      player: {
+        ...player,
+        maxHp,
+        hp: Math.min(player.hp, maxHp),
+        atk: Math.max(1, player.atk - 1),
+      },
     },
     log: withLog(state.log, "レベルが下がった……"),
   };
@@ -105,9 +108,9 @@ export const afterHit = (
 
 /** 敵からプレイヤーまで、まっすぐ（縦・横・斜め）さえぎられずに届くか */
 const clearLine = (state: GameState, from: Pos): boolean => {
-  const dx = state.player.pos.x - from.x;
-  const dy = state.player.pos.y - from.y;
-  const dist = chebyshev(from, state.player.pos);
+  const dx = state.hero.player.pos.x - from.x;
+  const dy = state.hero.player.pos.y - from.y;
+  const dist = chebyshev(from, state.hero.player.pos);
   if (
     dist > MAGIC_RANGE ||
     (dx !== 0 && dy !== 0 && Math.abs(dx) !== Math.abs(dy))
@@ -133,7 +136,7 @@ export const castMagic = (
   if (abilityOf(enemy) !== "magic" || !clearLine(state, enemy.pos))
     return undefined;
   if (ctx.rng.int(1, 2) === 1) return undefined;
-  const { player } = state;
+  const { player } = state.hero;
   const dmg = damage(ctx.rng, enemy, {
     ...player,
     def: player.def + ctx.armor,
@@ -149,7 +152,7 @@ export const castMagic = (
 
 /** 眠っている眠り蜘蛛は、プレイヤーが隣に来ると目を覚ます */
 export const wakeIfNear = (state: GameState, enemy: Enemy): GameState => {
-  const near = chebyshev(enemy.pos, state.player.pos) <= 1;
+  const near = chebyshev(enemy.pos, state.hero.player.pos) <= 1;
   if (abilityOf(enemy) !== "dormant" || !near || !hasCondition(enemy, "sleep"))
     return replaceEnemy(state, enemy);
   return {

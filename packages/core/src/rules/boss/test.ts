@@ -9,6 +9,7 @@ import { summarizeBoss } from "./boss.ts";
 import { spec } from "./spec.ts";
 
 const wait = { type: "wait" } as const;
+const KNOCK = testItem("staff-knock", { count: 3 });
 
 /** 岩角の洞の最下階（地下 5 階）にする。asleep ならボスを眠らせる */
 type Over = { asleep?: boolean; bossHp?: number } & Parameters<
@@ -167,7 +168,7 @@ describe("boss", () => {
     when: { desc: "その場で待つ", run: (s: GameState) => advance(s, wait) },
     yields: {
       desc: "ボスに殴られて体力が減る",
-      run: (next) => expect(next.player.hp).toBeLessThan(20),
+      run: (next) => expect(next.hero.player.hp).toBeLessThan(20),
     },
   });
 
@@ -230,10 +231,7 @@ describe("boss", () => {
   specIt(spec, "knock.immune", {
     given: {
       desc: "向いている先にボスがいて、吹き飛ばしの杖を持っている",
-      run: () => ({
-        ...lair(OPEN, { inventory: [testItem("staff-knock", { count: 3 })] }),
-        facing: "right" as const,
-      }),
+      run: () => lair(OPEN, { inventory: [KNOCK], facing: "right" }),
     },
     when: {
       desc: "杖を振る",
@@ -271,15 +269,15 @@ describe("boss", () => {
         run: (next) => {
           expect(next.depth).toBe(5);
           const room = next.rooms[0];
-          expect(next.player.pos.x).toBe((room?.x ?? 0) + 1);
+          expect(next.hero.player.pos.x).toBe((room?.x ?? 0) + 1);
         },
       },
       {
         desc: "そこから歩いて動ける",
         run: (next) =>
           expect(
-            advance(next, { type: "move", dir: "right" }).player.pos.x,
-          ).toBe(next.player.pos.x + 1),
+            advance(next, { type: "move", dir: "right" }).hero.player.pos.x,
+          ).toBe(next.hero.player.pos.x + 1),
       },
     ],
   });

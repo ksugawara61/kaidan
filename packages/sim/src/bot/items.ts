@@ -61,7 +61,7 @@ const betterGear = (state: GameState): Action | undefined => {
 const enemyInLine = (state: GameState, dir: Dir): boolean => {
   const step = STEPS.find((s) => s.dir === dir);
   if (!step) return false;
-  let pos = state.player.pos;
+  let pos = state.hero.player.pos;
   for (let n = 0; n < RANGE; n++) {
     if (!canStep(state, pos, step)) return false;
     pos = { x: pos.x + step.x, y: pos.y + step.y };
@@ -86,7 +86,7 @@ const shoot = (state: GameState): Action | undefined => {
   if (!arrows) return undefined;
   const dir = STEPS.map((s) => s.dir).find((d) => enemyInLine(state, d));
   if (!dir) return undefined;
-  return dir === state.facing ? use(arrows) : { type: "face", dir };
+  return dir === state.hero.facing ? use(arrows) : { type: "face", dir };
 };
 
 const visibleEnemies = (state: GameState): number =>
@@ -106,8 +106,8 @@ const sharpen = (state: GameState): Action | undefined => {
 
 /** 降りる前の安全なときに、分からない薬・石板を 1 つ試して種類を知る */
 const tryUnknown = (state: GameState): Action | undefined => {
-  const { hp, maxHp } = state.player;
-  if (tileAt(state.map, state.player.pos) !== "stairs") return undefined;
+  const { hp, maxHp } = state.hero.player;
+  if (tileAt(state.map, state.hero.player.pos) !== "stairs") return undefined;
   if (hp < maxHp * TRY_ABOVE || visibleEnemies(state) > 0) return undefined;
   return use(
     state.bag.inventory.find((i) => !isIdentified(state.knowledge, i.kind)),
@@ -116,7 +116,7 @@ const tryUnknown = (state: GameState): Action | undefined => {
 
 /** 体力が少なければ回復の薬（なければ眠りの石板）、お腹が減っていれば食べ物 */
 const urgent = (state: GameState): Action | undefined => {
-  const { hp, maxHp } = state.player;
+  const { hp, maxHp } = state.hero.player;
   // 回復の薬がなければ、見えている敵を眠らせて立て直す
   const potion =
     hp < maxHp * HEAL_BELOW
@@ -125,7 +125,7 @@ const urgent = (state: GameState): Action | undefined => {
           ? use(find(state, ["tablet-sleep"]))
           : undefined))
       : undefined;
-  if (potion || state.fullness >= EAT_BELOW) return potion;
+  if (potion || state.hero.fullness >= EAT_BELOW) return potion;
   return use(find(state, ["bread", "big-bread"]));
 };
 
@@ -176,7 +176,7 @@ export const isJunk = (state: GameState, item: Item): boolean => {
 /** 持ち物がいっぱいなら、役に立たない物を足元（空いていれば）に置いて空ける */
 const discard = (state: GameState): Action | undefined => {
   if (state.bag.inventory.length < INVENTORY_LIMIT) return undefined;
-  const { x, y } = state.player.pos;
+  const { x, y } = state.hero.player.pos;
   if (state.items.some((f) => f.pos.x === x && f.pos.y === y)) return undefined;
   const junk = state.bag.inventory.find((i) => isJunk(state, i));
   return junk && { type: "drop", item: junk.id };
@@ -186,7 +186,7 @@ const discard = (state: GameState): Action | undefined => {
 const putBack = (state: GameState): Action | undefined => {
   const owed = state.bag.inventory.reduce((sum, i) => sum + (i.unpaid ?? 0), 0);
   const item = state.bag.inventory.findLast((i) => i.unpaid !== undefined);
-  const { x, y } = state.player.pos;
+  const { x, y } = state.hero.player.pos;
   const free = !state.items.some((f) => f.pos.x === x && f.pos.y === y);
   return item && free && owed > state.bag.gold
     ? { type: "drop", item: item.id }

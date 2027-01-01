@@ -2,7 +2,7 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { CONDITIONS } from "../../domain/condition/conditions.ts";
 import type { GameState, SkillKind } from "../../domain/state/types.ts";
-import { advance, fixture } from "../../rules/turn/fixture.ts";
+import { advance, fixture, withOver } from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const cast = (s: GameState, skill: SkillKind) =>
@@ -20,7 +20,15 @@ const mage = (
     ...more,
     progress: { job: "mage", level },
   }),
-  facing: "right",
+  hero: {
+    ...fixture(rows, {
+      enemyHp: 30,
+      fullness: 50,
+      ...more,
+      progress: { job: "mage", level },
+    }).hero,
+    facing: "right",
+  },
 });
 
 const LINE = ["########", "#@....r#", "########"];
@@ -36,7 +44,14 @@ const warrior = (
     playerHp,
     progress: { job: "warrior", level },
   }),
-  facing: "right",
+  hero: {
+    ...fixture(rows, {
+      enemyHp: 30,
+      playerHp,
+      progress: { job: "warrior", level },
+    }).hero,
+    facing: "right",
+  },
 });
 
 describe("skill", () => {
@@ -57,7 +72,7 @@ describe("skill", () => {
       {
         desc: "満腹度が 4 減り、手番を使う",
         run: (next: GameState) => {
-          expect(next.fullness).toBe(46);
+          expect(next.hero.fullness).toBe(46);
           expect(next.turn).toBe(1);
         },
       },
@@ -138,13 +153,13 @@ describe("skill", () => {
       {
         desc: "体力が最大の 4 割（8）戻る",
         run: (next: GameState) => {
-          expect(next.player.hp).toBe(13);
+          expect(next.hero.player.hp).toBe(13);
           expect(next.log).toContain("祈った。");
         },
       },
       {
         desc: "満腹度が 10 減る",
-        run: (next: GameState) => expect(next.fullness).toBe(40),
+        run: (next: GameState) => expect(next.hero.fullness).toBe(40),
       },
     ],
   });
@@ -166,7 +181,7 @@ describe("skill", () => {
       {
         desc: "満腹度もターンも変わらない",
         run: (next: GameState) => {
-          expect(next.fullness).toBe(3);
+          expect(next.hero.fullness).toBe(3);
           expect(next.turn).toBe(0);
         },
       },
@@ -184,7 +199,7 @@ describe("skill", () => {
       run: (next: GameState) => {
         expect(next.log.at(-1)).toBe("雷はまだ使えない。");
         expect(next.turn).toBe(0);
-        expect(next.fullness).toBe(50);
+        expect(next.hero.fullness).toBe(50);
       },
     },
   });
@@ -192,10 +207,10 @@ describe("skill", () => {
   specIt(spec, "refuse.job", {
     given: {
       desc: "剣士",
-      run: (): GameState => ({
-        ...fixture(LINE, { fullness: 50 }),
-        facing: "right",
-      }),
+      run: (): GameState =>
+        withOver(fixture(LINE, { fullness: 50 }), {
+          hero: { facing: "right" },
+        }),
     },
     when: { desc: "火の玉を唱えようとする", run: (s) => cast(s, "fireball") },
     yields: {
@@ -243,8 +258,8 @@ describe("skill", () => {
       {
         desc: "体力で払う（最大体力 20 の 15% で 3 減る）",
         run: ({ alone }) => {
-          expect(alone.player.hp).toBe(17);
-          expect(alone.fullness).toBe(100);
+          expect(alone.hero.player.hp).toBe(17);
+          expect(alone.hero.fullness).toBe(100);
         },
       },
     ],
@@ -275,7 +290,7 @@ describe("skill", () => {
       desc: "倒れてしまうので使えず、体力もターンも変わらない",
       run: (next: GameState) => {
         expect(next.log.at(-1)).toBe("体力が足りない。");
-        expect(next.player.hp).toBe(3);
+        expect(next.hero.player.hp).toBe(3);
         expect(next.turn).toBe(0);
       },
     },

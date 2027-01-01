@@ -1,7 +1,12 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { GameState } from "../../domain/state/types.ts";
-import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
+import {
+  advance,
+  fixture,
+  testItem,
+  withOver,
+} from "../../rules/turn/fixture.ts";
 import { type RunRecord, recordRun } from "./record.ts";
 import { spec } from "./spec.ts";
 
@@ -53,10 +58,12 @@ describe("record", () => {
   specIt(spec, "starve", {
     given: {
       desc: "満腹度が 0 で体力が 1",
-      run: (): GameState => ({
-        ...fixture(["#####", "#@..#", "#####"], { playerHp: 1 }),
-        fullness: 0,
-      }),
+      run: (): GameState =>
+        withOver(fixture(["#####", "#@..#", "#####"], { playerHp: 1 }), {
+          hero: {
+            fullness: 0,
+          },
+        }),
     },
     when: { desc: "待って力尽き、記録にする", run: waitAndRecord },
     yields: {
@@ -84,13 +91,12 @@ describe("record", () => {
   specIt(spec, "haul.dead", {
     given: {
       desc: "岩角 3 つと獣の骨 2 つを集めて、体力 1 でネズミの隣にいる",
-      run: (): GameState => ({
-        ...fixture(["#####", "#@r.#", "#####"], { playerHp: 1 }),
-        bag: {
-          ...fixture(["#####", "#@r.#", "#####"], { playerHp: 1 }).bag,
-          materials: { "rock-horn": 3, bone: 2 },
-        },
-      }),
+      run: (): GameState =>
+        withOver(fixture(["#####", "#@r.#", "#####"], { playerHp: 1 }), {
+          bag: {
+            materials: { "rock-horn": 3, bone: 2 },
+          },
+        }),
     },
     when: { desc: "倒されて記録にする", run: waitAndRecord },
     yields: {
@@ -103,14 +109,13 @@ describe("record", () => {
   specIt(spec, "haul.cleared", {
     given: {
       desc: "岩角 3 つを集めてボスを討ち取った",
-      run: (): GameState => ({
-        ...fixture(["#####", "#@..#", "#####"]),
-        bag: {
-          ...fixture(["#####", "#@..#", "#####"]).bag,
-          materials: { "rock-horn": 3 },
-        },
-        status: "cleared",
-      }),
+      run: (): GameState =>
+        withOver(fixture(["#####", "#@..#", "#####"]), {
+          bag: {
+            materials: { "rock-horn": 3 },
+          },
+          status: "cleared",
+        }),
     },
     when: { desc: "記録にする", run: (s: GameState) => recordRun(s, ENDED) },
     yields: {

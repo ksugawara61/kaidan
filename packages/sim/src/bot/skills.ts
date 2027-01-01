@@ -31,7 +31,7 @@ const firstInLine = (
 ): { enemy: Enemy; distance: number } | undefined => {
   const step = STEPS.find((s) => s.dir === dir);
   if (!step) return undefined;
-  let pos = state.player.pos;
+  let pos = state.hero.player.pos;
   for (let n = 1; n <= RANGE; n++) {
     if (!canStep(state, pos, step)) return undefined;
     pos = { x: pos.x + step.x, y: pos.y + step.y };
@@ -49,7 +49,7 @@ const aim = (
   dir: Dir | undefined,
 ): Action | undefined => {
   if (!dir) return undefined;
-  return dir === state.facing
+  return dir === state.hero.facing
     ? { type: "skill", skill }
     : { type: "face", dir };
 };
@@ -66,12 +66,12 @@ const visibleHostiles = (state: GameState): number =>
  * 満腹度を残しておけないときや使う場面でなければ undefined
  */
 export const chooseSkill = (state: GameState): Action | undefined => {
-  const { hp, maxHp } = state.player;
+  const { hp, maxHp } = state.hero.player;
   const left = (kind: SkillKind) =>
     summarizeGame(state).skills.find((s) => s.kind === kind && s.usable)
       ?.cost ?? Infinity;
   const can = (kind: SkillKind, reserve = CAST_RESERVE) =>
-    state.fullness - left(kind) >= reserve;
+    state.hero.fullness - left(kind) >= reserve;
   if (hp < maxHp * PRAY_BELOW && can("pray", PRAY_RESERVE))
     return { type: "skill", skill: "pray" };
   if (visibleHostiles(state) >= 2 && can("thunder"))

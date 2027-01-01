@@ -41,7 +41,13 @@ export const Empty: Story = {
 export const Mage: Story = {
   args: {
     summary: summarizeGame(
-      withArrows({ ...newGame(SEED, "mage"), level: 8, fullness: 10 }, 12),
+      withArrows(
+        {
+          ...newGame(SEED, "mage"),
+          hero: { ...newGame(SEED, "mage").hero, level: 8, fullness: 10 },
+        },
+        12,
+      ),
     ),
     onAction: () => undefined,
   },
@@ -79,7 +85,13 @@ export const NextRun: Story = {
 export const Warrior: Story = {
   args: {
     summary: summarizeGame(
-      withArrows({ ...newGame(SEED, "warrior"), level: 7 }, 5),
+      withArrows(
+        {
+          ...newGame(SEED, "warrior"),
+          hero: { ...newGame(SEED, "warrior").hero, level: 7 },
+        },
+        5,
+      ),
     ),
     onAction: () => undefined,
   },

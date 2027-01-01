@@ -20,8 +20,7 @@ export const Mage: Story = {
   args: {
     summary: summarizeGame({
       ...newGame(SEED, "mage"),
-      level: 8,
-      fullness: 10,
+      hero: { ...newGame(SEED, "mage").hero, level: 8, fullness: 10 },
     }),
     onClose: () => undefined,
     onAction: () => undefined,
@@ -40,7 +39,10 @@ export const Priest: Story = {
 /** Lv 7 の戦士。技は最大体力の 15% を体力で払い、今払う量と見出しに体力が出る */
 export const Warrior: Story = {
   args: {
-    summary: summarizeGame({ ...newGame(SEED, "warrior"), level: 7 }),
+    summary: summarizeGame({
+      ...newGame(SEED, "warrior"),
+      hero: { ...newGame(SEED, "warrior").hero, level: 7 },
+    }),
     onClose: () => undefined,
     onAction: () => undefined,
   },
