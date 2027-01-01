@@ -1,18 +1,21 @@
-import { clearUnpaid } from "../../domain/bag/index.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
-import { isGearKind } from "../../domain/gear/index.ts";
-import { samePos } from "../../domain/grid/index.ts";
-import { displayName } from "../../domain/knowledge/index.ts";
-import { priceOf, sellPriceOf } from "../../domain/shop/index.ts";
+import { samePos } from "../../domain/game/shared/grid/index.ts";
+import { clearUnpaid } from "../../domain/game/sub-domains/bag/index.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import {
+  priceOf,
+  sellPriceOf,
+} from "../../domain/game/sub-domains/floor/sub-domains/shop/index.ts";
+import { displayName } from "../../domain/game/sub-domains/knowledge/index.ts";
 import type {
   Floor,
   FloorItem,
   GameState,
   Item,
   Pos,
-} from "../../domain/state/types.ts";
+} from "../../domain/game/types.ts";
+import { isGearKind } from "../../domain/shared/gear/index.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
-import { withLog } from "../combat/index.ts";
+import { withLog } from "../shared/index.ts";
 
 /** 足元のお金を拾う */
 export const collectGold = (state: GameState): GameState => {

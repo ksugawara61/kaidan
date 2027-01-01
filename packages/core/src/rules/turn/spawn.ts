@@ -1,12 +1,12 @@
+import { samePos } from "../../domain/game/shared/grid/index.ts";
 import {
   enemiesPerRoomAt,
   enemyKindsAt,
   enemyStatsAt,
-} from "../../domain/enemy/index.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
-import { samePos } from "../../domain/grid/index.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import type { EnemyKind, Pos } from "../../domain/state/types.ts";
+} from "../../domain/game/sub-domains/floor/sub-domains/enemy/index.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { EnemyKind, Pos } from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
 import {
   type GeneratedFloor,
   type Room,

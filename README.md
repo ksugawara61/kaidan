@@ -30,9 +30,28 @@ core の層の分け方・file-contract と spec-contract・`@kaidan/lint-plugin
 
 ### packages/core のレイヤー
 
-`src/<層>/<領域>/<file>` の深さに固定し、上の層から下の層にだけ依存する（`oxlint.config.ts` の file-contract で強制）。
+`systems`・`rules`・`store` は `src/<層>/<領域>/<file>` の深さに固定し、上の層から下の層にだけ依存する（`oxlint.config.ts` の file-contract で強制）。
 
-`domain` と `rules` の各領域は、中心を `index.ts`（domain の型は `types.ts`）に書く。名前の付いたファイル（`enemy/footprint.ts`・`item/defs.ts`・`shop/stock.ts`・`turn/descend.ts` など）はその領域の独自の概念だけで、`oxlint.config.ts` の `DOMAIN_CONCEPTS`・`RULES_CONCEPTS` に 1 つずつ並べたものしか置けない。`rules/item` は `inventory.ts` と `use.ts` が並ぶ領域で、`index.ts` を持たない。
+`domain` は親子関係を置き場所で表す。子の領域は親の `sub-domains/` に、いくつかの領域が使う部品は `shared/` に置く。
+
+```
+domain/
+  shared/          冒険と工房の両方が使う（material・gear・rng）
+  game/            ゲームの状態（types.ts・action.ts）とセーブ（save.ts）
+    shared/        冒険の中だけで使う（grid・actor・condition・item・job・dungeon）
+    sub-domains/   hero（level・hunger）・bag（wear）・knowledge・floor（enemy・boss・shop・trap）
+  workshop/        冒険の外の工房
+    sub-domains/   stash
+```
+
+- 親は自分の子を読める。子は親も兄弟も読めない（兄弟にまたがる処理は `rules` が書く）
+- `shared` を読めるのは、それを置いた領域とその子孫だけ（`workshop` は `game/shared` を読めない）
+- `shared` から読めるのは、同じ `shared` と、それより上の `shared` だけ
+- `shared` には 2 つ以上の領域が使う物だけを、使う領域が全部入るいちばん下の段に置く
+
+`domain` と `rules` の各領域は、中心を `index.ts`（domain の型は `types.ts`）に書く。名前の付いたファイル（`enemy/footprint.ts`・`item/defs.ts`・`game/save.ts`・`shop/stock.ts`・`turn/descend.ts` など）はその領域の独自の概念だけで、`oxlint.config.ts` の `DOMAIN_CONCEPTS`・`RULES_CONCEPTS` に 1 つずつ並べたものしか置けない。`rules/item` は `inventory.ts` と `use.ts` が並ぶ領域で、`index.ts` を持たない。
+
+`rules/shared` には、いくつもの領域が使う「状態への書き方」（`withLog`・`withEvents`・`setPlayerHp`・`withBoss`）だけを置く。置ける名前は `oxlint.config.ts` の一覧で 1 つずつ許す。
 
 | 層         | 中身                                                                                                         |
 | ---------- | ------------------------------------------------------------------------------------------------------------ |

@@ -1,13 +1,13 @@
+import { CONDITIONS } from "../../domain/game/shared/condition/index.ts";
 import {
   BOSS_SEAL_TURNS,
   freshBoss,
   resistedTurns,
-} from "../../domain/boss/index.ts";
-import { CONDITIONS } from "../../domain/condition/index.ts";
-import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
-import type { Condition, GameState } from "../../domain/state/types.ts";
-import { withLog } from "../combat/index.ts";
+} from "../../domain/game/sub-domains/floor/sub-domains/boss/index.ts";
+import { ENEMY_STATS } from "../../domain/game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { Condition, GameState } from "../../domain/game/types.ts";
+import { withLog } from "../shared/index.ts";
 
 /** ボスにかけた状態異常が何手効くか。眠り・鈍足はかけるたびに短くなり、封印は決まった手数、ほかは効かない */
 const turnsFor = (state: GameState, condition: Condition): number => {

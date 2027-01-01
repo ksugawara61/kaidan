@@ -1,13 +1,14 @@
-import { enemyAt } from "../../domain/enemy/footprint.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
-import { add, canStep, DIRS } from "../../domain/grid/index.ts";
-import { ITEM_DEFS } from "../../domain/item/defs.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import type { Dir, GameState, Item, Pos } from "../../domain/state/types.ts";
-import { damage, hurtEnemy, withLog } from "../combat/index.ts";
+import { add, canStep, DIRS } from "../../domain/game/shared/grid/index.ts";
+import { ITEM_DEFS } from "../../domain/game/shared/item/defs.ts";
+import { enemyAt } from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { Dir, GameState, Item, Pos } from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
+import { damage, hurtEnemy } from "../combat/index.ts";
 import { afflictEnemy, ITEM_CONDITIONS } from "../condition/index.ts";
 import { nameOf } from "../identify/index.ts";
 import { placeItem, takeOne } from "../item/inventory.ts";
+import { withLog } from "../shared/index.ts";
 
 /** 投げた・撃ったものが飛ぶ最大のマス数 */
 export const THROW_RANGE = 10;

@@ -1,13 +1,13 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { GameState, Item } from "../../domain/state/types.ts";
+import type { GameState, Item } from "../../domain/game/types.ts";
 import {
   advance,
   fixture,
   type Over,
   testItem,
   withOver,
-} from "../../rules/turn/fixture.ts";
+} from "../turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const HERE = { x: 1, y: 1 };

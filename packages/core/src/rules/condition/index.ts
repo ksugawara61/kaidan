@@ -1,22 +1,25 @@
+import type { Action } from "../../domain/game/action.ts";
 import {
   addCondition,
   CONDITIONS,
   hasCondition,
   tickConditions,
-} from "../../domain/condition/index.ts";
-import { isBig, seenBy } from "../../domain/enemy/footprint.ts";
-import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
-import { ALL_DIRS } from "../../domain/grid/index.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import type { Action } from "../../domain/state/action.ts";
+} from "../../domain/game/shared/condition/index.ts";
+import { ALL_DIRS } from "../../domain/game/shared/grid/index.ts";
+import {
+  isBig,
+  seenBy,
+} from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import { ENEMY_STATS } from "../../domain/game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
 import type {
   Condition,
   GameState,
   ItemKind,
-} from "../../domain/state/types.ts";
-import { withLog } from "../combat/index.ts";
+} from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
 import { afflictBoss } from "../resist/index.ts";
+import { withLog } from "../shared/index.ts";
 
 /** 飲むと自分に、投げて当てると敵にかかる状態異常 */
 export const ITEM_CONDITIONS: Readonly<Partial<Record<ItemKind, Condition>>> = {

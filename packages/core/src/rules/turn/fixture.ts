@@ -1,12 +1,11 @@
-import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
-import { ITEM_DEFS } from "../../domain/item/defs.ts";
+import type { Action } from "../../domain/game/action.ts";
+import { ITEM_DEFS } from "../../domain/game/shared/item/defs.ts";
+import { ENEMY_STATS } from "../../domain/game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
 import {
   createKnowledge,
   isUnidentifiedKind,
-} from "../../domain/knowledge/index.ts";
-import { createRng } from "../../domain/rng/index.ts";
-import type { Action } from "../../domain/state/action.ts";
+} from "../../domain/game/sub-domains/knowledge/index.ts";
 import type {
   Bag,
   Dir,
@@ -21,7 +20,8 @@ import type {
   Knowledge,
   Pos,
   Tile,
-} from "../../domain/state/types.ts";
+} from "../../domain/game/types.ts";
+import { createRng } from "../../domain/shared/rng/index.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
 import { step } from "./index.ts";
 

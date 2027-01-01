@@ -1,62 +1,46 @@
-import { equipmentBonus } from "../../domain/bag/index.ts";
-import { wearPart } from "../../domain/boss/parts.ts";
-import { hasCondition, removeCondition } from "../../domain/condition/index.ts";
-import { dropOf } from "../../domain/enemy/drops.ts";
-import { enemyAt, isBig } from "../../domain/enemy/footprint.ts";
-import { enemyStatsAt } from "../../domain/enemy/index.ts";
-import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
+import {
+  hasCondition,
+  removeCondition,
+} from "../../domain/game/shared/condition/index.ts";
 import {
   ALL_DIRS,
   add,
   DIRS,
   isWalkable,
   samePos,
-} from "../../domain/grid/index.ts";
+} from "../../domain/game/shared/grid/index.ts";
 import {
   JOB_DEFS,
   SKILL_DEFS,
   skillsLearnedAt,
-} from "../../domain/job/index.ts";
-import { gainXp } from "../../domain/level/index.ts";
-import { addMaterials, formatMaterials } from "../../domain/material/index.ts";
-import type { Rng } from "../../domain/rng/index.ts";
+} from "../../domain/game/shared/job/index.ts";
+import { equipmentBonus } from "../../domain/game/sub-domains/bag/index.ts";
+import { wearPart } from "../../domain/game/sub-domains/floor/sub-domains/boss/parts.ts";
+import { dropOf } from "../../domain/game/sub-domains/floor/sub-domains/enemy/drops.ts";
+import {
+  enemyAt,
+  isBig,
+} from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import { enemyStatsAt } from "../../domain/game/sub-domains/floor/sub-domains/enemy/index.ts";
+import { ENEMY_STATS } from "../../domain/game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import { gainXp } from "../../domain/game/sub-domains/hero/sub-domains/level/index.ts";
 import type {
   Actor,
   GameEvent,
   GameState,
   Pos,
-} from "../../domain/state/types.ts";
-
-export const LOG_LIMIT = 5;
+} from "../../domain/game/types.ts";
+import {
+  addMaterials,
+  formatMaterials,
+} from "../../domain/shared/material/index.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
+import { withEvents, withLog } from "../shared/index.ts";
 
 /** 攻撃力 − 防御力 ± 1。最低でも 1 は通る */
 export const damage = (rng: Rng, attacker: Actor, defender: Actor): number =>
   Math.max(1, attacker.atk - defender.def + rng.int(-1, 1));
-
-export const withLog = (log: readonly string[], ...lines: string[]): string[] =>
-  [...log, ...lines].slice(-LOG_LIMIT);
-
-/** この手で起きたことを足す */
-export const withEvents = (
-  state: GameState,
-  ...events: GameEvent[]
-): GameState => ({ ...state, events: [...state.events, ...events] });
-
-/** プレイヤーの体力を hp にする。減ったなら、減った分を起きたこととして残す */
-export const setPlayerHp = (state: GameState, hp: number): GameState => {
-  const { player } = state.hero;
-  const next = { ...state, hero: { ...state.hero, player: { ...player, hp } } };
-  const amount = player.hp - hp;
-  return amount > 0
-    ? withEvents(next, {
-        type: "damage",
-        target: player.id,
-        pos: player.pos,
-        amount,
-      })
-    : next;
-};
 
 /** 装備の上乗せを足したプレイヤーの攻撃力・防御力 */
 export const armed = (state: Pick<GameState, "hero" | "bag">): Actor => {

@@ -1,20 +1,27 @@
-import { equippedGear } from "../../domain/bag/index.ts";
+import { hasCondition } from "../../domain/game/shared/condition/index.ts";
+import { add, DIRS, samePos } from "../../domain/game/shared/grid/index.ts";
+import { equippedGear } from "../../domain/game/sub-domains/bag/index.ts";
 import {
   BOSS_KITS,
   BOSS_MOVES,
   BOSS_TEMPO,
   freshBoss,
-} from "../../domain/boss/index.ts";
-import { movePower } from "../../domain/boss/parts.ts";
-import type { BossState, Telegraph } from "../../domain/boss/types.ts";
-import { hasCondition } from "../../domain/condition/index.ts";
-import { cellsAt, nearestCell } from "../../domain/enemy/footprint.ts";
-import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
-import { add, DIRS, samePos } from "../../domain/grid/index.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import type { GameState } from "../../domain/state/types.ts";
-import { damage, setPlayerHp, withEvents, withLog } from "../combat/index.ts";
+} from "../../domain/game/sub-domains/floor/sub-domains/boss/index.ts";
+import { movePower } from "../../domain/game/sub-domains/floor/sub-domains/boss/parts.ts";
+import type {
+  BossState,
+  Telegraph,
+} from "../../domain/game/sub-domains/floor/sub-domains/boss/types.ts";
+import {
+  cellsAt,
+  nearestCell,
+} from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import { ENEMY_STATS } from "../../domain/game/sub-domains/floor/sub-domains/enemy/stats.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { GameState } from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
+import { damage } from "../combat/index.ts";
+import { setPlayerHp, withBoss, withEvents, withLog } from "../shared/index.ts";
 import { wearSlot } from "../wear/index.ts";
 import { chargePath, moveArea } from "./moves.ts";
 
@@ -25,11 +32,6 @@ export type BossContext = { readonly rng: Rng; readonly armor: number };
 export type BossTurn = { readonly state: GameState; readonly done: boolean };
 
 const nameOf = (boss: Enemy): string => ENEMY_STATS[boss.kind].name;
-
-const withBoss = (state: GameState, fight: BossState): GameState => ({
-  ...state,
-  floor: { ...state.floor, boss: fight },
-});
 
 /** 大技が当たった。ボスの攻撃力の power % で殴る */
 const strike = (

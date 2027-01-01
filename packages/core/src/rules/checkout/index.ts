@@ -1,8 +1,8 @@
-import { enemyAt } from "../../domain/enemy/footprint.ts";
-import { add, canStep, DIRS } from "../../domain/grid/index.ts";
-import type { ShopAnswer } from "../../domain/state/action.ts";
-import type { Dir, GameState } from "../../domain/state/types.ts";
-import { withLog } from "../combat/index.ts";
+import type { ShopAnswer } from "../../domain/game/action.ts";
+import { add, canStep, DIRS } from "../../domain/game/shared/grid/index.ts";
+import { enemyAt } from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import type { Dir, GameState } from "../../domain/game/types.ts";
+import { withLog } from "../shared/index.ts";
 import {
   checkout,
   onOpenMat,

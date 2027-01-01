@@ -1,15 +1,18 @@
-import { slotOf, toggleEquip } from "../../domain/bag/index.ts";
-import { eat } from "../../domain/hunger/index.ts";
-import { ITEM_DEFS } from "../../domain/item/defs.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import type { GameState, Item } from "../../domain/state/types.ts";
-import { setPlayerHp, withLog } from "../combat/index.ts";
+import { ITEM_DEFS } from "../../domain/game/shared/item/defs.ts";
+import {
+  slotOf,
+  toggleEquip,
+} from "../../domain/game/sub-domains/bag/index.ts";
+import { eat } from "../../domain/game/sub-domains/hero/sub-domains/hunger/index.ts";
+import type { GameState, Item } from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
 import {
   afflictPlayer,
   afflictVisible,
   ITEM_CONDITIONS,
 } from "../condition/index.ts";
 import { identifyOne, learnKind, nameOf } from "../identify/index.ts";
+import { setPlayerHp, withLog } from "../shared/index.ts";
 import { blast, zapStaff } from "../staff/index.ts";
 import { throwItem } from "../throw/index.ts";
 import { takeOne } from "./inventory.ts";

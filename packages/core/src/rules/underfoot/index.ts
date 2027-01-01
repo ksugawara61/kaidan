@@ -1,8 +1,11 @@
-import { holdItem, removeItem } from "../../domain/bag/index.ts";
-import { ITEM_DEFS } from "../../domain/item/defs.ts";
-import { displayName } from "../../domain/knowledge/index.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import type { GameState } from "../../domain/state/types.ts";
+import { ITEM_DEFS } from "../../domain/game/shared/item/defs.ts";
+import {
+  holdItem,
+  removeItem,
+} from "../../domain/game/sub-domains/bag/index.ts";
+import { displayName } from "../../domain/game/sub-domains/knowledge/index.ts";
+import type { GameState } from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
 import { dropItem, take, underfoot } from "../item/inventory.ts";
 import { isUnpaid } from "../shop/index.ts";
 

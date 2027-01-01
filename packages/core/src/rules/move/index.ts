@@ -1,17 +1,20 @@
-import { equippedGear } from "../../domain/bag/index.ts";
-import { enemyAt, isBig } from "../../domain/enemy/footprint.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
-import { add, canStep, DIRS, reaches } from "../../domain/grid/index.ts";
-import type { Rng } from "../../domain/rng/index.ts";
-import type { Dir, GameState } from "../../domain/state/types.ts";
 import {
-  armed,
-  damage,
-  hurtEnemy,
-  withEvents,
-  withLog,
-} from "../combat/index.ts";
+  add,
+  canStep,
+  DIRS,
+  reaches,
+} from "../../domain/game/shared/grid/index.ts";
+import { equippedGear } from "../../domain/game/sub-domains/bag/index.ts";
+import {
+  enemyAt,
+  isBig,
+} from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { Dir, GameState } from "../../domain/game/types.ts";
+import type { Rng } from "../../domain/shared/rng/index.ts";
+import { armed, damage, hurtEnemy } from "../combat/index.ts";
 import { stepOnItem } from "../item/inventory.ts";
+import { withEvents, withLog } from "../shared/index.ts";
 import { greet, isCalmKeeper } from "../shop/index.ts";
 import { wearSlot } from "../wear/index.ts";
 

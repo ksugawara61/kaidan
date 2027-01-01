@@ -1,9 +1,14 @@
-import { nearestCell, occupies, seenBy } from "../../domain/enemy/footprint.ts";
-import type { Enemy } from "../../domain/enemy/types.ts";
-import { add, DIRS, reaches } from "../../domain/grid/index.ts";
-import type { GameState } from "../../domain/state/types.ts";
-import { armed, hurtEnemy, withEvents, withLog } from "../combat/index.ts";
+import { add, DIRS, reaches } from "../../domain/game/shared/grid/index.ts";
+import {
+  nearestCell,
+  occupies,
+  seenBy,
+} from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
+import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enemy/types.ts";
+import type { GameState } from "../../domain/game/types.ts";
+import { armed, hurtEnemy } from "../combat/index.ts";
 import { afflictEnemy } from "../condition/index.ts";
+import { withEvents, withLog } from "../shared/index.ts";
 import { isCalmKeeper } from "../shop/index.ts";
 import { wearSlot } from "../wear/index.ts";
 

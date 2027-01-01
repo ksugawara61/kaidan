@@ -1,8 +1,9 @@
-import { equipmentBonus } from "../../domain/bag/index.ts";
-import { digest, nextHp } from "../../domain/hunger/index.ts";
-import type { Loadout } from "../../domain/material/types.ts";
-import { createRng, type Rng } from "../../domain/rng/index.ts";
-import type { Action, ShopAnswer } from "../../domain/state/action.ts";
+import type { Action, ShopAnswer } from "../../domain/game/action.ts";
+import { equipmentBonus } from "../../domain/game/sub-domains/bag/index.ts";
+import {
+  digest,
+  nextHp,
+} from "../../domain/game/sub-domains/hero/sub-domains/hunger/index.ts";
 import type {
   Dir,
   Dungeon,
@@ -11,11 +12,12 @@ import type {
   Item,
   Job,
   SkillKind,
-} from "../../domain/state/types.ts";
+} from "../../domain/game/types.ts";
+import type { Loadout } from "../../domain/shared/material/types.ts";
+import { createRng, type Rng } from "../../domain/shared/rng/index.ts";
 import { computeFov } from "../../systems/fov/fov.ts";
 import { settleLair } from "../boss/index.ts";
 import { answerPrompt, promptLeave } from "../checkout/index.ts";
-import { setPlayerHp, withLog } from "../combat/index.ts";
 import { disturbAction, enemyRounds, tickPlayer } from "../condition/index.ts";
 import { collectUnderfoot } from "../gather/index.ts";
 import { labelItem } from "../identify/index.ts";
@@ -23,6 +25,7 @@ import { dropItem, pickUp, pickUpHere } from "../item/inventory.ts";
 import { useItem } from "../item/use.ts";
 import { playerAttack, playerMove } from "../move/index.ts";
 import { enterHouse } from "../room/index.ts";
+import { setPlayerHp, withLog } from "../shared/index.ts";
 import { watchShop } from "../shop/index.ts";
 import { refuseSkill, useSkill } from "../skill/index.ts";
 import { throwItem } from "../throw/index.ts";

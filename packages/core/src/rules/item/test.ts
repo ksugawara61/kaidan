@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { GameState } from "../../domain/state/types.ts";
-import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
+import type { GameState } from "../../domain/game/types.ts";
+import { fixture, testItem, advance } from "../turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const right = { type: "move", dir: "right" } as const;
