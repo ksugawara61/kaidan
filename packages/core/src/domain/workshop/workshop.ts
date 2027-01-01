@@ -5,8 +5,8 @@ import {
   type MaterialLine,
   summarizeMaterials,
 } from "../material/materials.ts";
-import type { Stash } from "../stash/stash.ts";
 import type { GearKind, Materials } from "../material/types.ts";
+import type { Stash } from "../stash/stash.ts";
 
 /** 素材が作るのに足りているか */
 const covers = (have: Materials, need: Materials): boolean =>

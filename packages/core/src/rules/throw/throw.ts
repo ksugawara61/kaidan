@@ -54,7 +54,7 @@ export const throwItem = (
   rng: Rng,
   id: number,
 ): GameState | undefined => {
-  const item = state.inventory.find((i) => i.id === id);
+  const item = state.bag.inventory.find((i) => i.id === id);
   if (!item) return undefined;
   const { state: taken, one } = takeOne(state, item);
   const name = nameOf(state, one);

@@ -65,10 +65,8 @@ export const setPlayerHp = (state: GameState, hp: number): GameState => {
 };
 
 /** 装備の上乗せを足したプレイヤーの攻撃力・防御力 */
-export const armed = (
-  state: Pick<GameState, "player" | "inventory" | "equipment">,
-): Actor => {
-  const bonus = equipmentBonus(state.inventory, state.equipment);
+export const armed = (state: Pick<GameState, "player" | "bag">): Actor => {
+  const bonus = equipmentBonus(state.bag.inventory, state.bag.equipment);
   return {
     ...state.player,
     atk: state.player.atk + bonus.atk,
@@ -128,7 +126,7 @@ const gather = (state: GameState, enemy: Enemy): GameState => {
   if (!text) return state;
   return {
     ...state,
-    materials: addMaterials(state.materials, found),
+    bag: { ...state.bag, materials: addMaterials(state.bag.materials, found) },
     log: withLog(state.log, `${text}を手に入れた。`),
   };
 };
@@ -170,7 +168,10 @@ const hitPart = (state: GameState, enemy: Enemy, dmg: number): GameState => {
   return {
     ...state,
     boss: fight,
-    materials: addMaterials(state.materials, broke.bonus),
+    bag: {
+      ...state.bag,
+      materials: addMaterials(state.bag.materials, broke.bonus),
+    },
     log: withLog(state.log, broke.message, `${text}を手に入れた。`),
   };
 };

@@ -13,7 +13,7 @@ export const collectGold = (state: GameState): GameState => {
   if (!pile) return state;
   return {
     ...state,
-    gold: state.gold + pile.amount,
+    bag: { ...state.bag, gold: state.bag.gold + pile.amount },
     goldPiles: state.goldPiles.filter((p) => p !== pile),
     log: withLog(state.log, `${pile.amount} ゴールド拾った。`),
   };
@@ -31,7 +31,7 @@ export const angerKeeper = (state: GameState, line: string): GameState =>
 
 /** 払っていない物の代金の合計 */
 export const owedOf = (state: GameState): number =>
-  state.inventory.reduce((sum, i) => sum + (i.unpaid ?? 0), 0);
+  state.bag.inventory.reduce((sum, i) => sum + (i.unpaid ?? 0), 0);
 
 /** 売るために置いた物の買い取り値の合計 */
 export const salesOf = (state: GameState): number =>
@@ -50,16 +50,19 @@ const closeSales = (state: GameState, sold: boolean): GameState["items"] =>
 export const checkout = (state: GameState): GameState | undefined => {
   const owed = owedOf(state);
   const sales = salesOf(state);
-  if (state.gold + sales < owed) return undefined;
+  if (state.bag.gold + sales < owed) return undefined;
   const lines = [
     ...(sales > 0 ? [`${sales} ゴールドで売れた。`] : []),
     ...(owed > 0 ? [`${owed} ゴールド払った。`] : []),
   ];
   return {
     ...state,
-    ...clearUnpaid(state),
+    bag: {
+      ...state.bag,
+      ...clearUnpaid(state.bag),
+      gold: state.bag.gold + sales - owed,
+    },
     items: closeSales(state, true),
-    gold: state.gold + sales - owed,
     log: withLog(state.log, ...lines),
   };
 };
@@ -77,7 +80,7 @@ export const pending = (state: GameState): boolean =>
 /** 払わずに出る。払っていない物と置いた物の印を外す（置いた物は売れずに自分の物のまま残る） */
 const walkOut = (state: GameState): GameState => ({
   ...state,
-  ...clearUnpaid(state),
+  bag: clearUnpaid(state.bag),
   items: closeSales(state, false),
 });
 
@@ -122,7 +125,7 @@ export const greet = (state: GameState): GameState => {
 
 /** 払っていない物は使えない・投げられない */
 export const isUnpaid = (state: GameState, id: number): boolean =>
-  state.inventory.some((i) => i.id === id && i.unpaid !== undefined);
+  state.bag.inventory.some((i) => i.id === id && i.unpaid !== undefined);
 
 /**
  * 足元に道具を置く。開いている店の風呂敷の上なら、払っていない物は売り物に戻し、
@@ -170,7 +173,7 @@ const closeShop = (state: GameState): GameState => {
   return {
     ...rest,
     items: state.items.map(({ price: _free, selling: _mine, ...f }) => f),
-    ...clearUnpaid(state),
+    bag: clearUnpaid(state.bag),
   };
 };
 

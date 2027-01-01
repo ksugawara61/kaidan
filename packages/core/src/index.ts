@@ -178,6 +178,7 @@ export const summarizeWorkshop = summarizeWorkshopOf;
 
 export type {
   Actor,
+  Bag,
   Dir,
   Dungeon,
   Enemy,

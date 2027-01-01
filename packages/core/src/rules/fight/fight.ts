@@ -5,13 +5,13 @@ import {
   freshBoss,
 } from "../../domain/boss/bosses.ts";
 import { movePower } from "../../domain/boss/parts.ts";
+import type { BossState, Telegraph } from "../../domain/boss/types.ts";
 import { hasCondition } from "../../domain/condition/conditions.ts";
 import { cellsAt, nearestCell } from "../../domain/enemy/footprint.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
 import { equippedGear } from "../../domain/gear/gear.ts";
 import { add, DIRS, samePos } from "../../domain/grid/grid.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
-import type { BossState, Telegraph } from "../../domain/boss/types.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
 import { damage, setPlayerHp, withEvents, withLog } from "../combat/combat.ts";
 import { wearSlot } from "../wear/wear.ts";
@@ -51,7 +51,7 @@ const strike = (
     },
   );
   // 岩角の盾は突進を、灰竜の盾は火の息を半分（切り上げ）に抑える
-  const shield = equippedGear(state.inventory, state.equipment.shield);
+  const shield = equippedGear(state.bag.inventory, state.bag.equipment.shield);
   const dmg = shield?.guards === telegraph.move ? Math.ceil(raw / 2) : raw;
   const hit = withEvents(state, {
     type: "attack",

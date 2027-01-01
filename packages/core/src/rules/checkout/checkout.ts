@@ -22,7 +22,7 @@ const askLine = (state: GameState): string => {
       : owed > 0
         ? `お代は ${owed} ゴールドです`
         : `${sales} ゴールドで買い取りましょう`;
-  const short = state.gold + sales < owed ? "。お金が足りませんよ" : "";
+  const short = state.bag.gold + sales < owed ? "。お金が足りませんよ" : "";
   return `店主「${ask}${short}」`;
 };
 

@@ -84,11 +84,7 @@ export const zapStaff = (state: GameState, item: Item): GameState => {
   if (item.count <= 0)
     return { ...state, log: withLog(swung, "何も起きなかった。") };
   const used = learnKind(
-    {
-      ...state,
-      ...decrementItem(state, item.id),
-      log: swung,
-    },
+    { ...state, bag: decrementItem(state.bag, item.id), log: swung },
     item.kind,
   );
   const { enemy } = flight(used, state.player.pos, state.facing);

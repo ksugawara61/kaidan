@@ -30,8 +30,8 @@ const LOW: Rng = {
 
 /** 装備している武器と盾の種類 */
 const equippedKinds = (s: GameState) =>
-  [s.equipment.weapon, s.equipment.shield].map(
-    (id) => s.inventory.find((i) => i.id === id)?.kind,
+  [s.bag.equipment.weapon, s.bag.equipment.shield].map(
+    (id) => s.bag.inventory.find((i) => i.id === id)?.kind,
   );
 
 /** kind を装備した状態にする（武器か盾かは slot） */
@@ -41,8 +41,11 @@ const wearing = (
   slot: "weapon" | "shield",
 ): GameState => ({
   ...state,
-  inventory: [testItem(kind, { id: 50 })],
-  equipment: { [slot]: 50 },
+  bag: {
+    ...state.bag,
+    inventory: [testItem(kind, { id: 50 })],
+    equipment: { [slot]: 50 },
+  },
 });
 
 /** 岩角の洞の最下階で、ボス（"B"）が fight の状態 */
@@ -102,12 +105,12 @@ describe("gear", () => {
       {
         desc: "2 つとも持ち物にあり、装備していて、傷んでいない",
         run: ({ armed: s }) => {
-          const gear = s.inventory.filter((i) => i.kind !== "bread");
+          const gear = s.bag.inventory.filter((i) => i.kind !== "bread");
           expect(gear.map((i) => [i.kind, i.plus])).toEqual([
             ["horn-sword", 0],
             ["horn-shield", 0],
           ]);
-          expect(s.equipment).toEqual({
+          expect(s.bag.equipment).toEqual({
             weapon: gear[0]?.id,
             shield: gear[1]?.id,
           });
@@ -143,7 +146,7 @@ describe("gear", () => {
     yields: {
       desc: "合わない枠の装備は持ち込まず、その枠は初期装備になる",
       run: (s: GameState) =>
-        expect(s.inventory.map((i) => i.kind)).toEqual([
+        expect(s.bag.inventory.map((i) => i.kind)).toEqual([
           "bread",
           "sword",
           "wood-shield",
@@ -272,7 +275,10 @@ describe("gear", () => {
       desc: "店の風呂敷の上で、工房の剣を持っている",
       run: () => ({
         ...shopFixture(0, { items: [] }),
-        inventory: [testItem("horn-sword", { id: 50 })],
+        bag: {
+          ...shopFixture(0, { items: [] }).bag,
+          inventory: [testItem("horn-sword", { id: 50 })],
+        },
       }),
     },
     when: {

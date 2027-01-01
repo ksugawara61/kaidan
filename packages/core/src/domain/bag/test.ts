@@ -2,8 +2,7 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
 import type { Item } from "../../domain/item/types.ts";
-import type { GameState } from "../../domain/state/types.ts";
-import { shopFixture, testItem } from "../../rules/turn/fixture.ts";
+import { testItem } from "../../rules/turn/fixture.ts";
 import {
   addItem,
   clearUnpaid,
@@ -21,9 +20,13 @@ const sword = testItem("sword", { id: 1 });
 const shield = testItem("wood-shield", { id: 2 });
 const bread = testItem("bread", { id: 3 });
 
+/** お金も素材も持っていない */
+const EMPTY = { gold: 0, materials: {} } as const;
+
 const armed: Bag = {
   inventory: [sword, shield, bread],
   equipment: { weapon: 1, shield: 2 },
+  ...EMPTY,
 };
 
 const ids = (bag: Bag): number[] => bag.inventory.map((i) => i.id);
@@ -69,6 +72,7 @@ describe("bag", () => {
           testItem("arrow", { id: 2, count: 1 }),
         ],
         equipment: {},
+        ...EMPTY,
       }),
     },
     when: {
@@ -94,6 +98,7 @@ describe("bag", () => {
       run: (): Bag => ({
         inventory: [testItem("staff-bolt", { id: 1, count: 1 })],
         equipment: {},
+        ...EMPTY,
       }),
     },
     when: {
@@ -112,6 +117,7 @@ describe("bag", () => {
       run: (): Bag => ({
         inventory: [testItem("arrow", { id: 1, count: 3, unpaid: 30 })],
         equipment: {},
+        ...EMPTY,
       }),
     },
     when: {
@@ -140,6 +146,7 @@ describe("bag", () => {
           testItem("potion-heal", { id }),
         ),
         equipment: {},
+        ...EMPTY,
       }),
     },
     when: {
@@ -167,7 +174,7 @@ describe("bag", () => {
   specIt(spec, "equip.toggle", {
     given: {
       desc: "剣を持っていて、何も装備していない",
-      run: (): Bag => ({ inventory: [sword], equipment: {} }),
+      run: (): Bag => ({ inventory: [sword], equipment: {}, ...EMPTY }),
     },
     when: {
       desc: "剣を 2 回装備する",
@@ -209,6 +216,7 @@ describe("bag", () => {
       run: (): Bag => ({
         inventory: [testItem("bread", { id: 1, unpaid: 20 }), sword],
         equipment: {},
+        ...EMPTY,
       }),
     },
     when: { desc: "払っていない印を外す", run: (bag: Bag) => clearUnpaid(bag) },
@@ -219,36 +227,34 @@ describe("bag", () => {
     },
   });
 
-  specIt(spec, "only.bag", {
+  specIt(spec, "keep.purse", {
     given: {
-      desc: "ゲームの状態全体（店・床の道具・ログなども入っている）",
-      run: (): GameState => ({
-        ...shopFixture(0),
+      desc: "お金と素材も持っている",
+      run: (): Bag => ({
         inventory: [sword, testItem("arrow", { id: 4, count: 2, unpaid: 10 })],
         equipment: { weapon: 1 },
+        gold: 30,
+        materials: { bone: 2 },
       }),
     },
     when: {
-      desc: "bag のどの関数にもそのまま渡す",
-      run: (state: GameState) => [
-        removeItem(state, 1),
-        spendOne(state, sword),
-        decrementItem(state, 4),
-        addItem(state, testItem("arrow", { id: 9 })),
-        holdItem(state, bread),
-        replaceItem(state, { ...sword, plus: -1 }),
-        toggleEquip(state, sword),
-        clearUnpaid(state),
+      desc: "bag のどの関数でも持ち物か装備を変える",
+      run: (bag: Bag) => [
+        removeItem(bag, 1),
+        spendOne(bag, sword),
+        decrementItem(bag, 4),
+        addItem(bag, testItem("arrow", { id: 9 })),
+        holdItem(bag, bread),
+        replaceItem(bag, { ...sword, plus: -1 }),
+        toggleEquip(bag, sword),
+        clearUnpaid(bag),
       ],
     },
     yields: {
-      desc: "どれも持ち物と装備の 2 つだけを返す（ほかの項目の古い値を返さない）",
+      desc: "お金と素材はそのまま残る",
       run: (bags: readonly (Bag | undefined)[]) => {
         for (const bag of bags)
-          expect(Object.keys(bag ?? {}).sort()).toEqual([
-            "equipment",
-            "inventory",
-          ]);
+          expect(bag).toMatchObject({ gold: 30, materials: { bone: 2 } });
       },
     },
   });

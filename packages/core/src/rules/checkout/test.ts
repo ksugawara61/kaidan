@@ -17,7 +17,7 @@ const BREAD = testItem("bread", { unpaid: 50 });
 
 /** 払っていない物を持って、風呂敷の左端に立っている */
 const holding = (gold: number): GameState =>
-  shopFixture(gold, { items: [], inventory: [BREAD] });
+  shopFixture(gold, { items: [], bag: { inventory: [BREAD] } });
 
 /** 風呂敷の左端から、店の外（左）へ歩こうとする */
 const leave = (state: GameState): GameState =>
@@ -65,8 +65,8 @@ describe("checkout", () => {
       {
         desc: "払うと代金を払って払った物になり、風呂敷の外へ出る",
         run: ({ asked, paid }) => {
-          expect(paid.gold).toBe(30);
-          expect(paid.inventory.every((i) => i.unpaid === undefined)).toBe(
+          expect(paid.bag.gold).toBe(30);
+          expect(paid.bag.inventory.every((i) => i.unpaid === undefined)).toBe(
             true,
           );
           expect(paid.prompt).toBeUndefined();
@@ -104,7 +104,7 @@ describe("checkout", () => {
           expect(tried.prompt).toEqual(asked.prompt);
           expect(tried.player.pos).toEqual(asked.player.pos);
           expect(tried.turn).toBe(asked.turn);
-          expect(tried.gold).toBe(10);
+          expect(tried.bag.gold).toBe(10);
         },
       },
     ],
@@ -125,8 +125,8 @@ describe("checkout", () => {
         expect(back.prompt).toBeUndefined();
         expect(back.player.pos).toEqual(state.player.pos);
         expect(back.turn).toBe(state.turn);
-        expect(back.inventory).toEqual([BREAD]);
-        expect(back.gold).toBe(80);
+        expect(back.bag.inventory).toEqual([BREAD]);
+        expect(back.bag.gold).toBe(80);
       },
     },
   });
@@ -146,7 +146,7 @@ describe("checkout", () => {
         expect(waited.prompt).toBeUndefined();
         expect(waited.turn).toBe(asked.turn + 1);
         expect(waited.player.pos).toEqual(asked.player.pos);
-        expect(waited.inventory).toEqual([BREAD]);
+        expect(waited.bag.inventory).toEqual([BREAD]);
       },
     },
   });
@@ -167,7 +167,7 @@ describe("checkout", () => {
       desc: "確認が残っていて、続きから払って外へ出られる",
       run: ({ loaded, paid }) => {
         expect(loaded?.prompt).toEqual({ dir: "left" });
-        expect(paid?.gold).toBe(30);
+        expect(paid?.bag.gold).toBe(30);
         expect(paid?.player.pos).toEqual({ x: 2, y: 1 });
       },
     },
@@ -191,8 +191,10 @@ describe("checkout", () => {
         run: (out: GameState) => {
           expect(out.shop?.angry).toBe(true);
           expect(out.player.pos).toEqual({ x: 2, y: 1 });
-          expect(out.inventory.some((i) => i.kind === "bread")).toBe(true);
-          expect(out.inventory.every((i) => i.unpaid === undefined)).toBe(true);
+          expect(out.bag.inventory.some((i) => i.kind === "bread")).toBe(true);
+          expect(out.bag.inventory.every((i) => i.unpaid === undefined)).toBe(
+            true,
+          );
         },
       },
       {
@@ -206,7 +208,10 @@ describe("checkout", () => {
     given: {
       desc: "風呂敷の上で、自分の物を持っている",
       run: () =>
-        shopFixture(0, { items: [], inventory: [testItem("potion-heal")] }),
+        shopFixture(0, {
+          items: [],
+          bag: { inventory: [testItem("potion-heal")] },
+        }),
     },
     when: {
       desc: "風呂敷に置いてから外へ歩き、「払う」を選ぶ",
@@ -220,9 +225,9 @@ describe("checkout", () => {
       {
         desc: "置いただけではお金を受け取らない",
         run: ({ placed }) => {
-          expect(placed.gold).toBe(0);
+          expect(placed.bag.gold).toBe(0);
           expect(placed.items[0]?.selling).toBe(25);
-          expect(placed.inventory).toEqual([]);
+          expect(placed.bag.inventory).toEqual([]);
         },
       },
       {
@@ -235,7 +240,7 @@ describe("checkout", () => {
       {
         desc: "答えると半値のお金を受け取り、置いた物は売り物になる",
         run: ({ sold }) => {
-          expect(sold.gold).toBe(25);
+          expect(sold.bag.gold).toBe(25);
           expect(sold.items[0]?.price).toBe(50);
           expect(sold.items[0]?.selling).toBeUndefined();
         },
@@ -250,7 +255,7 @@ describe("checkout", () => {
         shopFixture(0, {
           items: [],
           player: { ...PLAYER, pos: { x: 8, y: 1 } },
-          inventory: [testItem("potion-heal")],
+          bag: { inventory: [testItem("potion-heal")] },
         }),
     },
     when: {
@@ -268,7 +273,7 @@ describe("checkout", () => {
         expect(next.items[0]?.price).toBeUndefined();
         expect(next.prompt).toBeUndefined();
         expect(next.player.pos).toEqual({ x: 7, y: 1 });
-        expect(next.gold).toBe(0);
+        expect(next.bag.gold).toBe(0);
       },
     },
   });
@@ -280,7 +285,7 @@ describe("checkout", () => {
         shopFixture(80, {
           items: [],
           player: { ...PLAYER, pos: { x: 8, y: 1 } },
-          inventory: [BREAD],
+          bag: { inventory: [BREAD] },
         }),
     },
     when: {
@@ -291,8 +296,8 @@ describe("checkout", () => {
       desc: "確かめずにその場で代金を払う",
       run: (next: GameState) => {
         expect(next.prompt).toBeUndefined();
-        expect(next.gold).toBe(30);
-        expect(next.inventory[0]?.unpaid).toBeUndefined();
+        expect(next.bag.gold).toBe(30);
+        expect(next.bag.inventory[0]?.unpaid).toBeUndefined();
         expect(next.shop?.angry).toBe(false);
       },
     },

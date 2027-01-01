@@ -19,7 +19,7 @@ describe("item", () => {
       {
         desc: "道具が持ち物に入る",
         run: (next) => {
-          expect(next.inventory.map((i) => i.kind)).toEqual(["bread"]);
+          expect(next.bag.inventory.map((i) => i.kind)).toEqual(["bread"]);
           expect(next.items).toEqual([]);
         },
       },
@@ -45,7 +45,7 @@ describe("item", () => {
       desc: "拾わずに乗るだけになる",
       run: (next: GameState) => {
         expect(next.items).toHaveLength(1);
-        expect(next.inventory).toHaveLength(20);
+        expect(next.bag.inventory).toHaveLength(20);
       },
     },
   });
@@ -69,7 +69,7 @@ describe("item", () => {
     yields: {
       desc: "持っている束に本数がまとまる",
       run: (next: GameState) =>
-        expect(next.inventory).toEqual([
+        expect(next.bag.inventory).toEqual([
           testItem("arrow", { id: 1, count: 8 }),
         ]),
     },
@@ -89,7 +89,7 @@ describe("item", () => {
       { desc: "満腹度が戻る", run: (next) => expect(next.fullness).toBe(80) },
       {
         desc: "パンがなくなる",
-        run: (next) => expect(next.inventory).toEqual([]),
+        run: (next) => expect(next.bag.inventory).toEqual([]),
       },
       { desc: "ターンが進む", run: (next) => expect(next.turn).toBe(1) },
     ],
@@ -201,7 +201,8 @@ describe("item", () => {
     when: { desc: "その盾を使う", run: (s) => advance(s, use(100)) },
     yields: {
       desc: "盾を外す",
-      run: (next: GameState) => expect(next.equipment.shield).toBeUndefined(),
+      run: (next: GameState) =>
+        expect(next.bag.equipment.shield).toBeUndefined(),
     },
   });
 
@@ -226,7 +227,7 @@ describe("item", () => {
       },
       {
         desc: "装備も外れる",
-        run: (next) => expect(next.equipment.shield).toBeUndefined(),
+        run: (next) => expect(next.bag.equipment.shield).toBeUndefined(),
       },
     ],
   });

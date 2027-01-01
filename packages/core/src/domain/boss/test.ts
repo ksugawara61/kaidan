@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { Rng } from "../../domain/rng/rng.ts";
 import type { BossState } from "../../domain/boss/types.ts";
+import type { Rng } from "../../domain/rng/rng.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
 import { summarizeBoss } from "../../rules/boss/boss.ts";
 import { bossTurn } from "../../rules/fight/fight.ts";
@@ -108,7 +108,7 @@ describe("boss.part", () => {
       },
       {
         desc: "岩角を 2 つ余分に集める",
-        run: (s) => expect(s.materials).toEqual({ "rock-horn": 2 }),
+        run: (s) => expect(s.bag.materials).toEqual({ "rock-horn": 2 }),
       },
       {
         desc: "HUD のボスの欄に「角折れ」が出る",
@@ -152,7 +152,7 @@ describe("boss.part", () => {
         desc: "尾を切り落とし、灰竜の鱗を 2 つ余分に集める",
         run: (s) => {
           expect(s.log).toContain("灰の竜の尾を切り落とした！");
-          expect(s.materials).toEqual({ "ash-scale": 2 });
+          expect(s.bag.materials).toEqual({ "ash-scale": 2 });
         },
       },
       {

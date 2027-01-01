@@ -3,7 +3,7 @@ import type { BossState } from "../boss/types.ts";
 import type { Dir, FloorMap, Pos, RoomRect } from "../grid/types.ts";
 import type { Item } from "../item/types.ts";
 import type { Knowledge } from "../knowledge/types.ts";
-import type { MaterialKind, Materials } from "../material/types.ts";
+import type { MaterialKind } from "../material/types.ts";
 
 export type { Bag, Equipment } from "../bag/types.ts";
 export type { Dir, FloorMap, Pos, RoomRect, Tile } from "../grid/types.ts";
@@ -116,10 +116,10 @@ export type SkillKind =
 /** ダンジョン。冒険を始めるときに選ぶ。深さと最下階のボスは domain/dungeon の表に書く */
 export type Dungeon = "shallow" | "deep";
 
-/** ゲームの状態。持ち物と装備（Bag）は domain/bag の型を平らに合わせる */
-export type GameState = Bag & {
-  /** 18 で道中の床に素材が落ちるようになった（materialPiles）。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 18;
+/** ゲームの状態。子の領域の状態は、その領域の型のまま項目に入れて持つ（bag は domain/bag） */
+export type GameState = {
+  /** 19 で持ち物・装備・お金・素材を bag の中に入れた。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 19;
   readonly seed: number;
   /** 入ったダンジョン。最下階の大部屋でボスを倒すと冒険をやり遂げる */
   readonly dungeon: Dungeon;
@@ -144,10 +144,6 @@ export type GameState = Bag & {
   readonly traps: readonly Trap[];
   /** この階の部屋。部屋の中にいると部屋全体が見え、通路では周り 1 マスだけ見える */
   readonly rooms: readonly RoomRect[];
-  /** 持っているお金（ゴールド） */
-  readonly gold: number;
-  /** この冒険で集めた素材。持ち物の枠は使わず、冒険が終わると持ち帰る（倒れたら半分） */
-  readonly materials: Materials;
   /** この階に落ちているお金 */
   readonly goldPiles: readonly GoldPile[];
   /** この階の床に落ちている素材 */
@@ -161,6 +157,8 @@ export type GameState = Bag & {
   /** まだ入っていないモンスターハウスの部屋（rooms の位置）。入ると敵が起きて消える */
   readonly monsterHouse?: number;
   readonly knowledge: Knowledge;
+  /** 持ち歩いている物（持ち物・装備・お金・素材） */
+  readonly bag: Bag;
   /** 満腹度。10 ターンごとに 1 減り、0 になると毎ターン体力が減る */
   readonly fullness: number;
   readonly maxFullness: number;

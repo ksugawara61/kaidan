@@ -82,7 +82,7 @@ describe("ability", () => {
       {
         desc: "パンを盗まれ、こそ泥は離れた所へ逃げる",
         run: ({ robbed }) => {
-          expect(robbed.inventory).toEqual([]);
+          expect(robbed.bag.inventory).toEqual([]);
           expect(robbed.enemies[0]?.carrying?.kind).toBe("bread");
           expect(robbed.enemies[0]?.pos).not.toEqual({ x: 2, y: 1 });
         },
@@ -109,7 +109,7 @@ describe("ability", () => {
     yields: {
       desc: "岩角の剣が錆びて、一気に元の半分（-2）まで下がる",
       run: (next: GameState) => {
-        expect(next.inventory[0]?.plus).toBe(-2);
+        expect(next.bag.inventory[0]?.plus).toBe(-2);
         expect(next.log).toContain("岩角の剣が錆びた。");
       },
     },

@@ -1,8 +1,8 @@
 import { digest, nextHp } from "../../domain/hunger/hunger.ts";
 import { equipmentBonus } from "../../domain/item/items.ts";
+import type { Loadout } from "../../domain/material/types.ts";
 import { createRng, type Rng } from "../../domain/rng/rng.ts";
 import type { Action, ShopAnswer } from "../../domain/state/action.ts";
-import type { Loadout } from "../../domain/material/types.ts";
 import type {
   Dir,
   Dungeon,
@@ -44,7 +44,7 @@ const PIT_DAMAGE = 3;
 const endTurn = (before: GameState, rng: Rng): GameState => {
   const state = watchShop(before);
   const visible = computeFov(state.map, state.player.pos, FOV_RADIUS);
-  const armor = equipmentBonus(state.inventory, state.equipment).def;
+  const armor = equipmentBonus(state.bag.inventory, state.bag.equipment).def;
   let acted = state;
   for (let r = enemyRounds(state); r > 0 && acted.player.hp > 0; r--)
     acted = enemiesAct(acted, { rng, visible, armor });
@@ -129,7 +129,7 @@ const itemAction = (
     (action.type === "use" || action.type === "throw") &&
     refuseUse(state, action);
   if (refusal) return { ...state, log: withLog(state.log, refusal) };
-  const whetstone = state.inventory.find((i) => i.id === action.item);
+  const whetstone = state.bag.inventory.find((i) => i.id === action.item);
   if (action.type === "use" && whetstone && isWhetstone(whetstone))
     return whet(state, rng, whetstone);
   const acted = ITEM_ACTIONS[action.type](state, rng, action.item);

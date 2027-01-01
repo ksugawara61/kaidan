@@ -1,4 +1,5 @@
 import {
+  type Bag,
   type EnemyKind,
   type GameState,
   newGame,
@@ -38,10 +39,8 @@ const standAt = (state: GameState, pos: Pos): GameState =>
 /** プレイヤーを階段の上に動かす */
 const onStairs = (state: GameState): GameState => {
   const i = state.map.tiles.indexOf("stairs");
-  return standAt(state, {
-    x: i % state.map.width,
-    y: Math.floor(i / state.map.width),
-  });
+  const { width } = state.map;
+  return standAt(state, { x: i % width, y: Math.floor(i / width) });
 };
 
 const start = newGame(SEED);
@@ -92,6 +91,9 @@ const withItems = (state: GameState): GameState => {
   };
 };
 
+/** 周りに置く敵の強さ */
+const STATS = { hp: 10, maxHp: 10, atk: 3, def: 1, energy: 0 };
+
 /** 特技を持つ敵（ゼリー・こそ泥・サビムシ・影の術師・眠り蜘蛛・吸い取り霊）か、kinds の敵が周りにいる */
 const withMonsters = (
   state: GameState,
@@ -111,14 +113,16 @@ const withMonsters = (
       id: 800 + i,
       kind: kinds[i] ?? "jelly",
       pos,
-      hp: 10,
-      maxHp: 10,
-      atk: 3,
-      def: 1,
-      energy: 0,
+      ...STATS,
     })),
   };
 };
+
+/** 持ち歩く物のうち、bag の項目だけを変える */
+const withBag = (state: GameState, bag: Partial<Bag>): GameState => ({
+  ...state,
+  bag: { ...state.bag, ...bag },
+});
 
 /** 見つかった罠が周りにある */
 export const Traps: Story = withSave({
@@ -137,15 +141,16 @@ export const Traps: Story = withSave({
  * 足元の売り物は拾わずに乗っていて「拾う」が出る。左へ 2 歩で風呂敷を出ようとすると店主が確かめる
  */
 export const Shop: Story = withSave({
-  ...withMonsters(start, ["shopkeeper"]),
-  gold: 120,
+  ...withBag(withMonsters(start, ["shopkeeper"]), {
+    gold: 120,
+    inventory: [{ id: 870, kind: "bread", count: 1, plus: 0, unpaid: 35 }],
+  }),
   shop: { room: 0, keeper: 800, angry: false, mat: { ...around, w: 3, h: 3 } },
   items: [-1, 0, 1].map((dx, i) => ({
     pos: { x: start.player.pos.x + dx, y: start.player.pos.y + (dx && 1) },
     item: { id: 860 + i, kind: "potion-heal" as const, count: 1, plus: 0 },
     price: 50,
   })),
-  inventory: [{ id: 870, kind: "bread", count: 1, plus: 0, unpaid: 35 }],
   log: ["パン（35 ゴールド）を拾った。"],
 });
 
@@ -165,19 +170,19 @@ export const Items: Story = withSave(withItems(start));
  * 1 傷んだ剣（剣-1）と木の盾を装備し、パン・まだ分からない薬・矢・まだ分からない杖・砥石を持っている。
  * 分からない薬・杖は冒険ごとの見た目の名前で出る
  */
-const withGear = (state: GameState): GameState => ({
-  ...state,
-  inventory: [
-    { id: 910, kind: "sword", count: 1, plus: -1, wear: 6 },
-    { id: 911, kind: "bread", count: 1, plus: 0 },
-    { id: 912, kind: "potion-heal", count: 1, plus: 0 },
-    { id: 913, kind: "arrow", count: 8, plus: 0 },
-    { id: 914, kind: "wood-shield", count: 1, plus: 0 },
-    { id: 915, kind: "staff-knock", count: 3, plus: 0 },
-    { id: 916, kind: "whetstone", count: 1, plus: 0 },
-  ],
-  equipment: { weapon: 910, shield: 914 },
-});
+const withGear = (state: GameState): GameState =>
+  withBag(state, {
+    inventory: [
+      { id: 910, kind: "sword", count: 1, plus: -1, wear: 6 },
+      { id: 911, kind: "bread", count: 1, plus: 0 },
+      { id: 912, kind: "potion-heal", count: 1, plus: 0 },
+      { id: 913, kind: "arrow", count: 8, plus: 0 },
+      { id: 914, kind: "wood-shield", count: 1, plus: 0 },
+      { id: 915, kind: "staff-knock", count: 3, plus: 0 },
+      { id: 916, kind: "whetstone", count: 1, plus: 0 },
+    ],
+    equipment: { weapon: 910, shield: 914 },
+  });
 
 /** 持ち物の画面を開き、パンを選んだところ。足元にもパンがあり、先頭に足元の行が出て「置く」の代わりに「交換」が出る */
 export const Inventory: Story = {
@@ -242,16 +247,11 @@ export const Lair: Story = withSave(lair);
  * 角を折ったあと、ボスがまた突進の構えに入った。来る床（2 マス幅で 4 列）が赤くなり、
  * HUD は怒りの印と「角折れ」に変わる
  */
-const lane = [2, 3, 4, 5].flatMap((y) =>
+const cells = [2, 3, 4, 5].flatMap((y) =>
   [0, 1].map((x) => ({ x: den.x + x, y: den.y + y })),
 );
 const raging = { stunned: 0, cooldown: 0, resisted: {}, enraged: true };
-const telegraph = {
-  move: "charge",
-  wait: 1,
-  dir: "down",
-  cells: lane,
-} as const;
+const telegraph = { move: "charge", wait: 1, dir: "down", cells } as const;
 export const Charge: Story = withSave({
   ...lair,
   boss: { ...raging, telegraph, broken: true },

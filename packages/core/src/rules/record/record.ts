@@ -41,8 +41,8 @@ export const causeOfDeath = (state: GameState): string =>
 /** 持ち帰る素材。やり遂げたら集めた分すべて、倒れたら素材ごとに半分（切り捨て） */
 export const bringHome = (state: GameState): Materials =>
   state.status === "cleared"
-    ? state.materials
-    : halveMaterials(state.materials);
+    ? state.bag.materials
+    : halveMaterials(state.bag.materials);
 
 /** 終わった冒険を記録にする。まだ遊んでいる途中なら undefined */
 export const recordRun = (
@@ -58,9 +58,9 @@ export const recordRun = (
     depth: state.depth,
     turn: state.turn,
     level: state.level,
-    gold: state.gold,
+    gold: state.bag.gold,
     ...(state.status === "dead" ? { cause: causeOfDeath(state) } : {}),
-    items: state.inventory.map((i) => displayName(state.knowledge, i)),
+    items: state.bag.inventory.map((i) => displayName(state.knowledge, i)),
     materials: bringHome(state),
     endedAt,
   };

@@ -19,7 +19,13 @@ const SEED = 20261225;
 /** 木の矢 12 本を持たせる */
 const withArrows = (state: GameState, count: number): GameState => ({
   ...state,
-  inventory: [...state.inventory, { id: 900, kind: "arrow", count, plus: 0 }],
+  bag: {
+    ...state.bag,
+    inventory: [
+      ...state.bag.inventory,
+      { id: 900, kind: "arrow", count, plus: 0 },
+    ],
+  },
 });
 
 /** まだ何も登録していない剣士。3 枠とも空 */

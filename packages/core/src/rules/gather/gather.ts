@@ -53,7 +53,10 @@ export const collectMaterial = (state: GameState): GameState => {
   if (!pile) return state;
   return {
     ...state,
-    materials: addMaterials(state.materials, { [pile.kind]: 1 }),
+    bag: {
+      ...state.bag,
+      materials: addMaterials(state.bag.materials, { [pile.kind]: 1 }),
+    },
     materialPiles: state.materialPiles.filter((p) => p !== pile),
     log: withLog(state.log, `${MATERIAL_DEFS[pile.kind].name}を拾った。`),
   };

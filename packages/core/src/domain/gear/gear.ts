@@ -1,5 +1,5 @@
-import type { Item } from "../item/types.ts";
 import type { BossMove } from "../boss/types.ts";
+import type { Item } from "../item/types.ts";
 import type { GearKind, Loadout, Materials } from "../material/types.ts";
 
 /**

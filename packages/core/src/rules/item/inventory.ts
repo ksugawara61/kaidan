@@ -22,7 +22,7 @@ export const takeOne = (
   item: Item,
 ): { state: GameState; one: Item } => {
   return {
-    state: { ...state, ...spendOne(state, item) },
+    state: { ...state, bag: spendOne(state.bag, item) },
     one: { ...item, count: 1 },
   };
 };
@@ -35,7 +35,7 @@ export const underfoot = (state: GameState): FloorItem | undefined =>
 export const take = (state: GameState, here: FloorItem): GameState => {
   const item =
     here.price === undefined ? here.item : { ...here.item, unpaid: here.price };
-  const bag = addItem(state, item);
+  const bag = addItem(state.bag, item);
   const name = displayName(state.knowledge, here.item);
   const price = here.price === undefined ? "" : `（${here.price} ゴールド）`;
   if (!bag)
@@ -45,7 +45,7 @@ export const take = (state: GameState, here: FloorItem): GameState => {
     };
   return {
     ...state,
-    ...bag,
+    bag,
     items: state.items.filter((f) => f !== here),
     log: withLog(state.log, `${name}${price}を拾った。`),
   };
@@ -106,12 +106,8 @@ export const dropItem = (
   state: GameState,
   id: number,
 ): GameState | undefined => {
-  const item = state.inventory.find((i) => i.id === id);
+  const item = state.bag.inventory.find((i) => i.id === id);
   const occupied = state.items.some((f) => samePos(f.pos, state.player.pos));
   if (!item || occupied) return undefined;
-  return {
-    ...state,
-    ...removeItem(state, id),
-    ...shelve(state, item),
-  };
+  return { ...state, bag: removeItem(state.bag, id), ...shelve(state, item) };
 };

@@ -19,7 +19,7 @@ export const swapItem = (
   id: number,
 ): GameState | undefined => {
   const here = underfoot(state);
-  const item = state.inventory.find((i) => i.id === id);
+  const item = state.bag.inventory.find((i) => i.id === id);
   if (!here || !item) return undefined;
   const cleared = { ...state, items: state.items.filter((f) => f !== here) };
   const dropped = dropItem(cleared, id);
@@ -34,22 +34,22 @@ export const fromUnderfoot =
   (fn: ItemFn): ItemFn =>
   (state, rng, id) => {
     const here = underfoot(state);
-    if (state.inventory.some((i) => i.id === id) || here?.item.id !== id)
+    if (state.bag.inventory.some((i) => i.id === id) || here?.item.id !== id)
       return fn(state, rng, id);
     const acted = fn(
       {
         ...state,
-        ...holdItem(state, here.item),
+        bag: holdItem(state.bag, here.item),
         items: state.items.filter((f) => f !== here),
       },
       rng,
       id,
     );
-    const rest = acted?.inventory.find((i) => i.id === id);
+    const rest = acted?.bag.inventory.find((i) => i.id === id);
     if (!acted || !rest) return acted;
     return {
       ...acted,
-      ...removeItem(acted, id),
+      bag: removeItem(acted.bag, id),
       items: [...acted.items, { ...here, item: rest }],
     };
   };

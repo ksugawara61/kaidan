@@ -1,3 +1,4 @@
+import type { BossMove } from "../../domain/boss/types.ts";
 import {
   cellsAt,
   enemyCenter,
@@ -5,7 +6,6 @@ import {
   occupies,
 } from "../../domain/enemy/footprint.ts";
 import { add, DIRS, isWalkable, samePos } from "../../domain/grid/grid.ts";
-import type { BossMove } from "../../domain/boss/types.ts";
 import type { Dir, Enemy, GameState, Pos } from "../../domain/state/types.ts";
 
 /** 突進で進む最大のマス数 */

@@ -37,7 +37,7 @@ describe("staff", () => {
       {
         desc: "残りが 2 回になり、眠りの杖だと分かる",
         run: (next: GameState) => {
-          expect(next.inventory[0]?.count).toBe(2);
+          expect(next.bag.inventory[0]?.count).toBe(2);
           expect(next.knowledge.identified).toContain("staff-sleep");
         },
       },

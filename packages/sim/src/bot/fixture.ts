@@ -1,4 +1,5 @@
 import {
+  type Bag,
   type GameState,
   ITEM_DEFS,
   type Item,
@@ -45,7 +46,7 @@ const telegraphed = (
  */
 export const fixture = (
   rows: readonly string[],
-  overrides: Partial<GameState> = {},
+  overrides: Partial<Omit<GameState, "bag">> & { bag?: Partial<Bag> } = {},
 ): GameState => {
   const base = newGame(1);
   const width = rows[0]?.length ?? 0;
@@ -75,18 +76,22 @@ export const fixture = (
     visible: tiles.map(() => true),
     items: [],
     traps: [],
-    gold: 0,
     goldPiles: [],
     materialPiles: [],
     boss: telegraphed(cells),
     rooms: [{ x: 1, y: 1, w: width - 2, h: rows.length - 2 }],
-    inventory: [],
-    equipment: {},
     knowledge: {
       ...base.knowledge,
       identified: Object.keys(ITEM_DEFS) as ItemKind[],
     },
     ...overrides,
+    bag: {
+      ...base.bag,
+      gold: 0,
+      inventory: [],
+      equipment: {},
+      ...overrides.bag,
+    },
   };
 };
 

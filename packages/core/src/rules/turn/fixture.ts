@@ -7,6 +7,7 @@ import {
 import { createRng } from "../../domain/rng/rng.ts";
 import type { Action } from "../../domain/state/action.ts";
 import type {
+  Bag,
   Enemy,
   EnemyKind,
   Equipment,
@@ -102,7 +103,7 @@ export const fixture = (
   const visible = computeFov(map, player, 8);
   const hp = overrides.playerHp ?? 20;
   return {
-    version: 18,
+    version: 19,
     seed: 1,
     dungeon: "deep",
     job: "swordsman",
@@ -117,14 +118,16 @@ export const fixture = (
     enemies,
     items,
     traps: [],
-    gold: 0,
-    materials: {},
+    bag: {
+      gold: 0,
+      materials: {},
+      inventory: overrides.inventory ?? [],
+      equipment: overrides.equipment ?? {},
+    },
     goldPiles: [],
     materialPiles: [],
     // 壁の内側をまるごと 1 つの明るい部屋とみなす
     rooms: [{ x: 1, y: 1, w: width - 2, h: rows.length - 2 }],
-    inventory: overrides.inventory ?? [],
-    equipment: overrides.equipment ?? {},
     knowledge: overrides.knowledge ?? testKnowledge(),
     fullness: overrides.fullness ?? 100,
     maxFullness: 100,
@@ -138,6 +141,18 @@ export const fixture = (
   };
 };
 
+/** テスト用の上書き。子の領域（bag）は中の項目ごとに上書きできる */
+export type Over = Partial<Omit<GameState, "bag">> & {
+  readonly bag?: Partial<Bag>;
+};
+
+/** 状態に over を重ねる。子の領域は中身を混ぜる */
+export const withOver = (state: GameState, over: Over): GameState => ({
+  ...state,
+  ...over,
+  bag: { ...state.bag, ...over.bag },
+});
+
 /** テスト用に 1 手進めた状態だけを返す（起きたことを見ないテスト向け） */
 export const advance = (state: GameState, action: Action): GameState =>
   step(state, action).state;
@@ -149,34 +164,34 @@ export const KEEPER_ID = 99;
  * テスト用の店。左の 2 マスが店の外、右の 6 マスが店で、店の左の 3 マスが風呂敷、店主はその右隣（x = 6）に立つ。
  * プレイヤーは風呂敷の左端（x = 3）にいて、右隣にパン（50 ゴールド）が並んでいる
  */
-export const shopFixture = (
-  gold: number,
-  over: Partial<GameState> = {},
-): GameState => ({
-  ...fixture(["##########", "#..@.....#", "##########"]),
-  rooms: [
-    { x: 1, y: 1, w: 2, h: 1 },
-    { x: 3, y: 1, w: 6, h: 1 },
-  ],
-  gold,
-  shop: {
-    room: 1,
-    keeper: KEEPER_ID,
-    angry: false,
-    mat: { x: 3, y: 1, w: 3, h: 1 },
-  },
-  enemies: [
+export const shopFixture = (gold: number, over: Over = {}): GameState =>
+  withOver(
     {
-      id: KEEPER_ID,
-      kind: "shopkeeper",
-      pos: { x: 6, y: 1 },
-      hp: 80,
-      maxHp: 80,
-      atk: 14,
-      def: 6,
-      energy: 0,
+      ...fixture(["##########", "#..@.....#", "##########"]),
+      rooms: [
+        { x: 1, y: 1, w: 2, h: 1 },
+        { x: 3, y: 1, w: 6, h: 1 },
+      ],
+      bag: { ...fixture(["#@#"]).bag, gold },
+      shop: {
+        room: 1,
+        keeper: KEEPER_ID,
+        angry: false,
+        mat: { x: 3, y: 1, w: 3, h: 1 },
+      },
+      enemies: [
+        {
+          id: KEEPER_ID,
+          kind: "shopkeeper",
+          pos: { x: 6, y: 1 },
+          hp: 80,
+          maxHp: 80,
+          atk: 14,
+          def: 6,
+          energy: 0,
+        },
+      ],
+      items: [{ pos: { x: 4, y: 1 }, item: testItem("bread"), price: 50 }],
     },
-  ],
-  items: [{ pos: { x: 4, y: 1 }, item: testItem("bread"), price: 50 }],
-  ...over,
-});
+    over,
+  );
