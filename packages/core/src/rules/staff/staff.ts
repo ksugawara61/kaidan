@@ -1,3 +1,4 @@
+import { decrementItem } from "../../domain/bag/bag.ts";
 import { spellPower } from "../../domain/boss/bosses.ts";
 import { enemyAt, isBig, seenBy } from "../../domain/enemy/footprint.ts";
 import { add, canStep, DIRS } from "../../domain/grid/grid.ts";
@@ -85,9 +86,7 @@ export const zapStaff = (state: GameState, item: Item): GameState => {
   const used = learnKind(
     {
       ...state,
-      inventory: state.inventory.map((i) =>
-        i.id === item.id ? { ...i, count: i.count - 1 } : i,
-      ),
+      ...decrementItem(state, item.id),
       log: swung,
     },
     item.kind,

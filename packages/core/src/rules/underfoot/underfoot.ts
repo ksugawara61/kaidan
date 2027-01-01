@@ -1,3 +1,4 @@
+import { holdItem, removeItem } from "../../domain/bag/bag.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import { displayName } from "../../domain/knowledge/knowledge.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
@@ -38,7 +39,7 @@ export const fromUnderfoot =
     const acted = fn(
       {
         ...state,
-        inventory: [...state.inventory, here.item],
+        ...holdItem(state, here.item),
         items: state.items.filter((f) => f !== here),
       },
       rng,
@@ -48,7 +49,7 @@ export const fromUnderfoot =
     if (!acted || !rest) return acted;
     return {
       ...acted,
-      inventory: acted.inventory.filter((i) => i.id !== id),
+      ...removeItem(acted, id),
       items: [...acted.items, { ...here, item: rest }],
     };
   };
