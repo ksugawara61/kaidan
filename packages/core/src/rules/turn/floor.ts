@@ -1,3 +1,4 @@
+import type { Enemy } from "../../domain/enemy/types.ts";
 import { samePos } from "../../domain/grid/index.ts";
 import {
   createItem,
@@ -6,19 +7,18 @@ import {
 } from "../../domain/item/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
 import { SHOP } from "../../domain/shop/index.ts";
+import type { Shop } from "../../domain/shop/types.ts";
 import type {
   Actor,
-  Enemy,
   FloorItem,
   FloorMap,
   GoldPile,
   MaterialPile,
   Pos,
   RoomRect,
-  Shop,
-  Trap,
 } from "../../domain/state/types.ts";
 import { trapKindsAt, trapsPerFloorAt } from "../../domain/trap/index.ts";
+import type { Trap } from "../../domain/trap/types.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
 import {
   DEFAULT_MAPGEN,

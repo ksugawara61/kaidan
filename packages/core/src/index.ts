@@ -31,7 +31,6 @@ import {
 import {
   displayName as displayNameOf,
   isIdentified as isIdentifiedOf,
-  summarizeItem as summarizeItemOf,
 } from "./domain/knowledge/index.ts";
 import { xpToNext as xpToNextOf } from "./domain/level/index.ts";
 import {
@@ -55,7 +54,10 @@ import {
 } from "./domain/workshop/index.ts";
 import { armed as armedOf } from "./rules/combat/index.ts";
 import { recordRun as recordRunOf } from "./rules/record/index.ts";
-import { summarizeGame as summarizeGameOf } from "./rules/summary/index.ts";
+import {
+  summarizeGame as summarizeGameOf,
+  summarizeItem as summarizeItemOf,
+} from "./rules/summary/index.ts";
 import { FOV_RADIUS as FOV_RADIUS_OF } from "./rules/turn/descend.ts";
 import { replay as replayOf, step as stepOf } from "./rules/turn/index.ts";
 import { newGame as newGameOf } from "./rules/turn/start.ts";
@@ -183,7 +185,6 @@ export type {
   Hero,
   Dir,
   Dungeon,
-  Enemy,
   EnemyKind,
   Equipment,
   FloorItem,
@@ -200,14 +201,14 @@ export type {
   Job,
   Knowledge,
   RoomRect,
-  Shop,
   SkillKind,
-  Trap,
-  TrapKind,
   Pos,
   Status,
   Tile,
 } from "./domain/state/types.ts";
+export type { Enemy } from "./domain/enemy/types.ts";
+export type { Shop } from "./domain/shop/types.ts";
+export type { Trap, TrapKind } from "./domain/trap/types.ts";
 export type { Action, ShopAnswer } from "./domain/state/action.ts";
 export type {
   GearKind,

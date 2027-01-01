@@ -2,6 +2,7 @@ import { removeItem } from "../../domain/bag/index.ts";
 import { hasCondition, removeCondition } from "../../domain/condition/index.ts";
 import { enemyAt, enemyCells } from "../../domain/enemy/footprint.ts";
 import { type Ability, ENEMY_STATS } from "../../domain/enemy/stats.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import {
   add,
   canStep,
@@ -13,7 +14,7 @@ import {
   samePos,
 } from "../../domain/grid/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
-import type { Enemy, GameState, Pos } from "../../domain/state/types.ts";
+import type { GameState, Pos } from "../../domain/state/types.ts";
 import { damage, setPlayerHp, withLog } from "../combat/index.ts";
 import { nameOf } from "../identify/index.ts";
 import { rustGear } from "../wear/index.ts";

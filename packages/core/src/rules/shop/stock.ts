@@ -1,15 +1,15 @@
+import type { Enemy } from "../../domain/enemy/types.ts";
 import { samePos, tileAt } from "../../domain/grid/index.ts";
 import { createItem, pickItemKind } from "../../domain/item/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
 import { GOLD, priceOf, SHOP } from "../../domain/shop/index.ts";
+import type { Shop } from "../../domain/shop/types.ts";
 import type {
-  Enemy,
   FloorItem,
   FloorMap,
   GoldPile,
   Pos,
   RoomRect,
-  Shop,
 } from "../../domain/state/types.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
 

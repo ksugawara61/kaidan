@@ -10,6 +10,7 @@ import {
 } from "../../domain/enemy/footprint.ts";
 import { actionsThisTurn } from "../../domain/enemy/index.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import {
   ALL_DIRS,
   add,
@@ -19,7 +20,7 @@ import {
   samePos,
 } from "../../domain/grid/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
-import type { Enemy, GameState } from "../../domain/state/types.ts";
+import type { GameState } from "../../domain/state/types.ts";
 import { nextStepToward } from "../../systems/path/path.ts";
 import {
   abilityOf,

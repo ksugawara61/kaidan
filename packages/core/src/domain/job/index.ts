@@ -1,4 +1,5 @@
-import type { ItemKind, Job, SkillKind } from "../state/types.ts";
+import type { ItemKind } from "../item/types.ts";
+import type { Job, SkillKind } from "./types.ts";
 
 /**
  * レベルが 1 上がるたびの伸び。攻撃は 1 レベルあたり atk（0.5 なら 2 レベルで 1）伸び、

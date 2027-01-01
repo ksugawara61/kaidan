@@ -12,3 +12,26 @@ export type Actor = {
   /** かかっている状態異常。なければ省く */
   readonly conditions?: Conditions;
 };
+
+/** 敵の種類。名前と強さは domain/enemy の表に書く */
+export type EnemyKind =
+  | "rat"
+  | "goblin"
+  | "orc"
+  | "bat"
+  | "jelly"
+  | "thief"
+  | "rustbug"
+  | "mage"
+  | "wraith"
+  | "sleeper"
+  | "brute"
+  | "berserker"
+  | "sorcerer"
+  | "knight"
+  | "shopkeeper"
+  | "horned-beast"
+  | "ash-dragon";
+
+/** 速さ。ふつうは 1 ターンに 1 回、速いと 2 回、遅いと 2 ターンに 1 回動く */
+export type Speed = "slow" | "normal" | "fast";

@@ -1,8 +1,9 @@
+import { equippedGear } from "../../domain/bag/index.ts";
 import { enemyAt, isBig } from "../../domain/enemy/footprint.ts";
-import { equippedGear } from "../../domain/gear/index.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import { add, canStep, DIRS, reaches } from "../../domain/grid/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
-import type { Dir, Enemy, GameState } from "../../domain/state/types.ts";
+import type { Dir, GameState } from "../../domain/state/types.ts";
 import {
   armed,
   damage,

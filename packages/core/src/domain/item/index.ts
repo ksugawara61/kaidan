@@ -1,4 +1,3 @@
-import type { Equipment } from "../bag/types.ts";
 import type { Rng } from "../rng/index.ts";
 import { ITEM_DEFS } from "./defs.ts";
 import type { Item, ItemKind } from "./types.ts";
@@ -60,16 +59,4 @@ export const createItem = (rng: Rng, id: number, kind: ItemKind): Item => {
       plus: 0,
     };
   return { id, kind, count: 1, plus: 0 };
-};
-
-/** 装備している武器・盾による攻撃・防御の上乗せ */
-export const equipmentBonus = (
-  inventory: readonly Item[],
-  equipment: Equipment,
-): { atk: number; def: number } => {
-  const bonus = (id: number | undefined) => {
-    const item = inventory.find((i) => i.id === id);
-    return item ? ITEM_DEFS[item.kind].power + item.plus : 0;
-  };
-  return { atk: bonus(equipment.weapon), def: bonus(equipment.shield) };
 };

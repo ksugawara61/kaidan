@@ -6,12 +6,12 @@ import {
 } from "../../domain/condition/index.ts";
 import { isBig, seenBy } from "../../domain/enemy/footprint.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import { ALL_DIRS } from "../../domain/grid/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
 import type { Action } from "../../domain/state/action.ts";
 import type {
   Condition,
-  Enemy,
   GameState,
   ItemKind,
 } from "../../domain/state/types.ts";

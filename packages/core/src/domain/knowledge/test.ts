@@ -5,8 +5,8 @@ import type { Item, ItemKind, Knowledge } from "../../domain/state/types.ts";
 import {
   createKnowledge,
   displayName,
+  describeItem,
   identify,
-  summarizeItem,
 } from "./index.ts";
 import { spec } from "./spec.ts";
 
@@ -108,7 +108,7 @@ describe("knowledge", () => {
       desc: "持ち物の画面に出す形にまとめる",
       run: (state) =>
         state.bag.inventory.map((i) =>
-          summarizeItem(i, state.bag.equipment, state.knowledge),
+          describeItem(i, i.id === state.bag.equipment.weapon, state.knowledge),
         ),
     },
     yields: [

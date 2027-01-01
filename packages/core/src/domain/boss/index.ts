@@ -1,5 +1,7 @@
-import type { Dungeon, Enemy, EnemyKind } from "../state/types.ts";
-import type { BossMove, BossState, Resisted } from "./types.ts";
+import type { EnemyKind } from "../actor/types.ts";
+import type { Dungeon } from "../dungeon/types.ts";
+import type { BossMove } from "../gear/types.ts";
+import type { BossState, Resisted } from "./types.ts";
 
 export type BossMoveDef = {
   readonly name: string;
@@ -102,11 +104,8 @@ export const freshBoss = (): BossState => ({
 export const resistedTurns = (condition: Resisted, count: number): number =>
   BOSS_RESIST[condition][count] ?? 0;
 
-/** 魔法の強さ power のうち、その敵に通る分。ボス（2 × 2）には BOSS_MAGIC_PERCENT だけ通る */
-export const spellPower = (
-  enemy: Pick<Enemy, "kind">,
-  power: number,
-): number => {
-  const percent = BOSS_MAGIC_PERCENT[enemy.kind];
+/** 魔法の強さ power のうち、その種類（kind）の敵に通る分。ボス（2 × 2）には BOSS_MAGIC_PERCENT だけ通る */
+export const spellPower = (kind: EnemyKind, power: number): number => {
+  const percent = BOSS_MAGIC_PERCENT[kind];
   return percent === undefined ? power : Math.ceil((power * percent) / 100);
 };

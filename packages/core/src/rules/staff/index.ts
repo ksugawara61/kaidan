@@ -1,12 +1,12 @@
 import { decrementItem } from "../../domain/bag/index.ts";
 import { spellPower } from "../../domain/boss/index.ts";
 import { enemyAt, isBig, seenBy } from "../../domain/enemy/footprint.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import { add, canStep, DIRS } from "../../domain/grid/index.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import type {
   Condition,
   Dir,
-  Enemy,
   GameState,
   Item,
   ItemKind,
@@ -36,7 +36,8 @@ export const knock = (
   dir: Dir,
   power: number,
 ): GameState => {
-  if (isBig(enemy)) return hurtEnemy(state, enemy, spellPower(enemy, power));
+  if (isBig(enemy))
+    return hurtEnemy(state, enemy, spellPower(enemy.kind, power));
   let pos = enemy.pos;
   for (let n = 0; n < KNOCK_DISTANCE; n++) {
     const next = add(pos, DIRS[dir]);
@@ -69,7 +70,7 @@ export const blast = (state: GameState, power: number): GameState => {
   );
   return seen.reduce((s, enemy) => {
     const current = s.floor.enemies.find((e) => e.id === enemy.id);
-    return current ? hurtEnemy(s, current, spellPower(current, power)) : s;
+    return current ? hurtEnemy(s, current, spellPower(current.kind, power)) : s;
   }, state);
 };
 
@@ -80,7 +81,7 @@ const strike = (state: GameState, item: Item, enemy: Enemy): GameState => {
   const { power } = ITEM_DEFS[item.kind];
   if (item.kind === "staff-knock")
     return knock(state, enemy, state.hero.facing, power);
-  return hurtEnemy(state, enemy, spellPower(enemy, power));
+  return hurtEnemy(state, enemy, spellPower(enemy.kind, power));
 };
 
 /**

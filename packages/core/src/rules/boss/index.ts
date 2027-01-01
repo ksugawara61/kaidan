@@ -8,6 +8,7 @@ import {
   isBig,
 } from "../../domain/enemy/footprint.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import {
   ALL_DIRS,
   add,
@@ -18,7 +19,6 @@ import {
 import type {
   Actor,
   Dungeon,
-  Enemy,
   FloorMap,
   GameState,
   Pos,

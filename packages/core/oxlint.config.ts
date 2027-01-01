@@ -45,6 +45,7 @@ const RULES_CONCEPTS = [
 ];
 const DOMAIN_CONCEPTS = [
   "domain/boss/parts.ts",
+  "domain/enemy/drops.ts",
   "domain/enemy/footprint.ts",
   "domain/enemy/stats.ts",
   "domain/item/defs.ts",
@@ -159,6 +160,7 @@ const fileKindOverrides = [
       "file-contract/file-contract": contract({
         imports: [
           { from: "./*.ts" },
+          { from: "../gear/index.ts" },
           { from: "../item/*.ts" },
           { from: "../material/types.ts", typeOnly: true },
         ],
