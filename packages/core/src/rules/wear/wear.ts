@@ -1,3 +1,4 @@
+import { replaceItem } from "../../domain/bag/bag.ts";
 import { enemyCells } from "../../domain/enemy/footprint.ts";
 import { chebyshev } from "../../domain/grid/grid.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
@@ -23,9 +24,10 @@ const equipped = (state: GameState): Item[] =>
     (i) => i.id === state.equipment.weapon || i.id === state.equipment.shield,
   );
 
-const replaceItem = (state: GameState, item: Item): GameState => ({
+/** 持ち物の同じ id を item に入れ替えた状態 */
+const withItem = (state: GameState, item: Item): GameState => ({
   ...state,
-  inventory: state.inventory.map((i) => (i.id === item.id ? item : i)),
+  ...replaceItem(state, item),
 });
 
 /** 傷んで強さが下がったときの記録 */
@@ -42,7 +44,7 @@ export const wearSlot = (state: GameState, slot: Slot): GameState => {
   const item = state.inventory.find((i) => i.id === state.equipment[slot]);
   if (!item) return state;
   const worn = wearOnce(item, JOB_DEFS[state.job].wearEvery);
-  const replaced = replaceItem(state, worn);
+  const replaced = withItem(state, worn);
   if (worn.plus === item.plus) return replaced;
   const line = DULL_LINES[slot].replace("{name}", ITEM_DEFS[item.kind].name);
   return { ...replaced, log: withLog(state.log, line) };
@@ -55,7 +57,7 @@ export const rustGear = (state: GameState, rng: Rng): GameState => {
   if (!target) return state;
   const name = ITEM_DEFS[target.kind].name;
   return {
-    ...replaceItem(state, rustItem(target)),
+    ...withItem(state, rustItem(target)),
     log: withLog(state.log, `${name}が錆びた。`),
   };
 };
@@ -83,7 +85,7 @@ export const refuseSharpen = (state: GameState): string | undefined => {
 const finish = (state: GameState, whetstone: Item): GameState => {
   const used = takeOne(state, whetstone).state;
   const sharp = equipped(used).reduce(
-    (s, i) => replaceItem(s, sharpenItem(i)),
+    (s, i) => withItem(s, sharpenItem(i)),
     used,
   );
   return { ...sharp, log: withLog(sharp.log, "研ぎ終えた。切れ味が戻った！") };

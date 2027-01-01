@@ -1,3 +1,4 @@
+import { removeItem } from "../../domain/bag/bag.ts";
 import {
   hasCondition,
   removeCondition,
@@ -64,7 +65,7 @@ export const steal = (
   return replaceEnemy(
     {
       ...state,
-      inventory: state.inventory.filter((i) => i.id !== item.id),
+      ...removeItem(state, item.id),
       log: withLog(state.log, line),
     },
     { ...enemy, pos: to, carrying: item },

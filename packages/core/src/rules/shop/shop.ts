@@ -1,3 +1,4 @@
+import { clearUnpaid } from "../../domain/bag/bag.ts";
 import { isGearKind } from "../../domain/gear/gear.ts";
 import { samePos } from "../../domain/grid/grid.ts";
 import { displayName } from "../../domain/knowledge/knowledge.ts";
@@ -56,7 +57,7 @@ export const checkout = (state: GameState): GameState | undefined => {
   ];
   return {
     ...state,
-    inventory: state.inventory.map(({ unpaid: _paid, ...item }) => item),
+    ...clearUnpaid(state),
     items: closeSales(state, true),
     gold: state.gold + sales - owed,
     log: withLog(state.log, ...lines),
@@ -76,7 +77,7 @@ export const pending = (state: GameState): boolean =>
 /** 払わずに出る。払っていない物と置いた物の印を外す（置いた物は売れずに自分の物のまま残る） */
 const walkOut = (state: GameState): GameState => ({
   ...state,
-  inventory: state.inventory.map(({ unpaid: _paid, ...item }) => item),
+  ...clearUnpaid(state),
   items: closeSales(state, false),
 });
 
@@ -169,7 +170,7 @@ const closeShop = (state: GameState): GameState => {
   return {
     ...rest,
     items: state.items.map(({ price: _free, selling: _mine, ...f }) => f),
-    inventory: state.inventory.map(({ unpaid: _free, ...i }) => i),
+    ...clearUnpaid(state),
   };
 };
 

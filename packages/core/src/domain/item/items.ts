@@ -1,6 +1,7 @@
+import type { Equipment } from "../bag/types.ts";
 import type { Rng } from "../rng/rng.ts";
-import type { Equipment, Item, ItemKind } from "../state/types.ts";
 import { ITEM_DEFS } from "./defs.ts";
+import type { Item, ItemKind } from "./types.ts";
 
 /** 持てる道具の数（矢の束は 1 つと数える） */
 export const INVENTORY_LIMIT = 20;

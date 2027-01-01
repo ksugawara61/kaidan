@@ -1,3 +1,4 @@
+import { slotOf, toggleEquip } from "../../domain/bag/bag.ts";
 import { eat } from "../../domain/hunger/hunger.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import type { Rng } from "../../domain/rng/rng.ts";
@@ -69,13 +70,12 @@ const read = (state: GameState, rng: Rng, item: Item): GameState => {
 };
 
 /** 武器・盾を装備する。装備していれば外す */
-const toggleEquip = (state: GameState, item: Item): GameState => {
-  const slot = ITEM_DEFS[item.kind].category === "weapon" ? "weapon" : "shield";
-  const off = state.equipment[slot] === item.id;
+const equip = (state: GameState, item: Item): GameState => {
+  const off = state.equipment[slotOf(item)] === item.id;
   const name = nameOf(state, item);
   return {
     ...state,
-    equipment: { ...state.equipment, [slot]: off ? undefined : item.id },
+    ...toggleEquip(state, item),
     log: withLog(state.log, off ? `${name}を外した。` : `${name}を装備した。`),
   };
 };
@@ -104,7 +104,7 @@ export const useItem = (
       return read(state, rng, item);
     case "weapon":
     case "shield":
-      return toggleEquip(state, item);
+      return equip(state, item);
     case "arrow":
       return throwItem(state, rng, id);
     case "staff":

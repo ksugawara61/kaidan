@@ -231,4 +231,55 @@ describe("shop", () => {
       },
     ],
   });
+
+  specIt(spec, "closed", {
+    given: {
+      desc: "店で払っていない物を持ち、風呂敷に売る物を置き、店主に確認されている",
+      run: (): GameState => {
+        const shop = shopFixture(0);
+        return {
+          ...shop,
+          inventory: [testItem("arrow", { id: 7, count: 3, unpaid: 30 })],
+          items: [
+            ...shop.items,
+            {
+              pos: { x: 5, y: 1 },
+              item: testItem("sword", { id: 8 }),
+              selling: 40,
+            },
+          ],
+          prompt: { dir: "right" },
+        };
+      },
+    },
+    when: {
+      desc: "店主が倒れたあとに 1 手待つ",
+      run: (state: GameState) =>
+        advance({ ...state, enemies: [] }, { type: "wait" }),
+    },
+    yields: [
+      {
+        desc: "店も店主の確認もなくなる",
+        run: (s) => {
+          expect(s.shop).toBeUndefined();
+          expect(s.prompt).toBeUndefined();
+        },
+      },
+      {
+        desc: "床の売り物の値段と、売るために置いた印が外れる",
+        run: (s) => {
+          expect(s.items).toHaveLength(2);
+          for (const f of s.items) {
+            expect(f.price).toBeUndefined();
+            expect(f.selling).toBeUndefined();
+          }
+        },
+      },
+      {
+        desc: "持ち物の払っていない印が外れる",
+        run: (s) =>
+          expect(s.inventory.map((i) => i.unpaid)).toEqual([undefined]),
+      },
+    ],
+  });
 });

@@ -1,3 +1,4 @@
+import { addItem, removeItem, spendOne } from "../../domain/bag/bag.ts";
 import {
   ALL_DIRS,
   add,
@@ -5,8 +6,6 @@ import {
   isWalkable,
   samePos,
 } from "../../domain/grid/grid.ts";
-import { ITEM_DEFS } from "../../domain/item/defs.ts";
-import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
 import { displayName } from "../../domain/knowledge/knowledge.ts";
 import type {
   FloorItem,
@@ -22,49 +21,10 @@ export const takeOne = (
   state: GameState,
   item: Item,
 ): { state: GameState; one: Item } => {
-  const one = { ...item, count: 1 };
-  if (item.count > 1) {
-    const inventory = state.inventory.map((i) =>
-      i.id === item.id ? { ...i, count: i.count - 1 } : i,
-    );
-    return { state: { ...state, inventory }, one };
-  }
-  const { weapon, shield } = state.equipment;
   return {
-    state: {
-      ...state,
-      inventory: state.inventory.filter((i) => i.id !== item.id),
-      equipment: {
-        ...(weapon === item.id ? {} : { weapon }),
-        ...(shield === item.id ? {} : { shield }),
-      },
-    },
-    one,
+    state: { ...state, ...spendOne(state, item) },
+    one: { ...item, count: 1 },
   };
-};
-
-/** 持ち物に足す。矢は同じ種類の束にまとめる。いっぱいなら undefined */
-const addToInventory = (
-  inventory: readonly Item[],
-  item: Item,
-): Item[] | undefined => {
-  const bundle =
-    ITEM_DEFS[item.kind].category === "arrow"
-      ? inventory.find((i) => i.kind === item.kind)
-      : undefined;
-  if (bundle)
-    return inventory.map((i) =>
-      i.id === bundle.id
-        ? {
-            ...i,
-            count: i.count + item.count,
-            ...(i.unpaid || item.unpaid
-              ? { unpaid: (i.unpaid ?? 0) + (item.unpaid ?? 0) }
-              : {}),
-          }
-        : i,
-    );
-  return inventory.length < INVENTORY_LIMIT ? [...inventory, item] : undefined;
 };
 
 /** 足元の道具。なければ undefined */
@@ -75,17 +35,17 @@ export const underfoot = (state: GameState): FloorItem | undefined =>
 export const take = (state: GameState, here: FloorItem): GameState => {
   const item =
     here.price === undefined ? here.item : { ...here.item, unpaid: here.price };
-  const inventory = addToInventory(state.inventory, item);
+  const bag = addItem(state, item);
   const name = displayName(state.knowledge, here.item);
   const price = here.price === undefined ? "" : `（${here.price} ゴールド）`;
-  if (!inventory)
+  if (!bag)
     return {
       ...state,
       log: withLog(state.log, `${name}に乗った。持ち物がいっぱいだ。`),
     };
   return {
     ...state,
-    inventory,
+    ...bag,
     items: state.items.filter((f) => f !== here),
     log: withLog(state.log, `${name}${price}を拾った。`),
   };
@@ -149,14 +109,9 @@ export const dropItem = (
   const item = state.inventory.find((i) => i.id === id);
   const occupied = state.items.some((f) => samePos(f.pos, state.player.pos));
   if (!item || occupied) return undefined;
-  const { weapon, shield } = state.equipment;
   return {
     ...state,
-    inventory: state.inventory.filter((i) => i.id !== id),
-    equipment: {
-      ...(weapon === id ? {} : { weapon }),
-      ...(shield === id ? {} : { shield }),
-    },
+    ...removeItem(state, id),
     ...shelve(state, item),
   };
 };

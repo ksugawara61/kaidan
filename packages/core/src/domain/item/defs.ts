@@ -1,6 +1,6 @@
 import { GEAR_DEFS, GEARS } from "../gear/gear.ts";
 import type { GearKind } from "../state/material.ts";
-import type { ItemKind } from "../state/types.ts";
+import type { ItemKind } from "./types.ts";
 
 /** 道具の分類。使ったときの動詞と、持ち物の画面での並びを決める */
 export type ItemCategory =
