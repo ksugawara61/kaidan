@@ -13,7 +13,7 @@ import type { Enemy } from "../../domain/game/sub-domains/floor/sub-domains/enem
 import type { Dir, GameState } from "../../domain/game/types.ts";
 import type { Rng } from "../../domain/shared/rng/index.ts";
 import { armed, damage, hurtEnemy } from "../combat/index.ts";
-import { stepOnItem } from "../item/inventory.ts";
+import { stepOnItem } from "../inventory/index.ts";
 import { withEvents, withLog } from "../shared/index.ts";
 import { greet, isCalmKeeper } from "../shop/index.ts";
 import { wearSlot } from "../wear/index.ts";

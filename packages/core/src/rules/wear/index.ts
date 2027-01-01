@@ -12,7 +12,7 @@ import {
 import { enemyCells } from "../../domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts";
 import type { GameState, Item } from "../../domain/game/types.ts";
 import type { Rng } from "../../domain/shared/rng/index.ts";
-import { takeOne } from "../item/inventory.ts";
+import { takeOne } from "../inventory/index.ts";
 import { withLog } from "../shared/index.ts";
 import { isCalmKeeper } from "../shop/index.ts";
 

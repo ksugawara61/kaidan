@@ -12,10 +12,10 @@ import {
   ITEM_CONDITIONS,
 } from "../condition/index.ts";
 import { identifyOne, learnKind, nameOf } from "../identify/index.ts";
+import { takeOne } from "../inventory/index.ts";
 import { setPlayerHp, withLog } from "../shared/index.ts";
 import { blast, zapStaff } from "../staff/index.ts";
 import { throwItem } from "../throw/index.ts";
-import { takeOne } from "./inventory.ts";
 
 /** 食べる・飲む・読むと、持ち物から 1 つ減る。薬・石板は種類が分かる */
 const consume = (state: GameState, item: Item, verb: string): GameState => {

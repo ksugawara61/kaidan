@@ -63,11 +63,8 @@ const DOMAIN_FILES = [...NESTED_AREAS, ...SHARED_AREAS].flatMap((area) =>
 const RULES_FILES = ["index", "spec", "test", "fixture"].map(
   (name) => `rules/*/${name}.ts`,
 );
-/** rules/item は持ち物の出し入れ（inventory）と使う（use）が並ぶ領域で、中心の index.ts を持たない */
 const RULES_CONCEPTS = [
   "rules/fight/moves.ts",
-  "rules/item/inventory.ts",
-  "rules/item/use.ts",
   "rules/shop/stock.ts",
   "rules/skill/martial.ts",
   "rules/turn/descend.ts",
@@ -328,7 +325,7 @@ const fileKindOverrides = [
 
 export default defineConfig({
   categories: { correctness: "error", suspicious: "warn" },
-  jsPlugins: ["eslint-plugin-file-contract"],
+  jsPlugins: ["eslint-plugin-file-contract", "@kaidan/lint-plugin"],
   overrides: [
     {
       files: ["src/**/test.ts"],
@@ -358,6 +355,17 @@ export default defineConfig({
             locale: "ja",
             scope: "src",
           },
+        ],
+      },
+    },
+    {
+      // rules の領域には親子がない（1 つの処理をいくつもの領域が使う）代わりに、領域どうしで輪を作らない。
+      // ファイル単位では輪でなくても、領域で見て A → B → A になれば報告する。テストは数えない
+      files: ["src/rules/**"],
+      rules: {
+        "kaidan/no-area-cycle": [
+          "error",
+          { ignore: ["fixture.ts", "spec.ts", "test.ts"], root: "src/rules" },
         ],
       },
     },
