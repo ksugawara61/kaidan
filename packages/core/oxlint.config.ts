@@ -132,6 +132,21 @@ const fileKindOverrides = [
     },
   },
   {
+    excludeFiles: notLayerCode,
+    files: ["src/domain/hero/**"],
+    rules: {
+      // プレイヤーその人（hero）は親のゲームの状態（domain/state/types.ts）を読まない。親が hero の型を束ねる
+      "file-contract/file-contract": contract({
+        imports: [
+          { from: "./*.ts" },
+          { from: "../actor/types.ts", typeOnly: true },
+          { from: "../grid/types.ts", typeOnly: true },
+        ],
+        role: "domain（プレイヤーその人）",
+      }),
+    },
+  },
+  {
     files: ["src/domain/state/types.ts"],
     rules: {
       "file-contract/file-contract": contract({
