@@ -1,7 +1,8 @@
 import {
-  DUNGEON_DEFS,
   type Dungeon,
+  DUNGEON_DEFS,
   enemyCells,
+  type Floor,
   type GameState,
   GEAR_DEFS,
   type GearKind,
@@ -45,14 +46,14 @@ const STUCK_WAITS = 200;
 /** 敵の決まり。体力が残り、占めるマス（ボスは 2 × 2）がどれも壁でなく、taken（プレイヤーとほかの敵）と重ならない */
 const enemyProblems = (
   state: GameState,
-  enemy: GameState["enemies"][number],
+  enemy: Floor["enemies"][number],
   taken: Set<string>,
 ): string[] => {
   const cells = enemyCells(enemy);
   const keys = cells.map((c) => `${c.x},${c.y}`);
   const problems = [
     ...(enemy.hp <= 0 ? [`体力 0 の敵 ${enemy.id} が残っている`] : []),
-    ...(cells.some((c) => tileAt(state.map, c) === "wall")
+    ...(cells.some((c) => tileAt(state.floor.map, c) === "wall")
       ? [`敵 ${enemy.id} が壁の中`]
       : []),
     ...(keys.some((k) => taken.has(k))
@@ -65,7 +66,7 @@ const enemyProblems = (
 
 /** どの手のあとでも成り立つはずの決まり。破れたものを説明つきで返す */
 export const checkInvariants = (state: GameState): string[] => {
-  const { map } = state;
+  const { map } = state.floor;
   const { player } = state.hero;
   const problems: string[] = [];
   if (player.hp > player.maxHp) problems.push("HP が最大を超えた");
@@ -73,7 +74,7 @@ export const checkInvariants = (state: GameState): string[] => {
   const taken = new Set([`${player.pos.x},${player.pos.y}`]);
   return [
     ...problems,
-    ...state.enemies.flatMap((e) => enemyProblems(state, e, taken)),
+    ...state.floor.enemies.flatMap((e) => enemyProblems(state, e, taken)),
   ];
 };
 
@@ -147,7 +148,7 @@ const resultOf = (
     turns: state.turn,
     ...(outcome === "dead" ? { cause: causeOf(state.log) } : {}),
     haul: Object.fromEntries(haul.map((m) => [m.name, m.count])),
-    broke: state.boss?.broken ?? false,
+    broke: state.floor.boss?.broken ?? false,
     violations,
   };
 };

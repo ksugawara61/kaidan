@@ -90,8 +90,8 @@ const shoot = (state: GameState): Action | undefined => {
 };
 
 const visibleEnemies = (state: GameState): number =>
-  state.enemies.filter(
-    (e) => state.visible[e.pos.y * state.map.width + e.pos.x],
+  state.floor.enemies.filter(
+    (e) => state.floor.visible[e.pos.y * state.floor.map.width + e.pos.x],
   ).length;
 
 /** 装備している武器か盾が傷んでいて、見える所に敵がいなければ砥石で研ぐ */
@@ -107,7 +107,8 @@ const sharpen = (state: GameState): Action | undefined => {
 /** 降りる前の安全なときに、分からない薬・石板を 1 つ試して種類を知る */
 const tryUnknown = (state: GameState): Action | undefined => {
   const { hp, maxHp } = state.hero.player;
-  if (tileAt(state.map, state.hero.player.pos) !== "stairs") return undefined;
+  if (tileAt(state.floor.map, state.hero.player.pos) !== "stairs")
+    return undefined;
   if (hp < maxHp * TRY_ABOVE || visibleEnemies(state) > 0) return undefined;
   return use(
     state.bag.inventory.find((i) => !isIdentified(state.knowledge, i.kind)),
@@ -177,7 +178,8 @@ export const isJunk = (state: GameState, item: Item): boolean => {
 const discard = (state: GameState): Action | undefined => {
   if (state.bag.inventory.length < INVENTORY_LIMIT) return undefined;
   const { x, y } = state.hero.player.pos;
-  if (state.items.some((f) => f.pos.x === x && f.pos.y === y)) return undefined;
+  if (state.floor.items.some((f) => f.pos.x === x && f.pos.y === y))
+    return undefined;
   const junk = state.bag.inventory.find((i) => isJunk(state, i));
   return junk && { type: "drop", item: junk.id };
 };
@@ -187,7 +189,7 @@ const putBack = (state: GameState): Action | undefined => {
   const owed = state.bag.inventory.reduce((sum, i) => sum + (i.unpaid ?? 0), 0);
   const item = state.bag.inventory.findLast((i) => i.unpaid !== undefined);
   const { x, y } = state.hero.player.pos;
-  const free = !state.items.some((f) => f.pos.x === x && f.pos.y === y);
+  const free = !state.floor.items.some((f) => f.pos.x === x && f.pos.y === y);
   return item && free && owed > state.bag.gold
     ? { type: "drop", item: item.id }
     : undefined;
@@ -198,14 +200,18 @@ const putBack = (state: GameState): Action | undefined => {
  * 怒っていない店主は狙わないので、敵からも外す
  */
 const paidOnly = (state: GameState): GameState => {
-  const calm = state.shop && !state.shop.angry ? state.shop.keeper : -1;
+  const calm =
+    state.floor.shop && !state.floor.shop.angry ? state.floor.shop.keeper : -1;
   return {
     ...state,
     bag: {
       ...state.bag,
       inventory: state.bag.inventory.filter((i) => i.unpaid === undefined),
     },
-    enemies: state.enemies.filter((e) => e.id !== calm),
+    floor: {
+      ...state.floor,
+      enemies: state.floor.enemies.filter((e) => e.id !== calm),
+    },
   };
 };
 

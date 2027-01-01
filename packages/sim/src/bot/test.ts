@@ -23,7 +23,8 @@ describe("bot", () => {
   specIt(spec, "checkout", {
     given: {
       desc: "風呂敷の外へ歩こうとして、店主が買い取り値を言っている",
-      run: () => fixture(["###", "#@#", "###"], { prompt: { dir: "up" } }),
+      run: () =>
+        fixture(["###", "#@#", "###"], { floor: { prompt: { dir: "up" } } }),
     },
     when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },
     yields: {
@@ -184,14 +185,13 @@ describe("bot", () => {
   specIt(spec, "pick-up", {
     given: {
       desc: "まだ見ていない所があり、見えている床に道具が落ちている",
-      run: () => {
-        const s = fixture(["#######", "#.@...#", "#######"]);
-        return {
-          ...s,
-          explored: s.explored.map((_, i) => i % 7 !== 5),
-          items: [{ pos: { x: 1, y: 1 }, item: item(1, "bread") }],
-        };
-      },
+      run: () =>
+        fixture(["#######", "#.@...#", "#######"], {
+          floor: {
+            explored: [...Array(21).keys()].map((i) => i % 7 !== 5),
+            items: [{ pos: { x: 1, y: 1 }, item: item(1, "bread") }],
+          },
+        }),
     },
     when: {
       desc: "お腹に余裕があるときにボットが手を選ぶ",
@@ -206,11 +206,10 @@ describe("bot", () => {
   specIt(spec, "explore", {
     given: {
       desc: "階段がまだ見えておらず、まだ見ていない所がある",
-      run: () => {
-        const s = fixture(["######", "#@...#", "######"]);
-        const explored = s.explored.map((_, i) => i % 6 !== 4);
-        return { ...s, explored };
-      },
+      run: () =>
+        fixture(["######", "#@...#", "######"], {
+          floor: { explored: [...Array(18).keys()].map((i) => i % 6 !== 4) },
+        }),
     },
     when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },
     yields: {

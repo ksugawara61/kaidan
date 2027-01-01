@@ -16,36 +16,39 @@ const KEEPER = 99;
 /** 足元に foot が落ちていて、持ち物が inventory */
 const standing = (foot: Item, over: Over = {}, price?: number): GameState =>
   withOver(
-    {
-      ...fixture(["#####", "#@..#", "#####"]),
-      items: [
-        { pos: HERE, item: foot, ...(price === undefined ? {} : { price }) },
-      ],
-    },
+    withOver(fixture(["#####", "#@..#", "#####"]), {
+      floor: {
+        items: [
+          { pos: HERE, item: foot, ...(price === undefined ? {} : { price }) },
+        ],
+      },
+    }),
     over,
   );
 
 /** 部屋全体が店（左の 2 マスが風呂敷）で、店主は右端に立つ */
 const shop: Over = {
-  rooms: [{ x: 1, y: 1, w: 3, h: 1 }],
-  shop: {
-    room: 0,
-    keeper: KEEPER,
-    angry: false,
-    mat: { x: 1, y: 1, w: 2, h: 1 },
-  },
-  enemies: [
-    {
-      id: KEEPER,
-      kind: "shopkeeper",
-      pos: { x: 3, y: 1 },
-      hp: 80,
-      maxHp: 80,
-      atk: 14,
-      def: 6,
-      energy: 0,
+  floor: {
+    rooms: [{ x: 1, y: 1, w: 3, h: 1 }],
+    shop: {
+      room: 0,
+      keeper: KEEPER,
+      angry: false,
+      mat: { x: 1, y: 1, w: 2, h: 1 },
     },
-  ],
+    enemies: [
+      {
+        id: KEEPER,
+        kind: "shopkeeper",
+        pos: { x: 3, y: 1 },
+        hp: 80,
+        maxHp: 80,
+        atk: 14,
+        def: 6,
+        energy: 0,
+      },
+    ],
+  },
 };
 
 const BREAD = testItem("bread", { id: 6 });
@@ -69,7 +72,7 @@ describe("underfoot", () => {
         desc: "パンが持ち物に入り、薬が足元に置かれる",
         run: ({ next }) => {
           expect(next.bag.inventory).toEqual([BREAD]);
-          expect(next.items).toEqual([{ pos: HERE, item: POTION }]);
+          expect(next.floor.items).toEqual([{ pos: HERE, item: POTION }]);
         },
       },
       {
@@ -96,7 +99,7 @@ describe("underfoot", () => {
       desc: "満腹度が戻り、パンは足元からなくなり、持ち物は変わらない",
       run: (next: GameState) => {
         expect(next.hero.fullness).toBeGreaterThan(20);
-        expect(next.items).toEqual([]);
+        expect(next.floor.items).toEqual([]);
         expect(next.bag.inventory).toEqual([POTION]);
       },
     },
@@ -117,7 +120,7 @@ describe("underfoot", () => {
     yields: {
       desc: "残りの 4 本は足元に残る",
       run: (next: GameState) => {
-        const here = next.items.find((f) => f.pos.x === HERE.x);
+        const here = next.floor.items.find((f) => f.pos.x === HERE.x);
         expect(here?.item).toMatchObject({ kind: "arrow", count: 4 });
         expect(next.bag.inventory).toEqual([]);
       },
@@ -160,7 +163,7 @@ describe("underfoot", () => {
       desc: "まだ払っていないので食べられず、ターンも進まない",
       run: (next: GameState) => {
         expect(next.hero.fullness).toBe(20);
-        expect(next.items).toHaveLength(1);
+        expect(next.floor.items).toHaveLength(1);
         expect(next.log.at(-1)).toBe("まだ払っていない。");
       },
     },
@@ -184,7 +187,7 @@ describe("underfoot", () => {
       {
         desc: "薬は売り場に置かれ、まだお金は受け取らない",
         run: (next) => {
-          expect(next.items).toEqual([
+          expect(next.floor.items).toEqual([
             { pos: HERE, item: POTION, selling: 25 },
           ]);
           expect(next.bag.gold).toBe(0);

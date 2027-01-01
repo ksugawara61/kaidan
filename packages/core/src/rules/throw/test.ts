@@ -35,13 +35,13 @@ describe("throw", () => {
     yields: [
       {
         desc: "敵がダメージを受ける",
-        run: (next) => expect(next.enemies[0]?.hp).toBe(8),
+        run: (next) => expect(next.floor.enemies[0]?.hp).toBe(8),
       },
       {
         desc: "パンはなくなる",
         run: (next: GameState) => {
           expect(next.bag.inventory).toEqual([]);
-          expect(next.items).toEqual([]);
+          expect(next.floor.items).toEqual([]);
         },
       },
     ],
@@ -69,7 +69,7 @@ describe("throw", () => {
     yields: {
       desc: "パンが壁の手前に落ちる",
       run: (next: GameState) =>
-        expect(next.items.map((f) => f.pos)).toEqual([{ x: 4, y: 1 }]),
+        expect(next.floor.items.map((f) => f.pos)).toEqual([{ x: 4, y: 1 }]),
     },
   });
 
@@ -93,7 +93,8 @@ describe("throw", () => {
     yields: [
       {
         desc: "敵がダメージを受ける",
-        run: (next: GameState) => expect(next.enemies[0]?.hp).toBeLessThan(30),
+        run: (next: GameState) =>
+          expect(next.floor.enemies[0]?.hp).toBeLessThan(30),
       },
       {
         desc: "束が 1 本減る",

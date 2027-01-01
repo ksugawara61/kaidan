@@ -3,30 +3,40 @@ import { isGearKind } from "../../domain/gear/gear.ts";
 import { samePos } from "../../domain/grid/grid.ts";
 import { displayName } from "../../domain/knowledge/knowledge.ts";
 import { priceOf, sellPriceOf } from "../../domain/shop/shop.ts";
-import type { Enemy, GameState, Item, Pos } from "../../domain/state/types.ts";
+import type {
+  Enemy,
+  Floor,
+  FloorItem,
+  GameState,
+  Item,
+  Pos,
+} from "../../domain/state/types.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
 import { withLog } from "../combat/combat.ts";
 
 /** 足元のお金を拾う */
 export const collectGold = (state: GameState): GameState => {
-  const pile = state.goldPiles.find((p) =>
+  const pile = state.floor.goldPiles.find((p) =>
     samePos(p.pos, state.hero.player.pos),
   );
   if (!pile) return state;
   return {
     ...state,
     bag: { ...state.bag, gold: state.bag.gold + pile.amount },
-    goldPiles: state.goldPiles.filter((p) => p !== pile),
+    floor: {
+      ...state.floor,
+      goldPiles: state.floor.goldPiles.filter((p) => p !== pile),
+    },
     log: withLog(state.log, `${pile.amount} ゴールド拾った。`),
   };
 };
 
 /** 店主を怒らせる。怒った店主は追いかけてくる */
 export const angerKeeper = (state: GameState, line: string): GameState =>
-  state.shop && !state.shop.angry
+  state.floor.shop && !state.floor.shop.angry
     ? {
         ...state,
-        shop: { ...state.shop, angry: true },
+        floor: { ...state.floor, shop: { ...state.floor.shop, angry: true } },
         log: withLog(state.log, line),
       }
     : state;
@@ -37,11 +47,11 @@ export const owedOf = (state: GameState): number =>
 
 /** 売るために置いた物の買い取り値の合計 */
 export const salesOf = (state: GameState): number =>
-  state.items.reduce((sum, f) => sum + (f.selling ?? 0), 0);
+  state.floor.items.reduce((sum, f) => sum + (f.selling ?? 0), 0);
 
 /** 売るために置いた物の印を外す。売れたなら店の売り物にする */
-const closeSales = (state: GameState, sold: boolean): GameState["items"] =>
-  state.items.map(({ selling, ...f }) =>
+const closeSales = (state: GameState, sold: boolean): Floor["items"] =>
+  state.floor.items.map(({ selling, ...f }) =>
     selling === undefined ? f : sold ? { ...f, price: priceOf(f.item) } : f,
   );
 
@@ -64,16 +74,16 @@ export const checkout = (state: GameState): GameState | undefined => {
       ...clearUnpaid(state.bag),
       gold: state.bag.gold + sales - owed,
     },
-    items: closeSales(state, true),
+    floor: { ...state.floor, items: closeSales(state, true) },
     log: withLog(state.log, ...lines),
   };
 };
 
 /** 店が開いていて（店主が怒っていない）、pos が風呂敷の上か */
 export const onOpenMat = (state: GameState, pos: Pos): boolean =>
-  !!state.shop &&
-  !state.shop.angry &&
-  roomAt([state.shop.mat], pos) !== undefined;
+  !!state.floor.shop &&
+  !state.floor.shop.angry &&
+  roomAt([state.floor.shop.mat], pos) !== undefined;
 
 /** 精算することがある（払っていない物か、売るために置いた物がある） */
 export const pending = (state: GameState): boolean =>
@@ -83,7 +93,7 @@ export const pending = (state: GameState): boolean =>
 const walkOut = (state: GameState): GameState => ({
   ...state,
   bag: clearUnpaid(state.bag),
-  items: closeSales(state, false),
+  floor: { ...state.floor, items: closeSales(state, false) },
 });
 
 /** 払っていない物を持ち出した。店主が怒る（置いた物だけなら売らずに出るだけ） */
@@ -97,17 +107,17 @@ export const runOff = (state: GameState): GameState =>
  * 足りなければ持ち逃げになり、店主が怒る。歩いて出るときは先に店主が確かめる（promptLeave）
  */
 export const settleShop = (state: GameState): GameState => {
-  const mat = state.shop?.mat;
+  const mat = state.floor.shop?.mat;
   if (!mat || !pending(state) || roomAt([mat], state.hero.player.pos))
     return state;
   // 怒らせたあとに持ち出した物は、もう盗んだ物
-  if (state.shop?.angry) return walkOut(state);
+  if (state.floor.shop?.angry) return walkOut(state);
   return checkout(state) ?? runOff(state);
 };
 
 /** 店主が怒っていなければ、店主は動かない */
 export const isCalmKeeper = (state: GameState, enemy: Enemy): boolean =>
-  state.shop?.keeper === enemy.id && !state.shop.angry;
+  state.floor.shop?.keeper === enemy.id && !state.floor.shop.angry;
 
 /**
  * 店主に話しかける。払っていない物や売るために置いた物があればその場で精算し、
@@ -134,50 +144,36 @@ export const isUnpaid = (state: GameState, id: number): boolean =>
  * 足元に道具を置く。開いている店の風呂敷の上なら、払っていない物は売り物に戻し、
  * 自分の物は売りに出す（お金は風呂敷を出るときか店主に話しかけたときに受け取る）。風呂敷の外に置いた物は売り物にならない
  */
-export const shelve = (
-  state: GameState,
-  dropped: Item,
-): Pick<GameState, "items" | "log"> => {
+export const shelve = (state: GameState, dropped: Item): GameState => {
   const pos = state.hero.player.pos;
   const { unpaid, ...item } = dropped;
   const name = displayName(state.knowledge, item);
-  if (!onOpenMat(state, pos))
-    return {
-      items: [...state.items, { pos, item }],
-      log: withLog(state.log, `${name}を置いた。`),
-    };
+  const put = (f: FloorItem, line: string): GameState => ({
+    ...state,
+    floor: { ...state.floor, items: [...state.floor.items, f] },
+    log: withLog(state.log, line),
+  });
+  if (!onOpenMat(state, pos)) return put({ pos, item }, `${name}を置いた。`);
   // 工房の装備は帰れば元に戻るので、店では買い取らない
   if (isGearKind(item.kind) && unpaid === undefined)
-    return {
-      items: [...state.items, { pos, item }],
-      log: withLog(
-        state.log,
-        `${name}を置いた。店主は工房の品を買い取らない。`,
-      ),
-    };
+    return put(
+      { pos, item },
+      `${name}を置いた。店主は工房の品を買い取らない。`,
+    );
   if (unpaid !== undefined)
-    return {
-      items: [...state.items, { pos, item, price: unpaid }],
-      log: withLog(state.log, `${name}を風呂敷に戻した。`),
-    };
+    return put({ pos, item, price: unpaid }, `${name}を風呂敷に戻した。`);
   const selling = sellPriceOf(item);
-  return {
-    items: [...state.items, { pos, item, selling }],
-    log: withLog(
-      state.log,
-      `${name}を風呂敷に置いた。風呂敷を出るときに ${selling} ゴールドで買い取られる。`,
-    ),
-  };
+  return put(
+    { pos, item, selling },
+    `${name}を風呂敷に置いた。風呂敷を出るときに ${selling} ゴールドで買い取られる。`,
+  );
 };
 
 /** 店主が倒れたら店はなくなり、売り物も払っていない物もただになる */
 const closeShop = (state: GameState): GameState => {
-  const { shop: _closed, prompt: _asked, ...rest } = state;
-  return {
-    ...rest,
-    items: state.items.map(({ price: _free, selling: _mine, ...f }) => f),
-    bag: clearUnpaid(state.bag),
-  };
+  const { shop: _closed, prompt: _asked, ...floor } = state.floor;
+  const items = floor.items.map(({ price: _free, selling: _mine, ...f }) => f);
+  return { ...state, floor: { ...floor, items }, bag: clearUnpaid(state.bag) };
 };
 
 /**
@@ -185,9 +181,9 @@ const closeShop = (state: GameState): GameState => {
  * 払っていない物を持って風呂敷の外にいれば精算する
  */
 export const watchShop = (state: GameState): GameState => {
-  if (!state.shop) return state;
-  const keeperId = state.shop.keeper;
-  const keeper = state.enemies.find((e) => e.id === keeperId);
+  if (!state.floor.shop) return state;
+  const keeperId = state.floor.shop.keeper;
+  const keeper = state.floor.enemies.find((e) => e.id === keeperId);
   if (!keeper) return closeShop(state);
   const hurt =
     keeper.hp < keeper.maxHp

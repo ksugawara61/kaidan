@@ -52,9 +52,12 @@ const afflictSmall = (
   condition: Condition,
 ): GameState => ({
   ...state,
-  enemies: state.enemies.map((e) =>
-    e.id === enemy.id ? addCondition(e, condition) : e,
-  ),
+  floor: {
+    ...state.floor,
+    enemies: state.floor.enemies.map((e) =>
+      e.id === enemy.id ? addCondition(e, condition) : e,
+    ),
+  },
   log: withLog(
     state.log,
     `${ENEMY_STATS[enemy.kind].name}は${CONDITIONS[condition].start}。`,
@@ -111,6 +114,6 @@ export const afflictVisible = (
   state: GameState,
   condition: Condition,
 ): GameState =>
-  state.enemies
-    .filter((e) => seenBy(state.visible, state.map, e))
+  state.floor.enemies
+    .filter((e) => seenBy(state.floor.visible, state.floor.map, e))
     .reduce((s, enemy) => afflictEnemy(s, enemy, condition), state);

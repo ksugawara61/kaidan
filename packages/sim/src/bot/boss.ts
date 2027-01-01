@@ -9,7 +9,8 @@ import { firstStepTo, move, occupied, walkable } from "./grid.ts";
 
 /** ボスの大技が来る床か */
 const inDanger = (state: GameState, p: Pos): boolean =>
-  state.boss?.telegraph?.cells.some((c) => c.x === p.x && c.y === p.y) ?? false;
+  state.floor.boss?.telegraph?.cells.some((c) => c.x === p.x && c.y === p.y) ??
+  false;
 
 /**
  * ボスの大技が来る床にいれば、来ない床へ歩く（大技の予告を見てよける）。
@@ -30,7 +31,7 @@ export const dodge = (state: GameState): Action | undefined => {
  * ボスがいなければ undefined
  */
 export const toBoss = (state: GameState): Action | undefined => {
-  const boss = state.enemies.find((e) => enemySize(e) > 1);
+  const boss = state.floor.enemies.find((e) => enemySize(e) > 1);
   if (!boss) return undefined;
   const cells = enemyCells(boss);
   const next = move(
@@ -43,5 +44,5 @@ export const toBoss = (state: GameState): Action | undefined => {
         ),
     ),
   );
-  return next ?? (state.boss?.telegraph ? { type: "wait" } : undefined);
+  return next ?? (state.floor.boss?.telegraph ? { type: "wait" } : undefined);
 };

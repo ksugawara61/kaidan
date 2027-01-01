@@ -1,4 +1,4 @@
-import type { GameState } from "@kaidan/core";
+import type { Floor } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
@@ -8,7 +8,7 @@ import { type MatView, transformMat } from "./transform";
 const game = (
   seen: { explored: number[]; visible: number[] },
   shop = true,
-): Pick<GameState, "shop" | "map" | "visible" | "explored"> => {
+): Pick<Floor, "shop" | "map" | "visible" | "explored"> => {
   const cells = Array.from({ length: 30 }, (_cell, i) => i);
   return {
     map: { width: 6, height: 5, tiles: cells.map(() => "floor") },

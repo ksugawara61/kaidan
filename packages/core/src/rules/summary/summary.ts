@@ -117,7 +117,7 @@ export type GameSummary = {
 
 /** 店主の確認を、代金・買い取り値・払えるかにまとめる */
 const summarizeCheckout = (state: GameState): CheckoutSummary | undefined => {
-  if (!state.prompt) return undefined;
+  if (!state.floor.prompt) return undefined;
   const owed = owedOf(state);
   const sales = salesOf(state);
   return { owed, sales, canPay: state.bag.gold + sales >= owed };
@@ -205,7 +205,7 @@ export const summarizeGame = (state: GameState): GameSummary => {
     log: state.log,
     status: state.status,
     facing: state.hero.facing,
-    onStairs: tileAt(state.map, player.pos) === "stairs",
+    onStairs: tileAt(state.floor.map, player.pos) === "stairs",
     underfoot: summarizeUnderfoot(state),
     inventory: state.bag.inventory.map((i) =>
       summarizeItem(i, state.bag.equipment, state.knowledge),

@@ -79,9 +79,9 @@ export const armed = (state: Pick<GameState, "hero" | "bag">): Actor => {
 const freeNeighbor = (state: GameState, pos: Pos): Pos | undefined =>
   [pos, ...ALL_DIRS.map((d) => add(pos, DIRS[d]))].find(
     (p) =>
-      isWalkable(state.map, p) &&
+      isWalkable(state.floor.map, p) &&
       !samePos(p, state.hero.player.pos) &&
-      !enemyAt(state.enemies, p),
+      !enemyAt(state.floor.enemies, p),
   );
 
 /** 盗んだ物を持っていた敵が倒れると、その場（ふさがっていれば隣）に落とす。お金はその場に落とす */
@@ -89,18 +89,28 @@ const dropCarried = (before: GameState, enemy: Enemy): GameState => {
   const state = enemy.gold
     ? {
         ...before,
-        goldPiles: [
-          ...before.goldPiles.filter((p) => !samePos(p.pos, enemy.pos)),
-          { pos: enemy.pos, amount: enemy.gold },
-        ],
+        floor: {
+          ...before.floor,
+          goldPiles: [
+            ...before.floor.goldPiles.filter((p) => !samePos(p.pos, enemy.pos)),
+            { pos: enemy.pos, amount: enemy.gold },
+          ],
+        },
       }
     : before;
   const at = enemy.carrying && freeNeighbor(state, enemy.pos);
-  if (!enemy.carrying || !at || state.items.some((f) => samePos(f.pos, at)))
+  if (
+    !enemy.carrying ||
+    !at ||
+    state.floor.items.some((f) => samePos(f.pos, at))
+  )
     return state;
   return {
     ...state,
-    items: [...state.items, { pos: at, item: enemy.carrying }],
+    floor: {
+      ...state.floor,
+      items: [...state.floor.items, { pos: at, item: enemy.carrying }],
+    },
   };
 };
 
@@ -114,7 +124,7 @@ const split = (state: GameState, enemy: Enemy): GameState => {
   const twin: Enemy = { ...enemy, id: state.nextId, pos: at, energy: 0 };
   return {
     ...state,
-    enemies: [...state.enemies, twin],
+    floor: { ...state.floor, enemies: [...state.floor.enemies, twin] },
     nextId: state.nextId + 1,
     log: withLog(state.log, `${ENEMY_STATS[enemy.kind].name}が分裂した！`),
   };
@@ -157,7 +167,10 @@ const defeat = (before: GameState, enemy: Enemy): GameState => {
       level: gained.level,
       xp: gained.xp,
     },
-    enemies: state.enemies.filter((e) => e.id !== enemy.id),
+    floor: {
+      ...state.floor,
+      enemies: state.floor.enemies.filter((e) => e.id !== enemy.id),
+    },
     log: withLog(state.log, `${name}を倒した。経験値 ${xp}。`, ...levelLogs),
     events: [...state.events, fell],
   };
@@ -165,13 +178,13 @@ const defeat = (before: GameState, enemy: Enemy): GameState => {
 
 /** ボスの部位を傷める。壊れたら記録に出し、その部位の素材を余分に集める */
 const hitPart = (state: GameState, enemy: Enemy, dmg: number): GameState => {
-  if (!state.boss || !isBig(enemy)) return state;
-  const { fight, broke } = wearPart(state.boss, enemy.kind, dmg);
-  if (!broke) return { ...state, boss: fight };
+  if (!state.floor.boss || !isBig(enemy)) return state;
+  const { fight, broke } = wearPart(state.floor.boss, enemy.kind, dmg);
+  if (!broke) return { ...state, floor: { ...state.floor, boss: fight } };
   const text = formatMaterials(broke.bonus);
   return {
     ...state,
-    boss: fight,
+    floor: { ...state.floor, boss: fight },
     bag: {
       ...state.bag,
       materials: addMaterials(state.bag.materials, broke.bonus),
@@ -196,10 +209,13 @@ export const hurtEnemy = (
   if (hp <= 0) return gather(defeat(state, enemy), enemy);
   const hurt = {
     ...state,
-    // 殴られると目を覚ます
-    enemies: state.enemies.map((e) =>
-      e.id === enemy.id ? removeCondition({ ...e, hp }, "sleep") : e,
-    ),
+    floor: {
+      ...state.floor,
+      // 殴られると目を覚ます
+      enemies: state.floor.enemies.map((e) =>
+        e.id === enemy.id ? removeCondition({ ...e, hp }, "sleep") : e,
+      ),
+    },
     log: withLog(
       state.log,
       `${ENEMY_STATS[enemy.kind].name}に ${dmg} のダメージ。`,

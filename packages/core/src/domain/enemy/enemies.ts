@@ -1,5 +1,5 @@
-import type { EnemyKind } from "../state/types.ts";
 import { ENEMY_STATS, type EnemyStats, type Speed } from "./stats.ts";
+import type { EnemyKind } from "./types.ts";
 
 /** 1 ターンにたまる力。ACTION_COST たまるごとに 1 回動く */
 export const SPEED_POINTS: Readonly<Record<Speed, number>> = {

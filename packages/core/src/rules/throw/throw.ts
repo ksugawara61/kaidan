@@ -30,9 +30,9 @@ export type Flight = {
 export const flight = (state: GameState, from: Pos, dir: Dir): Flight => {
   let pos = from;
   for (let n = 0; n < THROW_RANGE; n++) {
-    if (!canStep(state.map, pos, DIRS[dir])) return { land: pos };
+    if (!canStep(state.floor.map, pos, DIRS[dir])) return { land: pos };
     pos = add(pos, DIRS[dir]);
-    const enemy = enemyAt(state.enemies, pos);
+    const enemy = enemyAt(state.floor.enemies, pos);
     if (enemy) return { enemy, land: pos };
   }
   return { land: pos };

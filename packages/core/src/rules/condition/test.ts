@@ -39,7 +39,7 @@ describe("condition-rules", () => {
         desc: "何もせずにターンが進み、敵は無傷",
         run: (next) => {
           expect(next.turn).toBe(1);
-          expect(next.enemies[0]?.hp).toBe(5);
+          expect(next.floor.enemies[0]?.hp).toBe(5);
         },
       },
       {
@@ -128,7 +128,7 @@ describe("condition-rules", () => {
     when: { desc: "2 ターン待つ", run: (s) => run(s, [WAIT, WAIT]) },
     yields: {
       desc: "敵は 1 回しか近づかない",
-      run: (next: GameState) => expect(next.enemies[0]?.pos.x).toBe(5),
+      run: (next: GameState) => expect(next.floor.enemies[0]?.pos.x).toBe(5),
     },
   });
 
@@ -162,14 +162,14 @@ describe("condition-rules", () => {
       {
         desc: "敵は眠って動かない",
         run: ({ asleep }) => {
-          expect(asleep.enemies[0]?.pos.x).toBe(6);
+          expect(asleep.floor.enemies[0]?.pos.x).toBe(6);
           expect(asleep.log).toContain(`ネズミは${CONDITIONS.sleep.start}。`);
         },
       },
       {
         desc: "矢で傷つくと目を覚ます",
         run: ({ shot }) =>
-          expect(shot.enemies[0]?.conditions?.sleep).toBeUndefined(),
+          expect(shot.floor.enemies[0]?.conditions?.sleep).toBeUndefined(),
       },
     ],
   });
@@ -189,9 +189,9 @@ describe("condition-rules", () => {
     yields: {
       desc: "見えている敵がすべて眠る",
       run: (next: GameState) =>
-        expect(next.enemies.every((e) => (e.conditions?.sleep ?? 0) > 0)).toBe(
-          true,
-        ),
+        expect(
+          next.floor.enemies.every((e) => (e.conditions?.sleep ?? 0) > 0),
+        ).toBe(true),
     },
   });
 

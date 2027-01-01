@@ -47,7 +47,7 @@ export const scatterMaterials = (
 
 /** 足元の素材を拾う（持ち物の枠は使わない） */
 export const collectMaterial = (state: GameState): GameState => {
-  const pile = state.materialPiles.find((p) =>
+  const pile = state.floor.materialPiles.find((p) =>
     samePos(p.pos, state.hero.player.pos),
   );
   if (!pile) return state;
@@ -57,7 +57,10 @@ export const collectMaterial = (state: GameState): GameState => {
       ...state.bag,
       materials: addMaterials(state.bag.materials, { [pile.kind]: 1 }),
     },
-    materialPiles: state.materialPiles.filter((p) => p !== pile),
+    floor: {
+      ...state.floor,
+      materialPiles: state.floor.materialPiles.filter((p) => p !== pile),
+    },
     log: withLog(state.log, `${MATERIAL_DEFS[pile.kind].name}を拾った。`),
   };
 };

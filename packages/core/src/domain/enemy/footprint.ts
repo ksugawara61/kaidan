@@ -1,6 +1,7 @@
 import { chebyshev, samePos } from "../grid/grid.ts";
-import type { Enemy, Pos } from "../state/types.ts";
+import type { Pos } from "../grid/types.ts";
 import { ENEMY_STATS } from "./stats.ts";
+import type { Enemy } from "./types.ts";
 
 type Placed = Pick<Enemy, "kind" | "pos">;
 

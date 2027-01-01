@@ -7,7 +7,7 @@ import { spec } from "./spec.ts";
 const ROOM = ["#######", "#@....#", "#######"];
 const withTraps = (state: GameState, traps: Trap[]): GameState => ({
   ...state,
-  traps,
+  floor: { ...state.floor, traps },
 });
 const right = { type: "move", dir: "right" } as const;
 
@@ -25,7 +25,7 @@ describe("trap-rules", () => {
       {
         desc: "罠が見つかり、体力と攻撃力が下がる",
         run: (next) => {
-          expect(next.traps[0]?.found).toBe(true);
+          expect(next.floor.traps[0]?.found).toBe(true);
           expect(next.hero.player).toMatchObject({ hp: 17, atk: 3 });
         },
       },
@@ -75,7 +75,7 @@ describe("trap-rules", () => {
       {
         desc: "隣の罠だけ見つかる",
         run: (next) =>
-          expect(next.traps.map((t) => t.found)).toEqual([true, false]),
+          expect(next.floor.traps.map((t) => t.found)).toEqual([true, false]),
       },
       {
         desc: "手番を使う",

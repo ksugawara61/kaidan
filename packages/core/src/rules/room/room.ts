@@ -58,20 +58,23 @@ export const houseSpawns = (
 /** モンスターハウスの部屋に入ったら、中の敵が全員目を覚ます */
 export const enterHouse = (state: GameState): GameState => {
   const house =
-    state.monsterHouse === undefined
+    state.floor.monsterHouse === undefined
       ? undefined
-      : state.rooms[state.monsterHouse];
+      : state.floor.rooms[state.floor.monsterHouse];
   if (!house || roomAt([house], state.hero.player.pos) === undefined)
     return state;
   const inside = (p: Pos) => roomAt([house], p) !== undefined;
-  const { monsterHouse: _done, ...rest } = state;
+  const { monsterHouse: _done, ...floor } = state.floor;
   return {
-    ...rest,
-    enemies: state.enemies.map((e) => {
-      if (!inside(e.pos)) return e;
-      const { sleep: _woke, ...conditions } = e.conditions ?? {};
-      return { ...e, conditions };
-    }),
+    ...state,
+    floor: {
+      ...floor,
+      enemies: floor.enemies.map((e) => {
+        if (!inside(e.pos)) return e;
+        const { sleep: _woke, ...conditions } = e.conditions ?? {};
+        return { ...e, conditions };
+      }),
+    },
     log: withLog(state.log, "モンスターハウスだ！"),
   };
 };

@@ -21,7 +21,13 @@ export const swapItem = (
   const here = underfoot(state);
   const item = state.bag.inventory.find((i) => i.id === id);
   if (!here || !item) return undefined;
-  const cleared = { ...state, items: state.items.filter((f) => f !== here) };
+  const cleared = {
+    ...state,
+    floor: {
+      ...state.floor,
+      items: state.floor.items.filter((f) => f !== here),
+    },
+  };
   const dropped = dropItem(cleared, id);
   return dropped && take(dropped, here);
 };
@@ -40,7 +46,10 @@ export const fromUnderfoot =
       {
         ...state,
         bag: holdItem(state.bag, here.item),
-        items: state.items.filter((f) => f !== here),
+        floor: {
+          ...state.floor,
+          items: state.floor.items.filter((f) => f !== here),
+        },
       },
       rng,
       id,
@@ -50,7 +59,10 @@ export const fromUnderfoot =
     return {
       ...acted,
       bag: removeItem(acted.bag, id),
-      items: [...acted.items, { ...here, item: rest }],
+      floor: {
+        ...acted.floor,
+        items: [...acted.floor.items, { ...here, item: rest }],
+      },
     };
   };
 

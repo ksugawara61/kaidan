@@ -67,7 +67,7 @@ describe("move", () => {
     },
     yields: {
       desc: "敵を倒す",
-      run: (next: GameState) => expect(next.enemies).toHaveLength(0),
+      run: (next: GameState) => expect(next.floor.enemies).toHaveLength(0),
     },
   });
 
@@ -83,7 +83,7 @@ describe("move", () => {
     yields: [
       {
         desc: "攻撃は届かず、敵は倒れない",
-        run: (next: GameState) => expect(next.enemies).toHaveLength(1),
+        run: (next: GameState) => expect(next.floor.enemies).toHaveLength(1),
       },
       {
         desc: "空振りでもターンは進む",
@@ -105,7 +105,7 @@ describe("move", () => {
       {
         desc: "殴らずに向きだけ変わる",
         run: (next: GameState) => {
-          expect(next.enemies).toHaveLength(1);
+          expect(next.floor.enemies).toHaveLength(1);
           expect(next.hero.player.pos).toEqual({ x: 1, y: 1 });
           expect(next.hero.facing).toBe("right");
         },
@@ -114,7 +114,7 @@ describe("move", () => {
         desc: "ターンが進まず、敵も動かない",
         run: (next: GameState, s: GameState) => {
           expect(next.turn).toBe(0);
-          expect(next.enemies).toEqual(s.enemies);
+          expect(next.floor.enemies).toEqual(s.floor.enemies);
         },
       },
     ],
@@ -138,7 +138,7 @@ describe("move", () => {
         desc: "ターンが進まず、敵も動かない",
         run: (next: GameState, s: GameState) => {
           expect(next.turn).toBe(0);
-          expect(next.enemies).toEqual(s.enemies);
+          expect(next.floor.enemies).toEqual(s.floor.enemies);
         },
       },
     ],
@@ -160,7 +160,7 @@ describe("move", () => {
     yields: [
       {
         desc: "敵を倒す",
-        run: (next: GameState) => expect(next.enemies).toHaveLength(0),
+        run: (next: GameState) => expect(next.floor.enemies).toHaveLength(0),
       },
       {
         desc: "その場から動かない",
@@ -210,7 +210,7 @@ describe("move", () => {
       },
       {
         desc: "敵を倒す",
-        run: (next: GameState) => expect(next.enemies).toHaveLength(0),
+        run: (next: GameState) => expect(next.floor.enemies).toHaveLength(0),
       },
     ],
   });
@@ -243,7 +243,7 @@ describe("move", () => {
       {
         desc: "敵は角を回り込んで縦か横の隣に来る",
         run: (next: GameState) =>
-          expect(next.enemies[0]?.pos).toEqual({ x: 1, y: 2 }),
+          expect(next.floor.enemies[0]?.pos).toEqual({ x: 1, y: 2 }),
       },
     ],
   });
@@ -265,7 +265,7 @@ describe("move", () => {
     yields: {
       desc: "敵が斜めに 1 歩近づく",
       run: (next: GameState) =>
-        expect(next.enemies[0]?.pos).toEqual({ x: 3, y: 3 }),
+        expect(next.floor.enemies[0]?.pos).toEqual({ x: 3, y: 3 }),
     },
   });
 
@@ -279,11 +279,11 @@ describe("move", () => {
       {
         desc: "敵が 1 ターンで 2 歩近づく",
         run: (next: GameState) =>
-          expect(next.enemies[0]?.pos).toEqual({ x: 3, y: 1 }),
+          expect(next.floor.enemies[0]?.pos).toEqual({ x: 3, y: 1 }),
       },
       {
         desc: "力は持ち越さない",
-        run: (next: GameState) => expect(next.enemies[0]?.energy).toBe(0),
+        run: (next: GameState) => expect(next.floor.enemies[0]?.energy).toBe(0),
       },
     ],
   });

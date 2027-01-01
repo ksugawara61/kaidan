@@ -246,7 +246,10 @@ describe("wear-rules", () => {
         const s = fixture(OPEN);
         return {
           ...s,
-          items: [{ pos: s.hero.player.pos, item: testItem("whetstone") }],
+          floor: {
+            ...s.floor,
+            items: [{ pos: s.hero.player.pos, item: testItem("whetstone") }],
+          },
         };
       },
     },

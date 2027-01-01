@@ -1,4 +1,4 @@
-import type { EnemyKind } from "../state/types.ts";
+import type { EnemyKind } from "./types.ts";
 
 /** 速さ。ふつうは 1 ターンに 1 回、速いと 2 回、遅いと 2 ターンに 1 回動く */
 export type Speed = "slow" | "normal" | "fast";

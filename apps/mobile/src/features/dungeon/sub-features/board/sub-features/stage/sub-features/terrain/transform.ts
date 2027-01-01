@@ -1,4 +1,4 @@
-import type { GameState, Tile } from "@kaidan/core";
+import type { Floor, Tile } from "@kaidan/core";
 
 /** マスごとの明るさのゆらぎの幅（shade は 1 ± この半分） */
 const SHADE_JITTER = 0.12;
@@ -21,7 +21,7 @@ export type TilesView = {
  * 同じ石の絵の繰り返しを目立たなくする
  */
 export const transformTiles = (
-  game: Pick<GameState, "map" | "visible" | "explored">,
+  game: Pick<Floor, "map" | "visible" | "explored">,
 ): TilesView => {
   const { map, visible, explored } = game;
   const tiles: TilesView = [];

@@ -22,7 +22,11 @@ const RANGE = 10;
 
 /** 怒っていない店主は狙わない */
 const hostile = (state: GameState, e: Enemy): boolean =>
-  !(state.shop && !state.shop.angry && state.shop.keeper === e.id);
+  !(
+    state.floor.shop &&
+    !state.floor.shop.angry &&
+    state.floor.shop.keeper === e.id
+  );
 
 /** dir の方向へまっすぐ飛ばしたときに最初に当たる敵と、その距離 */
 const firstInLine = (
@@ -35,7 +39,7 @@ const firstInLine = (
   for (let n = 1; n <= RANGE; n++) {
     if (!canStep(state, pos, step)) return undefined;
     pos = { x: pos.x + step.x, y: pos.y + step.y };
-    const enemy = enemyAt(state.enemies, pos);
+    const enemy = enemyAt(state.floor.enemies, pos);
     if (enemy)
       return hostile(state, enemy) ? { enemy, distance: n } : undefined;
   }
@@ -55,9 +59,10 @@ const aim = (
 };
 
 const visibleHostiles = (state: GameState): number =>
-  state.enemies.filter(
+  state.floor.enemies.filter(
     (e) =>
-      hostile(state, e) && state.visible[e.pos.y * state.map.width + e.pos.x],
+      hostile(state, e) &&
+      state.floor.visible[e.pos.y * state.floor.map.width + e.pos.x],
   ).length;
 
 /**

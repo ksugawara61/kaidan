@@ -1,11 +1,4 @@
-import type {
-  Actor,
-  Dir,
-  Enemy,
-  EnemyKind,
-  GameState,
-  Pos,
-} from "@kaidan/core";
+import type { Actor, Dir, Enemy, EnemyKind, Floor, Pos } from "@kaidan/core";
 
 /**
  * 2 × 2 マスを占める敵（ボス）。core の ENEMY_STATS の size と同じ。
@@ -31,7 +24,7 @@ export const transformEnemyPlace = (
 /** 敵が見えているか。占めるマスのどれかが見えていれば見える */
 export const transformEnemySeen = (
   enemy: Pick<Enemy, "kind" | "pos">,
-  game: Pick<GameState, "map" | "visible">,
+  game: Pick<Floor, "map" | "visible">,
 ): boolean => {
   const size = transformEnemyPlace(enemy).scale;
   return Array.from({ length: size * size }).some(

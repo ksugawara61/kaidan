@@ -18,7 +18,7 @@ import { wearSlot } from "../wear/wear.ts";
 const breakerBlow = (state: GameState, enemy: Enemy, dmg: number): number => {
   const breaker =
     equippedGear(state.bag.inventory, state.bag.equipment.weapon)?.breaker ?? 0;
-  const opened = isBig(enemy) && (state.boss?.stunned ?? 0) > 0;
+  const opened = isBig(enemy) && (state.floor.boss?.stunned ?? 0) > 0;
   return opened ? Math.round((dmg * (100 + breaker)) / 100) : dmg;
 };
 
@@ -28,7 +28,7 @@ const fireFollowUp = (state: GameState, id: number): GameState => {
     state.bag.inventory,
     state.bag.equipment.weapon,
   )?.fire;
-  const target = state.enemies.find((e) => e.id === id);
+  const target = state.floor.enemies.find((e) => e.id === id);
   if (!fire || !target) return state;
   return hurtEnemy(
     { ...state, log: withLog(state.log, "炎が燃え移った！") },
@@ -64,15 +64,16 @@ export const playerMove = (
   const from = state.hero.player.pos;
   const delta = DIRS[dir];
   const target = add(from, delta);
-  const enemy = enemyAt(state.enemies, target);
+  const enemy = enemyAt(state.floor.enemies, target);
   if (enemy) {
     const talks =
-      reaches(state.map, from, target) && isCalmKeeper(state, enemy);
+      reaches(state.floor.map, from, target) && isCalmKeeper(state, enemy);
     return talks
       ? { acted: true, state: greet(faced) }
       : { acted: false, state: faced };
   }
-  if (!canStep(state.map, from, delta)) return { acted: false, state: faced };
+  if (!canStep(state.floor.map, from, delta))
+    return { acted: false, state: faced };
   return {
     acted: true,
     state: stepOnItem({
@@ -94,14 +95,14 @@ export const playerAttack = (
   const faced = { ...state, hero: { ...state.hero, facing: dir } };
   const from = state.hero.player.pos;
   const target = add(from, DIRS[dir]);
-  const enemy = enemyAt(state.enemies, target);
+  const enemy = enemyAt(state.floor.enemies, target);
   const swing = {
     type: "attack",
     attacker: state.hero.player.id,
     from,
     to: target,
   } as const;
-  if (!enemy || !reaches(state.map, from, target))
+  if (!enemy || !reaches(state.floor.map, from, target))
     return withEvents(
       { ...faced, log: withLog(state.log, "空を切った。") },
       swing,

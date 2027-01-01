@@ -16,7 +16,12 @@ export type TrapResult = { readonly state: GameState; readonly fell: boolean };
 
 const reveal = (state: GameState, trap: Trap): GameState => ({
   ...state,
-  traps: state.traps.map((t) => (t === trap ? { ...t, found: true } : t)),
+  floor: {
+    ...state.floor,
+    traps: state.floor.traps.map((t) =>
+      t === trap ? { ...t, found: true } : t,
+    ),
+  },
 });
 
 /** 落とし穴以外の罠の効き目 */
@@ -62,7 +67,9 @@ const spring = (state: GameState, rng: Rng, trap: Trap): GameState => {
 
 /** 足元に罠があれば踏む。見つかっていなかった罠も見えるようになる */
 export const stepOnTrap = (state: GameState, rng: Rng): TrapResult => {
-  const trap = state.traps.find((t) => samePos(t.pos, state.hero.player.pos));
+  const trap = state.floor.traps.find((t) =>
+    samePos(t.pos, state.hero.player.pos),
+  );
   if (!trap) return { state, fell: false };
   const stepped = reveal(state, trap);
   const noticed = {
@@ -75,15 +82,18 @@ export const stepOnTrap = (state: GameState, rng: Rng): TrapResult => {
 
 /** 周り 8 マスの罠を見つける（手番を使う） */
 export const searchAround = (state: GameState): GameState => {
-  const near = state.traps.filter(
+  const near = state.floor.traps.filter(
     (t) => !t.found && chebyshev(t.pos, state.hero.player.pos) <= 1,
   );
   const line = near.length > 0 ? "罠を見つけた。" : "何も見つからなかった。";
   return {
     ...state,
-    traps: state.traps.map((t) =>
-      near.includes(t) ? { ...t, found: true } : t,
-    ),
+    floor: {
+      ...state.floor,
+      traps: state.floor.traps.map((t) =>
+        near.includes(t) ? { ...t, found: true } : t,
+      ),
+    },
     log: withLog(state.log, line),
   };
 };

@@ -33,7 +33,7 @@ describe("staff", () => {
       {
         desc: "敵が眠る",
         run: (next) => {
-          expect(next.enemies[0]?.pos.x).toBe(5);
+          expect(next.floor.enemies[0]?.pos.x).toBe(5);
           expect(next.log).toContain(`ネズミは${CONDITIONS.sleep.start}。`);
         },
       },
@@ -62,9 +62,9 @@ describe("staff", () => {
     yields: {
       desc: "敵は壁の手前まで飛ばされてダメージを受ける",
       run: (next: GameState) => {
-        expect(next.enemies[0]?.hp).toBe(15);
+        expect(next.floor.enemies[0]?.hp).toBe(15);
         // 飛ばされたあと 1 歩近づく
-        expect(next.enemies[0]?.pos.x).toBe(4);
+        expect(next.floor.enemies[0]?.pos.x).toBe(4);
       },
     },
   });
@@ -84,7 +84,7 @@ describe("staff", () => {
       {
         desc: "何も起きず、敵は無傷",
         run: (next) => {
-          expect(next.enemies[0]?.hp).toBe(3);
+          expect(next.floor.enemies[0]?.hp).toBe(3);
           expect(next.log).toContain("何も起きなかった。");
         },
       },

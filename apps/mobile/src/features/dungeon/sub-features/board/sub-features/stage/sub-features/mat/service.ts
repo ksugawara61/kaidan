@@ -1,4 +1,4 @@
-import type { GameState } from "@kaidan/core";
+import type { Floor } from "@kaidan/core";
 import { useLoader } from "@react-three/fiber";
 import { useMemo } from "react";
 import {
@@ -11,7 +11,7 @@ import { transformMat } from "./transform";
 
 export type Params = {
   /** 店（風呂敷の位置）と、見えているマス・探索済みのマス */
-  state: Pick<GameState, "shop" | "map" | "visible" | "explored">;
+  state: Pick<Floor, "shop" | "map" | "visible" | "explored">;
   /** 床の上面の高さ。布はそのすぐ上に敷く */
   floor: number;
   /** 風呂敷の絵（assets/terrain/furoshiki.png）の URI */

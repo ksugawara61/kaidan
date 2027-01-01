@@ -34,20 +34,23 @@ const HERO = {
   fullness: 9,
   maxFullness: 9,
 } as const;
-const FLOORS = ["floor", "floor", "floor", "floor"] as const;
+const MAP = {
+  width: 4,
+  height: 1,
+  tiles: ["floor", "floor", "floor", "floor"],
+};
 
 /** 横 4 マス × 縦 1 マスの床にプレイヤー（x=1）と敵を置いた状態 */
 const game = (
-  overrides: Partial<GameState> & { hp?: number; inventory?: Item[] } = {},
+  overrides: Partial<Pick<GameState, "turn" | "depth">> & {
+    hp?: number;
+    inventory?: Item[];
+    enemies?: Enemy[];
+  } = {},
 ) => ({
-  map: { width: 4, height: 1, tiles: FLOORS },
-  visible: [true, true, true, false],
-  explored: [true, true, true, false],
+  // 演出は階のうちマップと敵だけを見る
+  floor: { map: MAP, enemies: overrides.enemies ?? [enemy(1, 2, 0)] },
   hero: { ...HERO, player: { ...BODY, hp: overrides.hp ?? 20 } },
-  enemies: overrides.enemies ?? [enemy(1, 2, 0)],
-  items: overrides.items ?? [],
-  traps: overrides.traps ?? [],
-  goldPiles: overrides.goldPiles ?? [],
   bag: { ...NO_BAG, inventory: overrides.inventory ?? [] },
   turn: overrides.turn ?? 1,
   depth: overrides.depth ?? 1,
@@ -61,7 +64,7 @@ const lastStep = (
 ): LastStep => ({
   action: options.action ?? { type: "wait" },
   // 演出に要る分だけを持つ状態なので、GameState として渡す
-  previous: (options.previous ?? game()) as Partial<GameState> as GameState,
+  previous: (options.previous ?? game()) as unknown as GameState,
   events,
 });
 

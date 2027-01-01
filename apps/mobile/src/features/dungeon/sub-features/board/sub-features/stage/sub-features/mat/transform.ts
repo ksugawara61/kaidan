@@ -1,4 +1,4 @@
-import type { GameState } from "@kaidan/core";
+import type { Floor } from "@kaidan/core";
 
 /** 風呂敷を敷く所。x・y は中心のマス、size は一辺（マス）、lit は今見えているマスがあるか */
 export type MatView = { x: number; y: number; size: number; lit: boolean };
@@ -8,7 +8,7 @@ export type MatView = { x: number; y: number; size: number; lit: boolean };
  * 風呂敷のマスが 1 つでも見えていれば明るくする（部屋の端だけ見えているときに半分だけ暗くならないように）
  */
 export const transformMat = (
-  game: Pick<GameState, "shop" | "map" | "visible" | "explored">,
+  game: Pick<Floor, "shop" | "map" | "visible" | "explored">,
 ): MatView | undefined => {
   const mat = game.shop?.mat;
   if (!mat) return undefined;

@@ -1,12 +1,12 @@
-import type { GameState } from "@kaidan/core";
+import type { Floor } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
 import { transformWarning, type WarningView } from "./transform";
 
 const fight = (
-  telegraph?: NonNullable<GameState["boss"]>["telegraph"],
-): Pick<GameState, "boss"> => ({
+  telegraph?: NonNullable<Floor["boss"]>["telegraph"],
+): Pick<Floor, "boss"> => ({
   boss: {
     stunned: 0,
     cooldown: 0,

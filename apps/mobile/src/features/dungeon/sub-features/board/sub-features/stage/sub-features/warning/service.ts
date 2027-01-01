@@ -1,9 +1,9 @@
-import type { GameState } from "@kaidan/core";
+import type { Floor } from "@kaidan/core";
 import { transformWarning } from "./transform";
 
 export type Params = {
   /** ボスの大技の予告 */
-  state: Pick<GameState, "boss">;
+  state: Pick<Floor, "boss">;
   /** 床の上面の高さ。赤い床はそのすぐ上に敷く */
   floor: number;
 };

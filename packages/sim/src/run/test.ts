@@ -68,10 +68,10 @@ describe("run", () => {
       desc: "敵が壁の中にいて、プレイヤーの HP が最大を超えている",
       run: () => {
         const s = newGame(1);
-        const wall = s.map.tiles.indexOf("wall");
+        const wall = s.floor.map.tiles.indexOf("wall");
         const pos = {
-          x: wall % s.map.width,
-          y: Math.floor(wall / s.map.width),
+          x: wall % s.floor.map.width,
+          y: Math.floor(wall / s.floor.map.width),
         };
         return {
           ...s,
@@ -79,9 +79,18 @@ describe("run", () => {
             ...s.hero,
             player: { ...s.hero.player, hp: s.hero.player.maxHp + 1 },
           },
-          enemies: [
-            { ...s.hero.player, id: 99, kind: "rat" as const, pos, energy: 0 },
-          ],
+          floor: {
+            ...s.floor,
+            enemies: [
+              {
+                ...s.hero.player,
+                id: 99,
+                kind: "rat" as const,
+                pos,
+                energy: 0,
+              },
+            ],
+          },
         };
       },
     },

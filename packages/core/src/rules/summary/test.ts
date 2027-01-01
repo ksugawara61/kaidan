@@ -13,8 +13,8 @@ describe("summary", () => {
           inventory: [testItem("sword")],
           equipment: { weapon: 100 },
         });
-        const tiles = s.map.tiles.map((t, i) => (i === 5 ? "stairs" : t));
-        return { ...s, map: { ...s.map, tiles } };
+        const tiles = s.floor.map.tiles.map((t, i) => (i === 5 ? "stairs" : t));
+        return { ...s, floor: { ...s.floor, map: { ...s.floor.map, tiles } } };
       },
     },
     when: { desc: "画面に出す値をまとめる", run: (s) => summarizeGame(s) },

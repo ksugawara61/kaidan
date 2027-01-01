@@ -5,7 +5,7 @@ import type { Rng } from "../../domain/rng/rng.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
 import { bossTurn } from "../../rules/fight/fight.ts";
 import { useSkill } from "../../rules/skill/skill.ts";
-import { fixture } from "../../rules/turn/fixture.ts";
+import { fixture, withOver } from "../../rules/turn/fixture.ts";
 import { afflictBoss } from "./resist.ts";
 import { spec } from "./spec.ts";
 
@@ -26,15 +26,15 @@ const ROW = [
 ];
 
 /** 岩角の洞の最下階で、岩角の獣と同じ段の離れた所にプレイヤーがいる */
-const arena = (): GameState => ({
-  ...fixture(ROW),
-  dungeon: "shallow",
-  depth: 5,
-  boss: freshBoss(),
-});
+const arena = (): GameState =>
+  withOver(fixture(ROW), {
+    dungeon: "shallow",
+    depth: 5,
+    floor: { boss: freshBoss() },
+  });
 
 const bossOf = (s: GameState): Enemy => {
-  const boss = s.enemies[0];
+  const boss = s.floor.enemies[0];
   if (!boss) throw new Error("ボスがいない");
   return boss;
 };
@@ -61,14 +61,15 @@ describe("resist", () => {
     yields: [
       {
         desc: "予告が消える",
-        run: ({ sealed }) => expect(sealed.boss?.telegraph).toBeUndefined(),
+        run: ({ sealed }) =>
+          expect(sealed.floor.boss?.telegraph).toBeUndefined(),
       },
       {
         desc: "封印は 6 手だけ効き、そのあいだ大技を予告しない",
         run: ({ sealed, next }) => {
           expect(bossOf(sealed).conditions?.sealed).toBe(6);
           expect(next.done).toBe(false);
-          expect(next.state.boss?.telegraph).toBeUndefined();
+          expect(next.state.floor.boss?.telegraph).toBeUndefined();
         },
       },
     ],
@@ -84,7 +85,13 @@ describe("resist", () => {
           const boss = { ...bossOf(state), conditions: {} };
           state = afflictBoss(state, boss, "sleep");
           turns.push(bossOf(state).conditions?.sleep);
-          state = { ...state, enemies: [{ ...bossOf(state), conditions: {} }] };
+          state = {
+            ...state,
+            floor: {
+              ...state.floor,
+              enemies: [{ ...bossOf(state), conditions: {} }],
+            },
+          };
         }
         return { turns, state };
       },
@@ -145,7 +152,7 @@ describe("resist", () => {
     when: {
       desc: "岩角の獣の大部屋・灰の竜の大部屋・道中で祈る",
       run: (s: GameState) => {
-        const lair = { ...s, boss: freshBoss() };
+        const lair = { ...s, floor: { ...s.floor, boss: freshBoss() } };
         return {
           beast: prayed({ ...lair, dungeon: "shallow" }),
           dragon: prayed({ ...lair, dungeon: "deep" }),

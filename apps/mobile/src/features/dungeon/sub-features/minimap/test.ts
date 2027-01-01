@@ -1,4 +1,4 @@
-import type { Enemy, GameState } from "@kaidan/core";
+import type { Enemy, Floor } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
@@ -24,17 +24,25 @@ const enemy = (id: number, x: number, y: number): Enemy => ({
  * 見えているのは部屋だけ
  */
 const game = (
-  overrides: Partial<GameState> = {},
+  overrides: { floor?: Partial<Floor> } = {},
 ): Parameters<typeof transformMinimap>[0] => {
   const tiles = ROWS.join("")
     .split("")
     .map((c) => (c === "#" ? "wall" : c === ">" ? "stairs" : "floor"));
   const index = (x: number, y: number) => y * WIDTH + x;
   return {
-    map: { width: WIDTH, height: ROWS.length, tiles },
-    explored: tiles.map((_, i) => i !== index(6, 2)),
-    visible: tiles.map((_, i) => i % WIDTH <= 3),
-    rooms: [{ x: 1, y: 1, w: 3, h: 3 }],
+    floor: {
+      map: { width: WIDTH, height: ROWS.length, tiles },
+      explored: tiles.map((_, i) => i !== index(6, 2)),
+      visible: tiles.map((_, i) => i % WIDTH <= 3),
+      rooms: [{ x: 1, y: 1, w: 3, h: 3 }],
+      enemies: [],
+      items: [],
+      traps: [],
+      goldPiles: [],
+      materialPiles: [],
+      ...overrides.floor,
+    },
     hero: {
       player: { id: 0, pos: { x: 2, y: 2 }, hp: 10, maxHp: 10, atk: 2, def: 1 },
       facing: "down",
@@ -43,10 +51,6 @@ const game = (
       fullness: 100,
       maxFullness: 100,
     },
-    enemies: overrides.enemies ?? [],
-    items: overrides.items ?? [],
-    goldPiles: overrides.goldPiles ?? [],
-    materialPiles: overrides.materialPiles ?? [],
   };
 };
 
@@ -86,14 +90,16 @@ describe("dungeon-minimap", () => {
       desc: "探索済みのマスに階段と道具、まだ見ていないマスにお金があり、見えている敵と見えていない敵がいる",
       run: () =>
         game({
-          items: [
-            {
-              pos: { x: 1, y: 1 },
-              item: { id: 9, kind: "bread", count: 1, plus: 0 },
-            },
-          ],
-          goldPiles: [{ pos: { x: 6, y: 2 }, amount: 30 }],
-          enemies: [enemy(1, 3, 1), enemy(2, 5, 2)],
+          floor: {
+            items: [
+              {
+                pos: { x: 1, y: 1 },
+                item: { id: 9, kind: "bread", count: 1, plus: 0 },
+              },
+            ],
+            goldPiles: [{ pos: { x: 6, y: 2 }, amount: 30 }],
+            enemies: [enemy(1, 3, 1), enemy(2, 5, 2)],
+          },
         }),
     },
     when: {

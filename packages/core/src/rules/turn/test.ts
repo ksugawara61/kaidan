@@ -18,8 +18,8 @@ describe("turn", () => {
     yields: {
       desc: "同じダンジョンと同じ敵の配置になる",
       run: ([a, b]) => {
-        expect(a.map).toEqual(b.map);
-        expect(a.enemies).toEqual(b.enemies);
+        expect(a.floor.map).toEqual(b.floor.map);
+        expect(a.floor.enemies).toEqual(b.floor.enemies);
       },
     },
   });
@@ -64,7 +64,10 @@ describe("turn", () => {
       run: (s) => advance(s, { type: "attack", dir: "right" }),
     },
     yields: [
-      { desc: "敵を倒す", run: (next) => expect(next.enemies).toHaveLength(0) },
+      {
+        desc: "敵を倒す",
+        run: (next) => expect(next.floor.enemies).toHaveLength(0),
+      },
       {
         desc: "倒したことがログに出る",
         run: (next) => expect(next.log).toContain("ネズミを倒した。経験値 2。"),
@@ -132,7 +135,7 @@ describe("turn", () => {
     yields: {
       desc: "敵が 1 歩近づく",
       run: (next: GameState) =>
-        expect(next.enemies[0]?.pos).toEqual({ x: 4, y: 1 }),
+        expect(next.floor.enemies[0]?.pos).toEqual({ x: 4, y: 1 }),
     },
   });
 
@@ -145,7 +148,7 @@ describe("turn", () => {
     yields: {
       desc: "敵は動かない",
       run: (next: GameState) =>
-        expect(next.enemies[0]?.pos).toEqual({ x: 5, y: 1 }),
+        expect(next.floor.enemies[0]?.pos).toEqual({ x: 5, y: 1 }),
     },
   });
 
@@ -172,11 +175,14 @@ describe("turn", () => {
       run: (s) => {
         const onStairs = {
           ...s,
-          map: {
-            ...s.map,
-            tiles: s.map.tiles.map((t, i) =>
-              i === 5 ? ("stairs" as const) : t,
-            ),
+          floor: {
+            ...s.floor,
+            map: {
+              ...s.floor.map,
+              tiles: s.floor.map.tiles.map((t, i) =>
+                i === 5 ? ("stairs" as const) : t,
+              ),
+            },
           },
         };
         return advance(
@@ -193,10 +199,11 @@ describe("turn", () => {
       {
         desc: "新しいマップの開始地点に立つ",
         run: (next, s) => {
-          expect(next.map.width).not.toBe(s.map.width);
+          expect(next.floor.map.width).not.toBe(s.floor.map.width);
           expect(
-            next.visible[
-              next.hero.player.pos.y * next.map.width + next.hero.player.pos.x
+            next.floor.visible[
+              next.hero.player.pos.y * next.floor.map.width +
+                next.hero.player.pos.x
             ],
           ).toBe(true);
         },
@@ -229,15 +236,17 @@ describe("turn", () => {
         desc: "地下 5 階の大部屋に着き、階段はない",
         run: (next) => {
           expect(next.depth).toBe(5);
-          expect(next.rooms).toHaveLength(1);
-          expect(next.map.tiles).not.toContain("stairs");
+          expect(next.floor.rooms).toHaveLength(1);
+          expect(next.floor.map.tiles).not.toContain("stairs");
         },
       },
       {
         desc: "岩角の獣が 1 体だけいて眠っている",
         run: (next) => {
-          expect(next.enemies.map((e) => e.kind)).toEqual(["horned-beast"]);
-          expect(next.enemies[0]?.conditions?.sleep).toBeGreaterThan(0);
+          expect(next.floor.enemies.map((e) => e.kind)).toEqual([
+            "horned-beast",
+          ]);
+          expect(next.floor.enemies[0]?.conditions?.sleep).toBeGreaterThan(0);
         },
       },
       {

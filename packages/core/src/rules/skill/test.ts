@@ -65,7 +65,7 @@ describe("skill", () => {
       {
         desc: "敵に 8 のダメージ",
         run: (next: GameState) => {
-          expect(next.enemies[0]?.hp).toBe(22);
+          expect(next.floor.enemies[0]?.hp).toBe(22);
           expect(next.log).toContain("火の玉を唱えた。");
         },
       },
@@ -87,7 +87,7 @@ describe("skill", () => {
     when: { desc: "火の玉を唱える", run: (s) => cast(s, "fireball") },
     yields: {
       desc: "レベルが上がった分だけ強く、17 のダメージ",
-      run: (next: GameState) => expect(next.enemies[0]?.hp).toBe(13),
+      run: (next: GameState) => expect(next.floor.enemies[0]?.hp).toBe(13),
     },
   });
 
@@ -100,9 +100,9 @@ describe("skill", () => {
     yields: {
       desc: "敵は壁の手前まで飛ばされてダメージを受ける",
       run: (next: GameState) => {
-        expect(next.enemies[0]?.hp).toBe(12);
+        expect(next.floor.enemies[0]?.hp).toBe(12);
         // 飛ばされたあと 1 歩近づく
-        expect(next.enemies[0]?.pos.x).toBe(4);
+        expect(next.floor.enemies[0]?.pos.x).toBe(4);
       },
     },
   });
@@ -116,7 +116,7 @@ describe("skill", () => {
     yields: {
       desc: "敵が眠る",
       run: (next: GameState) => {
-        expect(next.enemies[0]?.conditions?.sleep).toBeGreaterThan(0);
+        expect(next.floor.enemies[0]?.conditions?.sleep).toBeGreaterThan(0);
         expect(next.log).toContain(`ネズミは${CONDITIONS.sleep.start}。`);
       },
     },
@@ -134,7 +134,7 @@ describe("skill", () => {
     yields: {
       desc: "どちらの敵にも 32 のダメージ",
       run: (next: GameState) =>
-        expect(next.enemies.map((e) => e.hp)).toEqual([8, 8]),
+        expect(next.floor.enemies.map((e) => e.hp)).toEqual([8, 8]),
     },
   });
 
@@ -174,7 +174,7 @@ describe("skill", () => {
       {
         desc: "唱えられない",
         run: (next: GameState) => {
-          expect(next.enemies[0]?.hp).toBe(30);
+          expect(next.floor.enemies[0]?.hp).toBe(30);
           expect(next.log.at(-1)).toBe("お腹が空いていて力が出ない。");
         },
       },
@@ -216,7 +216,7 @@ describe("skill", () => {
     yields: {
       desc: "使えず、手番を使わない",
       run: (next: GameState) => {
-        expect(next.enemies[0]?.hp).toBe(next.enemies[0]?.maxHp);
+        expect(next.floor.enemies[0]?.hp).toBe(next.floor.enemies[0]?.maxHp);
         expect(next.turn).toBe(0);
       },
     },
@@ -231,7 +231,7 @@ describe("skill", () => {
     yields: {
       desc: "攻撃力の 2 倍の 8 のダメージ",
       run: (next: GameState) => {
-        expect(next.enemies[0]?.hp).toBe(22);
+        expect(next.floor.enemies[0]?.hp).toBe(22);
         expect(next.log).toContain("渾身の一撃！");
       },
     },
@@ -246,14 +246,14 @@ describe("skill", () => {
       desc: "なぎ払いを使う",
       run: (s) => ({
         next: cast(s, "sweep"),
-        alone: cast({ ...s, enemies: [] }, "sweep"),
+        alone: cast({ ...s, floor: { ...s.floor, enemies: [] } }, "sweep"),
       }),
     },
     yields: [
       {
         desc: "どちらの敵にも 4 のダメージ",
         run: ({ next }) =>
-          expect(next.enemies.map((e) => e.hp)).toEqual([26, 26]),
+          expect(next.floor.enemies.map((e) => e.hp)).toEqual([26, 26]),
       },
       {
         desc: "体力で払う（最大体力 20 の 15% で 3 減る）",
@@ -274,9 +274,9 @@ describe("skill", () => {
     yields: {
       desc: "どちらの敵も鈍足になる",
       run: (next: GameState) =>
-        expect(next.enemies.every((e) => (e.conditions?.slow ?? 0) > 0)).toBe(
-          true,
-        ),
+        expect(
+          next.floor.enemies.every((e) => (e.conditions?.slow ?? 0) > 0),
+        ).toBe(true),
     },
   });
 
