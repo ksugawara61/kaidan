@@ -1,11 +1,10 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { testItem } from "../../rules/turn/fixture.ts";
 import { INVENTORY_LIMIT } from "../../domain/item/items.ts";
-import type { Item } from "../../domain/state/types.ts";
+import type { Item } from "../../domain/item/types.ts";
+import { testItem } from "../../rules/turn/fixture.ts";
 import {
   addItem,
-  type Bag,
   clearUnpaid,
   decrementItem,
   holdItem,
@@ -15,6 +14,7 @@ import {
   toggleEquip,
 } from "./bag.ts";
 import { spec } from "./spec.ts";
+import type { Bag } from "./types.ts";
 
 const sword = testItem("sword", { id: 1 });
 const shield = testItem("wood-shield", { id: 2 });

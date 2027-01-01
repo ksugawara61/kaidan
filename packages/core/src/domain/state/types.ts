@@ -1,5 +1,10 @@
+import type { Bag } from "../bag/types.ts";
+import type { Item, ItemKind } from "../item/types.ts";
 import type { BossState } from "./boss.ts";
-import type { GearKind, MaterialKind, Materials } from "./material.ts";
+import type { MaterialKind, Materials } from "./material.ts";
+
+export type { Bag, Equipment } from "../bag/types.ts";
+export type { Item, ItemKind } from "../item/types.ts";
 
 export type Pos = { readonly x: number; readonly y: number };
 
@@ -72,52 +77,6 @@ export type Enemy = Actor & {
   readonly gold?: number;
 };
 
-/** 道具の種類。名前と効き目は domain/item の表に書く */
-export type ItemKind =
-  | "bread"
-  | "big-bread"
-  | "potion-heal"
-  | "potion-life"
-  | "potion-strength"
-  | "potion-poison"
-  | "potion-sleep"
-  | "potion-confuse"
-  | "potion-haste"
-  | "tablet-blast"
-  | "tablet-map"
-  | "tablet-identify"
-  | "tablet-hunger"
-  | "tablet-sleep"
-  | "staff-sleep"
-  | "staff-slow"
-  | "staff-seal"
-  | "staff-knock"
-  | "staff-bolt"
-  | "arrow"
-  | "dagger"
-  | "sword"
-  | "axe"
-  | "wood-shield"
-  | "iron-shield"
-  | "whetstone"
-  | GearKind;
-
-export type Item = {
-  readonly id: number;
-  readonly kind: ItemKind;
-  /** 束の本数（矢）か、残りの回数（杖）。どちらでもない道具は 1 */
-  readonly count: number;
-  /**
-   * 武器・盾の強さの増減。使って傷むと 1 ずつ下がり（-1 など）、砥石で研ぐと 0 に戻る。
-   * 下がるのは元の強さの半分まで（domain/wear）。ほかの道具は 0
-   */
-  readonly plus: number;
-  /** 武器は当てた、盾は受けた回数。決まった回数たまると plus が 1 下がって 0 に戻る。なければ 0 */
-  readonly wear?: number;
-  /** 店で拾ってまだ払っていない値段（ゴールド） */
-  readonly unpaid?: number;
-};
-
 /** 薬・石板・杖の見た目。look はアプリが絵を選ぶための鍵 */
 export type ItemLook =
   | "red-flask"
@@ -174,9 +133,6 @@ export type Shop = Readonly<
  */
 export type ShopPrompt = { readonly dir: Dir };
 
-/** 装備している持ち物の id（weapon・shield） */
-export type Equipment = Readonly<Partial<Record<"weapon" | "shield", number>>>;
-
 /** 罠の種類。名前と効き目は domain/trap・rules/trap に書く */
 export type TrapKind = "pit" | "poison" | "warp" | "hunger" | "rust" | "sleep";
 
@@ -207,7 +163,8 @@ export type SkillKind =
 /** ダンジョン。冒険を始めるときに選ぶ。深さと最下階のボスは domain/dungeon の表に書く */
 export type Dungeon = "shallow" | "deep";
 
-export type GameState = {
+/** ゲームの状態。持ち物と装備（Bag）は domain/bag の型を平らに合わせる */
+export type GameState = Bag & {
   /** 18 で道中の床に素材が落ちるようになった（materialPiles）。開発中は古い版のセーブを読まない（domain/save） */
   readonly version: 18;
   readonly seed: number;
@@ -250,9 +207,6 @@ export type GameState = {
   readonly prompt?: ShopPrompt;
   /** まだ入っていないモンスターハウスの部屋（rooms の位置）。入ると敵が起きて消える */
   readonly monsterHouse?: number;
-  /** 持ち物。並びは拾った順 */
-  readonly inventory: readonly Item[];
-  readonly equipment: Equipment;
   readonly knowledge: Knowledge;
   /** 満腹度。10 ターンごとに 1 減り、0 になると毎ターン体力が減る */
   readonly fullness: number;

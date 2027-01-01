@@ -117,13 +117,32 @@ const entryOverrides = [
 /** ファイル種別ごとの契約。層の契約より後に書いて、同じファイルでは種別の契約を優先させる */
 const fileKindOverrides = [
   {
+    excludeFiles: notLayerCode,
+    files: ["src/domain/bag/**"],
+    rules: {
+      // 持ち物と装備（bag）は親のゲームの状態（domain/state/types.ts）を読まない。親が bag の型を束ねる
+      "file-contract/file-contract": contract({
+        imports: [
+          { from: "./*.ts" },
+          { from: "../item/*.ts" },
+          { from: "../state/material.ts", typeOnly: true },
+        ],
+        role: "domain（持ち物と装備）",
+      }),
+    },
+  },
+  {
     files: ["src/domain/state/types.ts"],
     rules: {
       "file-contract/file-contract": contract({
         declarations: ["type"],
         exports: [{ kind: "type" }],
-        // 行数の上限に収めるため、状態の一部の型（ボス）は隣のファイルに置いて型だけ読む
-        imports: [{ from: "./*.ts", typeOnly: true }],
+        // 行数の上限に収めるため、状態の一部の型（ボス）は隣のファイルに置いて型だけ読む。
+        // 子の領域（bag・item）は自分の型を types.ts に持ち、親の状態がそれを型だけ読んで束ねる
+        imports: [
+          { from: "./*.ts", typeOnly: true },
+          { from: "../*/types.ts", typeOnly: true },
+        ],
         role: "ゲームの状態の型（types.ts）",
       }),
     },

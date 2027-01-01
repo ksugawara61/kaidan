@@ -1,13 +1,13 @@
 import { ITEM_DEFS } from "../item/defs.ts";
 import { INVENTORY_LIMIT } from "../item/items.ts";
-import type { Equipment, GameState, Item } from "../state/types.ts";
+import type { Item } from "../item/types.ts";
+import type { Bag, Equipment } from "./types.ts";
 
-/**
- * 持ち物と装備。ゲームの状態のうち、この 2 つだけを書き換える関数をここにまとめる。
- * どの関数も Bag を受け取って次の Bag を返す純粋な関数で、ログ・床の道具・お金は扱わない
- * （それは呼び出し側の rules が書く）。GameState は Bag を満たすので、そのまま渡せる
+/*
+ * 持ち物と装備（Bag）を書き換える関数。どれも Bag を受け取って次の Bag を返す純粋な関数で、
+ * ログ・床の道具・お金は扱わない（それは呼び出し側の rules が書く）。
+ * GameState は Bag を平らに合わせた型なので、そのまま渡して `{ ...state, ...next }` で戻せる
  */
-export type Bag = Pick<GameState, "inventory" | "equipment">;
 
 /** id の装備を外した装備。どちらの枠にもなければそのまま */
 const unequip = (equipment: Equipment, id: number): Equipment => {
