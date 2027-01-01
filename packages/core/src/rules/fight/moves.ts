@@ -1,12 +1,11 @@
-import type { Enemy } from "../../domain/enemy/types.ts";
-import type { BossMove } from "../../domain/gear/types.ts";
-
 import {
   cellsAt,
   enemyCenter,
   distanceTo,
   occupies,
 } from "../../domain/enemy/footprint.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
+import type { BossMove } from "../../domain/gear/types.ts";
 import { add, DIRS, isWalkable, samePos } from "../../domain/grid/index.ts";
 import type { Dir, GameState, Pos } from "../../domain/state/types.ts";
 
