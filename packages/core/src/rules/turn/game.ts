@@ -43,7 +43,11 @@ const PIT_DAMAGE = 3;
 /** 敵の手番、満腹度、自然回復、死亡判定 */
 const endTurn = (before: GameState, rng: Rng): GameState => {
   const state = watchShop(before);
-  const visible = computeFov(state.map, state.hero.player.pos, FOV_RADIUS);
+  const visible = computeFov(
+    state.floor.map,
+    state.hero.player.pos,
+    FOV_RADIUS,
+  );
   const armor = equipmentBonus(state.bag.inventory, state.bag.equipment).def;
   let acted = state;
   for (let r = enemyRounds(state); r > 0 && acted.hero.player.hp > 0; r--)
@@ -200,9 +204,9 @@ const advance = (
 /** 店主の確認に答える。答えずにほかの行動をしたら、確認は取り下げてその行動をする */
 const respond = (state: GameState, action: Action): GameState => {
   if (action.type === "answer") return answer(state, action.choice);
-  if (!state.prompt) return advance(state, action);
-  const { prompt: _dropped, ...rest } = state;
-  return advance(rest, action);
+  if (!state.floor.prompt) return advance(state, action);
+  const { prompt: _dropped, ...floor } = state.floor;
+  return advance({ ...state, floor }, action);
 };
 
 /** 1 手の結果。次の状態と、その手で起きたこと（起きた順） */

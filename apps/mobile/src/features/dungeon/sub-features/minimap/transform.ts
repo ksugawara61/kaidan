@@ -1,4 +1,4 @@
-import type { GameState } from "@kaidan/core";
+import type { GameState, Floor } from "@kaidan/core";
 
 /** ミニマップの印。上に描くものほど後ろに並べる */
 type MarkKind = "stairs" | "item" | "enemy" | "player";
@@ -37,7 +37,7 @@ export type MinimapView = {
  * 部屋の端で区切るので、通路が横に出ている行でも部屋の幅のまとまりになる
  */
 export const transformMinimapRuns = (
-  game: Pick<GameState, "map" | "explored" | "rooms">,
+  game: Pick<Floor, "map" | "explored" | "rooms">,
 ): MinimapRunsView => {
   const { width, tiles } = game.map;
   const room = (x: number, y: number) =>
@@ -62,7 +62,7 @@ export const transformMinimapRuns = (
  * 部屋はほぼ 1 つの四角になるので、描く部品の数がマスの数より大きく減る
  */
 export const transformMinimapAreas = (
-  game: Pick<GameState, "map" | "explored" | "rooms">,
+  game: Pick<Floor, "map" | "explored" | "rooms">,
 ): MinimapAreasView => {
   const areas: MinimapAreasView = [];
   for (const run of transformMinimapRuns(game)) {
@@ -77,19 +77,9 @@ export const transformMinimapAreas = (
 
 /** 探索済みのマスの階段・道具・お金、今見えている敵、自分の位置。下に描くものから並ぶ */
 export const transformMinimapMarks = (
-  game: Pick<
-    GameState,
-    | "map"
-    | "explored"
-    | "visible"
-    | "hero"
-    | "enemies"
-    | "items"
-    | "goldPiles"
-    | "materialPiles"
-  >,
+  game: Pick<GameState, "hero" | "floor">,
 ): MinimapMarksView => {
-  const { map, explored, visible } = game;
+  const { map, explored, visible } = game.floor;
   const at = (seen: readonly boolean[]) => (p: { x: number; y: number }) =>
     seen[p.y * map.width + p.x] ?? false;
   const stairs = map.tiles.flatMap((tile, i) =>
@@ -97,15 +87,17 @@ export const transformMinimapMarks = (
       ? [{ x: i % map.width, y: Math.floor(i / map.width) }]
       : [],
   );
-  const things = [...game.items, ...game.goldPiles, ...game.materialPiles].map(
-    (t) => t.pos,
-  );
+  const things = [
+    ...game.floor.items,
+    ...game.floor.goldPiles,
+    ...game.floor.materialPiles,
+  ].map((t) => t.pos);
   return [
     ...stairs.map((p) => ({ ...p, kind: "stairs" as const })),
     ...things
       .filter(at(explored))
       .map((p) => ({ ...p, kind: "item" as const })),
-    ...game.enemies
+    ...game.floor.enemies
       .map((e) => e.pos)
       .filter(at(visible))
       .map((p) => ({ ...p, kind: "enemy" as const })),
@@ -115,24 +107,13 @@ export const transformMinimapMarks = (
 
 /** ミニマップに描く床の四角と印を、components に渡す形にする */
 export const transformMinimap = (
-  game: Pick<
-    GameState,
-    | "map"
-    | "explored"
-    | "visible"
-    | "rooms"
-    | "hero"
-    | "enemies"
-    | "items"
-    | "goldPiles"
-    | "materialPiles"
-  >,
+  game: Pick<GameState, "hero" | "floor">,
 ): MinimapView => {
-  const areas = transformMinimapAreas(game);
+  const areas = transformMinimapAreas(game.floor);
   const marks = transformMinimapMarks(game);
   return {
-    cols: game.map.width,
-    rows: game.map.height,
+    cols: game.floor.map.width,
+    rows: game.floor.map.height,
     areaX: areas.map((a) => a.x),
     areaY: areas.map((a) => a.y),
     areaW: areas.map((a) => a.w),

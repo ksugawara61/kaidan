@@ -1,4 +1,4 @@
-import type { GameState } from "@kaidan/core";
+import type { Floor } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
@@ -51,7 +51,7 @@ describe("dungeon-actor", () => {
     },
     when: {
       desc: "見えているかを決める",
-      run: (view: Pick<GameState, "map" | "visible">) => ({
+      run: (view: Pick<Floor, "map" | "visible">) => ({
         boss: transformEnemySeen({ kind: "horned-beast", pos: at }, view),
         rat: transformEnemySeen({ kind: "rat", pos: at }, view),
       }),

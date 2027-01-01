@@ -27,7 +27,7 @@ const nameOf = (boss: Enemy): string => ENEMY_STATS[boss.kind].name;
 
 const withBoss = (state: GameState, fight: BossState): GameState => ({
   ...state,
-  boss: fight,
+  floor: { ...state.floor, boss: fight },
 });
 
 /** 大技が当たった。ボスの攻撃力の power % で殴る */
@@ -40,16 +40,15 @@ const strike = (
   const { player } = state.hero;
   const def = BOSS_MOVES[telegraph.move];
   // 部位を壊していれば、その部位を使う大技は弱まる
-  const power = movePower(state.boss, boss.kind, telegraph.move, def.power);
-  const atk = Math.round((boss.atk * power) / 100);
-  const raw = damage(
-    ctx.rng,
-    { ...boss, atk },
-    {
-      ...player,
-      def: player.def + ctx.armor,
-    },
+  const power = movePower(
+    state.floor.boss,
+    boss.kind,
+    telegraph.move,
+    def.power,
   );
+  const atk = Math.round((boss.atk * power) / 100);
+  const guard = { ...player, def: player.def + ctx.armor };
+  const raw = damage(ctx.rng, { ...boss, atk }, guard);
   // 岩角の盾は突進を、灰竜の盾は火の息を半分（切り上げ）に抑える
   const shield = equippedGear(state.bag.inventory, state.bag.equipment.shield);
   const dmg = shield?.guards === telegraph.move ? Math.ceil(raw / 2) : raw;
@@ -90,7 +89,10 @@ const charge = (
   const moved = { ...boss, pos };
   const placed = {
     ...state,
-    enemies: state.enemies.map((e) => (e.id === boss.id ? moved : e)),
+    floor: {
+      ...state.floor,
+      enemies: state.floor.enemies.map((e) => (e.id === boss.id ? moved : e)),
+    },
   };
   // 止まった所の 1 つ先にプレイヤーがいれば、ぶつかった
   const ahead = add(pos, DIRS[telegraph.dir]);
@@ -190,8 +192,8 @@ export const bossTurn = (
   ctx: BossContext,
   boss: Enemy,
 ): BossTurn => {
-  const raged = rage(state, boss, state.boss ?? freshBoss());
-  const fight = raged.state.boss ?? freshBoss();
+  const raged = rage(state, boss, state.floor.boss ?? freshBoss());
+  const fight = raged.state.floor.boss ?? freshBoss();
   const at = raged.state;
   if (fight.stunned > 0)
     return {

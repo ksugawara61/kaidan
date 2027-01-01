@@ -1,5 +1,5 @@
+import type { EnemyKind } from "../enemy/types.ts";
 import { createRng, seedToState } from "../rng/rng.ts";
-import type { EnemyKind } from "../state/types.ts";
 import type { MaterialKind, Materials } from "./types.ts";
 
 export type MaterialDef = { readonly name: string };

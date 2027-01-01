@@ -22,13 +22,16 @@ describe("ability", () => {
       desc: "隣にゼリーと、封印されたゼリーがいる",
       run: () => {
         const s = fixture(["#######", "#.j@j.#", "#######"], { enemyHp: 30 });
-        const [plain, sealed] = s.enemies;
+        const [plain, sealed] = s.floor.enemies;
         return {
           ...s,
-          enemies: [
-            plain,
-            sealed && { ...sealed, conditions: { sealed: 30, sleep: 30 } },
-          ].filter((e) => e !== undefined),
+          floor: {
+            ...s.floor,
+            enemies: [
+              plain,
+              sealed && { ...sealed, conditions: { sealed: 30, sleep: 30 } },
+            ].filter((e) => e !== undefined),
+          },
         };
       },
     },
@@ -43,13 +46,13 @@ describe("ability", () => {
       {
         desc: "ゼリーは分裂する",
         run: ({ plain }) => {
-          expect(plain.enemies).toHaveLength(3);
+          expect(plain.floor.enemies).toHaveLength(3);
           expect(plain.log).toContain("ゼリーが分裂した！");
         },
       },
       {
         desc: "封印されたゼリーは分裂しない",
-        run: ({ sealed }) => expect(sealed.enemies).toHaveLength(2),
+        run: ({ sealed }) => expect(sealed.floor.enemies).toHaveLength(2),
       },
     ],
   });
@@ -73,12 +76,15 @@ describe("ability", () => {
       desc: "待ってから、逃げたこそ泥を倒す",
       run: (s) => {
         const robbed = advance(s, WAIT);
-        const thief = robbed.enemies[0];
+        const thief = robbed.floor.enemies[0];
         const near = {
           ...robbed,
-          enemies: thief
-            ? [{ ...thief, hp: 1, pos: { x: 2, y: 1 }, energy: 0 }]
-            : [],
+          floor: {
+            ...robbed.floor,
+            enemies: thief
+              ? [{ ...thief, hp: 1, pos: { x: 2, y: 1 }, energy: 0 }]
+              : [],
+          },
         };
         return { robbed, beaten: hit(near, { type: "attack", dir: "right" }) };
       },
@@ -88,14 +94,14 @@ describe("ability", () => {
         desc: "パンを盗まれ、こそ泥は離れた所へ逃げる",
         run: ({ robbed }) => {
           expect(robbed.bag.inventory).toEqual([]);
-          expect(robbed.enemies[0]?.carrying?.kind).toBe("bread");
-          expect(robbed.enemies[0]?.pos).not.toEqual({ x: 2, y: 1 });
+          expect(robbed.floor.enemies[0]?.carrying?.kind).toBe("bread");
+          expect(robbed.floor.enemies[0]?.pos).not.toEqual({ x: 2, y: 1 });
         },
       },
       {
         desc: "倒すとパンを落とす",
         run: ({ beaten }) =>
-          expect(beaten.items.map((f) => f.item.kind)).toEqual(["bread"]),
+          expect(beaten.floor.items.map((f) => f.item.kind)).toEqual(["bread"]),
       },
     ],
   });
@@ -141,10 +147,13 @@ describe("ability", () => {
         const s = fixture(["#######", "#@.s..#", "#######"]);
         return {
           ...s,
-          enemies: s.enemies.map((e) => ({
-            ...e,
-            conditions: { sleep: 9999 },
-          })),
+          floor: {
+            ...s.floor,
+            enemies: s.floor.enemies.map((e) => ({
+              ...e,
+              conditions: { sleep: 9999 },
+            })),
+          },
         };
       },
     },
@@ -161,13 +170,13 @@ describe("ability", () => {
     yields: [
       {
         desc: "待つ間は眠ったまま動かない",
-        run: ({ waited }) => expect(waited.enemies[0]?.pos.x).toBe(3),
+        run: ({ waited }) => expect(waited.floor.enemies[0]?.pos.x).toBe(3),
       },
       {
         desc: "隣に来ると目を覚ます",
         run: ({ near }) => {
           expect(near.log).toContain("眠り蜘蛛が目を覚ました！");
-          expect(near.enemies[0]?.conditions?.sleep).toBeUndefined();
+          expect(near.floor.enemies[0]?.conditions?.sleep).toBeUndefined();
         },
       },
     ],

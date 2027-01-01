@@ -1,4 +1,12 @@
-import type { Action, Bag, GameState, Hero, Item, Pos } from "@kaidan/core";
+import type {
+  Action,
+  Bag,
+  Floor,
+  GameState,
+  Hero,
+  Item,
+  Pos,
+} from "@kaidan/core";
 import {
   type SpriteUvView,
   transformSpriteUv,
@@ -22,7 +30,7 @@ const RANGE = 10;
 
 /** from から dir の方向へ、壁の手前か最初の敵のマスまで進んだマス */
 export const transformFlight = (
-  state: Pick<GameState, "map" | "enemies">,
+  state: Pick<Floor, "map" | "enemies">,
   from: Pos,
   dir: DirectionView,
 ): Pos => {
@@ -72,12 +80,12 @@ const AIMED_SKILLS: readonly string[] = ["fireball", "gust", "lull"];
 
 /** この手で投げた物・撃った矢・振った杖・唱えた技が飛ぶ線。どれでもなければ空 */
 export const transformProjectiles = (
-  previous: Pick<GameState, "hero" | "enemies" | "map" | "bag" | "knowledge">,
+  previous: Pick<GameState, "floor" | "hero" | "bag" | "knowledge">,
   action: Action | undefined,
 ): ProjectilesView => {
   const dir = transformFacing(previous.hero.facing);
   const from = previous.hero.player.pos;
-  const to = transformFlight(previous, from, dir);
+  const to = transformFlight(previous.floor, from, dir);
   // 技は杖と同じ光の玉で飛ぶ
   if (action?.type === "skill" && AIMED_SKILLS.includes(action.skill))
     return [

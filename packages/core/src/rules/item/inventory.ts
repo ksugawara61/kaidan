@@ -29,7 +29,7 @@ export const takeOne = (
 
 /** 足元の道具。なければ undefined */
 export const underfoot = (state: GameState): FloorItem | undefined =>
-  state.items.find((f) => samePos(f.pos, state.hero.player.pos));
+  state.floor.items.find((f) => samePos(f.pos, state.hero.player.pos));
 
 /** 床の道具 here を拾う。持ち物がいっぱいなら乗っただけになる。店の売り物は払っていない物になる */
 export const take = (state: GameState, here: FloorItem): GameState => {
@@ -46,7 +46,10 @@ export const take = (state: GameState, here: FloorItem): GameState => {
   return {
     ...state,
     bag,
-    items: state.items.filter((f) => f !== here),
+    floor: {
+      ...state.floor,
+      items: state.floor.items.filter((f) => f !== here),
+    },
     log: withLog(state.log, `${name}${price}を拾った。`),
   };
 };
@@ -60,7 +63,9 @@ export const pickUp = (state: GameState): GameState => {
 /** pickup 行動。拾えたら手番を使う。足元に何もないか持ち物がいっぱいなら undefined（ログは残す） */
 export const pickUpHere = (state: GameState): GameState | undefined => {
   const picked = pickUp(state);
-  return picked.items.length < state.items.length ? picked : undefined;
+  return picked.floor.items.length < state.floor.items.length
+    ? picked
+    : undefined;
 };
 
 /** 店の売り物と、売るために店に置いた物は、乗っただけでは拾わない */
@@ -92,11 +97,18 @@ export const placeItem = (
   item: Item,
 ): { state: GameState; at?: Pos } => {
   const free = (p: Pos) =>
-    isWalkable(state.map, p) && !state.items.some((f) => samePos(f.pos, p));
+    isWalkable(state.floor.map, p) &&
+    !state.floor.items.some((f) => samePos(f.pos, p));
   const at = [pos, ...ALL_DIRS.map((d) => add(pos, DIRS[d]))].find(free);
   if (!at) return { state };
   return {
-    state: { ...state, items: [...state.items, { pos: at, item }] },
+    state: {
+      ...state,
+      floor: {
+        ...state.floor,
+        items: [...state.floor.items, { pos: at, item }],
+      },
+    },
     at,
   };
 };
@@ -107,9 +119,9 @@ export const dropItem = (
   id: number,
 ): GameState | undefined => {
   const item = state.bag.inventory.find((i) => i.id === id);
-  const occupied = state.items.some((f) =>
+  const occupied = state.floor.items.some((f) =>
     samePos(f.pos, state.hero.player.pos),
   );
   if (!item || occupied) return undefined;
-  return { ...state, bag: removeItem(state.bag, id), ...shelve(state, item) };
+  return shelve({ ...state, bag: removeItem(state.bag, id) }, item);
 };

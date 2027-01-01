@@ -46,7 +46,7 @@ export const facingTo = (boss: Enemy, target: Pos, straight: boolean): Dir => {
 
 /** ボスが pos へ動けるか（占めるマスがどれも床） */
 const fitsAt = (state: GameState, boss: Enemy, pos: Pos): boolean =>
-  cellsAt(boss, pos).every((c) => isWalkable(state.map, c));
+  cellsAt(boss, pos).every((c) => isWalkable(state.floor.map, c));
 
 /**
  * 突進の道すじ。dir へ 1 マスずつ、2 × 2 のまま入れる所まで（最大 CHARGE_RANGE）進んだときの左上の位置。
@@ -83,7 +83,7 @@ const around = (state: GameState, boss: Enemy, range: number): Pos[] => {
     for (let x = boss.pos.x - range; x <= boss.pos.x + 1 + range; x++) {
       const p = { x, y };
       const d = distanceTo(boss, p);
-      if (d >= 1 && d <= range && isWalkable(state.map, p)) cells.push(p);
+      if (d >= 1 && d <= range && isWalkable(state.floor.map, p)) cells.push(p);
     }
   return cells;
 };

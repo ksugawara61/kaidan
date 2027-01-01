@@ -45,15 +45,18 @@ describe("room", () => {
         const s = fixture(["#######", "#@.r..#", "#######"]);
         return {
           ...s,
-          rooms: [
-            { x: 1, y: 1, w: 1, h: 1 },
-            { x: 2, y: 1, w: 4, h: 1 },
-          ],
-          monsterHouse: 1,
-          enemies: s.enemies.map((e) => ({
-            ...e,
-            conditions: { sleep: 9999 },
-          })),
+          floor: {
+            ...s.floor,
+            rooms: [
+              { x: 1, y: 1, w: 1, h: 1 },
+              { x: 2, y: 1, w: 4, h: 1 },
+            ],
+            monsterHouse: 1,
+            enemies: s.floor.enemies.map((e) => ({
+              ...e,
+              conditions: { sleep: 9999 },
+            })),
+          },
         };
       },
     },
@@ -68,13 +71,13 @@ describe("room", () => {
       {
         desc: "中の敵が目を覚ます",
         run: ({ entered }) =>
-          expect(entered.enemies[0]?.conditions?.sleep).toBeUndefined(),
+          expect(entered.floor.enemies[0]?.conditions?.sleep).toBeUndefined(),
       },
       {
         desc: "モンスターハウスだと記録に出て、二度は起きない",
         run: ({ entered, again }) => {
           expect(entered.log).toContain("モンスターハウスだ！");
-          expect(entered.monsterHouse).toBeUndefined();
+          expect(entered.floor.monsterHouse).toBeUndefined();
           expect(
             again.log.filter((l) => l === "モンスターハウスだ！"),
           ).toHaveLength(1);

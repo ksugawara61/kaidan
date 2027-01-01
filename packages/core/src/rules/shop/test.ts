@@ -7,6 +7,7 @@ import {
   fixture,
   shopFixture,
   testItem,
+  withOver,
 } from "../../rules/turn/fixture.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
 import { spec } from "./spec.ts";
@@ -23,7 +24,7 @@ const MAP = fixture(
         : "#",
     ).join(""),
   ).map((row, y) => (y === 1 ? `@${row.slice(1)}` : row)),
-).map;
+).floor.map;
 
 /** inner が outer の中にすっかり収まっているか */
 const inside = (outer: RoomRect, inner: RoomRect): boolean =>
@@ -122,7 +123,7 @@ describe("shop", () => {
         desc: "乗っただけでは拾わない",
         run: ({ on }) => {
           expect(on.bag.inventory).toEqual([]);
-          expect(on.items).toHaveLength(1);
+          expect(on.floor.items).toHaveLength(1);
         },
       },
       {
@@ -141,7 +142,7 @@ describe("shop", () => {
       desc: "店の売り物を拾い、足りるお金を持って店主の隣にいる",
       run: () =>
         shopFixture(80, {
-          items: [],
+          floor: { items: [] },
           hero: { player: { ...PLAYER, pos: NEXT } },
           bag: { inventory: [testItem("bread", { unpaid: 50 })] },
         }),
@@ -156,7 +157,7 @@ describe("shop", () => {
         run: (next: GameState) => {
           expect(next.bag.gold).toBe(30);
           expect(next.bag.inventory[0]?.unpaid).toBeUndefined();
-          expect(next.shop?.angry).toBe(false);
+          expect(next.floor.shop?.angry).toBe(false);
         },
       },
     ],
@@ -167,7 +168,7 @@ describe("shop", () => {
       desc: "店の中で、店主の隣にいる",
       run: () =>
         shopFixture(0, {
-          items: [],
+          floor: { items: [] },
           hero: { player: { ...PLAYER, pos: NEXT } },
         }),
     },
@@ -179,8 +180,8 @@ describe("shop", () => {
       {
         desc: "殴らずに話しかけ、店主は怒らない",
         run: (next: GameState) => {
-          expect(next.enemies[0]?.hp).toBe(80);
-          expect(next.shop?.angry).toBe(false);
+          expect(next.floor.enemies[0]?.hp).toBe(80);
+          expect(next.floor.shop?.angry).toBe(false);
           expect(next.log.at(-1)).toContain("店主「");
         },
       },
@@ -192,7 +193,7 @@ describe("shop", () => {
       desc: "店の中で、店主のほうを向いて矢を持っている",
       run: () =>
         shopFixture(0, {
-          items: [],
+          floor: { items: [] },
           hero: { facing: "right" },
           bag: { inventory: [testItem("arrow", { count: 5 })] },
         }),
@@ -205,8 +206,8 @@ describe("shop", () => {
       {
         desc: "店主が怒る",
         run: (next: GameState) => {
-          expect(next.enemies[0]?.hp).toBeLessThan(80);
-          expect(next.shop?.angry).toBe(true);
+          expect(next.floor.enemies[0]?.hp).toBeLessThan(80);
+          expect(next.floor.shop?.angry).toBe(true);
         },
       },
     ],
@@ -215,10 +216,12 @@ describe("shop", () => {
   specIt(spec, "gold", {
     given: {
       desc: "お金の山の隣にいる",
-      run: (): GameState => ({
-        ...fixture(["#####", "#@..#", "#####"]),
-        goldPiles: [{ pos: { x: 2, y: 1 }, amount: 40 }],
-      }),
+      run: (): GameState =>
+        withOver(fixture(["#####", "#@..#", "#####"]), {
+          floor: {
+            goldPiles: [{ pos: { x: 2, y: 1 }, amount: 40 }],
+          },
+        }),
     },
     when: {
       desc: "お金の上に歩く",
@@ -229,7 +232,7 @@ describe("shop", () => {
         desc: "お金が増え、山はなくなる",
         run: (next: GameState) => {
           expect(next.bag.gold).toBe(40);
-          expect(next.goldPiles).toEqual([]);
+          expect(next.floor.goldPiles).toEqual([]);
         },
       },
     ],
@@ -246,36 +249,42 @@ describe("shop", () => {
             ...shop.bag,
             inventory: [testItem("arrow", { id: 7, count: 3, unpaid: 30 })],
           },
-          items: [
-            ...shop.items,
-            {
-              pos: { x: 5, y: 1 },
-              item: testItem("sword", { id: 8 }),
-              selling: 40,
-            },
-          ],
-          prompt: { dir: "right" },
+          floor: {
+            ...shop.floor,
+            items: [
+              ...shop.floor.items,
+              {
+                pos: { x: 5, y: 1 },
+                item: testItem("sword", { id: 8 }),
+                selling: 40,
+              },
+            ],
+            prompt: { dir: "right" },
+          },
         };
       },
     },
     when: {
       desc: "店主が倒れたあとに 1 手待つ",
       run: (state: GameState) =>
-        advance({ ...state, enemies: [] }, { type: "wait" }),
+        advance(
+          { ...state, floor: { ...state.floor, enemies: [] } },
+          { type: "wait" },
+        ),
     },
     yields: [
       {
         desc: "店も店主の確認もなくなる",
         run: (s) => {
-          expect(s.shop).toBeUndefined();
-          expect(s.prompt).toBeUndefined();
+          expect(s.floor.shop).toBeUndefined();
+          expect(s.floor.prompt).toBeUndefined();
         },
       },
       {
         desc: "床の売り物の値段と、売るために置いた印が外れる",
         run: (s) => {
-          expect(s.items).toHaveLength(2);
-          for (const f of s.items) {
+          expect(s.floor.items).toHaveLength(2);
+          for (const f of s.floor.items) {
             expect(f.price).toBeUndefined();
             expect(f.selling).toBeUndefined();
           }

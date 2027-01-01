@@ -25,19 +25,20 @@ const isFrontier = (state: GameState, p: Pos): boolean =>
     return (
       n.x >= 0 &&
       n.y >= 0 &&
-      n.x < state.map.width &&
-      n.y < state.map.height &&
-      !state.explored[tileIndex(state.map, n)]
+      n.x < state.floor.map.width &&
+      n.y < state.floor.map.height &&
+      !state.floor.explored[tileIndex(state.floor.map, n)]
     );
   });
 
 /** 隣にいて角をまたがずに殴れる敵の向き */
 const adjacentEnemy = (state: GameState): Dir | undefined => {
   const p = state.hero.player.pos;
-  const calm = state.shop && !state.shop.angry ? state.shop.keeper : -1;
+  const calm =
+    state.floor.shop && !state.floor.shop.angry ? state.floor.shop.keeper : -1;
   return STEPS.find((s) => {
     const n = { x: p.x + s.x, y: p.y + s.y };
-    const enemy = enemyAt(state.enemies, n);
+    const enemy = enemyAt(state.floor.enemies, n);
     return enemy !== undefined && enemy.id !== calm && canStep(state, p, s);
   })?.dir;
 };
@@ -46,7 +47,7 @@ const adjacentEnemy = (state: GameState): Dir | undefined => {
 const wanted = (state: GameState) =>
   state.bag.inventory.length >= INVENTORY_LIMIT
     ? []
-    : state.items.filter(
+    : state.floor.items.filter(
         (f) =>
           f.price === undefined &&
           f.selling === undefined &&
@@ -57,18 +58,22 @@ const wanted = (state: GameState) =>
 const wander = (state: GameState): Action | undefined =>
   move(
     firstStepTo(state, (p) =>
-      [...wanted(state), ...state.goldPiles, ...state.materialPiles].some(
-        (f) => f.pos.x === p.x && f.pos.y === p.y,
-      ),
+      [
+        ...wanted(state),
+        ...state.floor.goldPiles,
+        ...state.floor.materialPiles,
+      ].some((f) => f.pos.x === p.x && f.pos.y === p.y),
     ),
   ) ??
   move(firstStepTo(state, (p) => walkable(state, p) && isFrontier(state, p)));
 
 /** 階段の上なら降り、見えていれば向かう */
 const toStairs = (state: GameState): Action | undefined => {
-  if (tileAt(state.map, state.hero.player.pos) === "stairs")
+  if (tileAt(state.floor.map, state.hero.player.pos) === "stairs")
     return { type: "descend" };
-  return move(firstStepTo(state, (p) => tileAt(state.map, p) === "stairs"));
+  return move(
+    firstStepTo(state, (p) => tileAt(state.floor.map, p) === "stairs"),
+  );
 };
 
 /** 店主が確かめていれば答える。払えれば払い（売り）、払えなければ払わずに出る */

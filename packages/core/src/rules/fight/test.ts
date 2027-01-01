@@ -29,17 +29,20 @@ const arena = (
     hero: { ...base.hero, player: { ...base.hero.player, maxHp: 200 } },
     dungeon: "shallow",
     depth: 5,
-    boss: { ...freshBoss(), ...over.fight },
-    enemies: base.enemies.map((e) => ({
-      ...e,
-      kind: over.kind ?? e.kind,
-      ...(over.hp === undefined ? {} : { hp: over.hp }),
-    })),
+    floor: {
+      ...base.floor,
+      boss: { ...freshBoss(), ...over.fight },
+      enemies: base.floor.enemies.map((e) => ({
+        ...e,
+        kind: over.kind ?? e.kind,
+        ...(over.hp === undefined ? {} : { hp: over.hp }),
+      })),
+    },
   };
 };
 
 const bossOf = (s: GameState): Enemy => {
-  const boss = s.enemies[0];
+  const boss = s.floor.enemies[0];
   if (!boss) throw new Error("ボスがいない");
   return boss;
 };
@@ -99,7 +102,7 @@ describe("fight", () => {
       {
         desc: "突進を予告し、プレイヤーのマスを含む 2 マス幅の道すじが赤くなる",
         run: ({ state }) => {
-          const t = state.boss?.telegraph;
+          const t = state.floor.boss?.telegraph;
           expect(t?.move).toBe("charge");
           expect(t?.cells).toContainEqual({ x: 2, y: 2 });
           expect(t?.cells).toContainEqual({ x: 2, y: 3 });
@@ -137,8 +140,8 @@ describe("fight", () => {
       {
         desc: "予告は消え、次の大技まで間があく",
         run: (next) => {
-          expect(next.boss?.telegraph).toBeUndefined();
-          expect(next.boss?.cooldown).toBe(3);
+          expect(next.floor.boss?.telegraph).toBeUndefined();
+          expect(next.floor.boss?.cooldown).toBe(3);
         },
       },
     ],
@@ -167,7 +170,7 @@ describe("fight", () => {
       },
       {
         desc: "2 手動けない（隙）",
-        run: (next) => expect(next.boss?.stunned).toBe(2),
+        run: (next) => expect(next.floor.boss?.stunned).toBe(2),
       },
     ],
   });
@@ -188,7 +191,7 @@ describe("fight", () => {
       },
       {
         desc: "隙が 1 減る",
-        run: ({ state }) => expect(state.boss?.stunned).toBe(1),
+        run: ({ state }) => expect(state.floor.boss?.stunned).toBe(1),
       },
     ],
   });
@@ -202,8 +205,8 @@ describe("fight", () => {
     yields: {
       desc: "なぎ払いで、2 × 2 の周り 1 マスの 12 マスが赤くなる",
       run: ({ state }: BossTurn) => {
-        expect(state.boss?.telegraph?.move).toBe("sweep");
-        expect(state.boss?.telegraph?.cells).toHaveLength(12);
+        expect(state.floor.boss?.telegraph?.move).toBe("sweep");
+        expect(state.floor.boss?.telegraph?.cells).toHaveLength(12);
       },
     },
   });
@@ -225,7 +228,7 @@ describe("fight", () => {
       desc: "空を切り、2 手動けない（近づき直して殴れる）",
       run: (next) => {
         expect(next.hero.player.hp).toBe(200);
-        expect(next.boss?.stunned).toBe(2);
+        expect(next.floor.boss?.stunned).toBe(2);
       },
     },
   });
@@ -262,7 +265,7 @@ describe("fight", () => {
       {
         desc: "前へ扇形に広がるマスが赤くなる",
         run: ({ warned }) => {
-          const t = warned.boss?.telegraph;
+          const t = warned.floor.boss?.telegraph;
           expect(t?.move).toBe("breath");
           expect(t?.cells).toContainEqual({ x: 5, y: 4 });
           expect(t?.cells).not.toContainEqual({ x: 10, y: 1 });
@@ -272,9 +275,9 @@ describe("fight", () => {
         desc: "1 回目の手番では放たず、2 回目の手番で放つ",
         run: ({ first, second }) => {
           expect(first.hero.player.hp).toBe(200);
-          expect(first.boss?.telegraph?.wait).toBe(1);
+          expect(first.floor.boss?.telegraph?.wait).toBe(1);
           expect(second.hero.player.hp).toBeLessThan(200);
-          expect(second.boss?.telegraph).toBeUndefined();
+          expect(second.floor.boss?.telegraph).toBeUndefined();
         },
       },
     ],
@@ -296,13 +299,13 @@ describe("fight", () => {
       {
         desc: "怒り、そのことがログに出る",
         run: ({ warned }) => {
-          expect(warned.boss?.enraged).toBe(true);
+          expect(warned.floor.boss?.enraged).toBe(true);
           expect(warned.log).toContain("岩角の獣は怒り狂った！");
         },
       },
       {
         desc: "大技を放ったあとの間が短くなる",
-        run: ({ after }) => expect(after.boss?.cooldown).toBe(1),
+        run: ({ after }) => expect(after.floor.boss?.cooldown).toBe(1),
       },
     ],
   });

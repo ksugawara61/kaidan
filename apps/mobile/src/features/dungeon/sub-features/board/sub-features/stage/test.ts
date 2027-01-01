@@ -1,4 +1,4 @@
-import type { Enemy, GameState, Item } from "@kaidan/core";
+import type { Enemy, Floor, GameState, Item } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
@@ -24,27 +24,27 @@ const enemy = (id: number, x: number, y: number, hp = 5): Enemy => ({
 
 /** 横 4 マス × 縦 1 マスの床にプレイヤー（x=1）と敵を置いた状態 */
 const game = (
-  overrides: Partial<GameState> & { hp?: number; inventory?: Item[] } = {},
+  overrides: Omit<Partial<GameState>, "floor"> & {
+    floor?: Partial<Floor>;
+    hp?: number;
+    inventory?: Item[];
+  } = {},
 ): Pick<
   GameState,
-  | "map"
-  | "visible"
-  | "explored"
-  | "hero"
-  | "enemies"
-  | "turn"
-  | "depth"
-  | "items"
-  | "knowledge"
-  | "traps"
-  | "goldPiles"
-  | "materialPiles"
-  | "bag"
-  | "job"
+  "hero" | "turn" | "depth" | "knowledge" | "bag" | "job" | "floor"
 > => ({
-  map: { width: 4, height: 1, tiles: ["floor", "floor", "floor", "floor"] },
-  visible: [true, true, true, false],
-  explored: [true, true, true, false],
+  floor: {
+    map: { width: 4, height: 1, tiles: ["floor", "floor", "floor", "floor"] },
+    visible: [true, true, true, false],
+    explored: [true, true, true, false],
+    rooms: [],
+    enemies: [enemy(1, 2, 0)],
+    items: [],
+    traps: [],
+    goldPiles: [],
+    materialPiles: [],
+    ...overrides.floor,
+  },
   hero: {
     player: {
       id: 0,
@@ -60,11 +60,6 @@ const game = (
     fullness: 100,
     maxFullness: 100,
   },
-  enemies: overrides.enemies ?? [enemy(1, 2, 0)],
-  items: overrides.items ?? [],
-  traps: overrides.traps ?? [],
-  goldPiles: overrides.goldPiles ?? [],
-  materialPiles: [],
   job: "swordsman",
   bag: {
     inventory: overrides.inventory ?? [],
@@ -85,7 +80,7 @@ describe("dungeon-stage", () => {
   specIt(spec, "scene.actors", {
     given: {
       desc: "見えている敵と見えていない敵がいる",
-      run: () => game({ enemies: [enemy(1, 2, 0), enemy(2, 3, 0)] }),
+      run: () => game({ floor: { enemies: [enemy(1, 2, 0), enemy(2, 3, 0)] } }),
     },
     when: {
       desc: "3D に並べるキャラクターを決める",
@@ -103,32 +98,33 @@ describe("dungeon-stage", () => {
   specIt(spec, "scene.items", {
     given: {
       desc: "探索済みのマスと、まだ見ていないマスに道具とお金と素材が落ちていて、見つかった罠と見つかっていない罠がある",
-      run: () => ({
-        ...game({
-          items: [
-            ...[0, 3].map((x) => ({
-              pos: { x, y: 0 },
-              item: { id: x + 10, kind: "bread" as const, count: 1, plus: 0 },
-            })),
-            {
-              pos: { x: 2, y: 0 },
-              item: { id: 20, kind: "potion-heal", count: 1, plus: 0 },
-            },
-          ],
-          traps: [
-            { pos: { x: 0, y: 0 }, kind: "warp", found: true },
-            { pos: { x: 2, y: 0 }, kind: "pit", found: false },
-          ],
-          goldPiles: [
-            { pos: { x: 1, y: 0 }, amount: 30 },
-            { pos: { x: 3, y: 0 }, amount: 30 },
-          ],
+      run: () =>
+        game({
+          floor: {
+            items: [
+              ...[0, 3].map((x) => ({
+                pos: { x, y: 0 },
+                item: { id: x + 10, kind: "bread" as const, count: 1, plus: 0 },
+              })),
+              {
+                pos: { x: 2, y: 0 },
+                item: { id: 20, kind: "potion-heal", count: 1, plus: 0 },
+              },
+            ],
+            traps: [
+              { pos: { x: 0, y: 0 }, kind: "warp", found: true },
+              { pos: { x: 2, y: 0 }, kind: "pit", found: false },
+            ],
+            goldPiles: [
+              { pos: { x: 1, y: 0 }, amount: 30 },
+              { pos: { x: 3, y: 0 }, amount: 30 },
+            ],
+            materialPiles: [
+              { pos: { x: 2, y: 0 }, kind: "bone" },
+              { pos: { x: 3, y: 0 }, kind: "scrap" },
+            ],
+          },
         }),
-        materialPiles: [
-          { pos: { x: 2, y: 0 }, kind: "bone" as const },
-          { pos: { x: 3, y: 0 }, kind: "scrap" as const },
-        ],
-      }),
     },
     when: {
       desc: "3D に並べる道具を決める",

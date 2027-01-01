@@ -46,14 +46,14 @@ export type EnemyTurnContext = {
 
 /** ほかの敵が占めるマス（ボスは 2 × 2 のすべて） */
 const othersOf = (state: GameState, enemy: Enemy) =>
-  state.enemies.filter((e) => e.id !== enemy.id).flatMap(enemyCells);
+  state.floor.enemies.filter((e) => e.id !== enemy.id).flatMap(enemyCells);
 
 /** でたらめな向きへ 1 歩よろける（壁・ほかのキャラクターがあれば動かない） */
 const stagger = (state: GameState, rng: Rng, enemy: Enemy): GameState => {
   const delta = DIRS[ALL_DIRS[rng.int(0, ALL_DIRS.length - 1)] ?? "up"];
   const next = add(enemy.pos, delta);
   const blocked =
-    !canStep(state.map, enemy.pos, delta) ||
+    !canStep(state.floor.map, enemy.pos, delta) ||
     samePos(next, state.hero.player.pos) ||
     othersOf(state, enemy).some((o) => samePos(o, next));
   return blocked ? state : replaceEnemy(state, { ...enemy, pos: next });
@@ -108,7 +108,7 @@ const actBig = (
   const { state } = fought;
   if (
     reaches(
-      state.map,
+      state.floor.map,
       nearestCell(enemy, state.hero.player.pos),
       state.hero.player.pos,
     )
@@ -131,7 +131,7 @@ const actOnce = (
   if (isBig(enemy)) return actBig(state, ctx, enemy);
   if (hasCondition(enemy, "confused") || enemy.carrying)
     return stagger(state, ctx.rng, enemy);
-  const { map } = state;
+  const { map } = state.floor;
   const { player } = state.hero;
   if (reaches(map, enemy.pos, player.pos)) return melee(state, ctx, enemy);
   const cast = castMagic(state, ctx, enemy);
@@ -155,18 +155,18 @@ const actEnemy = (
   ctx: EnemyTurnContext,
   id: number,
 ): GameState => {
-  const before = start.enemies.find((e) => e.id === id);
+  const before = start.floor.enemies.find((e) => e.id === id);
   if (!before) return start;
   const wake = isBig(before) ? wakeBoss : wakeIfNear;
   const woke = wake(start, tickConditions(before).actor);
-  const enemy = woke.enemies.find((e) => e.id === id);
+  const enemy = woke.floor.enemies.find((e) => e.id === id);
   if (!enemy || !inPlay(woke, ctx, enemy)) return woke;
   if (hasCondition(enemy, "sleep") || isCalmKeeper(woke, enemy)) return woke;
   const speed = shiftSpeed(ENEMY_STATS[enemy.kind].speed, enemy);
   const turn = actionsThisTurn(enemy.energy, speed);
   let state = replaceEnemy(woke, { ...enemy, energy: turn.energy });
   for (let n = 0; n < turn.actions && state.hero.player.hp > 0; n++) {
-    const current = state.enemies.find((e) => e.id === id);
+    const current = state.floor.enemies.find((e) => e.id === id);
     if (current) state = actOnce(state, ctx, current);
   }
   return state;
@@ -181,4 +181,7 @@ export const enemiesAct = (
   start: GameState,
   ctx: EnemyTurnContext,
 ): GameState =>
-  start.enemies.reduce((state, { id }) => actEnemy(state, ctx, id), start);
+  start.floor.enemies.reduce(
+    (state, { id }) => actEnemy(state, ctx, id),
+    start,
+  );

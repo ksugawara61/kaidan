@@ -32,17 +32,23 @@ const nameOfEnemy = (enemy: Enemy) => ENEMY_STATS[enemy.kind].name;
 
 export const replaceEnemy = (state: GameState, enemy: Enemy): GameState => ({
   ...state,
-  enemies: state.enemies.map((e) => (e.id === enemy.id ? enemy : e)),
+  floor: {
+    ...state.floor,
+    enemies: state.floor.enemies.map((e) => (e.id === enemy.id ? enemy : e)),
+  },
 });
 
 /** 誰もいない床のうち 1 つ */
 export const randomFloor = (state: GameState, rng: Rng): Pos | undefined => {
-  const taken = [state.hero.player.pos, ...state.enemies.flatMap(enemyCells)];
+  const taken = [
+    state.hero.player.pos,
+    ...state.floor.enemies.flatMap(enemyCells),
+  ];
   const free: Pos[] = [];
-  for (let y = 0; y < state.map.height; y++)
-    for (let x = 0; x < state.map.width; x++) {
+  for (let y = 0; y < state.floor.map.height; y++)
+    for (let x = 0; x < state.floor.map.width; x++) {
       const p = { x, y };
-      if (isWalkable(state.map, p) && !taken.some((t) => samePos(t, p)))
+      if (isWalkable(state.floor.map, p) && !taken.some((t) => samePos(t, p)))
         free.push(p);
     }
   return free[rng.int(0, free.length - 1)];
@@ -120,11 +126,11 @@ const clearLine = (state: GameState, from: Pos): boolean => {
   if (!dir) return false;
   let pos = from;
   for (let n = 1; n < dist; n++) {
-    if (!canStep(state.map, pos, DIRS[dir])) return false;
+    if (!canStep(state.floor.map, pos, DIRS[dir])) return false;
     pos = add(pos, DIRS[dir]);
-    if (enemyAt(state.enemies, pos)) return false;
+    if (enemyAt(state.floor.enemies, pos)) return false;
   }
-  return canStep(state.map, pos, DIRS[dir]);
+  return canStep(state.floor.map, pos, DIRS[dir]);
 };
 
 /** 離れた一直線上にプレイヤーがいれば、2 回に 1 回魔法を撃つ。撃たなければ undefined */
@@ -166,4 +172,4 @@ export const isVisible = (
   state: GameState,
   visible: readonly boolean[],
   enemy: Enemy,
-): boolean => enemyCells(enemy).some((c) => visible[index(state.map, c)]);
+): boolean => enemyCells(enemy).some((c) => visible[index(state.floor.map, c)]);

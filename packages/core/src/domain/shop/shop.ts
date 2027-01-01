@@ -1,5 +1,5 @@
 import { ITEM_DEFS } from "../item/defs.ts";
-import type { Item } from "../state/types.ts";
+import type { Item } from "../item/types.ts";
 
 /** 分類ごとの値段のもと（ゴールド）。武器・盾は強さ、矢は 1 本あたり */
 const BASE_PRICE = {

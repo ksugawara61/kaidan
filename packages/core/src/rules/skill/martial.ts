@@ -12,7 +12,7 @@ const blow = (state: GameState, enemy: Enemy, bonus: number): number =>
 
 /** 怒っていない店主は技の相手にしない */
 const foes = (state: GameState, pick: (e: Enemy) => boolean): Enemy[] =>
-  state.enemies.filter((e) => !isCalmKeeper(state, e) && pick(e));
+  state.floor.enemies.filter((e) => !isCalmKeeper(state, e) && pick(e));
 
 /** 敵それぞれに、今の状態で効き目を出す（途中で倒れた敵は飛ばす） */
 const each = (
@@ -21,7 +21,7 @@ const each = (
   hit: (s: GameState, e: Enemy) => GameState,
 ): GameState =>
   targets.reduce((s, target) => {
-    const current = s.enemies.find((e) => e.id === target.id);
+    const current = s.floor.enemies.find((e) => e.id === target.id);
     return current ? hit(s, current) : s;
   }, state);
 
@@ -31,7 +31,7 @@ export const smash = (state: GameState, power: number): GameState => {
   const to = add(from, DIRS[state.hero.facing]);
   const [enemy] = foes(
     state,
-    (e) => occupies(e, to) && reaches(state.map, from, to),
+    (e) => occupies(e, to) && reaches(state.floor.map, from, to),
   );
   const swing = {
     type: "attack",
@@ -53,7 +53,7 @@ export const smash = (state: GameState, power: number): GameState => {
 export const sweep = (state: GameState, power: number): GameState => {
   const from = state.hero.player.pos;
   const near = foes(state, (e) =>
-    reaches(state.map, from, nearestCell(e, from)),
+    reaches(state.floor.map, from, nearestCell(e, from)),
   );
   if (near.length === 0)
     return { ...state, log: withLog(state.log, "空を切った。") };
@@ -66,6 +66,6 @@ export const sweep = (state: GameState, power: number): GameState => {
 export const roar = (state: GameState): GameState =>
   each(
     state,
-    foes(state, (e) => seenBy(state.visible, state.map, e)),
+    foes(state, (e) => seenBy(state.floor.visible, state.floor.map, e)),
     (s, e) => afflictEnemy(s, e, "slow"),
   );

@@ -1,9 +1,10 @@
 import {
   type Bag,
-  type Hero,
+  type Floor,
   type GameState,
-  ITEM_DEFS,
+  type Hero,
   type Item,
+  ITEM_DEFS,
   type ItemKind,
   newGame,
   type Pos,
@@ -22,7 +23,7 @@ const PLAYER = new Set(["@", "=", "*"]);
 /** ボスの大技が来る床（"!" と "*"）があれば、なぎ払いの予告を出したボスの状態を作る */
 const telegraphed = (
   cells: readonly { c: string; pos: Pos }[],
-): GameState["boss"] => {
+): Floor["boss"] => {
   const danger = cells.filter(({ c }) => c === "!" || c === "*");
   if (danger.length === 0) return undefined;
   return {
@@ -47,9 +48,10 @@ const telegraphed = (
  */
 export const fixture = (
   rows: readonly string[],
-  overrides: Partial<Omit<GameState, "bag" | "hero">> & {
+  overrides: Partial<Omit<GameState, "bag" | "hero" | "floor">> & {
     bag?: Partial<Bag>;
     hero?: Partial<Hero>;
+    floor?: Partial<Floor>;
   } = {},
 ): GameState => {
   const base = newGame(1);
@@ -73,21 +75,24 @@ export const fixture = (
     }));
   return {
     ...base,
-    map: { width, height: rows.length, tiles },
-    enemies,
-    explored: tiles.map(() => true),
-    visible: tiles.map(() => true),
-    items: [],
-    traps: [],
-    goldPiles: [],
-    materialPiles: [],
-    boss: telegraphed(cells),
-    rooms: [{ x: 1, y: 1, w: width - 2, h: rows.length - 2 }],
     knowledge: {
       ...base.knowledge,
       identified: Object.keys(ITEM_DEFS) as ItemKind[],
     },
     ...overrides,
+    floor: {
+      map: { width, height: rows.length, tiles },
+      enemies,
+      explored: tiles.map(() => true),
+      visible: tiles.map(() => true),
+      items: [],
+      traps: [],
+      goldPiles: [],
+      materialPiles: [],
+      boss: telegraphed(cells),
+      rooms: [{ x: 1, y: 1, w: width - 2, h: rows.length - 2 }],
+      ...overrides.floor,
+    },
     hero: {
       ...base.hero,
       player: { ...base.hero.player, pos: player },

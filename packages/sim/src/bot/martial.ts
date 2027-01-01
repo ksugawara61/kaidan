@@ -17,13 +17,17 @@ const ROAR_AT = 3;
 
 /** 怒っていない店主は狙わない */
 const hostile = (state: GameState, id: number): boolean =>
-  !(state.shop && !state.shop.angry && state.shop.keeper === id);
+  !(
+    state.floor.shop &&
+    !state.floor.shop.angry &&
+    state.floor.shop.keeper === id
+  );
 
 /** 角をまたがずに殴れる隣の敵の向き */
 const adjacent = (state: GameState): Dir[] => {
   const p = state.hero.player.pos;
   return STEPS.filter((s) =>
-    state.enemies.some(
+    state.floor.enemies.some(
       (e) =>
         hostile(state, e.id) &&
         enemyAt([e], { x: p.x + s.x, y: p.y + s.y }) &&
@@ -33,10 +37,10 @@ const adjacent = (state: GameState): Dir[] => {
 };
 
 const visible = (state: GameState): number =>
-  state.enemies.filter(
+  state.floor.enemies.filter(
     (e) =>
       hostile(state, e.id) &&
-      state.visible[e.pos.y * state.map.width + e.pos.x],
+      state.floor.visible[e.pos.y * state.floor.map.width + e.pos.x],
   ).length;
 
 /**

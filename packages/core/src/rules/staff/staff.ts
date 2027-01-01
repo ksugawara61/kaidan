@@ -41,7 +41,8 @@ export const knock = (
   for (let n = 0; n < KNOCK_DISTANCE; n++) {
     const next = add(pos, DIRS[dir]);
     const blocked =
-      !canStep(state.map, pos, DIRS[dir]) || !!enemyAt(state.enemies, next);
+      !canStep(state.floor.map, pos, DIRS[dir]) ||
+      !!enemyAt(state.floor.enemies, next);
     if (blocked) break;
     pos = next;
   }
@@ -49,7 +50,12 @@ export const knock = (
   return hurtEnemy(
     {
       ...state,
-      enemies: state.enemies.map((e) => (e.id === enemy.id ? moved : e)),
+      floor: {
+        ...state.floor,
+        enemies: state.floor.enemies.map((e) =>
+          e.id === enemy.id ? moved : e,
+        ),
+      },
     },
     moved,
     power,
@@ -58,9 +64,11 @@ export const knock = (
 
 /** 見えている敵すべてに power のダメージ（雷の石板・雷の呪文） */
 export const blast = (state: GameState, power: number): GameState => {
-  const seen = state.enemies.filter((e) => seenBy(state.visible, state.map, e));
+  const seen = state.floor.enemies.filter((e) =>
+    seenBy(state.floor.visible, state.floor.map, e),
+  );
   return seen.reduce((s, enemy) => {
-    const current = s.enemies.find((e) => e.id === enemy.id);
+    const current = s.floor.enemies.find((e) => e.id === enemy.id);
     return current ? hurtEnemy(s, current, spellPower(current, power)) : s;
   }, state);
 };

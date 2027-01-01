@@ -1,11 +1,11 @@
-import type { GameState } from "@kaidan/core";
+import type { Floor } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
 import { type TilesView, transformTiles } from "./transform";
 
 /** 横 4 マス × 縦 1 マスの床 */
-const field = (): Pick<GameState, "map" | "visible" | "explored"> => ({
+const field = (): Pick<Floor, "map" | "visible" | "explored"> => ({
   map: { width: 4, height: 1, tiles: ["floor", "floor", "floor", "floor"] },
   visible: [true, true, true, false],
   explored: [true, true, true, false],

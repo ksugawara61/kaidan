@@ -174,20 +174,19 @@ export type FloorThingsView = {
  * 薬・石板・杖は冒険ごとの見た目で描く
  */
 export const transformFloorItems = (
-  game: Pick<GameState, "map" | "explored" | "items" | "knowledge"> &
-    Pick<GameState, "traps" | "goldPiles" | "materialPiles">,
+  game: Pick<GameState, "knowledge" | "floor">,
 ): FloorThingsView => {
-  const { map, explored } = game;
+  const { map, explored } = game.floor;
   return [
-    ...game.traps
+    ...game.floor.traps
       .filter((t) => t.found)
       .map((t, i) => ({ key: `trap-${i}`, pos: t.pos, look: t.kind })),
-    ...[...game.goldPiles, ...game.materialPiles].map((p) => ({
+    ...[...game.floor.goldPiles, ...game.floor.materialPiles].map((p) => ({
       key: `${"kind" in p ? "material" : "gold"}-${p.pos.x}-${p.pos.y}`,
       pos: p.pos,
       look: "kind" in p ? p.kind : p,
     })),
-    ...game.items.map((f) => ({
+    ...game.floor.items.map((f) => ({
       key: `item-${f.item.id}`,
       pos: f.pos,
       look: game.knowledge.appearances[f.item.kind]?.look ?? f.item.kind,
@@ -199,27 +198,14 @@ export const transformFloorItems = (
 
 /** 状態から、探索済みのマスの道具と見えているキャラクターを 3D に並べる形にする。last は最後の 1 手 */
 export const transformScene = (
-  game: Pick<
-    GameState,
-    | "map"
-    | "visible"
-    | "explored"
-    | "hero"
-    | "enemies"
-    | "items"
-    | "knowledge"
-    | "traps"
-    | "goldPiles"
-    | "materialPiles"
-    | "job"
-    | "boss"
-  >,
+  game: Pick<GameState, "hero" | "knowledge" | "job" | "floor">,
   last?: LastStep,
 ): SceneView => {
   // ボスは大技の予告中と放った手には、その向きを向く（予告は 1 体のボスだけが持つ）
-  const aim = game.boss?.telegraph ?? last?.previous.boss?.telegraph;
-  const enemies = game.enemies
-    .filter((e) => transformEnemySeen(e, game))
+  const aim =
+    game.floor.boss?.telegraph ?? last?.previous.floor.boss?.telegraph;
+  const enemies = game.floor.enemies
+    .filter((e) => transformEnemySeen(e, game.floor))
     .map((e) => ({
       key: `enemy-${e.id}`,
       ...transformEnemyPlace(e),

@@ -20,7 +20,7 @@ describe("item", () => {
         desc: "道具が持ち物に入る",
         run: (next) => {
           expect(next.bag.inventory.map((i) => i.kind)).toEqual(["bread"]);
-          expect(next.items).toEqual([]);
+          expect(next.floor.items).toEqual([]);
         },
       },
       {
@@ -44,7 +44,7 @@ describe("item", () => {
     yields: {
       desc: "拾わずに乗るだけになる",
       run: (next: GameState) => {
-        expect(next.items).toHaveLength(1);
+        expect(next.floor.items).toHaveLength(1);
         expect(next.bag.inventory).toHaveLength(20);
       },
     },
@@ -59,9 +59,12 @@ describe("item", () => {
         });
         return {
           ...s,
-          items: [
-            { pos: { x: 2, y: 1 }, item: testItem("arrow", { count: 5 }) },
-          ],
+          floor: {
+            ...s.floor,
+            items: [
+              { pos: { x: 2, y: 1 }, item: testItem("arrow", { count: 5 }) },
+            ],
+          },
         };
       },
     },
@@ -141,7 +144,7 @@ describe("item", () => {
     yields: {
       desc: "見えている敵がみなダメージを受ける",
       run: (next: GameState) =>
-        expect(next.enemies.map((e) => e.hp)).toEqual([20, 20]),
+        expect(next.floor.enemies.map((e) => e.hp)).toEqual([20, 20]),
     },
   });
 
@@ -152,13 +155,17 @@ describe("item", () => {
         const s = fixture(["#####", "#@#.#", "#####"], {
           inventory: [testItem("tablet-map")],
         });
-        return { ...s, explored: s.explored.map(() => false) };
+        return {
+          ...s,
+          floor: { ...s.floor, explored: s.floor.explored.map(() => false) },
+        };
       },
     },
     when: { desc: "地図の石板を読む", run: (s) => advance(s, use(100)) },
     yields: {
       desc: "階全体を見たことになる",
-      run: (next: GameState) => expect(next.explored.every(Boolean)).toBe(true),
+      run: (next: GameState) =>
+        expect(next.floor.explored.every(Boolean)).toBe(true),
     },
   });
 
@@ -185,8 +192,10 @@ describe("item", () => {
         desc: "素手より大きなダメージを与える",
         // 素手は攻撃 4 − 防御 2 ± 1、岩角の剣は 4 + 4 − 2 ± 1
         run: ([bare, armed]) => {
-          expect(50 - (bare.enemies[0]?.hp ?? 0)).toBeLessThanOrEqual(3);
-          expect(50 - (armed.enemies[0]?.hp ?? 0)).toBeGreaterThanOrEqual(5);
+          expect(50 - (bare.floor.enemies[0]?.hp ?? 0)).toBeLessThanOrEqual(3);
+          expect(50 - (armed.floor.enemies[0]?.hp ?? 0)).toBeGreaterThanOrEqual(
+            5,
+          );
         },
       },
     ],
@@ -226,7 +235,9 @@ describe("item", () => {
       {
         desc: "盾が床に落ちる",
         run: (next) =>
-          expect(next.items.map((f) => f.item.kind)).toEqual(["wood-shield"]),
+          expect(next.floor.items.map((f) => f.item.kind)).toEqual([
+            "wood-shield",
+          ]),
       },
       {
         desc: "装備も外れる",
@@ -244,7 +255,10 @@ describe("item", () => {
         });
         return {
           ...s,
-          items: [{ pos: s.hero.player.pos, item: testItem("bread") }],
+          floor: {
+            ...s.floor,
+            items: [{ pos: s.hero.player.pos, item: testItem("bread") }],
+          },
         };
       },
     },

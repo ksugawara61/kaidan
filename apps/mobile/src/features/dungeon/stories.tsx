@@ -2,6 +2,7 @@ import {
   type Actor,
   type Bag,
   type EnemyKind,
+  type Floor,
   type GameState,
   type Hero,
   newGame,
@@ -50,8 +51,8 @@ const standAt = (state: GameState, pos: Pos): GameState =>
 
 /** プレイヤーを階段の上に動かす */
 const onStairs = (state: GameState): GameState => {
-  const i = state.map.tiles.indexOf("stairs");
-  const { width } = state.map;
+  const i = state.floor.map.tiles.indexOf("stairs");
+  const { width } = state.floor.map;
   return standAt(state, { x: i % width, y: Math.floor(i / width) });
 };
 
@@ -76,27 +77,26 @@ export const Explored: Story = withSave(
 );
 
 /** プレイヤーから、d に 2 つずつ並べたずれ（横・縦）だけ離れたマスのうち、壁でないもの */
-const floorsNear = (state: GameState, d: readonly number[]): Pos[] =>
+const floorsNear = ({ hero, floor }: GameState, d: readonly number[]): Pos[] =>
   d
     .flatMap((dx, i) => (i % 2 ? [] : [{ dx, dy: d[i + 1] ?? 0 }]))
     .map(({ dx, dy }) => ({
-      x: state.hero.player.pos.x + dx,
-      y: state.hero.player.pos.y + dy,
+      x: hero.player.pos.x + dx,
+      y: hero.player.pos.y + dy,
     }))
-    .filter((p) => state.map.tiles[p.y * state.map.width + p.x] !== "wall");
+    .filter((p) => floor.map.tiles[p.y * floor.map.width + p.x] !== "wall");
 
 const LOOT = ["bread", "potion-heal", "sword", "wood-shield", "arrow"] as const;
 
 /** 道具が落ちている。パンを足元に、薬・剣・盾・矢をプレイヤーの近くの床に置く */
 const withItems = (state: GameState): GameState => {
   const floors = floorsNear(state, [0, 0, -1, 1, 0, -1, 1, 1, -1, -1]);
-  return {
-    ...state,
+  return withFloor(state, {
     items: floors.map((pos, i) => ({
       pos,
       item: { id: 900 + i, kind: LOOT[i] ?? "bread", count: 1, plus: 0 },
     })),
-  };
+  });
 };
 
 /** 周りに置く敵の強さ */
@@ -115,16 +115,21 @@ const withMonsters = (
   ],
 ): GameState => {
   const cells = floorsNear(state, [2, 0, -2, 1, 0, -2, 2, 2, -2, -2, 1, -2]);
-  return {
-    ...state,
+  return withFloor(state, {
     enemies: cells.slice(0, kinds.length).map((pos, i) => ({
       id: 800 + i,
       kind: kinds[i] ?? "jelly",
       pos,
       ...STATS,
     })),
-  };
+  });
 };
+
+/** 階（floor）のうち、patch の項目だけを変える */
+const withFloor = (state: GameState, patch: Partial<Floor>): GameState => ({
+  ...state,
+  floor: { ...state.floor, ...patch },
+});
 
 /** 持ち歩く物のうち、bag の項目だけを変える */
 const withBag = (state: GameState, bag: Partial<Bag>): GameState => ({
@@ -134,31 +139,37 @@ const withBag = (state: GameState, bag: Partial<Bag>): GameState => ({
 
 /** 見つかった罠が周りにある */
 export const Traps: Story = withSave({
-  ...start,
-  // 右隣に落とし穴、左下にワープ
-  traps: (["pit", "warp"] as const).map((kind, i) => ({
-    pos: { x: here.x + (i ? -1 : 1), y: here.y + i },
-    kind,
-    found: true,
-  })),
+  ...withFloor(start, {
+    // 右隣に落とし穴、左下にワープ
+    traps: (["pit", "warp"] as const).map((kind, i) => ({
+      pos: { x: here.x + (i ? -1 : 1), y: here.y + i },
+      kind,
+      found: true,
+    })),
+  }),
   log: ["罠を見つけた。"],
 });
+
+/** 店の場面の持ち物（未払いのパン）と風呂敷 */
+const UNPAID = {
+  gold: 120,
+  inventory: [{ id: 870, kind: "bread", count: 1, plus: 0, unpaid: 35 }],
+} as const;
+const mat = { ...around, w: 3, h: 3 };
 
 /**
  * 店。3 × 3 の風呂敷の真ん中に立ち、風呂敷に売り物が並び、右隣に店主が立つ。未払いのパンを持っている。
  * 足元の売り物は拾わずに乗っていて「拾う」が出る。左へ 2 歩で風呂敷を出ようとすると店主が確かめる
  */
 export const Shop: Story = withSave({
-  ...withBag(withMonsters(start, ["shopkeeper"]), {
-    gold: 120,
-    inventory: [{ id: 870, kind: "bread", count: 1, plus: 0, unpaid: 35 }],
+  ...withFloor(withMonsters(withBag(start, UNPAID), ["shopkeeper"]), {
+    shop: { room: 0, keeper: 800, angry: false, mat },
+    items: [-1, 0, 1].map((dx, i) => ({
+      pos: { x: here.x + dx, y: here.y + (dx && 1) },
+      item: { id: 860 + i, kind: "potion-heal" as const, count: 1, plus: 0 },
+      price: 50,
+    })),
   }),
-  shop: { room: 0, keeper: 800, angry: false, mat: { ...around, w: 3, h: 3 } },
-  items: [-1, 0, 1].map((dx, i) => ({
-    pos: { x: here.x + dx, y: here.y + (dx && 1) },
-    item: { id: 860 + i, kind: "potion-heal" as const, count: 1, plus: 0 },
-    price: 50,
-  })),
   log: ["パン（35 ゴールド）を拾った。"],
 });
 
@@ -234,20 +245,16 @@ export const Turning: Story = {
 /** 階段の上。攻撃のボタンの上に「降りる」が出る（攻撃のボタンの位置は変わらない） */
 export const OnStairs: Story = withSave(onStairs(start));
 
+const deeper = step(onStairs(start), { type: "descend" }).state;
 /** 階段を降りて地下 2 階へ。レベルも上がっている */
-export const Deeper: Story = withSave(
-  withHero(step(onStairs(start), { type: "descend" }).state, {
-    level: 4,
-    xp: 17,
-  }),
-);
+export const Deeper: Story = withSave(withHero(deeper, { level: 4, xp: 17 }));
 
 /** 岩角の洞の地下 4 階から最下階へ降り、眠るボスの 2 マス下まで来て起こした。ボスは 2 × 2 の大きさで、HUD にボスの体力のバーが出る */
 const arrived = step(
   { ...onStairs(newGame(SEED, "swordsman", "shallow")), depth: 4 },
   { type: "descend" },
 ).state;
-const den = arrived.enemies[0]?.pos ?? arrived.hero.player.pos;
+const den = arrived.floor.enemies[0]?.pos ?? arrived.hero.player.pos;
 const below = { x: den.x, y: den.y + 3 };
 const lair = standAt(withHero(arrived, { facing: "up" }), below);
 
@@ -261,14 +268,12 @@ const cells = [2, 3, 4, 5].flatMap((y) =>
 );
 const raging = { stunned: 0, cooldown: 0, resisted: {}, enraged: true };
 const telegraph = { move: "charge", wait: 1, dir: "down", cells } as const;
-export const Charge: Story = withSave({
-  ...lair,
-  boss: { ...raging, telegraph, broken: true },
-});
+export const Charge: Story = withSave(
+  withFloor(lair, { boss: { ...raging, telegraph, broken: true } }),
+);
 /** ボスを倒したあと。「踏破！」が出て、8 方向パッドは押せない */
 export const Cleared: Story = withSave({
-  ...lair,
-  enemies: [],
+  ...withFloor(lair, { enemies: [] }),
   status: "cleared",
   log: [...lair.log, "岩角の獣を討ち取った！"],
 });

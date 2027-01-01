@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { GameState } from "../../domain/state/types.ts";
-import { fixture } from "../../rules/turn/fixture.ts";
+import { fixture, withOver } from "../../rules/turn/fixture.ts";
 import { type StepResult, step } from "../../rules/turn/game.ts";
 import { spec } from "./spec.ts";
 
@@ -33,7 +33,8 @@ describe("combat", () => {
       {
         desc: "敵の体力が減った分が、起きたことに並ぶ",
         run: ({ s, state, events }) => {
-          const hurt = (s.enemies[0]?.hp ?? 0) - (state.enemies[0]?.hp ?? 0);
+          const hurt =
+            (s.floor.enemies[0]?.hp ?? 0) - (state.floor.enemies[0]?.hp ?? 0);
           expect(events).toContainEqual({
             type: "damage",
             target: 1,
@@ -90,15 +91,17 @@ describe("combat", () => {
   specIt(spec, "events.greet", {
     given: {
       desc: "隣に怒っていない店主がいる",
-      run: (): GameState => ({
-        ...fixture(["#####", "#@o.#", "#####"]),
-        shop: {
-          room: 0,
-          keeper: 1,
-          angry: false,
-          mat: { x: 1, y: 1, w: 1, h: 1 },
-        },
-      }),
+      run: (): GameState =>
+        withOver(fixture(["#####", "#@o.#", "#####"]), {
+          floor: {
+            shop: {
+              room: 0,
+              keeper: 1,
+              angry: false,
+              mat: { x: 1, y: 1, w: 1, h: 1 },
+            },
+          },
+        }),
     },
     when: { desc: "店主の方向を攻撃する", run: (s) => step(s, attackRight) },
     yields: {
@@ -150,7 +153,13 @@ describe("combat", () => {
           ...s,
           // 10 ターンごとに 1 回復する。次の手が 10 ターン目
           turn: 9,
-          enemies: s.enemies.map((e) => ({ ...e, conditions: { sleep: 5 } })),
+          floor: {
+            ...s.floor,
+            enemies: s.floor.enemies.map((e) => ({
+              ...e,
+              conditions: { sleep: 5 },
+            })),
+          },
         };
       },
     },

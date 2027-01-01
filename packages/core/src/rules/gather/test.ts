@@ -76,7 +76,8 @@ describe("gather", () => {
     },
     yields: {
       desc: "素材の置き場所も同じになる",
-      run: ([a, b]) => expect(a.materialPiles).toEqual(b.materialPiles),
+      run: ([a, b]) =>
+        expect(a.floor.materialPiles).toEqual(b.floor.materialPiles),
     },
   });
 
@@ -100,7 +101,7 @@ describe("gather", () => {
       desc: "ボスの大部屋には素材が落ちていない",
       run: (next) => {
         expect(next.depth).toBe(5);
-        expect(next.materialPiles).toEqual([]);
+        expect(next.floor.materialPiles).toEqual([]);
       },
     },
   });
@@ -113,7 +114,7 @@ describe("gather", () => {
           bag: {
             materials: { bone: 1 },
           },
-          materialPiles: [{ pos: { x: 2, y: 1 }, kind: "bone" }],
+          floor: { materialPiles: [{ pos: { x: 2, y: 1 }, kind: "bone" }] },
         }),
     },
     when: {
@@ -128,7 +129,7 @@ describe("gather", () => {
         desc: "獣の骨が 1 つ増え、床の骨はなくなる",
         run: ({ next }) => {
           expect(next.bag.materials).toEqual({ bone: 2 });
-          expect(next.materialPiles).toEqual([]);
+          expect(next.floor.materialPiles).toEqual([]);
         },
       },
       {

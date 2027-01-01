@@ -38,7 +38,8 @@ export const promptLeave = (
   const delta = DIRS[dir];
   const to = add(from, delta);
   const blocked =
-    !canStep(state.map, from, delta) || !!enemyAt(state.enemies, to);
+    !canStep(state.floor.map, from, delta) ||
+    !!enemyAt(state.floor.enemies, to);
   if (
     blocked ||
     !pending(state) ||
@@ -49,7 +50,7 @@ export const promptLeave = (
   return {
     ...state,
     hero: { ...state.hero, facing: dir },
-    prompt: { dir },
+    floor: { ...state.floor, prompt: { dir } },
     log: withLog(state.log, askLine(state)),
   };
 };
@@ -65,8 +66,9 @@ export const answerPrompt = (
   state: GameState,
   choice: ShopAnswer,
 ): Answered => {
-  const { prompt, ...rest } = state;
+  const { prompt, ...floor } = state.floor;
   if (!prompt) return { state };
+  const rest = { ...state, floor };
   if (choice === "back")
     return {
       state: { ...rest, log: withLog(state.log, "店主「ごゆっくりどうぞ」") },

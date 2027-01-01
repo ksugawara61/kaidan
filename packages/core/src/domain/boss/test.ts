@@ -31,15 +31,18 @@ const lair = (
     hero: { ...base.hero, player: { ...base.hero.player, maxHp: 200 } },
     dungeon: dragon ? "deep" : "shallow",
     depth: dragon ? 25 : 5,
-    boss: { ...freshBoss(), ...fight },
-    enemies: base.enemies.map((e) =>
-      dragon ? { ...e, kind: "ash-dragon", hp: 680, maxHp: 680 } : e,
-    ),
+    floor: {
+      ...base.floor,
+      boss: { ...freshBoss(), ...fight },
+      enemies: base.floor.enemies.map((e) =>
+        dragon ? { ...e, kind: "ash-dragon", hp: 680, maxHp: 680 } : e,
+      ),
+    },
   };
 };
 
 const bossOf = (s: GameState): Enemy => {
-  const found = s.enemies[0];
+  const found = s.floor.enemies[0];
   if (!found) throw new Error("ボスがいない");
   return found;
 };
@@ -126,7 +129,10 @@ describe("boss.part", () => {
       desc: "角が折れていないときと折れたときで、突進を受ける",
       run: (s: GameState) => ({
         whole: chargeTaken(s),
-        broken: chargeTaken({ ...s, boss: { ...freshBoss(), broken: true } }),
+        broken: chargeTaken({
+          ...s,
+          floor: { ...s.floor, boss: { ...freshBoss(), broken: true } },
+        }),
       }),
     },
     yields: {
@@ -158,7 +164,7 @@ describe("boss.part", () => {
       {
         desc: "なぎ払いの強さが 150% から 100% に下がる",
         run: (s) =>
-          expect(movePower(s.boss, "ash-dragon", "sweep", 150)).toBe(100),
+          expect(movePower(s.floor.boss, "ash-dragon", "sweep", 150)).toBe(100),
       },
     ],
   });

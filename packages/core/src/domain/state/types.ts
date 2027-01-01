@@ -1,88 +1,26 @@
-import type { Actor } from "../actor/types.ts";
 import type { Bag } from "../bag/types.ts";
-import type { BossState } from "../boss/types.ts";
-import type { Dir, FloorMap, Pos, RoomRect } from "../grid/types.ts";
+import type { EnemyKind } from "../enemy/types.ts";
+import type { Floor } from "../floor/types.ts";
+import type { Pos } from "../grid/types.ts";
 import type { Hero } from "../hero/types.ts";
-import type { Item } from "../item/types.ts";
 import type { Knowledge } from "../knowledge/types.ts";
-import type { MaterialKind } from "../material/types.ts";
 
 export type { Actor } from "../actor/types.ts";
 export type { Bag, Equipment } from "../bag/types.ts";
 export type { Condition, Conditions } from "../condition/types.ts";
-export type { Hero } from "../hero/types.ts";
+export type { Enemy, EnemyKind } from "../enemy/types.ts";
+export type {
+  Floor,
+  FloorItem,
+  GoldPile,
+  MaterialPile,
+} from "../floor/types.ts";
 export type { Dir, FloorMap, Pos, RoomRect, Tile } from "../grid/types.ts";
+export type { Hero } from "../hero/types.ts";
 export type { Item, ItemKind } from "../item/types.ts";
 export type { Appearance, ItemLook, Knowledge } from "../knowledge/types.ts";
-
-export type EnemyKind =
-  | "rat"
-  | "goblin"
-  | "orc"
-  | "bat"
-  | "jelly"
-  | "thief"
-  | "rustbug"
-  | "mage"
-  | "wraith"
-  | "sleeper"
-  | "brute"
-  | "berserker"
-  | "sorcerer"
-  | "knight"
-  | "shopkeeper"
-  | "horned-beast"
-  | "ash-dragon";
-
-export type Enemy = Actor & {
-  readonly kind: EnemyKind;
-  /** 行動のためにためた力。毎ターン速さの分だけたまり、2 たまるごとに 1 回動く（domain/enemy） */
-  readonly energy: number;
-  /** 盗んで持っている道具。倒すと落とす */
-  readonly carrying?: Item;
-  /** 持っているお金。倒すと落とす */
-  readonly gold?: number;
-};
-
-/** 床に落ちている道具。1 マスに 1 つまで */
-export type FloorItem = {
-  readonly pos: Pos;
-  readonly item: Item;
-  /** 店の売り物ならその値段（ゴールド） */
-  readonly price?: number;
-  /** 売るために店に置いた自分の物なら、店を出るときに受け取る買い取り値（ゴールド） */
-  readonly selling?: number;
-};
-
-/** 床に落ちているお金 */
-export type GoldPile = { readonly pos: Pos; readonly amount: number };
-
-/** 道中の床に落ちている素材。踏むと 1 つ拾う（持ち物の枠は使わない） */
-export type MaterialPile = { readonly pos: Pos; readonly kind: MaterialKind };
-
-/**
- * この階の店。room は rooms の位置、keeper は店主の敵 id、angry は払わずに出たか店主を殴った。
- * mat は部屋の中に敷いた 3 × 3 の風呂敷で、売り物はここにだけ並び、ここに置いた物だけを買い取る
- */
-export type Shop = Readonly<
-  Record<"room" | "keeper", number> & { angry: boolean; mat: RoomRect }
->;
-
-/**
- * 店主の確認。払っていない物か売るために置いた物があるまま、風呂敷の外へ dir の方向に歩こうとした。
- * answer 行動で答えるまで歩かない（ほかの行動をすると確認は取り下げる）
- */
-export type ShopPrompt = { readonly dir: Dir };
-
-/** 罠の種類。名前と効き目は domain/trap・rules/trap に書く */
-export type TrapKind = "pit" | "poison" | "warp" | "hunger" | "rust" | "sleep";
-
-/** 床に仕掛けられた罠。found になるまでプレイヤーには見えない */
-export type Trap = {
-  readonly pos: Pos;
-  readonly kind: TrapKind;
-  readonly found: boolean;
-};
+export type { Shop, ShopPrompt } from "../shop/types.ts";
+export type { Trap, TrapKind } from "../trap/types.ts";
 
 /** cleared は最下階のボスを倒して冒険をやり遂げた */
 export type Status = "playing" | "dead" | "cleared";
@@ -104,10 +42,10 @@ export type SkillKind =
 /** ダンジョン。冒険を始めるときに選ぶ。深さと最下階のボスは domain/dungeon の表に書く */
 export type Dungeon = "shallow" | "deep";
 
-/** ゲームの状態。子の領域の状態は、その領域の型のまま項目に入れて持つ（bag は domain/bag、hero は domain/hero） */
+/** ゲームの状態。子の領域の状態は、その領域の型のまま項目に入れて持つ（bag は domain/bag、hero は domain/hero、floor は domain/floor） */
 export type GameState = {
-  /** 20 でプレイヤーの体・向き・レベル・満腹度を hero の中に入れた（19 で bag）。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 20;
+  /** 21 で今いる階を floor の中に入れた（19 で bag、20 で hero）。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 21;
   readonly seed: number;
   /** 入ったダンジョン。最下階の大部屋でボスを倒すと冒険をやり遂げる */
   readonly dungeon: Dungeon;
@@ -117,35 +55,13 @@ export type GameState = {
   readonly rngState: number;
   readonly depth: number;
   readonly turn: number;
-  readonly map: FloorMap;
-  readonly enemies: readonly Enemy[];
-  /** 床に落ちている道具 */
-  readonly items: readonly FloorItem[];
-  /** この階の罠 */
-  readonly traps: readonly Trap[];
-  /** この階の部屋。部屋の中にいると部屋全体が見え、通路では周り 1 マスだけ見える */
-  readonly rooms: readonly RoomRect[];
-  /** この階に落ちているお金 */
-  readonly goldPiles: readonly GoldPile[];
-  /** この階の床に落ちている素材 */
-  readonly materialPiles: readonly MaterialPile[];
-  /** この階の店 */
-  readonly shop?: Shop;
-  /** 最下階のボスの大技の予告・隙・怒り。ほかの階にはない */
-  readonly boss?: BossState;
-  /** 店主が確認しているところ（答えるまで歩かない） */
-  readonly prompt?: ShopPrompt;
-  /** まだ入っていないモンスターハウスの部屋（rooms の位置）。入ると敵が起きて消える */
-  readonly monsterHouse?: number;
   readonly knowledge: Knowledge;
   /** 持ち歩いている物（持ち物・装備・お金・素材） */
   readonly bag: Bag;
   /** プレイヤーその人（体・向き・レベル・満腹度） */
   readonly hero: Hero;
-  /** 一度でも見えたマス（1 次元、map.tiles と同じ並び） */
-  readonly explored: readonly boolean[];
-  /** 今見えているマス */
-  readonly visible: readonly boolean[];
+  /** 今いる階（地形・敵・床の物・店・ボス・視界） */
+  readonly floor: Floor;
   readonly log: readonly string[];
   /**
    * この手で起きたこと。1 手の途中でたまり、step が取り出して空に戻す（step の外では空）。

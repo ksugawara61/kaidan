@@ -12,7 +12,7 @@ import { withLog } from "../combat/combat.ts";
 const turnsFor = (state: GameState, condition: Condition): number => {
   if (condition === "sealed") return BOSS_SEAL_TURNS;
   if (condition !== "sleep" && condition !== "slow") return 0;
-  return resistedTurns(condition, state.boss?.resisted[condition] ?? 0);
+  return resistedTurns(condition, state.floor.boss?.resisted[condition] ?? 0);
 };
 
 /**
@@ -26,7 +26,7 @@ export const afflictBoss = (
 ): GameState => {
   const name = ENEMY_STATS[boss.kind].name;
   const turns = turnsFor(state, condition);
-  const fight = state.boss ?? freshBoss();
+  const fight = state.floor.boss ?? freshBoss();
   const counted =
     condition === "sleep" || condition === "slow"
       ? {
@@ -40,19 +40,22 @@ export const afflictBoss = (
   if (turns <= 0)
     return {
       ...state,
-      boss: counted,
+      floor: { ...state.floor, boss: counted },
       log: withLog(state.log, `${name}には効かなかった。`),
     };
   const { telegraph: _cancelled, ...calm } = counted;
   const stops = condition === "sleep" || condition === "sealed";
   return {
     ...state,
-    boss: stops ? calm : counted,
-    enemies: state.enemies.map((e) =>
-      e.id === boss.id
-        ? { ...e, conditions: { ...e.conditions, [condition]: turns } }
-        : e,
-    ),
+    floor: {
+      ...state.floor,
+      boss: stops ? calm : counted,
+      enemies: state.floor.enemies.map((e) =>
+        e.id === boss.id
+          ? { ...e, conditions: { ...e.conditions, [condition]: turns } }
+          : e,
+      ),
+    },
     log: withLog(state.log, `${name}は${CONDITIONS[condition].start}。`),
   };
 };

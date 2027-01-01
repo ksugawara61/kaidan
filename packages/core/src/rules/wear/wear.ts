@@ -68,7 +68,7 @@ export const rustGear = (state: GameState, rng: Rng): GameState => {
 
 /** 隣（ボスは 2 × 2 のどこか）に、店主でない敵がいる */
 const enemyNear = (state: GameState): boolean =>
-  state.enemies.some(
+  state.floor.enemies.some(
     (e) =>
       !isCalmKeeper(state, e) &&
       enemyCells(e).some((c) => chebyshev(c, state.hero.player.pos) <= 1),

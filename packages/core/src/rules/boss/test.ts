@@ -3,13 +3,21 @@ import { describe, expect } from "vitest";
 import { enemyCells } from "../../domain/enemy/footprint.ts";
 import { tileAt } from "../../domain/grid/grid.ts";
 import type { Enemy, GameState } from "../../domain/state/types.ts";
-import { advance, fixture, testItem } from "../../rules/turn/fixture.ts";
+import {
+  advance,
+  fixture,
+  testItem,
+  withOver,
+} from "../../rules/turn/fixture.ts";
 import { step } from "../../rules/turn/game.ts";
 import { summarizeBoss } from "./boss.ts";
 import { spec } from "./spec.ts";
 
 const wait = { type: "wait" } as const;
 const KNOCK = testItem("staff-knock", { count: 3 });
+const RIGHT = { type: "move", dir: "right" } as const;
+const stepRight = (s: GameState): GameState => advance(s, RIGHT);
+const PIT = { pos: { x: 2, y: 1 }, kind: "pit", found: false } as const;
 
 /** 岩角の洞の最下階（地下 5 階）にする。asleep ならボスを眠らせる */
 type Over = { asleep?: boolean; bossHp?: number } & Parameters<
@@ -17,21 +25,18 @@ type Over = { asleep?: boolean; bossHp?: number } & Parameters<
 >[1];
 const lair = (rows: readonly string[], over: Over = {}): GameState => {
   const base = fixture(rows, over);
-  return {
-    ...base,
-    dungeon: "shallow",
-    depth: 5,
-    // 大技は出さない（大技は rules/fight のテストで見る）
-    boss: { stunned: 0, cooldown: 99, enraged: false, resisted: {} },
-    enemies: base.enemies.map((e) => ({
-      ...e,
-      ...(over.bossHp === undefined ? {} : { hp: over.bossHp }),
-      ...(over.asleep ? { conditions: { sleep: 9999 } } : {}),
-    })),
-  };
+  const enemies = base.floor.enemies.map((e) => ({
+    ...e,
+    ...(over.bossHp === undefined ? {} : { hp: over.bossHp }),
+    ...(over.asleep ? { conditions: { sleep: 9999 } } : {}),
+  }));
+  // 大技は出さない（大技は rules/fight のテストで見る）
+  const boss = { stunned: 0, cooldown: 99, enraged: false, resisted: {} };
+  const floor = { boss, enemies };
+  return withOver(base, { dungeon: "shallow", depth: 5, floor });
 };
 
-const bossOf = (s: GameState): Enemy | undefined => s.enemies[0];
+const bossOf = (s: GameState): Enemy | undefined => s.floor.enemies[0];
 
 const OPEN = [
   "##############",
@@ -61,10 +66,7 @@ describe("boss", () => {
           asleep: true,
         }),
     },
-    when: {
-      desc: "ボスへ 1 歩近づく",
-      run: (s: GameState) => advance(s, { type: "move", dir: "right" }),
-    },
+    when: { desc: "ボスへ 1 歩近づく", run: stepRight },
     yields: [
       {
         desc: "ボスが目を覚ます",
@@ -109,7 +111,7 @@ describe("boss", () => {
           const boss = bossOf(next);
           if (!boss) throw new Error("ボスがいない");
           for (const c of enemyCells(boss))
-            expect(tileAt(next.map, c)).toBe("floor");
+            expect(tileAt(next.floor.map, c)).toBe("floor");
         },
       },
     ],
@@ -140,7 +142,7 @@ describe("boss", () => {
         if (!boss) throw new Error("ボスがいない");
         expect(boss.pos.x).toBe(5);
         for (const c of enemyCells(boss))
-          expect(tileAt(next.map, c)).toBe("floor");
+          expect(tileAt(next.floor.map, c)).toBe("floor");
       },
     },
   });
@@ -252,32 +254,29 @@ describe("boss", () => {
   specIt(spec, "pit.lair", {
     given: {
       desc: "岩角の洞の地下 4 階で、右隣に落とし穴がある",
-      run: (): GameState => ({
-        ...fixture(["#####", "#@..#", "#####"]),
-        dungeon: "shallow",
-        depth: 4,
-        traps: [{ pos: { x: 2, y: 1 }, kind: "pit", found: false }],
-      }),
+      run: (): GameState =>
+        withOver(fixture(["#####", "#@..#", "#####"]), {
+          dungeon: "shallow",
+          depth: 4,
+          floor: { traps: [PIT] },
+        }),
     },
-    when: {
-      desc: "落とし穴に落ちる",
-      run: (s: GameState) => advance(s, { type: "move", dir: "right" }),
-    },
+    when: { desc: "落とし穴に落ちる", run: stepRight },
     yields: [
       {
         desc: "地下 5 階の大部屋の始まりの位置に落ちる",
         run: (next) => {
           expect(next.depth).toBe(5);
-          const room = next.rooms[0];
+          const room = next.floor.rooms[0];
           expect(next.hero.player.pos.x).toBe((room?.x ?? 0) + 1);
         },
       },
       {
         desc: "そこから歩いて動ける",
         run: (next) =>
-          expect(
-            advance(next, { type: "move", dir: "right" }).hero.player.pos.x,
-          ).toBe(next.hero.player.pos.x + 1),
+          expect(advance(next, RIGHT).hero.player.pos.x).toBe(
+            next.hero.player.pos.x + 1,
+          ),
       },
     ],
   });
@@ -291,7 +290,7 @@ describe("boss", () => {
       desc: "画面に出す値をまとめる",
       run: (s: GameState) => ({
         sleeping: summarizeBoss(s),
-        gone: summarizeBoss({ ...s, enemies: [] }),
+        gone: summarizeBoss({ ...s, floor: { ...s.floor, enemies: [] } }),
       }),
     },
     yields: [

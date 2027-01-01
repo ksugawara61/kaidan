@@ -147,6 +147,26 @@ const fileKindOverrides = [
     },
   },
   {
+    excludeFiles: notLayerCode,
+    files: ["src/domain/floor/**"],
+    rules: {
+      // 今いる階（floor）は親のゲームの状態（domain/state/types.ts）を読まない。親が floor の型を束ねる
+      "file-contract/file-contract": contract({
+        imports: [
+          { from: "./*.ts" },
+          { from: "../boss/types.ts", typeOnly: true },
+          { from: "../enemy/types.ts", typeOnly: true },
+          { from: "../grid/types.ts", typeOnly: true },
+          { from: "../item/types.ts", typeOnly: true },
+          { from: "../material/types.ts", typeOnly: true },
+          { from: "../shop/types.ts", typeOnly: true },
+          { from: "../trap/types.ts", typeOnly: true },
+        ],
+        role: "domain（今いる階）",
+      }),
+    },
+  },
+  {
     files: ["src/domain/state/types.ts"],
     rules: {
       "file-contract/file-contract": contract({

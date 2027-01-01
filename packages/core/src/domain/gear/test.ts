@@ -57,7 +57,7 @@ const lair = (rows: readonly string[], stunned = 0): GameState => {
     hero: { ...base.hero, player: { ...base.hero.player, maxHp: 200 } },
     dungeon: "shallow",
     depth: 5,
-    boss: { ...freshBoss(), stunned },
+    floor: { ...base.floor, boss: { ...freshBoss(), stunned } },
   };
 };
 
@@ -71,7 +71,7 @@ const ROW = [
 ];
 
 const boss = (s: GameState) => {
-  const found = s.enemies[0];
+  const found = s.floor.enemies[0];
   if (!found) throw new Error("ボスがいない");
   return found;
 };
@@ -127,9 +127,9 @@ describe("gear", () => {
       {
         desc: "持ち込まないときと同じマップで始まる",
         run: ({ armed: s, bare }) => {
-          expect(s.map).toEqual(bare.map);
+          expect(s.floor.map).toEqual(bare.floor.map);
           expect(s.rngState).toBe(bare.rngState);
-          expect(s.enemies).toEqual(bare.enemies);
+          expect(s.floor.enemies).toEqual(bare.floor.enemies);
         },
       },
     ],
@@ -281,7 +281,7 @@ describe("gear", () => {
     given: {
       desc: "店の風呂敷の上で、工房の剣を持っている",
       run: () =>
-        withOver(shopFixture(0, { items: [] }), {
+        withOver(shopFixture(0, { floor: { items: [] } }), {
           bag: {
             inventory: [testItem("horn-sword", { id: 50 })],
           },
@@ -294,7 +294,7 @@ describe("gear", () => {
     yields: {
       desc: "売り物にならず、店主は買い取らない",
       run: (s) => {
-        expect(s.items[0]?.selling).toBeUndefined();
+        expect(s.floor.items[0]?.selling).toBeUndefined();
         expect(s.log.at(-1)).toContain("店主は工房の品を買い取らない。");
       },
     },

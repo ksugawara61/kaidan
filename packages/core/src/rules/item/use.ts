@@ -62,7 +62,10 @@ const read = (state: GameState, rng: Rng, item: Item): GameState => {
   const { power } = ITEM_DEFS[item.kind];
   switch (item.kind) {
     case "tablet-map":
-      return { ...done, explored: done.explored.map(() => true) };
+      return {
+        ...done,
+        floor: { ...done.floor, explored: done.floor.explored.map(() => true) },
+      };
     case "tablet-identify":
       return identifyOne(done, rng);
     case "tablet-sleep":

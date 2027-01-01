@@ -1,4 +1,4 @@
-import type { TrapKind } from "../state/types.ts";
+import type { TrapKind } from "./types.ts";
 
 export type TrapDef = {
   readonly name: string;

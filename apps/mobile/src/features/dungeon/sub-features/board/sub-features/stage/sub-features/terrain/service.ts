@@ -1,4 +1,4 @@
-import type { GameState } from "@kaidan/core";
+import type { Floor } from "@kaidan/core";
 import { useLoader } from "@react-three/fiber";
 import { useMemo } from "react";
 import {
@@ -12,7 +12,7 @@ import { transformTiles } from "./transform";
 
 export type Params = {
   /** マップと、見えているマス・探索済みのマス */
-  state: Pick<GameState, "map" | "visible" | "explored">;
+  state: Pick<Floor, "map" | "visible" | "explored">;
   /** 床の上面の高さ */
   floor: number;
   /** 石の質感の画像（assets/terrain/stone*.png）の URI。色と凹凸 */

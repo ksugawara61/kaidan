@@ -24,7 +24,7 @@ export const STEPS: readonly { dir: Dir; x: number; y: number }[] = [
 const MAX_SEARCH = 4000;
 
 export const walkable = (state: GameState, p: Pos): boolean =>
-  tileAt(state.map, p) !== "wall";
+  tileAt(state.floor.map, p) !== "wall";
 
 /** p から step へ動けるか。斜めは縦横の隣が壁なら角をまたげない（core と同じ決まり） */
 export const canStep = (state: GameState, p: Pos, d: Pos): boolean =>
@@ -35,20 +35,20 @@ export const canStep = (state: GameState, p: Pos, d: Pos): boolean =>
       walkable(state, { x: p.x, y: p.y + d.y })));
 
 export const occupied = (state: GameState, p: Pos): boolean =>
-  enemyAt(state.enemies, p) !== undefined;
+  enemyAt(state.floor.enemies, p) !== undefined;
 
 /** 怒っていない店主のいるマス（話しかけるだけで道はあかない） */
 const calmKeeperAt = (state: GameState, p: Pos): boolean =>
-  !!state.shop &&
-  !state.shop.angry &&
-  enemyAt(state.enemies, p)?.id === state.shop.keeper;
+  !!state.floor.shop &&
+  !state.floor.shop.angry &&
+  enemyAt(state.floor.enemies, p)?.id === state.floor.shop.keeper;
 
 /** 探索済みで、p から角をまたがずに 1 歩で行けるマス（怒っていない店主のマスは除く）と、その向き */
 const neighbors = (state: GameState, p: Pos) =>
   STEPS.flatMap((s) => {
     const n = { x: p.x + s.x, y: p.y + s.y };
     const ok =
-      state.explored[tileIndex(state.map, n)] === true &&
+      state.floor.explored[tileIndex(state.floor.map, n)] === true &&
       canStep(state, p, s) &&
       !calmKeeperAt(state, n);
     return ok ? [{ pos: n, dir: s.dir }] : [];
@@ -65,7 +65,7 @@ const expandLevel = (
 ): Dir | Step[] => {
   const next: Step[] = [];
   for (const { pos, dir } of frontier) {
-    const key = tileIndex(state.map, pos);
+    const key = tileIndex(state.floor.map, pos);
     if (seen.has(key)) continue;
     seen.add(key);
     if (goal(pos)) return dir;
@@ -82,7 +82,7 @@ export const firstStepTo = (
   state: GameState,
   goal: (p: Pos) => boolean,
 ): Dir | undefined => {
-  const seen = new Set([tileIndex(state.map, state.hero.player.pos)]);
+  const seen = new Set([tileIndex(state.floor.map, state.hero.player.pos)]);
   let frontier: Step[] = neighbors(state, state.hero.player.pos);
   while (frontier.length > 0 && seen.size < MAX_SEARCH) {
     const expanded = expandLevel(state, frontier, seen, goal);

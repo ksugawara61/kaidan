@@ -73,14 +73,14 @@ export const newGame = (
   const knowledge = createKnowledge(rng);
   const gear = carry(job, loadout, nextId + 1);
   return updateVision({
-    version: 20,
+    version: 21,
     seed,
     dungeon,
     job,
     rngState,
     depth: 1,
     turn: 0,
-    ...placed,
+    floor: placed,
     hero: {
       player: placedPlayer,
       facing: "down",

@@ -94,7 +94,10 @@ export const wakeBoss = (state: GameState, enemy: Enemy): GameState => {
   const next = woke ? removeCondition(enemy, "sleep") : enemy;
   return {
     ...state,
-    enemies: state.enemies.map((e) => (e.id === enemy.id ? next : e)),
+    floor: {
+      ...state.floor,
+      enemies: state.floor.enemies.map((e) => (e.id === enemy.id ? next : e)),
+    },
     ...(woke
       ? {
           log: withLog(
@@ -108,12 +111,12 @@ export const wakeBoss = (state: GameState, enemy: Enemy): GameState => {
 
 /** ボスが pos へ動けるか。占めるマスがどれも床で、プレイヤーとほかの敵に重ならない */
 const fits = (state: GameState, boss: Enemy, pos: Pos): boolean => {
-  const others = state.enemies
+  const others = state.floor.enemies
     .filter((e) => e.id !== boss.id)
     .flatMap(enemyCells);
   return cellsAt(boss, pos).every(
     (c) =>
-      isWalkable(state.map, c) &&
+      isWalkable(state.floor.map, c) &&
       !samePos(c, state.hero.player.pos) &&
       !others.some((o) => samePos(o, c)),
   );
@@ -141,7 +144,7 @@ export const bigStepToward = (
 /** 最下階でボスを倒したら冒険をやり遂げる。それ以外はそのまま */
 export const settleLair = (state: GameState): GameState => {
   if (state.status !== "playing" || !atLair(state)) return state;
-  if (state.enemies.some(isBig)) return state;
+  if (state.floor.enemies.some(isBig)) return state;
   const { name } = ENEMY_STATS[DUNGEON_DEFS[state.dungeon].boss];
   return {
     ...state,
@@ -166,15 +169,15 @@ export type BossSummary = {
 
 /** 最下階のボス。最下階でないか、倒したあとなら undefined */
 export const summarizeBoss = (state: GameState): BossSummary | undefined => {
-  const boss = atLair(state) ? state.enemies.find(isBig) : undefined;
+  const boss = atLair(state) ? state.floor.enemies.find(isBig) : undefined;
   if (!boss) return undefined;
   return {
     name: ENEMY_STATS[boss.kind].name,
     hp: boss.hp,
     maxHp: boss.maxHp,
     awake: !hasCondition(boss, "sleep"),
-    enraged: state.boss?.enraged ?? false,
-    stunned: (state.boss?.stunned ?? 0) > 0,
-    broken: brokenLabel(state.boss, boss.kind),
+    enraged: state.floor.boss?.enraged ?? false,
+    stunned: (state.floor.boss?.stunned ?? 0) > 0,
+    broken: brokenLabel(state.floor.boss, boss.kind),
   };
 };
