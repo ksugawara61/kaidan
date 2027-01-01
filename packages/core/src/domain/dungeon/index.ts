@@ -1,7 +1,8 @@
+import type { EnemyKind } from "../actor/types.ts";
 import type { JobSummary } from "../job/index.ts";
 import type { MaterialDef } from "../material/index.ts";
 import type { MaterialKind } from "../material/types.ts";
-import type { Dungeon, EnemyKind } from "../state/types.ts";
+import type { Dungeon } from "./types.ts";
 
 export type DungeonDef = {
   readonly name: string;

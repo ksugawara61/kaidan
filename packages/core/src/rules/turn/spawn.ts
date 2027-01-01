@@ -3,9 +3,10 @@ import {
   enemyKindsAt,
   enemyStatsAt,
 } from "../../domain/enemy/index.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import { samePos } from "../../domain/grid/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
-import type { Enemy, EnemyKind, Pos } from "../../domain/state/types.ts";
+import type { EnemyKind, Pos } from "../../domain/state/types.ts";
 import {
   type GeneratedFloor,
   type Room,

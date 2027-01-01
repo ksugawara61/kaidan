@@ -1,3 +1,5 @@
+import { isEquipped } from "../../domain/bag/index.ts";
+import type { Equipment } from "../../domain/bag/types.ts";
 import { conditionNames } from "../../domain/condition/index.ts";
 import { DUNGEON_DEFS, goalDepth } from "../../domain/dungeon/index.ts";
 import { tileAt } from "../../domain/grid/index.ts";
@@ -10,15 +12,17 @@ import {
   skillCost,
 } from "../../domain/job/index.ts";
 import {
+  describeItem,
   type ItemSummary,
-  summarizeItem,
 } from "../../domain/knowledge/index.ts";
 import { xpToNext } from "../../domain/level/index.ts";
 import type {
   Dir,
   GameState,
+  Item,
   ItemKind,
   Job,
+  Knowledge,
   SkillKind,
   Status,
 } from "../../domain/state/types.ts";
@@ -122,6 +126,13 @@ const summarizeCheckout = (state: GameState): CheckoutSummary | undefined => {
   const sales = salesOf(state);
   return { owed, sales, canPay: state.bag.gold + sales >= owed };
 };
+
+/** 持ち物の 1 つを、見える名前・使うときの動詞・装備しているかにまとめる */
+export const summarizeItem = (
+  item: Item,
+  equipment: Equipment,
+  knowledge: Knowledge,
+): ItemSummary => describeItem(item, isEquipped(equipment, item.id), knowledge);
 
 /** 拾ってからでないと使えない分類（武器・盾は装備、砥石は研ぐ） */
 const HELD_ONLY: readonly ItemCategory[] = ["weapon", "shield", "tool"];

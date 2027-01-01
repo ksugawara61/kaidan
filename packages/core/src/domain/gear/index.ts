@@ -1,6 +1,5 @@
-import type { BossMove } from "../boss/types.ts";
-import type { Item } from "../item/types.ts";
 import type { GearKind, Loadout, Materials } from "../material/types.ts";
+import type { BossMove } from "./types.ts";
 
 /**
  * 工房の装備。slot は武器か盾、power は攻撃・防御の上乗せ、recipe は作るのに使う素材、effect は画面に出す効果の説明。
@@ -63,15 +62,6 @@ export const GEAR_DEFS: Readonly<Record<GearKind, GearDef>> = {
 
 /** 工房の装備か */
 export const isGearKind = (kind: string): kind is GearKind => kind in GEAR_DEFS;
-
-/** 装備している工房の装備（持ち物の id から）。工房の装備でなければ undefined */
-export const equippedGear = (
-  inventory: readonly Item[],
-  id: number | undefined,
-): GearDef | undefined => {
-  const kind = inventory.find((i) => i.id === id)?.kind;
-  return kind && isGearKind(kind) ? GEAR_DEFS[kind] : undefined;
-};
 
 /** 持ち込みの武器・盾が、その枠に合う装備だけになっているか（合わなければその枠を外す） */
 export const fitLoadout = (loadout: Loadout): Loadout =>

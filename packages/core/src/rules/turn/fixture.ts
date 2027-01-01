@@ -1,4 +1,5 @@
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import {
   createKnowledge,
@@ -10,7 +11,6 @@ import type {
   Bag,
   Dir,
   Floor,
-  Enemy,
   Hero,
   EnemyKind,
   Equipment,

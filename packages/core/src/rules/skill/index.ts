@@ -1,11 +1,12 @@
 import { BOSS_PRAY_PERCENT, spellPower } from "../../domain/boss/index.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import {
   learnedSkills,
   SKILL_DEFS,
   skillCost,
   skillPower,
 } from "../../domain/job/index.ts";
-import type { Enemy, GameState, SkillKind } from "../../domain/state/types.ts";
+import type { GameState, SkillKind } from "../../domain/state/types.ts";
 import { hurtEnemy, withLog } from "../combat/index.ts";
 import { afflictEnemy } from "../condition/index.ts";
 import { blast, knock } from "../staff/index.ts";
@@ -22,7 +23,7 @@ const AIMED: Readonly<
   >
 > = {
   fireball: (state, enemy, power) =>
-    hurtEnemy(state, enemy, spellPower(enemy, power)),
+    hurtEnemy(state, enemy, spellPower(enemy.kind, power)),
   gust: (state, enemy, power) => knock(state, enemy, state.hero.facing, power),
   lull: (state, enemy) => afflictEnemy(state, enemy, "sleep"),
 };

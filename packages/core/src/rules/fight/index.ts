@@ -1,3 +1,4 @@
+import { equippedGear } from "../../domain/bag/index.ts";
 import {
   BOSS_KITS,
   BOSS_MOVES,
@@ -9,10 +10,10 @@ import type { BossState, Telegraph } from "../../domain/boss/types.ts";
 import { hasCondition } from "../../domain/condition/index.ts";
 import { cellsAt, nearestCell } from "../../domain/enemy/footprint.ts";
 import { ENEMY_STATS } from "../../domain/enemy/stats.ts";
-import { equippedGear } from "../../domain/gear/index.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import { add, DIRS, samePos } from "../../domain/grid/index.ts";
 import type { Rng } from "../../domain/rng/index.ts";
-import type { Enemy, GameState } from "../../domain/state/types.ts";
+import type { GameState } from "../../domain/state/types.ts";
 import { damage, setPlayerHp, withEvents, withLog } from "../combat/index.ts";
 import { wearSlot } from "../wear/index.ts";
 import { chargePath, moveArea } from "./moves.ts";

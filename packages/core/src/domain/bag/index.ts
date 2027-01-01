@@ -1,3 +1,4 @@
+import { GEAR_DEFS, type GearDef, isGearKind } from "../gear/index.ts";
 import { ITEM_DEFS } from "../item/defs.ts";
 import { INVENTORY_LIMIT } from "../item/index.ts";
 import type { Item } from "../item/types.ts";
@@ -106,3 +107,28 @@ export const clearUnpaid = (bag: Bag): Bag =>
     bag.inventory.map(({ unpaid: _paid, ...item }) => item),
     bag.equipment,
   );
+
+/** 装備している武器・盾による攻撃・防御の上乗せ */
+export const equipmentBonus = (
+  inventory: readonly Item[],
+  equipment: Equipment,
+): { atk: number; def: number } => {
+  const bonus = (id: number | undefined) => {
+    const item = inventory.find((i) => i.id === id);
+    return item ? ITEM_DEFS[item.kind].power + item.plus : 0;
+  };
+  return { atk: bonus(equipment.weapon), def: bonus(equipment.shield) };
+};
+
+/** 装備している工房の装備（持ち物の id から）。工房の装備でなければ undefined */
+export const equippedGear = (
+  inventory: readonly Item[],
+  id: number | undefined,
+): GearDef | undefined => {
+  const kind = inventory.find((i) => i.id === id)?.kind;
+  return kind && isGearKind(kind) ? GEAR_DEFS[kind] : undefined;
+};
+
+/** id の持ち物を装備しているか */
+export const isEquipped = (equipment: Equipment, id: number): boolean =>
+  equipment.weapon === id || equipment.shield === id;

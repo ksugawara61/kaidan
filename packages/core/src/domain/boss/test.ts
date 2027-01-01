@@ -1,8 +1,8 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { BossState } from "../../domain/boss/types.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import type { Rng } from "../../domain/rng/index.ts";
-import type { Enemy, GameState } from "../../domain/state/types.ts";
+import type { GameState } from "../../domain/state/types.ts";
 import { summarizeBoss } from "../../rules/boss/index.ts";
 import { bossTurn } from "../../rules/fight/index.ts";
 import { fixture } from "../../rules/turn/fixture.ts";
@@ -10,6 +10,7 @@ import { step } from "../../rules/turn/index.ts";
 import { freshBoss } from "./index.ts";
 import { BOSS_PARTS, movePower, wearPart } from "./parts.ts";
 import { spec } from "./spec.ts";
+import type { BossState } from "./types.ts";
 
 /** いつも小さいほうを返す乱数（大技はいつも出す） */
 const LOW: Rng = {

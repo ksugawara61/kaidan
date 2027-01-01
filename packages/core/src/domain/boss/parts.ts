@@ -1,6 +1,7 @@
-import type { EnemyKind } from "../enemy/types.ts";
+import type { EnemyKind } from "../actor/types.ts";
+import type { BossMove } from "../gear/types.ts";
 import type { Materials } from "../material/types.ts";
-import type { BossMove, BossState } from "./types.ts";
+import type { BossState } from "./types.ts";
 
 /**
  * ボスの壊せる部位。move はその部位を使う大技で、その大技を外した隙に部位がむき出しになる。

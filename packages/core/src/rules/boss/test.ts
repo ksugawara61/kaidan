@@ -1,8 +1,9 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { enemyCells } from "../../domain/enemy/footprint.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import { tileAt } from "../../domain/grid/index.ts";
-import type { Enemy, GameState } from "../../domain/state/types.ts";
+import type { GameState } from "../../domain/state/types.ts";
 import {
   advance,
   fixture,

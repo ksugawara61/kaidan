@@ -1,14 +1,9 @@
 import { enemyAt } from "../../domain/enemy/footprint.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import { add, canStep, DIRS } from "../../domain/grid/index.ts";
 import { ITEM_DEFS } from "../../domain/item/defs.ts";
 import type { Rng } from "../../domain/rng/index.ts";
-import type {
-  Dir,
-  Enemy,
-  GameState,
-  Item,
-  Pos,
-} from "../../domain/state/types.ts";
+import type { Dir, GameState, Item, Pos } from "../../domain/state/types.ts";
 import { damage, hurtEnemy, withLog } from "../combat/index.ts";
 import { afflictEnemy, ITEM_CONDITIONS } from "../condition/index.ts";
 import { nameOf } from "../identify/index.ts";

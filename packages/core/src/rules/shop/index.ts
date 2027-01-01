@@ -1,10 +1,10 @@
 import { clearUnpaid } from "../../domain/bag/index.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import { isGearKind } from "../../domain/gear/index.ts";
 import { samePos } from "../../domain/grid/index.ts";
 import { displayName } from "../../domain/knowledge/index.ts";
 import { priceOf, sellPriceOf } from "../../domain/shop/index.ts";
 import type {
-  Enemy,
   Floor,
   FloorItem,
   GameState,

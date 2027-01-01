@@ -1,8 +1,9 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { freshBoss, spellPower } from "../../domain/boss/index.ts";
+import type { Enemy } from "../../domain/enemy/types.ts";
 import type { Rng } from "../../domain/rng/index.ts";
-import type { Enemy, GameState } from "../../domain/state/types.ts";
+import type { GameState } from "../../domain/state/types.ts";
 import { bossTurn } from "../../rules/fight/index.ts";
 import { useSkill } from "../../rules/skill/index.ts";
 import { fixture, withOver } from "../../rules/turn/fixture.ts";
@@ -128,9 +129,9 @@ describe("resist", () => {
     when: {
       desc: "強さ 20 の魔法を岩角の獣・灰の竜・ネズミに当てる",
       run: () => [
-        spellPower({ kind: "horned-beast" }, 20),
-        spellPower({ kind: "ash-dragon" }, 20),
-        spellPower({ kind: "rat" }, 20),
+        spellPower("horned-beast", 20),
+        spellPower("ash-dragon", 20),
+        spellPower("rat", 20),
       ],
     },
     yields: {

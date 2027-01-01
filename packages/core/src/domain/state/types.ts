@@ -1,14 +1,16 @@
+import type { EnemyKind } from "../actor/types.ts";
 import type { Bag } from "../bag/types.ts";
-import type { EnemyKind } from "../enemy/types.ts";
+import type { Dungeon } from "../dungeon/types.ts";
 import type { Floor } from "../floor/types.ts";
 import type { Pos } from "../grid/types.ts";
 import type { Hero } from "../hero/types.ts";
+import type { Job } from "../job/types.ts";
 import type { Knowledge } from "../knowledge/types.ts";
 
-export type { Actor } from "../actor/types.ts";
+export type { Actor, EnemyKind } from "../actor/types.ts";
 export type { Bag, Equipment } from "../bag/types.ts";
 export type { Condition, Conditions } from "../condition/types.ts";
-export type { Enemy, EnemyKind } from "../enemy/types.ts";
+export type { Dungeon } from "../dungeon/types.ts";
 export type {
   Floor,
   FloorItem,
@@ -18,29 +20,11 @@ export type {
 export type { Dir, FloorMap, Pos, RoomRect, Tile } from "../grid/types.ts";
 export type { Hero } from "../hero/types.ts";
 export type { Item, ItemKind } from "../item/types.ts";
+export type { Job, SkillKind } from "../job/types.ts";
 export type { Appearance, ItemLook, Knowledge } from "../knowledge/types.ts";
-export type { Shop, ShopPrompt } from "../shop/types.ts";
-export type { Trap, TrapKind } from "../trap/types.ts";
 
 /** cleared は最下階のボスを倒して冒険をやり遂げた */
 export type Status = "playing" | "dead" | "cleared";
-
-/** 職業。冒険を始めるときに選び、途中では変えない。能力と技は domain/job の表に書く */
-export type Job = "swordsman" | "warrior" | "mage" | "priest";
-
-/** 職業の技。満腹度か体力を使う。名前・覚えるレベル・払うものは domain/job の表に書く */
-export type SkillKind =
-  | "fireball"
-  | "gust"
-  | "lull"
-  | "thunder"
-  | "pray"
-  | "smash"
-  | "sweep"
-  | "roar";
-
-/** ダンジョン。冒険を始めるときに選ぶ。深さと最下階のボスは domain/dungeon の表に書く */
-export type Dungeon = "shallow" | "deep";
 
 /** ゲームの状態。子の領域の状態は、その領域の型のまま項目に入れて持つ（bag は domain/bag、hero は domain/hero、floor は domain/floor） */
 export type GameState = {

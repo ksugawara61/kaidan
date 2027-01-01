@@ -1,4 +1,3 @@
-import type { Equipment } from "../bag/types.ts";
 import { ITEM_DEFS, type ItemCategory } from "../item/defs.ts";
 import { itemName } from "../item/index.ts";
 import type { Item, ItemKind } from "../item/types.ts";
@@ -119,13 +118,15 @@ export type ItemSummary = {
   readonly note: string;
 };
 
-/** 持ち物の 1 つを、見える名前・使うときの動詞・装備しているかにまとめる */
-export const summarizeItem = (
+/**
+ * 持ち物の 1 つを、見える名前・使うときの動詞・装備しているかにまとめる。
+ * 装備しているかは持ち物と装備（bag）が決めるので、呼ぶ側（rules）が調べて渡す
+ */
+export const describeItem = (
   item: Item,
-  equipment: Equipment,
+  equipped: boolean,
   knowledge: Knowledge,
 ): ItemSummary => {
-  const equipped = equipment.weapon === item.id || equipment.shield === item.id;
   const verb = equipped ? "外す" : VERBS[ITEM_DEFS[item.kind].category];
   return {
     id: item.id,

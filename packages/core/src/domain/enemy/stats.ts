@@ -1,7 +1,4 @@
-import type { EnemyKind } from "./types.ts";
-
-/** 速さ。ふつうは 1 ターンに 1 回、速いと 2 回、遅いと 2 ターンに 1 回動く */
-export type Speed = "slow" | "normal" | "fast";
+import type { EnemyKind, Speed } from "../actor/types.ts";
 
 /**
  * 特技。split: 傷つくと分裂する。steal: 殴る代わりに道具を盗んで遠くへ逃げる。

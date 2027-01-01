@@ -1,25 +1,5 @@
-import type { Actor } from "../actor/types.ts";
+import type { Actor, EnemyKind } from "../actor/types.ts";
 import type { Item } from "../item/types.ts";
-
-/** 敵の種類。名前と強さは domain/enemy の表に書く */
-export type EnemyKind =
-  | "rat"
-  | "goblin"
-  | "orc"
-  | "bat"
-  | "jelly"
-  | "thief"
-  | "rustbug"
-  | "mage"
-  | "wraith"
-  | "sleeper"
-  | "brute"
-  | "berserker"
-  | "sorcerer"
-  | "knight"
-  | "shopkeeper"
-  | "horned-beast"
-  | "ash-dragon";
 
 export type Enemy = Actor & {
   readonly kind: EnemyKind;

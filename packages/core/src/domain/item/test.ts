@@ -1,9 +1,10 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
+import { equipmentBonus } from "../../domain/bag/index.ts";
 import { createRng } from "../../domain/rng/index.ts";
 import type { Item } from "../../domain/state/types.ts";
 import { ITEM_DEFS } from "./defs.ts";
-import { createItem, equipmentBonus, itemName, pickItemKind } from "./index.ts";
+import { createItem, itemName, pickItemKind } from "./index.ts";
 import { spec } from "./spec.ts";
 
 const item = (kind: Item["kind"], over: Partial<Item> = {}): Item => ({
