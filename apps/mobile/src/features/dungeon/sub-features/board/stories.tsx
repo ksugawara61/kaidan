@@ -27,13 +27,24 @@ const lairOf = (dungeon: GameState["dungeon"], depth: number): GameState => {
   const i = start.map.tiles.indexOf("stairs");
   const stairs = { x: i % start.map.width, y: Math.floor(i / start.map.width) };
   const down = step(
-    { ...start, depth, player: { ...start.player, pos: stairs } },
+    {
+      ...start,
+      depth,
+      hero: { ...start.hero, player: { ...start.hero.player, pos: stairs } },
+    },
     { type: "descend" },
   ).state;
-  const den = down.enemies[0]?.pos ?? down.player.pos;
+  const den = down.enemies[0]?.pos ?? down.hero.player.pos;
   const pos: Pos = { x: den.x, y: den.y + 3 };
   return step(
-    { ...down, facing: "up", player: { ...down.player, pos } },
+    {
+      ...down,
+      hero: {
+        ...down.hero,
+        facing: "up",
+        player: { ...down.hero.player, pos },
+      },
+    },
     { type: "wait" },
   ).state;
 };
@@ -47,12 +58,15 @@ export const HornedBeast: Story = {
  * 岩角の獣が下へ突進する構えのまま、プレイヤーが横へよけた。ボスは横を向かず、突進する下（正面）を向いたまま
  */
 const beast = lairOf("shallow", 4);
-const lair = beast.enemies[0]?.pos ?? beast.player.pos;
+const lair = beast.enemies[0]?.pos ?? beast.hero.player.pos;
 export const HornedBeastCharge: Story = {
   args: {
     state: {
       ...beast,
-      player: { ...beast.player, pos: { x: lair.x - 2, y: lair.y + 3 } },
+      hero: {
+        ...beast.hero,
+        player: { ...beast.hero.player, pos: { x: lair.x - 2, y: lair.y + 3 } },
+      },
       boss: {
         stunned: 0,
         cooldown: 0,
@@ -76,7 +90,7 @@ export const HornedBeastCharge: Story = {
 
 /** 灰の深淵の最下階。灰の竜が起きて、火の息を吸い込む。前に扇形の赤い床が出る */
 const dragon = lairOf("deep", 24);
-const den = dragon.enemies[0]?.pos ?? dragon.player.pos;
+const den = dragon.enemies[0]?.pos ?? dragon.hero.player.pos;
 const cone = [2, 3, 4].flatMap((dy) =>
   Array.from({ length: 2 + (dy - 2) * 2 }, (_, n) => ({
     x: den.x - (dy - 2) + n,
@@ -110,7 +124,7 @@ const surrounded = (around: Around): GameState => ({
   enemies: around.map(([kind, dx, dy], id) => ({
     id: 100 + id,
     kind,
-    pos: { x: start.player.pos.x + dx, y: start.player.pos.y + dy },
+    pos: { x: start.hero.player.pos.x + dx, y: start.hero.player.pos.y + dy },
     hp: 10,
     maxHp: 10,
     atk: 1,
@@ -166,11 +180,14 @@ export const FloorMaterials: Story = {
       ...surrounded([["rat", 3, -2]]),
       materialPiles: [
         {
-          pos: { x: start.player.pos.x + 1, y: start.player.pos.y },
+          pos: { x: start.hero.player.pos.x + 1, y: start.hero.player.pos.y },
           kind: "bone",
         },
         {
-          pos: { x: start.player.pos.x - 1, y: start.player.pos.y + 1 },
+          pos: {
+            x: start.hero.player.pos.x - 1,
+            y: start.hero.player.pos.y + 1,
+          },
           kind: "scrap",
         },
       ],

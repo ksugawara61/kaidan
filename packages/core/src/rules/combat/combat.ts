@@ -51,8 +51,8 @@ export const withEvents = (
 
 /** プレイヤーの体力を hp にする。減ったなら、減った分を起きたこととして残す */
 export const setPlayerHp = (state: GameState, hp: number): GameState => {
-  const { player } = state;
-  const next = { ...state, player: { ...player, hp } };
+  const { player } = state.hero;
+  const next = { ...state, hero: { ...state.hero, player: { ...player, hp } } };
   const amount = player.hp - hp;
   return amount > 0
     ? withEvents(next, {
@@ -65,12 +65,13 @@ export const setPlayerHp = (state: GameState, hp: number): GameState => {
 };
 
 /** 装備の上乗せを足したプレイヤーの攻撃力・防御力 */
-export const armed = (state: Pick<GameState, "player" | "bag">): Actor => {
+export const armed = (state: Pick<GameState, "hero" | "bag">): Actor => {
+  const { player } = state.hero;
   const bonus = equipmentBonus(state.bag.inventory, state.bag.equipment);
   return {
-    ...state.player,
-    atk: state.player.atk + bonus.atk,
-    def: state.player.def + bonus.def,
+    ...player,
+    atk: player.atk + bonus.atk,
+    def: player.def + bonus.def,
   };
 };
 
@@ -79,7 +80,7 @@ const freeNeighbor = (state: GameState, pos: Pos): Pos | undefined =>
   [pos, ...ALL_DIRS.map((d) => add(pos, DIRS[d]))].find(
     (p) =>
       isWalkable(state.map, p) &&
-      !samePos(p, state.player.pos) &&
+      !samePos(p, state.hero.player.pos) &&
       !enemyAt(state.enemies, p),
   );
 
@@ -135,7 +136,7 @@ const gather = (state: GameState, enemy: Enemy): GameState => {
 const defeat = (before: GameState, enemy: Enemy): GameState => {
   const state = dropCarried(before, enemy);
   const { name, xp } = enemyStatsAt(enemy.kind, state.depth);
-  const gained = gainXp(state, xp, JOB_DEFS[state.job].growth);
+  const gained = gainXp(state.hero, xp, JOB_DEFS[state.job].growth);
   const fell: GameEvent = {
     type: "defeat",
     target: enemy.id,
@@ -150,9 +151,12 @@ const defeat = (before: GameState, enemy: Enemy): GameState => {
   ]);
   return {
     ...state,
-    player: gained.player,
-    level: gained.level,
-    xp: gained.xp,
+    hero: {
+      ...state.hero,
+      player: gained.player,
+      level: gained.level,
+      xp: gained.xp,
+    },
     enemies: state.enemies.filter((e) => e.id !== enemy.id),
     log: withLog(state.log, `${name}を倒した。経験値 ${xp}。`, ...levelLogs),
     events: [...state.events, fell],

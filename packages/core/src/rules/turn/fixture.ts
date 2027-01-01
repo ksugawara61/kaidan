@@ -8,7 +8,9 @@ import { createRng } from "../../domain/rng/rng.ts";
 import type { Action } from "../../domain/state/action.ts";
 import type {
   Bag,
+  Dir,
   Enemy,
+  Hero,
   EnemyKind,
   Equipment,
   FloorItem,
@@ -51,6 +53,29 @@ export const testKnowledge = (identified = true): Knowledge => ({
     : [],
 });
 
+/** テスト用のプレイヤー。体力 20・攻 4・防 1 で、既定では下を向き満腹度は 100 */
+const testHero = (
+  pos: Pos,
+  overrides: Partial<Record<"playerHp" | "xp" | "fullness", number>> & {
+    progress?: { level?: number };
+    facing?: Dir;
+  },
+): Hero => ({
+  player: {
+    id: 0,
+    pos,
+    hp: overrides.playerHp ?? 20,
+    maxHp: 20,
+    atk: 4,
+    def: 1,
+  },
+  facing: overrides.facing ?? "down",
+  level: overrides.progress?.level ?? 1,
+  xp: overrides.xp ?? 0,
+  fullness: overrides.fullness ?? 100,
+  maxFullness: 100,
+});
+
 /**
  * テスト用に盤面の文字列から状態を作る。
  * "#" 壁、"." 床、">" 階段、"@" プレイヤー、"r" ネズミ、"o" オーク、"b" コウモリ、"!" 床のパン。
@@ -64,10 +89,12 @@ export const fixture = (
     enemyHp?: number;
     xp?: number;
     /** 職業とレベル（既定は剣士の Lv 1） */
-    progress?: Partial<Pick<GameState, "job" | "level">>;
+    progress?: Partial<Pick<GameState, "job"> & Pick<Hero, "level">>;
     inventory?: Item[];
     equipment?: Equipment;
     fullness?: number;
+    /** プレイヤーの向き（既定は下） */
+    facing?: Dir;
     knowledge?: Knowledge;
   } = {},
 ): GameState => {
@@ -101,20 +128,15 @@ export const fixture = (
     tiles: rows.flatMap((row) => [...row].map((c) => TILES[c] ?? "floor")),
   };
   const visible = computeFov(map, player, 8);
-  const hp = overrides.playerHp ?? 20;
   return {
-    version: 19,
+    version: 20,
     seed: 1,
     dungeon: "deep",
-    job: "swordsman",
     rngState: 1,
     depth: 1,
     turn: 0,
     map,
-    player: { id: 0, pos: player, hp, maxHp: 20, atk: 4, def: 1 },
-    facing: "down",
-    level: 1,
-    xp: overrides.xp ?? 0,
+    hero: testHero(player, overrides),
     enemies,
     items,
     traps: [],
@@ -129,21 +151,20 @@ export const fixture = (
     // 壁の内側をまるごと 1 つの明るい部屋とみなす
     rooms: [{ x: 1, y: 1, w: width - 2, h: rows.length - 2 }],
     knowledge: overrides.knowledge ?? testKnowledge(),
-    fullness: overrides.fullness ?? 100,
-    maxFullness: 100,
     explored: visible,
     visible,
     log: [],
     events: [],
     status: "playing",
     nextId: enemies.length + 1,
-    ...overrides.progress,
+    job: overrides.progress?.job ?? "swordsman",
   };
 };
 
-/** テスト用の上書き。子の領域（bag）は中の項目ごとに上書きできる */
-export type Over = Partial<Omit<GameState, "bag">> & {
+/** テスト用の上書き。子の領域（bag・hero）は中の項目ごとに上書きできる */
+export type Over = Partial<Omit<GameState, "bag" | "hero">> & {
   readonly bag?: Partial<Bag>;
+  readonly hero?: Partial<Hero>;
 };
 
 /** 状態に over を重ねる。子の領域は中身を混ぜる */
@@ -151,6 +172,7 @@ export const withOver = (state: GameState, over: Over): GameState => ({
   ...state,
   ...over,
   bag: { ...state.bag, ...over.bag },
+  hero: { ...state.hero, ...over.hero },
 });
 
 /** テスト用に 1 手進めた状態だけを返す（起きたことを見ないテスト向け） */

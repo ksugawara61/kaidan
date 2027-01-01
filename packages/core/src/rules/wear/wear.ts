@@ -71,7 +71,7 @@ const enemyNear = (state: GameState): boolean =>
   state.enemies.some(
     (e) =>
       !isCalmKeeper(state, e) &&
-      enemyCells(e).some((c) => chebyshev(c, state.player.pos) <= 1),
+      enemyCells(e).some((c) => chebyshev(c, state.hero.player.pos) <= 1),
   );
 
 /** 砥石か */
@@ -97,7 +97,7 @@ const finish = (state: GameState, whetstone: Item): GameState => {
 
 /** 研いでいる途中で、敵が隣に来たか攻撃を受けた */
 const disturbed = (before: GameState, after: GameState): boolean =>
-  enemyNear(after) || after.player.hp < before.player.hp;
+  enemyNear(after) || after.hero.player.hp < before.hero.player.hp;
 
 /**
  * 砥石で研ぐ。WEAR.sharpenTurns 手のあいだ動かず（1 手ごとに pass で敵の手番などを進める）、

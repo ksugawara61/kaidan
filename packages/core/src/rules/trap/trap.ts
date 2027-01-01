@@ -21,7 +21,7 @@ const reveal = (state: GameState, trap: Trap): GameState => ({
 
 /** 落とし穴以外の罠の効き目 */
 const spring = (state: GameState, rng: Rng, trap: Trap): GameState => {
-  const { player } = state;
+  const { player } = state.hero;
   switch (trap.kind) {
     case "poison": {
       const hurt = setPlayerHp(
@@ -30,18 +30,27 @@ const spring = (state: GameState, rng: Rng, trap: Trap): GameState => {
       );
       return {
         ...hurt,
-        player: { ...hurt.player, atk: Math.max(1, player.atk - 1) },
+        hero: {
+          ...hurt.hero,
+          player: { ...hurt.hero.player, atk: Math.max(1, player.atk - 1) },
+        },
         log: withLog(state.log, "毒矢が刺さった。力が抜けた。"),
       };
     }
     case "warp": {
       const to = randomFloor(state, rng) ?? player.pos;
-      return { ...state, player: { ...player, pos: to } };
+      return {
+        ...state,
+        hero: { ...state.hero, player: { ...player, pos: to } },
+      };
     }
     case "hunger":
       return {
         ...state,
-        fullness: Math.max(0, state.fullness - HUNGER_TRAP_LOSS),
+        hero: {
+          ...state.hero,
+          fullness: Math.max(0, state.hero.fullness - HUNGER_TRAP_LOSS),
+        },
         log: withLog(state.log, "おなかが減った。"),
       };
     case "rust":
@@ -53,7 +62,7 @@ const spring = (state: GameState, rng: Rng, trap: Trap): GameState => {
 
 /** 足元に罠があれば踏む。見つかっていなかった罠も見えるようになる */
 export const stepOnTrap = (state: GameState, rng: Rng): TrapResult => {
-  const trap = state.traps.find((t) => samePos(t.pos, state.player.pos));
+  const trap = state.traps.find((t) => samePos(t.pos, state.hero.player.pos));
   if (!trap) return { state, fell: false };
   const stepped = reveal(state, trap);
   const noticed = {
@@ -67,7 +76,7 @@ export const stepOnTrap = (state: GameState, rng: Rng): TrapResult => {
 /** 周り 8 マスの罠を見つける（手番を使う） */
 export const searchAround = (state: GameState): GameState => {
   const near = state.traps.filter(
-    (t) => !t.found && chebyshev(t.pos, state.player.pos) <= 1,
+    (t) => !t.found && chebyshev(t.pos, state.hero.player.pos) <= 1,
   );
   const line = near.length > 0 ? "罠を見つけた。" : "何も見つからなかった。";
   return {

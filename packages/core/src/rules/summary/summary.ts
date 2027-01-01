@@ -149,13 +149,13 @@ const summarizeUnderfoot = (state: GameState): ItemSummary | undefined => {
 
 /** 覚えている技を、技の画面の行にする */
 const summarizeSkills = (state: GameState): SkillSummary[] =>
-  learnedSkills(state.job, state.level).map((kind) => {
+  learnedSkills(state.job, state.hero.level).map((kind) => {
     const { name, pays, description } = SKILL_DEFS[kind];
     // 体力で払う技は、今の最大体力から割った量
-    const cost = skillCost(kind, state.player.maxHp);
+    const cost = skillCost(kind, state.hero.player.maxHp);
     // 体力で払う技は、払ったあとに 1 以上残るときだけ使える
     const usable =
-      pays === "hp" ? state.player.hp > cost : state.fullness >= cost;
+      pays === "hp" ? state.hero.player.hp > cost : state.hero.fullness >= cost;
     return { kind, name, pays, cost, description, usable };
   });
 
@@ -179,7 +179,7 @@ const summarizeArrows = (state: GameState): ArrowSummary[] =>
 
 /** 状態から画面に出す値をまとめる */
 export const summarizeGame = (state: GameState): GameSummary => {
-  const { player } = state;
+  const { player } = state.hero;
   const { atk, def } = armed(state);
   return {
     job: state.job,
@@ -193,18 +193,18 @@ export const summarizeGame = (state: GameState): GameSummary => {
     turn: state.turn,
     hp: player.hp,
     maxHp: player.maxHp,
-    level: state.level,
-    xp: state.xp,
-    nextXp: xpToNext(state.level),
+    level: state.hero.level,
+    xp: state.hero.xp,
+    nextXp: xpToNext(state.hero.level),
     atk,
     def,
-    fullness: state.fullness,
-    maxFullness: state.maxFullness,
+    fullness: state.hero.fullness,
+    maxFullness: state.hero.maxFullness,
     gold: state.bag.gold,
     conditions: conditionNames(player),
     log: state.log,
     status: state.status,
-    facing: state.facing,
+    facing: state.hero.facing,
     onStairs: tileAt(state.map, player.pos) === "stairs",
     underfoot: summarizeUnderfoot(state),
     inventory: state.bag.inventory.map((i) =>

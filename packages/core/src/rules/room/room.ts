@@ -61,7 +61,8 @@ export const enterHouse = (state: GameState): GameState => {
     state.monsterHouse === undefined
       ? undefined
       : state.rooms[state.monsterHouse];
-  if (!house || roomAt([house], state.player.pos) === undefined) return state;
+  if (!house || roomAt([house], state.hero.player.pos) === undefined)
+    return state;
   const inside = (p: Pos) => roomAt([house], p) !== undefined;
   const { monsterHouse: _done, ...rest } = state;
   return {

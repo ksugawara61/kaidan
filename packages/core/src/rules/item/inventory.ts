@@ -29,7 +29,7 @@ export const takeOne = (
 
 /** 足元の道具。なければ undefined */
 export const underfoot = (state: GameState): FloorItem | undefined =>
-  state.items.find((f) => samePos(f.pos, state.player.pos));
+  state.items.find((f) => samePos(f.pos, state.hero.player.pos));
 
 /** 床の道具 here を拾う。持ち物がいっぱいなら乗っただけになる。店の売り物は払っていない物になる */
 export const take = (state: GameState, here: FloorItem): GameState => {
@@ -107,7 +107,9 @@ export const dropItem = (
   id: number,
 ): GameState | undefined => {
   const item = state.bag.inventory.find((i) => i.id === id);
-  const occupied = state.items.some((f) => samePos(f.pos, state.player.pos));
+  const occupied = state.items.some((f) =>
+    samePos(f.pos, state.hero.player.pos),
+  );
   if (!item || occupied) return undefined;
   return { ...state, bag: removeItem(state.bag, id), ...shelve(state, item) };
 };

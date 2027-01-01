@@ -135,7 +135,7 @@ describe("combat", () => {
             type: "damage",
             target: 0,
             pos: { x: 1, y: 1 },
-            amount: 20 - state.player.hp,
+            amount: 20 - state.hero.player.hp,
           }),
       },
     ],
@@ -158,7 +158,7 @@ describe("combat", () => {
     yields: {
       desc: "起きたことは何もない（眠っている敵は殴らず、回復は被弾に数えない）",
       run: ({ state, events }) => {
-        expect(state.player.hp).toBe(11);
+        expect(state.hero.player.hp).toBe(11);
         expect(events).toEqual([]);
       },
     },

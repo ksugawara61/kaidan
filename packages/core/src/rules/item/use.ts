@@ -26,24 +26,33 @@ const consume = (state: GameState, item: Item, verb: string): GameState => {
 
 const drink = (state: GameState, item: Item): GameState => {
   const { power } = ITEM_DEFS[item.kind];
-  const { player } = state;
+  const { player } = state.hero;
   const drunk = consume(state, item, "飲んだ");
   const condition = ITEM_CONDITIONS[item.kind];
   if (condition) return afflictPlayer(drunk, condition);
   switch (item.kind) {
     case "potion-strength":
-      return { ...drunk, player: { ...player, atk: player.atk + power } };
+      return {
+        ...drunk,
+        hero: { ...drunk.hero, player: { ...player, atk: player.atk + power } },
+      };
     case "potion-poison":
       const poisoned = setPlayerHp(drunk, Math.max(1, player.hp - power));
       return {
         ...poisoned,
-        player: { ...poisoned.player, atk: Math.max(1, player.atk - 1) },
+        hero: {
+          ...poisoned.hero,
+          player: { ...poisoned.hero.player, atk: Math.max(1, player.atk - 1) },
+        },
         log: withLog(drunk.log, "毒だ！ 力が抜けた。"),
       };
     default: {
       const maxHp = player.maxHp + (item.kind === "potion-life" ? power : 0);
       const hp = Math.min(maxHp, player.hp + power);
-      return { ...drunk, player: { ...player, hp, maxHp } };
+      return {
+        ...drunk,
+        hero: { ...drunk.hero, player: { ...player, hp, maxHp } },
+      };
     }
   }
 };
@@ -61,7 +70,10 @@ const read = (state: GameState, rng: Rng, item: Item): GameState => {
     case "tablet-hunger":
       return {
         ...done,
-        fullness: Math.max(0, done.fullness - power),
+        hero: {
+          ...done.hero,
+          fullness: Math.max(0, done.hero.fullness - power),
+        },
         log: withLog(done.log, "おなかが減った。"),
       };
     default:
@@ -93,11 +105,11 @@ export const useItem = (
   const item = state.bag.inventory.find((i) => i.id === id);
   if (!item) return undefined;
   switch (ITEM_DEFS[item.kind].category) {
-    case "food":
-      return {
-        ...consume(state, item, "食べた"),
-        fullness: eat(state, ITEM_DEFS[item.kind].power),
-      };
+    case "food": {
+      const eaten = consume(state, item, "食べた");
+      const fullness = eat(state.hero, ITEM_DEFS[item.kind].power);
+      return { ...eaten, hero: { ...eaten.hero, fullness } };
+    }
     case "potion":
       return drink(state, item);
     case "tablet":

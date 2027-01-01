@@ -3,7 +3,7 @@ import { describe, expect } from "vitest";
 import { samePos, tileAt } from "../../domain/grid/grid.ts";
 import { createRng } from "../../domain/rng/rng.ts";
 import type { GameState, Pos } from "../../domain/state/types.ts";
-import { advance, fixture } from "../../rules/turn/fixture.ts";
+import { advance, fixture, withOver } from "../../rules/turn/fixture.ts";
 import { type BuiltFloor, buildFloor } from "../../rules/turn/floor.ts";
 import { newGame } from "../../rules/turn/start.ts";
 import { roomAt } from "../../systems/fov/vision.ts";
@@ -108,14 +108,13 @@ describe("gather", () => {
   specIt(spec, "pickup", {
     given: {
       desc: "獣の骨の隣にいる",
-      run: (): GameState => ({
-        ...fixture(["#####", "#@..#", "#####"]),
-        bag: {
-          ...fixture(["#####", "#@..#", "#####"]).bag,
-          materials: { bone: 1 },
-        },
-        materialPiles: [{ pos: { x: 2, y: 1 }, kind: "bone" }],
-      }),
+      run: (): GameState =>
+        withOver(fixture(["#####", "#@..#", "#####"]), {
+          bag: {
+            materials: { bone: 1 },
+          },
+          materialPiles: [{ pos: { x: 2, y: 1 }, kind: "bone" }],
+        }),
     },
     when: {
       desc: "骨の上に歩く",

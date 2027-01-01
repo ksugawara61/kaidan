@@ -21,7 +21,7 @@ const hostile = (state: GameState, id: number): boolean =>
 
 /** 角をまたがずに殴れる隣の敵の向き */
 const adjacent = (state: GameState): Dir[] => {
-  const p = state.player.pos;
+  const p = state.hero.player.pos;
   return STEPS.filter((s) =>
     state.enemies.some(
       (e) =>
@@ -45,7 +45,7 @@ const visible = (state: GameState): number =>
  * 敵がいないときに休んで体力を戻してから使う手も試したが、自然回復は満腹度と同じ速さで減るので踏破率は上がらなかった
  */
 export const chooseMartial = (state: GameState): Action | undefined => {
-  const { hp, maxHp } = state.player;
+  const { hp, maxHp } = state.hero.player;
   const can = (kind: SkillKind) => {
     const skill = summarizeGame(state).skills.find((s) => s.kind === kind);
     return !!skill?.usable && hp - skill.cost >= maxHp * KEEP_HP;
@@ -57,7 +57,7 @@ export const chooseMartial = (state: GameState): Action | undefined => {
     return { type: "skill", skill: "sweep" };
   const [dir] = near;
   if (!dir || !can("smash")) return undefined;
-  return dir === state.facing
+  return dir === state.hero.facing
     ? { type: "skill", skill: "smash" }
     : { type: "face", dir };
 };

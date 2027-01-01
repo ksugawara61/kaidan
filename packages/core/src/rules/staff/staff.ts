@@ -71,7 +71,7 @@ const strike = (state: GameState, item: Item, enemy: Enemy): GameState => {
   if (condition) return afflictEnemy(state, enemy, condition);
   const { power } = ITEM_DEFS[item.kind];
   if (item.kind === "staff-knock")
-    return knock(state, enemy, state.facing, power);
+    return knock(state, enemy, state.hero.facing, power);
   return hurtEnemy(state, enemy, spellPower(enemy, power));
 };
 
@@ -87,7 +87,7 @@ export const zapStaff = (state: GameState, item: Item): GameState => {
     { ...state, bag: decrementItem(state.bag, item.id), log: swung },
     item.kind,
   );
-  const { enemy } = flight(used, state.player.pos, state.facing);
+  const { enemy } = flight(used, state.hero.player.pos, state.hero.facing);
   if (!enemy)
     return { ...used, log: withLog(used.log, "何にも当たらなかった。") };
   return strike(used, item, enemy);

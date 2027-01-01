@@ -54,7 +54,7 @@ const stagger = (state: GameState, rng: Rng, enemy: Enemy): GameState => {
   const next = add(enemy.pos, delta);
   const blocked =
     !canStep(state.map, enemy.pos, delta) ||
-    samePos(next, state.player.pos) ||
+    samePos(next, state.hero.player.pos) ||
     othersOf(state, enemy).some((o) => samePos(o, next));
   return blocked ? state : replaceEnemy(state, { ...enemy, pos: next });
 };
@@ -65,7 +65,7 @@ const melee = (
   ctx: EnemyTurnContext,
   enemy: Enemy,
 ): GameState => {
-  const { player } = state;
+  const { player } = state.hero;
   const lunged = withEvents(state, {
     type: "attack",
     attacker: enemy.id,
@@ -107,7 +107,11 @@ const actBig = (
   if (fought.done) return fought.state;
   const { state } = fought;
   if (
-    reaches(state.map, nearestCell(enemy, state.player.pos), state.player.pos)
+    reaches(
+      state.map,
+      nearestCell(enemy, state.hero.player.pos),
+      state.hero.player.pos,
+    )
   )
     return melee(state, ctx, enemy);
   const to = bigStepToward(state, enemy);
@@ -127,7 +131,8 @@ const actOnce = (
   if (isBig(enemy)) return actBig(state, ctx, enemy);
   if (hasCondition(enemy, "confused") || enemy.carrying)
     return stagger(state, ctx.rng, enemy);
-  const { map, player } = state;
+  const { map } = state;
+  const { player } = state.hero;
   if (reaches(map, enemy.pos, player.pos)) return melee(state, ctx, enemy);
   const cast = castMagic(state, ctx, enemy);
   if (cast) return cast;
@@ -160,7 +165,7 @@ const actEnemy = (
   const speed = shiftSpeed(ENEMY_STATS[enemy.kind].speed, enemy);
   const turn = actionsThisTurn(enemy.energy, speed);
   let state = replaceEnemy(woke, { ...enemy, energy: turn.energy });
-  for (let n = 0; n < turn.actions && state.player.hp > 0; n++) {
+  for (let n = 0; n < turn.actions && state.hero.player.hp > 0; n++) {
     const current = state.enemies.find((e) => e.id === id);
     if (current) state = actOnce(state, ctx, current);
   }

@@ -1,7 +1,9 @@
 import {
+  type Actor,
   type Bag,
   type EnemyKind,
   type GameState,
+  type Hero,
   newGame,
   type Pos,
   replay,
@@ -32,9 +34,19 @@ const withSave = (state: GameState): Story => ({
   loaders: [() => setSaveData(state)],
 });
 
+/** プレイヤーその人（hero）のうち、patch の項目だけを変える */
+const withHero = (state: GameState, patch: Partial<Hero>): GameState => ({
+  ...state,
+  hero: { ...state.hero, ...patch },
+});
+
+/** プレイヤーの体（hero.player）のうち、patch の項目だけを変える */
+const withPlayer = (state: GameState, patch: Partial<Actor>): GameState =>
+  withHero(state, { player: { ...state.hero.player, ...patch } });
+
 /** プレイヤーを pos に動かし、1 ターン待って視界を合わせる */
 const standAt = (state: GameState, pos: Pos): GameState =>
-  step({ ...state, player: { ...state.player, pos } }, { type: "wait" }).state;
+  step(withPlayer(state, { pos }), { type: "wait" }).state;
 
 /** プレイヤーを階段の上に動かす */
 const onStairs = (state: GameState): GameState => {
@@ -45,7 +57,8 @@ const onStairs = (state: GameState): GameState => {
 
 const start = newGame(SEED);
 /** 店の風呂敷の左上。プレイヤーが真ん中に立つ */
-const around = { x: start.player.pos.x - 1, y: start.player.pos.y - 1 };
+const here = start.hero.player.pos;
+const around = { x: here.x - 1, y: here.y - 1 };
 
 /** 始めたばかり。地下 1 階・Lv 1 */
 export const Start: Story = withSave(start);
@@ -67,26 +80,21 @@ const floorsNear = (state: GameState, d: readonly number[]): Pos[] =>
   d
     .flatMap((dx, i) => (i % 2 ? [] : [{ dx, dy: d[i + 1] ?? 0 }]))
     .map(({ dx, dy }) => ({
-      x: state.player.pos.x + dx,
-      y: state.player.pos.y + dy,
+      x: state.hero.player.pos.x + dx,
+      y: state.hero.player.pos.y + dy,
     }))
     .filter((p) => state.map.tiles[p.y * state.map.width + p.x] !== "wall");
 
+const LOOT = ["bread", "potion-heal", "sword", "wood-shield", "arrow"] as const;
+
 /** 道具が落ちている。パンを足元に、薬・剣・盾・矢をプレイヤーの近くの床に置く */
 const withItems = (state: GameState): GameState => {
-  const kinds = [
-    "bread",
-    "potion-heal",
-    "sword",
-    "wood-shield",
-    "arrow",
-  ] as const;
   const floors = floorsNear(state, [0, 0, -1, 1, 0, -1, 1, 1, -1, -1]);
   return {
     ...state,
     items: floors.map((pos, i) => ({
       pos,
-      item: { id: 900 + i, kind: kinds[i] ?? "bread", count: 1, plus: 0 },
+      item: { id: 900 + i, kind: LOOT[i] ?? "bread", count: 1, plus: 0 },
     })),
   };
 };
@@ -129,7 +137,7 @@ export const Traps: Story = withSave({
   ...start,
   // 右隣に落とし穴、左下にワープ
   traps: (["pit", "warp"] as const).map((kind, i) => ({
-    pos: { x: start.player.pos.x + (i ? -1 : 1), y: start.player.pos.y + i },
+    pos: { x: here.x + (i ? -1 : 1), y: here.y + i },
     kind,
     found: true,
   })),
@@ -147,7 +155,7 @@ export const Shop: Story = withSave({
   }),
   shop: { room: 0, keeper: 800, angry: false, mat: { ...around, w: 3, h: 3 } },
   items: [-1, 0, 1].map((dx, i) => ({
-    pos: { x: start.player.pos.x + dx, y: start.player.pos.y + (dx && 1) },
+    pos: { x: here.x + dx, y: here.y + (dx && 1) },
     item: { id: 860 + i, kind: "potion-heal" as const, count: 1, plus: 0 },
     price: 50,
   })),
@@ -208,8 +216,7 @@ export const Label: Story = {
 
 /** 混乱と倍速にかかっている。状態異常とログが盤面の上に重なる */
 export const Conditions: Story = withSave({
-  ...start,
-  player: { ...start.player, conditions: { confused: 4, fast: 9 } },
+  ...withPlayer(start, { conditions: { confused: 4, fast: 9 } }),
   log: ["混乱した。", "動きが速くなった。"],
 });
 
@@ -228,19 +235,21 @@ export const Turning: Story = {
 export const OnStairs: Story = withSave(onStairs(start));
 
 /** 階段を降りて地下 2 階へ。レベルも上がっている */
-export const Deeper: Story = withSave({
-  ...step(onStairs(start), { type: "descend" }).state,
-  level: 4,
-  xp: 17,
-});
+export const Deeper: Story = withSave(
+  withHero(step(onStairs(start), { type: "descend" }).state, {
+    level: 4,
+    xp: 17,
+  }),
+);
 
 /** 岩角の洞の地下 4 階から最下階へ降り、眠るボスの 2 マス下まで来て起こした。ボスは 2 × 2 の大きさで、HUD にボスの体力のバーが出る */
 const arrived = step(
   { ...onStairs(newGame(SEED, "swordsman", "shallow")), depth: 4 },
   { type: "descend" },
 ).state;
-const den = arrived.enemies[0]?.pos ?? arrived.player.pos;
-const lair = standAt({ ...arrived, facing: "up" }, { x: den.x, y: den.y + 3 });
+const den = arrived.enemies[0]?.pos ?? arrived.hero.player.pos;
+const below = { x: den.x, y: den.y + 3 };
+const lair = standAt(withHero(arrived, { facing: "up" }), below);
 
 export const Lair: Story = withSave(lair);
 /**
@@ -266,7 +275,6 @@ export const Cleared: Story = withSave({
 
 /** 力尽きたあと。「はじめから」が出て、8 方向パッドは押せない */
 export const Dead: Story = withSave({
-  ...start,
-  player: { ...start.player, hp: 0 },
+  ...withPlayer(start, { hp: 0 }),
   status: "dead",
 });

@@ -17,7 +17,7 @@ type Unseen = Omit<GameState, "visible" | "explored"> & {
 
 /** 見えるマス（部屋は全体、通路は周り 1 マス）を計算し直し、見えたマスを探索済みに足す */
 export const updateVision = (state: Unseen): GameState => {
-  const visible = computeVision(state.map, state.rooms, state.player.pos);
+  const visible = computeVision(state.map, state.rooms, state.hero.player.pos);
   const explored = visible.map((v, i) => v || (state.explored?.[i] ?? false));
   return { ...state, visible, explored };
 };
@@ -31,7 +31,7 @@ export const goDown = (
   rng: Rng,
   how: { hpChange: number; line: string },
 ): GameState => {
-  const { player } = state;
+  const { player } = state.hero;
   const depth = state.depth + 1;
   const hp = Math.max(1, Math.min(player.maxHp, player.hp + how.hpChange));
   const lair = atLair({ dungeon: state.dungeon, depth });
@@ -45,7 +45,7 @@ export const goDown = (
     depth,
     turn: state.turn + 1,
     map: floor.map,
-    player: floor.player,
+    hero: { ...state.hero, player: floor.player },
     enemies: floor.enemies,
     items: floor.items,
     traps: floor.traps,
@@ -66,7 +66,7 @@ export const goDown = (
 
 /** 階段の上なら次の階へ。体力を最大の 4 分の 1 回復する（最下階には階段がない） */
 export const descend = (state: GameState, rng: Rng): GameState | undefined => {
-  const { player } = state;
+  const { player } = state.hero;
   if (tileAt(state.map, player.pos) !== "stairs") return undefined;
   return goDown(state, rng, {
     hpChange: Math.floor(player.maxHp / 4),

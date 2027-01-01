@@ -83,7 +83,13 @@ describe("wear-rules", () => {
       desc: "鉄の盾を装備し、隣にネズミがいる",
       run: () => {
         const s = fixture(["#####", "#@r.#", "#####"], kit());
-        return { ...s, player: { ...s.player, hp: 999, maxHp: 999 } };
+        return {
+          ...s,
+          hero: {
+            ...s.hero,
+            player: { ...s.hero.player, hp: 999, maxHp: 999 },
+          },
+        };
       },
     },
     when: {
@@ -240,7 +246,7 @@ describe("wear-rules", () => {
         const s = fixture(OPEN);
         return {
           ...s,
-          items: [{ pos: s.player.pos, item: testItem("whetstone") }],
+          items: [{ pos: s.hero.player.pos, item: testItem("whetstone") }],
         };
       },
     },

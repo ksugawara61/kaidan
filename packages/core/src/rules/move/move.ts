@@ -60,8 +60,8 @@ export const playerMove = (
   rng: Rng,
   dir: Dir,
 ): MoveResult => {
-  const faced = { ...state, facing: dir };
-  const from = state.player.pos;
+  const faced = { ...state, hero: { ...state.hero, facing: dir } };
+  const from = state.hero.player.pos;
   const delta = DIRS[dir];
   const target = add(from, delta);
   const enemy = enemyAt(state.enemies, target);
@@ -75,7 +75,10 @@ export const playerMove = (
   if (!canStep(state.map, from, delta)) return { acted: false, state: faced };
   return {
     acted: true,
-    state: stepOnItem({ ...faced, player: { ...state.player, pos: target } }),
+    state: stepOnItem({
+      ...faced,
+      hero: { ...faced.hero, player: { ...state.hero.player, pos: target } },
+    }),
   };
 };
 
@@ -88,13 +91,13 @@ export const playerAttack = (
   rng: Rng,
   dir: Dir,
 ): GameState => {
-  const faced = { ...state, facing: dir };
-  const from = state.player.pos;
+  const faced = { ...state, hero: { ...state.hero, facing: dir } };
+  const from = state.hero.player.pos;
   const target = add(from, DIRS[dir]);
   const enemy = enemyAt(state.enemies, target);
   const swing = {
     type: "attack",
-    attacker: state.player.id,
+    attacker: state.hero.player.id,
     from,
     to: target,
   } as const;

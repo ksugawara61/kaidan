@@ -65,7 +65,8 @@ const enemyProblems = (
 
 /** どの手のあとでも成り立つはずの決まり。破れたものを説明つきで返す */
 export const checkInvariants = (state: GameState): string[] => {
-  const { player, map } = state;
+  const { map } = state;
+  const { player } = state.hero;
   const problems: string[] = [];
   if (player.hp > player.maxHp) problems.push("HP が最大を超えた");
   if (tileAt(map, player.pos) === "wall") problems.push("プレイヤーが壁の中");
@@ -142,7 +143,7 @@ const resultOf = (
     seed,
     outcome,
     depth: state.depth,
-    level: state.level,
+    level: state.hero.level,
     turns: state.turn,
     ...(outcome === "dead" ? { cause: causeOf(state.log) } : {}),
     haul: Object.fromEntries(haul.map((m) => [m.name, m.count])),

@@ -1,5 +1,6 @@
+import type { Actor } from "../actor/types.ts";
 import type { Speed } from "../enemy/stats.ts";
-import type { Actor, Condition, Conditions } from "../state/types.ts";
+import type { Condition, Conditions } from "./types.ts";
 
 export type ConditionDef = {
   readonly name: string;

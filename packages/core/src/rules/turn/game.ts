@@ -43,22 +43,23 @@ const PIT_DAMAGE = 3;
 /** 敵の手番、満腹度、自然回復、死亡判定 */
 const endTurn = (before: GameState, rng: Rng): GameState => {
   const state = watchShop(before);
-  const visible = computeFov(state.map, state.player.pos, FOV_RADIUS);
+  const visible = computeFov(state.map, state.hero.player.pos, FOV_RADIUS);
   const armor = equipmentBonus(state.bag.inventory, state.bag.equipment).def;
   let acted = state;
-  for (let r = enemyRounds(state); r > 0 && acted.player.hp > 0; r--)
+  for (let r = enemyRounds(state); r > 0 && acted.hero.player.hp > 0; r--)
     acted = enemiesAct(acted, { rng, visible, armor });
   const turn = state.turn + 1;
-  const hunger = digest(state.fullness, turn);
-  const hp = nextHp(acted.player, turn, hunger.starving);
+  const hunger = digest(state.hero.fullness, turn);
+  const hp = nextHp(acted.hero.player, turn, hunger.starving);
   const lines = hunger.message ? [hunger.message] : [];
   if (hp <= 0) lines.push(`地下 ${state.depth} 階で力尽きた……`);
+  const hurt = setPlayerHp(acted, hp);
   return updateVision(
     tickPlayer({
-      ...setPlayerHp(acted, hp),
+      ...hurt,
       rngState: rng.state(),
       turn,
-      fullness: hunger.fullness,
+      hero: { ...hurt.hero, fullness: hunger.fullness },
       log: withLog(acted.log, ...lines),
       status: hp <= 0 ? "dead" : "playing",
     }),
@@ -163,7 +164,7 @@ const isFree = (action: Action): action is FreeAction =>
 
 const freeAction = (state: GameState, action: FreeAction): GameState =>
   action.type === "face"
-    ? { ...state, facing: action.dir }
+    ? { ...state, hero: { ...state.hero, facing: action.dir } }
     : (labelItem(state, action.item, action.text) ?? state);
 
 /** 1 手進めた状態。起きたことは state.events にたまっている */
@@ -179,7 +180,7 @@ const advance = (
       return descend(state, rng) ?? state;
     case "attack":
       return endTurn(
-        playerAttack(state, rng, disturbed.dir ?? state.facing),
+        playerAttack(state, rng, disturbed.dir ?? state.hero.facing),
         rng,
       );
     case "move":

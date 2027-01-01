@@ -41,7 +41,7 @@ const bossOf = (s: GameState): Enemy => {
 
 /** 祈って戻った体力 */
 const prayed = (state: GameState): number =>
-  useSkill(state, "pray").player.hp - state.player.hp;
+  useSkill(state, "pray").hero.player.hp - state.hero.player.hp;
 
 const turn = (s: GameState) => bossTurn(s, { rng: LOW, armor: 0 }, bossOf(s));
 

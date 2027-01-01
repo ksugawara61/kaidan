@@ -83,7 +83,10 @@ describe("underfoot", () => {
     given: {
       desc: "おなかが減っていて、足元にパンが落ちている",
       run: () =>
-        standing(BREAD, { fullness: 20, bag: { inventory: [POTION] } }),
+        standing(BREAD, {
+          hero: { fullness: 20 },
+          bag: { inventory: [POTION] },
+        }),
     },
     when: {
       desc: "足元のパンを拾わずに食べる",
@@ -92,7 +95,7 @@ describe("underfoot", () => {
     yields: {
       desc: "満腹度が戻り、パンは足元からなくなり、持ち物は変わらない",
       run: (next: GameState) => {
-        expect(next.fullness).toBeGreaterThan(20);
+        expect(next.hero.fullness).toBeGreaterThan(20);
         expect(next.items).toEqual([]);
         expect(next.bag.inventory).toEqual([POTION]);
       },
@@ -103,7 +106,9 @@ describe("underfoot", () => {
     given: {
       desc: "右を向いていて、足元に矢が 5 本落ちている",
       run: () =>
-        standing(testItem("arrow", { id: 7, count: 5 }), { facing: "right" }),
+        standing(testItem("arrow", { id: 7, count: 5 }), {
+          hero: { facing: "right" },
+        }),
     },
     when: {
       desc: "足元の矢を拾わずに撃つ",
@@ -144,7 +149,8 @@ describe("underfoot", () => {
   specIt(spec, "shop.use", {
     given: {
       desc: "店の中で、足元に売り物のパンがある",
-      run: () => standing(BREAD, { ...shop, fullness: 20 }, 50),
+      run: () =>
+        standing(BREAD, { ...shop, hero: { ...shop.hero, fullness: 20 } }, 50),
     },
     when: {
       desc: "足元のパンを拾わずに食べる",
@@ -153,7 +159,7 @@ describe("underfoot", () => {
     yields: {
       desc: "まだ払っていないので食べられず、ターンも進まない",
       run: (next: GameState) => {
-        expect(next.fullness).toBe(20);
+        expect(next.hero.fullness).toBe(20);
         expect(next.items).toHaveLength(1);
         expect(next.log.at(-1)).toBe("まだ払っていない。");
       },

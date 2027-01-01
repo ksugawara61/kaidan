@@ -12,7 +12,7 @@ import {
 } from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
-const PLAYER = fixture(["#@#"]).player;
+const PLAYER = fixture(["#@#"]).hero.player;
 const BREAD = testItem("bread", { unpaid: 50 });
 
 /** 払っていない物を持って、風呂敷の左端に立っている */
@@ -52,7 +52,7 @@ describe("checkout", () => {
         desc: "外へ歩こうとすると、動く前に店主が代金を言い、手番は使わない",
         run: ({ edge, asked }) => {
           expect(asked.prompt).toEqual({ dir: "left" });
-          expect(asked.player.pos).toEqual(edge.player.pos);
+          expect(asked.hero.player.pos).toEqual(edge.hero.player.pos);
           expect(asked.turn).toBe(edge.turn);
           expect(asked.log.at(-1)).toContain("50 ゴールド");
           expect(summarizeGame(asked).checkout).toEqual({
@@ -70,7 +70,7 @@ describe("checkout", () => {
             true,
           );
           expect(paid.prompt).toBeUndefined();
-          expect(paid.player.pos).toEqual({ x: 2, y: 1 });
+          expect(paid.hero.player.pos).toEqual({ x: 2, y: 1 });
           expect(paid.turn).toBe(asked.turn + 1);
           expect(paid.shop?.angry).toBe(false);
         },
@@ -102,7 +102,7 @@ describe("checkout", () => {
         desc: "払えずに確認のまま風呂敷の上に残り、手番も使わない",
         run: ({ asked, tried }) => {
           expect(tried.prompt).toEqual(asked.prompt);
-          expect(tried.player.pos).toEqual(asked.player.pos);
+          expect(tried.hero.player.pos).toEqual(asked.hero.player.pos);
           expect(tried.turn).toBe(asked.turn);
           expect(tried.bag.gold).toBe(10);
         },
@@ -123,7 +123,7 @@ describe("checkout", () => {
       desc: "確認が消え、払わないまま風呂敷の上に残り、手番も使わない",
       run: ({ state, back }) => {
         expect(back.prompt).toBeUndefined();
-        expect(back.player.pos).toEqual(state.player.pos);
+        expect(back.hero.player.pos).toEqual(state.hero.player.pos);
         expect(back.turn).toBe(state.turn);
         expect(back.bag.inventory).toEqual([BREAD]);
         expect(back.bag.gold).toBe(80);
@@ -145,7 +145,7 @@ describe("checkout", () => {
       run: ({ asked, waited }) => {
         expect(waited.prompt).toBeUndefined();
         expect(waited.turn).toBe(asked.turn + 1);
-        expect(waited.player.pos).toEqual(asked.player.pos);
+        expect(waited.hero.player.pos).toEqual(asked.hero.player.pos);
         expect(waited.bag.inventory).toEqual([BREAD]);
       },
     },
@@ -168,7 +168,7 @@ describe("checkout", () => {
       run: ({ loaded, paid }) => {
         expect(loaded?.prompt).toEqual({ dir: "left" });
         expect(paid?.bag.gold).toBe(30);
-        expect(paid?.player.pos).toEqual({ x: 2, y: 1 });
+        expect(paid?.hero.player.pos).toEqual({ x: 2, y: 1 });
       },
     },
   });
@@ -190,7 +190,7 @@ describe("checkout", () => {
         desc: "店主が怒り、持ち出した物は自分の物になる",
         run: (out: GameState) => {
           expect(out.shop?.angry).toBe(true);
-          expect(out.player.pos).toEqual({ x: 2, y: 1 });
+          expect(out.hero.player.pos).toEqual({ x: 2, y: 1 });
           expect(out.bag.inventory.some((i) => i.kind === "bread")).toBe(true);
           expect(out.bag.inventory.every((i) => i.unpaid === undefined)).toBe(
             true,
@@ -254,7 +254,7 @@ describe("checkout", () => {
       run: () =>
         shopFixture(0, {
           items: [],
-          player: { ...PLAYER, pos: { x: 8, y: 1 } },
+          hero: { player: { ...PLAYER, pos: { x: 8, y: 1 } } },
           bag: { inventory: [testItem("potion-heal")] },
         }),
     },
@@ -272,7 +272,7 @@ describe("checkout", () => {
         expect(next.items[0]?.selling).toBeUndefined();
         expect(next.items[0]?.price).toBeUndefined();
         expect(next.prompt).toBeUndefined();
-        expect(next.player.pos).toEqual({ x: 7, y: 1 });
+        expect(next.hero.player.pos).toEqual({ x: 7, y: 1 });
         expect(next.bag.gold).toBe(0);
       },
     },
@@ -284,7 +284,7 @@ describe("checkout", () => {
       run: () =>
         shopFixture(80, {
           items: [],
-          player: { ...PLAYER, pos: { x: 8, y: 1 } },
+          hero: { player: { ...PLAYER, pos: { x: 8, y: 1 } } },
           bag: { inventory: [BREAD] },
         }),
     },

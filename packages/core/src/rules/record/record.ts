@@ -36,7 +36,7 @@ const lastAttacker = (log: readonly string[]): string | undefined =>
 
 /** 倒れた理由。攻撃されて倒れたらその相手、満腹度が 0 なら空腹、どちらでもなければ罠 */
 export const causeOfDeath = (state: GameState): string =>
-  lastAttacker(state.log) ?? (state.fullness === 0 ? "空腹" : "罠");
+  lastAttacker(state.log) ?? (state.hero.fullness === 0 ? "空腹" : "罠");
 
 /** 持ち帰る素材。やり遂げたら集めた分すべて、倒れたら素材ごとに半分（切り捨て） */
 export const bringHome = (state: GameState): Materials =>
@@ -57,7 +57,7 @@ export const recordRun = (
     status: state.status,
     depth: state.depth,
     turn: state.turn,
-    level: state.level,
+    level: state.hero.level,
     gold: state.bag.gold,
     ...(state.status === "dead" ? { cause: causeOfDeath(state) } : {}),
     items: state.bag.inventory.map((i) => displayName(state.knowledge, i)),

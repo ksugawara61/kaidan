@@ -30,7 +30,7 @@ const game = (
   | "map"
   | "visible"
   | "explored"
-  | "player"
+  | "hero"
   | "enemies"
   | "turn"
   | "depth"
@@ -39,27 +39,32 @@ const game = (
   | "traps"
   | "goldPiles"
   | "materialPiles"
-  | "facing"
   | "bag"
   | "job"
 > => ({
   map: { width: 4, height: 1, tiles: ["floor", "floor", "floor", "floor"] },
   visible: [true, true, true, false],
   explored: [true, true, true, false],
-  player: {
-    id: 0,
-    pos: { x: 1, y: 0 },
-    hp: overrides.hp ?? 20,
-    maxHp: 20,
-    atk: 4,
-    def: 1,
+  hero: {
+    player: {
+      id: 0,
+      pos: { x: 1, y: 0 },
+      hp: overrides.hp ?? 20,
+      maxHp: 20,
+      atk: 4,
+      def: 1,
+    },
+    facing: "right",
+    level: 1,
+    xp: 0,
+    fullness: 100,
+    maxFullness: 100,
   },
   enemies: overrides.enemies ?? [enemy(1, 2, 0)],
   items: overrides.items ?? [],
   traps: overrides.traps ?? [],
   goldPiles: overrides.goldPiles ?? [],
   materialPiles: [],
-  facing: "right",
   job: "swordsman",
   bag: {
     inventory: overrides.inventory ?? [],

@@ -60,7 +60,11 @@ export const throwItem = (
   const name = nameOf(state, one);
   const verb = ITEM_DEFS[one.kind].category === "arrow" ? "撃った" : "投げた";
   const thrown = { ...taken, log: withLog(taken.log, `${name}を${verb}。`) };
-  const { enemy, land } = flight(thrown, state.player.pos, state.facing);
+  const { enemy, land } = flight(
+    thrown,
+    state.hero.player.pos,
+    state.hero.facing,
+  );
   const condition = ITEM_CONDITIONS[one.kind];
   // 状態異常の薬は、当たった敵にその状態異常をかける
   if (enemy && condition) return afflictEnemy(thrown, enemy, condition);

@@ -86,7 +86,10 @@ describe("item", () => {
     },
     when: { desc: "パンを使う", run: (s) => advance(s, use(100)) },
     yields: [
-      { desc: "満腹度が戻る", run: (next) => expect(next.fullness).toBe(80) },
+      {
+        desc: "満腹度が戻る",
+        run: (next) => expect(next.hero.fullness).toBe(80),
+      },
       {
         desc: "パンがなくなる",
         run: (next) => expect(next.bag.inventory).toEqual([]),
@@ -115,12 +118,12 @@ describe("item", () => {
     yields: [
       {
         desc: "体力が戻る",
-        run: ([healed]) => expect(healed.player.hp).toBe(20),
+        run: ([healed]) => expect(healed.hero.player.hp).toBe(20),
       },
       {
         desc: "命の薬で最大の体力も伸びる",
         run: ([, both]) =>
-          expect(both.player).toMatchObject({ hp: 25, maxHp: 25 }),
+          expect(both.hero.player).toMatchObject({ hp: 25, maxHp: 25 }),
       },
     ],
   });
@@ -241,7 +244,7 @@ describe("item", () => {
         });
         return {
           ...s,
-          items: [{ pos: s.player.pos, item: testItem("bread") }],
+          items: [{ pos: s.hero.player.pos, item: testItem("bread") }],
         };
       },
     },

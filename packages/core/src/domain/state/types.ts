@@ -1,11 +1,16 @@
+import type { Actor } from "../actor/types.ts";
 import type { Bag } from "../bag/types.ts";
 import type { BossState } from "../boss/types.ts";
 import type { Dir, FloorMap, Pos, RoomRect } from "../grid/types.ts";
+import type { Hero } from "../hero/types.ts";
 import type { Item } from "../item/types.ts";
 import type { Knowledge } from "../knowledge/types.ts";
 import type { MaterialKind } from "../material/types.ts";
 
+export type { Actor } from "../actor/types.ts";
 export type { Bag, Equipment } from "../bag/types.ts";
+export type { Condition, Conditions } from "../condition/types.ts";
+export type { Hero } from "../hero/types.ts";
 export type { Dir, FloorMap, Pos, RoomRect, Tile } from "../grid/types.ts";
 export type { Item, ItemKind } from "../item/types.ts";
 export type { Appearance, ItemLook, Knowledge } from "../knowledge/types.ts";
@@ -28,23 +33,6 @@ export type EnemyKind =
   | "shopkeeper"
   | "horned-beast"
   | "ash-dragon";
-
-/** 状態異常。名前・続くターン数は domain/condition に書く */
-export type Condition = "sleep" | "confused" | "slow" | "fast" | "sealed";
-
-/** かかっている状態異常と、残りのターン数 */
-export type Conditions = Partial<Record<Condition, number>>;
-
-export type Actor = {
-  readonly id: number;
-  readonly pos: Pos;
-  readonly hp: number;
-  readonly maxHp: number;
-  readonly atk: number;
-  readonly def: number;
-  /** かかっている状態異常。なければ省く */
-  readonly conditions?: Conditions;
-};
 
 export type Enemy = Actor & {
   readonly kind: EnemyKind;
@@ -116,10 +104,10 @@ export type SkillKind =
 /** ダンジョン。冒険を始めるときに選ぶ。深さと最下階のボスは domain/dungeon の表に書く */
 export type Dungeon = "shallow" | "deep";
 
-/** ゲームの状態。子の領域の状態は、その領域の型のまま項目に入れて持つ（bag は domain/bag） */
+/** ゲームの状態。子の領域の状態は、その領域の型のまま項目に入れて持つ（bag は domain/bag、hero は domain/hero） */
 export type GameState = {
-  /** 19 で持ち物・装備・お金・素材を bag の中に入れた。開発中は古い版のセーブを読まない（domain/save） */
-  readonly version: 19;
+  /** 20 でプレイヤーの体・向き・レベル・満腹度を hero の中に入れた（19 で bag）。開発中は古い版のセーブを読まない（domain/save） */
+  readonly version: 20;
   readonly seed: number;
   /** 入ったダンジョン。最下階の大部屋でボスを倒すと冒険をやり遂げる */
   readonly dungeon: Dungeon;
@@ -130,13 +118,6 @@ export type GameState = {
   readonly depth: number;
   readonly turn: number;
   readonly map: FloorMap;
-  readonly player: Actor;
-  /** プレイヤーの向き。最後に動いた・攻撃した・向き直った方向 */
-  readonly facing: Dir;
-  /** プレイヤーのレベル。1 から始まる */
-  readonly level: number;
-  /** 今のレベルになってからためた経験値 */
-  readonly xp: number;
   readonly enemies: readonly Enemy[];
   /** 床に落ちている道具 */
   readonly items: readonly FloorItem[];
@@ -159,9 +140,8 @@ export type GameState = {
   readonly knowledge: Knowledge;
   /** 持ち歩いている物（持ち物・装備・お金・素材） */
   readonly bag: Bag;
-  /** 満腹度。10 ターンごとに 1 減り、0 になると毎ターン体力が減る */
-  readonly fullness: number;
-  readonly maxFullness: number;
+  /** プレイヤーその人（体・向き・レベル・満腹度） */
+  readonly hero: Hero;
   /** 一度でも見えたマス（1 次元、map.tiles と同じ並び） */
   readonly explored: readonly boolean[];
   /** 今見えているマス */

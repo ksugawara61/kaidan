@@ -90,13 +90,13 @@ describe("identify", () => {
       {
         desc: "毒で体力が 5・攻撃が 1 減る",
         run: (next) => {
-          expect(next.player.hp).toBe(15);
-          expect(next.player.atk).toBe(3);
+          expect(next.hero.player.hp).toBe(15);
+          expect(next.hero.player.atk).toBe(3);
         },
       },
       {
         desc: "満腹度が 40 減る",
-        run: (next: GameState) => expect(next.fullness).toBe(60),
+        run: (next: GameState) => expect(next.hero.fullness).toBe(60),
       },
     ],
   });

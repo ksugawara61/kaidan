@@ -11,7 +11,10 @@ import {
 import { spec } from "./spec.ts";
 
 const zap = (s: GameState, item = 100) => advance(s, { type: "use", item });
-const right = (s: GameState): GameState => ({ ...s, facing: "right" });
+const right = (s: GameState): GameState => ({
+  ...s,
+  hero: { ...s.hero, facing: "right" },
+});
 
 describe("staff", () => {
   specIt(spec, "zap.sleep", {

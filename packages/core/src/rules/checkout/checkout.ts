@@ -34,7 +34,7 @@ export const promptLeave = (
   state: GameState,
   dir: Dir,
 ): GameState | undefined => {
-  const from = state.player.pos;
+  const from = state.hero.player.pos;
   const delta = DIRS[dir];
   const to = add(from, delta);
   const blocked =
@@ -48,7 +48,7 @@ export const promptLeave = (
     return undefined;
   return {
     ...state,
-    facing: dir,
+    hero: { ...state.hero, facing: dir },
     prompt: { dir },
     log: withLog(state.log, askLine(state)),
   };

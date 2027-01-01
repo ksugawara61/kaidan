@@ -109,7 +109,7 @@ export const moveArea = (
   boss: Enemy,
   move: BossMove,
 ): { cells: Pos[]; dir: Dir } => {
-  const target = state.player.pos;
+  const target = state.hero.player.pos;
   if (move === "charge") {
     const dir = facingTo(boss, target, true);
     return { cells: chargeCells(state, boss, dir), dir };

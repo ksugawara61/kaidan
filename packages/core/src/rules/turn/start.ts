@@ -68,26 +68,29 @@ export const newGame = (
   // 乱数を引く順は職業が入る前と同じにする（同じシードなら剣士は同じ冒険になる）
   const rngState = rng.state();
   // パンを 1 つ持って始める
-  const { nextId, ...placed } = floor;
+  const { nextId, player: placedPlayer, ...placed } = floor;
   const bread = createItem(rng, nextId, "bread");
   const knowledge = createKnowledge(rng);
   const gear = carry(job, loadout, nextId + 1);
   return updateVision({
-    version: 19,
+    version: 20,
     seed,
     dungeon,
     job,
     rngState,
     depth: 1,
     turn: 0,
-    facing: "down",
-    level: 1,
-    xp: 0,
     ...placed,
+    hero: {
+      player: placedPlayer,
+      facing: "down",
+      level: 1,
+      xp: 0,
+      fullness: HUNGER.max,
+      maxFullness: HUNGER.max,
+    },
     bag: startBag(bread, gear),
     knowledge,
-    fullness: HUNGER.max,
-    maxFullness: HUNGER.max,
     log: ["地下 1 階に降り立った。"],
     events: [],
     status: "playing",

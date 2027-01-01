@@ -1,5 +1,6 @@
 import {
   type Bag,
+  type Hero,
   type GameState,
   ITEM_DEFS,
   type Item,
@@ -46,7 +47,10 @@ const telegraphed = (
  */
 export const fixture = (
   rows: readonly string[],
-  overrides: Partial<Omit<GameState, "bag">> & { bag?: Partial<Bag> } = {},
+  overrides: Partial<Omit<GameState, "bag" | "hero">> & {
+    bag?: Partial<Bag>;
+    hero?: Partial<Hero>;
+  } = {},
 ): GameState => {
   const base = newGame(1);
   const width = rows[0]?.length ?? 0;
@@ -70,7 +74,6 @@ export const fixture = (
   return {
     ...base,
     map: { width, height: rows.length, tiles },
-    player: { ...base.player, pos: player },
     enemies,
     explored: tiles.map(() => true),
     visible: tiles.map(() => true),
@@ -85,6 +88,11 @@ export const fixture = (
       identified: Object.keys(ITEM_DEFS) as ItemKind[],
     },
     ...overrides,
+    hero: {
+      ...base.hero,
+      player: { ...base.hero.player, pos: player },
+      ...overrides.hero,
+    },
     bag: {
       ...base.bag,
       gold: 0,

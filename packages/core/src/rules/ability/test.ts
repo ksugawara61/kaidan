@@ -2,7 +2,12 @@ import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { Action } from "../../domain/state/action.ts";
 import type { GameState } from "../../domain/state/types.ts";
-import { fixture, testItem, advance } from "../../rules/turn/fixture.ts";
+import {
+  advance,
+  fixture,
+  testItem,
+  withOver,
+} from "../../rules/turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const WAIT: Action = { type: "wait" };
@@ -171,15 +176,17 @@ describe("ability", () => {
   specIt(spec, "drain", {
     given: {
       desc: "レベル 3 で、隣に吸い取り霊がいる",
-      run: () => ({
-        ...fixture(["#####", "#@w.#", "#####"], { playerHp: 999 }),
-        level: 3,
-      }),
+      run: () =>
+        withOver(fixture(["#####", "#@w.#", "#####"], { playerHp: 999 }), {
+          hero: {
+            level: 3,
+          },
+        }),
     },
     when: { desc: "何度も待つ", run: (s) => waits(s, 40) },
     yields: {
       desc: "レベルが下がる",
-      run: (next: GameState) => expect(next.level).toBeLessThan(3),
+      run: (next: GameState) => expect(next.hero.level).toBeLessThan(3),
     },
   });
 });

@@ -9,7 +9,9 @@ import { withLog } from "../combat/combat.ts";
 
 /** 足元のお金を拾う */
 export const collectGold = (state: GameState): GameState => {
-  const pile = state.goldPiles.find((p) => samePos(p.pos, state.player.pos));
+  const pile = state.goldPiles.find((p) =>
+    samePos(p.pos, state.hero.player.pos),
+  );
   if (!pile) return state;
   return {
     ...state,
@@ -96,7 +98,8 @@ export const runOff = (state: GameState): GameState =>
  */
 export const settleShop = (state: GameState): GameState => {
   const mat = state.shop?.mat;
-  if (!mat || !pending(state) || roomAt([mat], state.player.pos)) return state;
+  if (!mat || !pending(state) || roomAt([mat], state.hero.player.pos))
+    return state;
   // 怒らせたあとに持ち出した物は、もう盗んだ物
   if (state.shop?.angry) return walkOut(state);
   return checkout(state) ?? runOff(state);
@@ -135,7 +138,7 @@ export const shelve = (
   state: GameState,
   dropped: Item,
 ): Pick<GameState, "items" | "log"> => {
-  const pos = state.player.pos;
+  const pos = state.hero.player.pos;
   const { unpaid, ...item } = dropped;
   const name = displayName(state.knowledge, item);
   if (!onOpenMat(state, pos))

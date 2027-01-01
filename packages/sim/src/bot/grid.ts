@@ -82,8 +82,8 @@ export const firstStepTo = (
   state: GameState,
   goal: (p: Pos) => boolean,
 ): Dir | undefined => {
-  const seen = new Set([tileIndex(state.map, state.player.pos)]);
-  let frontier: Step[] = neighbors(state, state.player.pos);
+  const seen = new Set([tileIndex(state.map, state.hero.player.pos)]);
+  let frontier: Step[] = neighbors(state, state.hero.player.pos);
   while (frontier.length > 0 && seen.size < MAX_SEARCH) {
     const expanded = expandLevel(state, frontier, seen, goal);
     if (typeof expanded === "string") return expanded;

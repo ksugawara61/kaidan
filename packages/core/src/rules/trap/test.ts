@@ -26,7 +26,7 @@ describe("trap-rules", () => {
         desc: "罠が見つかり、体力と攻撃力が下がる",
         run: (next) => {
           expect(next.traps[0]?.found).toBe(true);
-          expect(next.player).toMatchObject({ hp: 17, atk: 3 });
+          expect(next.hero.player).toMatchObject({ hp: 17, atk: 3 });
         },
       },
       {
@@ -56,7 +56,7 @@ describe("trap-rules", () => {
       },
       {
         desc: "落ちた分だけ傷つく",
-        run: (next: GameState) => expect(next.player.hp).toBe(17),
+        run: (next: GameState) => expect(next.hero.player.hp).toBe(17),
       },
     ],
   });

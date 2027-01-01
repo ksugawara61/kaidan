@@ -4,6 +4,8 @@ import { chooseAction } from "./bot.ts";
 import { fixture, item } from "./fixture.ts";
 import { spec } from "./spec.ts";
 
+const RIGHT = { facing: "right" } as const;
+
 describe("bot", () => {
   specIt(spec, "attack", {
     given: {
@@ -74,7 +76,10 @@ describe("bot", () => {
         const s = fixture(["####", "#@.#", "####"], {
           bag: { inventory: [item(1, "potion-heal")] },
         });
-        return { ...s, player: { ...s.player, hp: 3 } };
+        return {
+          ...s,
+          hero: { ...s.hero, player: { ...s.hero.player, hp: 3 } },
+        };
       },
     },
     when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },
@@ -160,8 +165,8 @@ describe("bot", () => {
       desc: "向きが違うときと合っているときにボットが手を選ぶ",
       run: (s) =>
         [
-          chooseAction({ ...s, facing: "down" }),
-          chooseAction({ ...s, facing: "right" }),
+          chooseAction({ ...s, hero: { ...s.hero, facing: "down" } }),
+          chooseAction({ ...s, hero: { ...s.hero, facing: "right" } }),
         ] as const,
     },
     yields: [
@@ -220,14 +225,14 @@ describe("bot", () => {
       run: () =>
         fixture(["#######", "#@...r#", "#######"], {
           job: "mage",
-          fullness: 80,
+          hero: { fullness: 80 },
         }),
     },
     when: {
       desc: "向きが違うときと合っているときにボットが手を選ぶ",
       run: (s) => ({
-        down: chooseAction({ ...s, facing: "down" }),
-        right: chooseAction({ ...s, facing: "right" }),
+        down: chooseAction({ ...s, hero: { ...s.hero, facing: "down" } }),
+        right: chooseAction({ ...s, hero: { ...s.hero, facing: "right" } }),
       }),
     },
     yields: [
@@ -248,14 +253,17 @@ describe("bot", () => {
       desc: "体力が半分を切った僧侶",
       run: () => {
         const s = fixture(["#####", "#@..#", "#####"], { job: "priest" });
-        return { ...s, player: { ...s.player, hp: 5, maxHp: 20 } };
+        return {
+          ...s,
+          hero: { ...s.hero, player: { ...s.hero.player, hp: 5, maxHp: 20 } },
+        };
       },
     },
     when: {
       desc: "満腹度に余裕があるときとないときにボットが手を選ぶ",
       run: (s) => ({
-        full: chooseAction({ ...s, fullness: 80 }),
-        hungry: chooseAction({ ...s, fullness: 12 }),
+        full: chooseAction({ ...s, hero: { ...s.hero, fullness: 80 } }),
+        hungry: chooseAction({ ...s, hero: { ...s.hero, fullness: 12 } }),
       }),
     },
     yields: [
@@ -275,10 +283,8 @@ describe("bot", () => {
   specIt(spec, "skill.smash", {
     given: {
       desc: "体力の減っていない戦士で、隣に敵がいる",
-      run: () => ({
-        ...fixture(["#####", "#@r.#", "#####"], { job: "warrior" }),
-        facing: "right" as const,
-      }),
+      run: () =>
+        fixture(["#####", "#@r.#", "#####"], { job: "warrior", hero: RIGHT }),
     },
     when: {
       desc: "体力に余裕があるときとないときにボットが手を選ぶ",
@@ -286,7 +292,10 @@ describe("bot", () => {
         full: chooseAction(s),
         hurt: chooseAction({
           ...s,
-          player: { ...s.player, hp: s.player.maxHp - 3 },
+          hero: {
+            ...s.hero,
+            player: { ...s.hero.player, hp: s.hero.player.maxHp - 3 },
+          },
         }),
       }),
     },
