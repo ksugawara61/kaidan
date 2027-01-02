@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { getShortcutsData, setShortcutsData } from "./datasources/shortcuts";
 import {
   transformAssign,
-  transformShortcutChoices,
+  transformLiveSlots,
   transformShortcuts,
 } from "./transform";
 
@@ -18,7 +18,7 @@ export type Params = {
 type Saved = Partial<Record<Job, (Shortcut | undefined)[]>>;
 
 /**
- * ショートカットの 3 枠。枠の中身は職業ごとに端末へ保存し、次の冒険でも使う。
+ * ショートカットの 3 枠。枠の中身は職業ごとに端末へ保存し、矢と技は次の冒険でも使う（杖はその冒険の間だけ）。
  * 押すと矢を撃つか技を出し（1 手）、空の枠を押すか長押しで登録の一覧を開く
  */
 export const useService = ({ summary, onAction, children }: Params) => {
@@ -28,9 +28,11 @@ export const useService = ({ summary, onAction, children }: Params) => {
   }, []);
   // 登録の一覧を開いている枠。閉じていれば undefined
   const [editing, setEditing] = useState<number>();
-  const slots = saved[summary.job] ?? [];
+  // ほかの冒険で登録した杖の枠は空として扱う（杖の枠はその冒険の間だけ）
+  const slots = transformLiveSlots(saved[summary.job] ?? [], {
+    seed: summary.seed,
+  });
   const { actions, ...view } = transformShortcuts(summary, slots);
-  const choices = transformShortcutChoices(summary);
   const assign = (shortcut: Shortcut | undefined) => {
     if (editing === undefined) return;
     const next = {
@@ -41,23 +43,17 @@ export const useService = ({ summary, onAction, children }: Params) => {
     void setShortcutsData(next);
     setEditing(undefined);
   };
-  const current = slots[editing ?? -1];
 
   return {
     ...view,
     children,
     // 冒険が終わったら押せなくする
     disabled: summary.status !== "playing",
-    // 登録の一覧。開いていなければ undefined
+    summary,
+    // 登録の一覧を開いている枠と、その枠に今入っている物。開いていなければ undefined
     picker: editing !== undefined && {
-      title: `ショートカット ${editing + 1} に登録する`,
-      icons: choices.icons,
-      names: choices.names,
-      notes: choices.notes,
-      current: choices.shortcuts.map(
-        (c) => JSON.stringify(c) === JSON.stringify(current),
-      ),
-      clearable: current !== undefined,
+      index: editing,
+      current: slots[editing],
     },
     /** 枠を押した。空なら登録の一覧を開き、入っていて使えるなら使う（使えなければ何もしない） */
     handlePress: (i: number) => {
@@ -67,8 +63,8 @@ export const useService = ({ summary, onAction, children }: Params) => {
     },
     /** 枠を長押しした。入れ替えるため登録の一覧を開く */
     handleLongPress: (i: number) => setEditing(i),
-    /** 一覧の i 番目を枠に入れる */
-    handleChoose: (i: number) => assign(choices.shortcuts[i]),
+    /** 一覧で選んだ物を枠に入れる */
+    handleChoose: (shortcut: Shortcut) => assign(shortcut),
     handleClear: () => assign(undefined),
     handleClose: () => setEditing(undefined),
   };

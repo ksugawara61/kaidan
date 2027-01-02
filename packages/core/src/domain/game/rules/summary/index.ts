@@ -17,7 +17,6 @@ import {
   summarizeBoss,
 } from "#game/sub-domains/floor/sub-domains/boss/rules/index.ts";
 import {
-  isUnpaid,
   owedOf,
   salesOf,
 } from "#game/sub-domains/floor/sub-domains/shop/rules/index.ts";
@@ -30,7 +29,6 @@ import type {
   Dir,
   GameState,
   Item,
-  ItemKind,
   Job,
   Knowledge,
   SkillKind,
@@ -38,6 +36,15 @@ import type {
 } from "#game/types.ts";
 import { armed } from "../combat/index.ts";
 import { underfoot } from "../inventory/index.ts";
+import {
+  type ArrowSummary,
+  type Shortcut,
+  type StaffSummary,
+  summarizeArrows,
+  summarizeStaffs,
+} from "../shortcut/index.ts";
+
+export type { ArrowSummary, Shortcut, StaffSummary };
 
 /** 技の画面の 1 行。pays は満腹度か体力のどちらで払うか、usable は足りていて今使える */
 export type SkillSummary = {
@@ -58,26 +65,6 @@ export type CheckoutSummary = {
   readonly owed: number;
   readonly sales: number;
   readonly canPay: boolean;
-};
-
-/**
- * 攻撃のボタンの上に置くショートカットの中身。矢は 1 本ずつの道具でなく種類で、技は種類で覚える
- * （次の冒険でも同じ枠が使えるように）。枠の並びと保存はアプリが持つ
- */
-export type Shortcut =
-  | { readonly type: "arrow"; readonly kind: ItemKind }
-  | { readonly type: "skill"; readonly skill: SkillKind };
-
-/**
- * 矢の種類ごとの残り。持っていなくても種類ごとに 1 行あり（count 0・item なし）、ショートカットに登録できる。
- * item は撃つときに使う持ち物の id、usable は今撃てる（持っていて、払っていない）
- */
-export type ArrowSummary = {
-  readonly kind: ItemKind;
-  readonly name: string;
-  readonly count: number;
-  readonly item: number | undefined;
-  readonly usable: boolean;
 };
 
 /**
@@ -102,6 +89,10 @@ export type GameSummary = {
   readonly skills: readonly SkillSummary[];
   /** 矢の種類ごとの残り（ショートカットに出す） */
   readonly arrows: readonly ArrowSummary[];
+  /** 杖の見た目ごとの残り（ショートカットに出す。持っている杖が先） */
+  readonly staffs: readonly StaffSummary[];
+  /** 冒険のシード。「続きから」でも同じで、杖の枠がこの冒険のものか見分ける */
+  readonly seed: number;
   /** 入ったダンジョンの名前 */
   readonly dungeonName: string;
   readonly depth: number;
@@ -200,24 +191,6 @@ const summarizeSkills = (state: GameState): SkillSummary[] =>
     return { kind, name, pays, cost, description, usable };
   });
 
-/** 矢の種類 */
-const ARROW_KINDS = (Object.keys(ITEM_DEFS) as ItemKind[]).filter(
-  (kind) => ITEM_DEFS[kind].category === "arrow",
-);
-
-/** 矢の種類ごとに、持っている束の本数と撃てるかをまとめる（束は種類ごとに 1 つ） */
-const summarizeArrows = (state: GameState): ArrowSummary[] =>
-  ARROW_KINDS.map((kind) => {
-    const bundle = state.bag.inventory.find((i) => i.kind === kind);
-    return {
-      kind,
-      name: ITEM_DEFS[kind].name,
-      count: bundle?.count ?? 0,
-      item: bundle?.id,
-      usable: bundle !== undefined && !isUnpaid(state, bundle.id),
-    };
-  });
-
 /** 状態から画面に出す値をまとめる */
 export const summarizeGame = (state: GameState): GameSummary => {
   const { player } = state.hero;
@@ -227,6 +200,8 @@ export const summarizeGame = (state: GameState): GameSummary => {
     jobName: JOB_DEFS[state.job].name,
     skills: summarizeSkills(state),
     arrows: summarizeArrows(state),
+    staffs: summarizeStaffs(state),
+    seed: state.seed,
     dungeonName: DUNGEON_DEFS[state.dungeon].name,
     depth: state.depth,
     goalDepth: goalDepth(state.dungeon),

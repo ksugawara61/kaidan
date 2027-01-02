@@ -21,7 +21,9 @@ type Props = {
     | "pray"
     | "smash"
     | "sweep"
-    | "roar";
+    | "roar"
+    | "violet-staff"
+    | "crooked-staff";
   /** 時計回りに回す角度（0・90・180・270）。8 方向のパッドは 2 つの矢印を回して使う */
   rotate: number;
   /** 大きさ（px）。16x16 のドット絵なので 16 の倍数にするとドットがそろう */
@@ -49,12 +51,14 @@ const ICONS = {
   smash: require("../../../../assets/icons/smash.png"),
   sweep: require("../../../../assets/icons/sweep.png"),
   roar: require("../../../../assets/icons/roar.png"),
+  "violet-staff": require("../../../../assets/icons/violet-staff.png"),
+  "crooked-staff": require("../../../../assets/icons/crooked-staff.png"),
 } as const;
 
 /**
  * 操作のドット絵のアイコン。arrow（上）・arrow-diagonal（右上）・wait（砂時計）・attack（剣）・
  * bag（袋）・turn（回る矢印）・descend（下りの階段）・pickup（下向きの矢印と受け皿）・skill（きらめき）。
- * ショートカットには plus（空の枠）・shot-arrow（木の矢）と、技ごとの絵（技の種類と同じ名前）
+ * ショートカットには plus（空の枠）・shot-arrow（木の矢）・杖の見た目ごとの絵（violet-staff・crooked-staff）と、技ごとの絵（技の種類と同じ名前）
  */
 export const Icon: FC<Props> = ({ name, rotate, size }) => (
   <Image

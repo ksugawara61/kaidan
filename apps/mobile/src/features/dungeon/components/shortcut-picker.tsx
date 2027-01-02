@@ -12,7 +12,7 @@ import { Icon } from "./icon";
 type Props = {
   /** 「ショートカット 2 に登録する」 */
   title: string;
-  /** 一覧の行の絵（矢、覚えた技の順） */
+  /** 一覧の行の絵（持っている矢、持っている杖、覚えた技の順） */
   icons: readonly (
     | "shot-arrow"
     | "fireball"
@@ -23,13 +23,17 @@ type Props = {
     | "smash"
     | "sweep"
     | "roar"
+    | "violet-staff"
+    | "crooked-staff"
   )[];
   /** 行の名前（icons と同じ並び） */
   names: readonly string[];
-  /** 行の補足。矢は残りの本数、技は払う量と説明（icons と同じ並び） */
+  /** 行の補足。矢は残りの本数、杖は残りの回数、技は払う量と説明（icons と同じ並び） */
   notes: readonly string[];
   /** 今の枠に入っているもの（icons と同じ並び。印を付ける） */
   current: readonly boolean[];
+  /** 一覧に何もないときの案内（並ぶ物があれば空） */
+  hint: string;
   /** 枠に何か入っている（「外す」を出す） */
   clearable: boolean;
   /** i 番目の行を枠に入れる */
@@ -40,8 +44,8 @@ type Props = {
 };
 
 /**
- * ショートカットの登録の一覧。矢と覚えた技を並べ、押した物をその枠に入れる。
- * 今は足りない矢・技も登録はできる（枠で暗く出る）
+ * ショートカットの登録の一覧。持っている矢・杖と覚えた技を並べ、押した物をその枠に入れる。
+ * 払う量の足りない技や払っていない矢・杖も登録はできる（枠で暗く出る）
  */
 export const ShortcutPicker: FC<Props> = ({
   title,
@@ -49,6 +53,7 @@ export const ShortcutPicker: FC<Props> = ({
   names,
   notes,
   current,
+  hint,
   clearable,
   onChoose,
   onClear,
@@ -63,6 +68,7 @@ export const ShortcutPicker: FC<Props> = ({
         </Pressable>
       </View>
       <ScrollView style={styles.list}>
+        {hint !== "" && <Text style={styles.hint}>{hint}</Text>}
         {icons.map((icon, i) => (
           <Pressable
             key={names[i]}
@@ -135,5 +141,12 @@ const styles = StyleSheet.create({
   text: { flex: 1, gap: 4 },
   name: { color: "#e0b84f", fontFamily: "DotGothic16", fontSize: 16 },
   note: { color: "#c8cad6", fontFamily: "DotGothic16", fontSize: 13 },
+  hint: {
+    color: "#c8cad6",
+    fontFamily: "DotGothic16",
+    fontSize: 14,
+    paddingHorizontal: 8,
+    paddingVertical: 12,
+  },
   clear: { color: "#ff8a7a", fontFamily: "DotGothic16", fontSize: 15 },
 });

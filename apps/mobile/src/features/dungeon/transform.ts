@@ -75,7 +75,15 @@ export const transformDungeon = (summary: GameSummary): DungeonView => {
   };
   const weapon = wearOf("weapon");
   const shield = wearOf("shield");
-  const { job: _job, jobName: _name, skills, arrows: _arrows, ...shown } = rest;
+  const {
+    job: _job,
+    jobName: _name,
+    skills,
+    arrows: _arrows,
+    staffs: _staffs,
+    seed: _seed,
+    ...shown
+  } = rest;
   const { status, onStairs, underfoot, facing, conditions, log, ...rows } =
     shown;
   const { boss, dungeonName: _dungeon, ...hud } = rows;

@@ -4,15 +4,17 @@ import { describe, expect } from "vitest";
 import { spec } from "./spec";
 import {
   transformAssign,
-  transformShortcutChoices,
+  transformLiveSlots,
   transformShortcuts,
 } from "./transform";
 
 /** 木の矢 7 本を持つ Lv 3 の魔法使い（満腹度 6） */
 const summary = (
   overrides: Partial<GameSummary> = {},
-): Pick<GameSummary, "arrows" | "skills" | "status"> => ({
+): Pick<GameSummary, "arrows" | "staffs" | "seed" | "skills" | "status"> => ({
   status: "playing",
+  seed: 7,
+  staffs: [],
   arrows: [{ kind: "arrow", name: "木の矢", count: 7, item: 42, usable: true }],
   skills: [
     {
@@ -39,9 +41,50 @@ const ARROW: Shortcut = { type: "arrow", kind: "arrow" };
 const FIREBALL: Shortcut = { type: "skill", skill: "fireball" };
 const GUST: Shortcut = { type: "skill", skill: "gust" };
 const THUNDER: Shortcut = { type: "skill", skill: "thunder" };
+const OAK: Shortcut = {
+  type: "staff",
+  appearance: "樫の杖",
+  look: "violet-staff",
+  run: 7,
+};
+const CHERRY: Shortcut = {
+  ...OAK,
+  appearance: "桜の杖",
+  look: "crooked-staff",
+};
+const NO_ARROWS: GameSummary["arrows"] = [
+  { kind: "arrow", name: "木の矢", count: 0, item: undefined, usable: false },
+];
+
+/** 杖 1 種類の行。既定は種類の分からない樫の杖 1 本（id 50） */
+const staff = (
+  overrides: Partial<GameSummary["staffs"][number]> = {},
+): GameSummary["staffs"][number] => ({
+  appearance: "樫の杖",
+  look: "violet-staff",
+  name: "樫の杖",
+  known: false,
+  held: 1,
+  charges: undefined,
+  item: 50,
+  usable: true,
+  ...overrides,
+});
+
+/** 振って種類が分かった樫の杖（眠りの杖・残り 4 回） */
+const KNOWN = staff({ name: "眠りの杖", known: true, charges: 4 });
 
 const view = (s: Partial<GameSummary>, slots: (Shortcut | undefined)[]) =>
   transformShortcuts(summary(s) as GameSummary, slots);
+
+/** i 番目の枠だけを取り出す */
+const slotAt = (v: ReturnType<typeof view>, i: number) => ({
+  icon: v.icons[i],
+  badge: v.badges[i],
+  usable: v.usable[i],
+  label: v.labels[i],
+  action: v.actions[i],
+});
 
 describe("dungeon-shortcuts", () => {
   specIt(spec, "shortcuts.empty", {
@@ -100,21 +143,7 @@ describe("dungeon-shortcuts", () => {
   specIt(spec, "shortcuts.out", {
     given: {
       desc: "矢を撃ち尽くした・まだ覚えていない雷を登録している（次の冒険で Lv 1 から）",
-      run: () =>
-        view(
-          {
-            arrows: [
-              {
-                kind: "arrow",
-                name: "木の矢",
-                count: 0,
-                item: undefined,
-                usable: false,
-              },
-            ],
-          },
-          [ARROW, THUNDER],
-        ),
+      run: () => view({ arrows: NO_ARROWS }, [ARROW, THUNDER]),
     },
     when: { desc: "3 枠を画面に出す形にする", run: (v) => v },
     yields: [
@@ -152,38 +181,93 @@ describe("dungeon-shortcuts", () => {
     },
   });
 
-  specIt(spec, "shortcuts.choices", {
+  specIt(spec, "shortcuts.staff", {
+    given: { desc: "種類の分からない樫の杖を登録している", run: () => [OAK] },
+    when: {
+      desc: "3 枠を画面に出す形にし、振って種類が分かってからもう一度出す",
+      run: (slots: Shortcut[]) => ({
+        unknown: slotAt(view({ staffs: [staff()] }, slots), 0),
+        known: slotAt(view({ staffs: [KNOWN] }, slots), 0),
+      }),
+    },
+    yields: [
+      {
+        desc: "分からない間は見た目の名前と杖の絵で、回数は ? と出し、押すとその杖を振る",
+        run: ({ unknown }) =>
+          expect(unknown).toEqual({
+            icon: "violet-staff",
+            badge: "?",
+            usable: true,
+            label: "樫の杖を振る（残りの回数は分からない）",
+            action: { type: "use", item: 50 },
+          }),
+      },
+      {
+        desc: "種類が分かると、同じ枠の名前が種類の名前になり、残りの回数が出る",
+        run: ({ known }) =>
+          expect(known).toMatchObject({
+            badge: "4",
+            label: "眠りの杖を振る（残り 4 回）",
+          }),
+      },
+    ],
+  });
+
+  specIt(spec, "shortcuts.staff.out", {
     given: {
-      desc: "Lv 3 の魔法使い（矢を持っていない）",
-      run: () =>
-        summary({
-          arrows: [
-            {
-              kind: "arrow",
-              name: "木の矢",
-              count: 0,
-              item: undefined,
-              usable: false,
-            },
-          ],
-        }) as GameSummary,
+      desc: "使い切った眠りの杖と、手放した桜の杖を登録している",
+      run: () => [{ ...KNOWN, charges: 0, usable: false }],
     },
     when: {
-      desc: "登録の一覧を出す形にする",
-      run: (s) => transformShortcutChoices(s),
+      desc: "3 枠を画面に出す形にする",
+      run: (staffs: GameSummary["staffs"]) => view({ staffs }, [OAK, CHERRY]),
     },
-    yields: {
-      desc: "矢の種類（0 本でも）と、覚えた技が払う量と説明つきで並ぶ",
-      run: (c: ReturnType<typeof transformShortcutChoices>) => {
-        expect(c.shortcuts).toEqual([ARROW, FIREBALL, GUST]);
-        expect(c.names).toEqual(["木の矢", "火の玉", "吹き飛ばし"]);
-        expect(c.notes).toEqual([
-          "残り 0 本",
-          "満腹度 4・向いている方向の敵 1 体を焼く",
-          "満腹度 8・向いている方向の敵を遠くへ飛ばす",
-        ]);
+    yields: [
+      {
+        desc: "使い切った杖は 0 回と出て暗く、押しても振らない",
+        run: (v: ReturnType<typeof view>) =>
+          expect(slotAt(v, 0)).toMatchObject({
+            badge: "0",
+            usable: false,
+            action: undefined,
+          }),
       },
+      {
+        desc: "手放した杖は絵と見た目の名前だけ暗く残り、押しても振らない",
+        run: (v: ReturnType<typeof view>) =>
+          expect(slotAt(v, 1)).toEqual({
+            icon: "crooked-staff",
+            badge: "",
+            usable: false,
+            label: "桜の杖（持っていない）",
+            action: undefined,
+          }),
+      },
+    ],
+  });
+
+  specIt(spec, "shortcuts.live", {
+    given: {
+      desc: "矢と、シード 7 の冒険で登録した杖の枠を保存している",
+      run: () => [ARROW, OAK],
     },
+    when: {
+      desc: "シード 7 の冒険（続きから）と、シード 8 の冒険で枠を読む",
+      run: (slots: Shortcut[]) => ({
+        same: transformLiveSlots(slots, { seed: 7 }),
+        next: transformLiveSlots(slots, { seed: 8 }),
+      }),
+    },
+    yields: [
+      {
+        desc: "同じ冒険では杖の枠が残る",
+        run: ({ same }) => expect(same).toEqual([ARROW, OAK]),
+      },
+      {
+        desc: "ほかの冒険では杖の枠だけ空になり、矢の枠は残る",
+        run: ({ next }) => expect(next).toEqual([ARROW, undefined]),
+      },
+    ],
   });
 
   specIt(spec, "shortcuts.assign", {

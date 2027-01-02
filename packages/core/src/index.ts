@@ -232,6 +232,7 @@ export type {
   Item,
   ItemKind,
   ItemLook,
+  StaffLook,
   Job,
   Knowledge,
   RoomRect,
@@ -270,6 +271,7 @@ export type {
   GearSummary,
   Shortcut,
   SkillSummary,
+  StaffSummary,
 } from "./domain/game/rules/summary/index.ts";
 export type { Bestiary } from "./domain/bestiary/index.ts";
 export type {
