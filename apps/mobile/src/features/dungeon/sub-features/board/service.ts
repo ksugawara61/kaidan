@@ -1,5 +1,6 @@
 import type { GameState, LastStep } from "@kaidan/core";
 import { Asset } from "expo-asset";
+import { transformSharpen } from "./transform";
 
 /**
  * プレイヤー・敵・床に置く物の絵（scripts/{hero,enemy,item}-sprites.mjs で作る自作のドット絵）。
@@ -49,4 +50,6 @@ export const useService = ({ state, last, area, intro, beat }: Params) => ({
   style: { width: area.width, height: area.height },
   textures: TEXTURES,
   game: { state, last, intro, beat: beat ?? state.turn },
+  /** 研いでいる途中は、何手目か（研いでいる 3 / 5）をプレイヤーの頭の上に出す */
+  sharpen: transformSharpen(last),
 });

@@ -95,6 +95,16 @@ export type GameEvent =
       readonly pos: Pos;
     }
   /**
+   * 砥石で研いでいる 1 手。count 手目（total 手のうち）。
+   * result が stopped なら途中で手が止まり、done なら研ぎ終えた（どちらもその手の最後に並ぶ）
+   */
+  | {
+      readonly type: "sharpen";
+      readonly count: number;
+      readonly total: number;
+      readonly result?: "stopped" | "done";
+    }
+  /**
    * 区切り。ここまでに起きたことは、state（その時点の盤面。events は空）の上で見せ終えてから次へ進む。
    * プレイヤーの行動のあと敵の手番に入る前と、敵が 1 体攻撃し終えるたびに置く（その間に何も起きていなければ置かない）
    */

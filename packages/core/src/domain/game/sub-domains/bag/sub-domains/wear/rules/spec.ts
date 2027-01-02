@@ -36,6 +36,14 @@ export const spec = defineSpec("wear-rules", {
       "研ぎ終えたことを記録に出す",
     ],
   },
+  "sharpen.steps": {
+    given: "傷んだ剣と盾、砥石を持ち、周りに敵がいない",
+    when: "砥石を使う",
+    yields: [
+      "1 手ごとに何手目か（5 手のうち）が並び、それぞれの後に 1 手ずつターンの進んだ区切りが入る",
+      "最後に研ぎ終えたことが並ぶ",
+    ],
+  },
   "sharpen.near": {
     given: "傷んだ剣と砥石を持ち、隣に敵がいる",
     when: "砥石を使う",
@@ -52,6 +60,7 @@ export const spec = defineSpec("wear-rules", {
     yields: [
       "ネズミが隣に来た所で研ぐ手が止まる（5 ターンかからない）",
       "剣は傷んだまま、砥石は残る",
+      "手が止まったことが、止まった手の数つきで最後に並ぶ",
     ],
   },
   "sharpen.underfoot": {

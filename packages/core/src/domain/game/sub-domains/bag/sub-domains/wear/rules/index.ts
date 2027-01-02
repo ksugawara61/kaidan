@@ -1,5 +1,5 @@
 import { takeOne } from "#game/rules/inventory/index.ts";
-import { withLog } from "#game/rules/shared/index.ts";
+import { withEvents, withLog } from "#game/rules/shared/index.ts";
 import { chebyshev } from "#game/shared/grid/index.ts";
 import { ITEM_DEFS } from "#game/shared/item/defs.ts";
 import { JOB_DEFS } from "#game/shared/job/index.ts";
@@ -93,7 +93,8 @@ const disturbed = (before: GameState, after: GameState): boolean =>
 /**
  * 砥石で研ぐ。WEAR.sharpenTurns 手のあいだ動かず（1 手ごとに pass で敵の手番などを進める）、
  * 研ぎ終えると武器と盾が元の強さに戻る。途中で敵が隣に来るか攻撃を受けると手が止まり、
- * 砥石は使わずに残る（それまでの手番は使ったまま）
+ * 砥石は使わずに残る（それまでの手番は使ったまま）。1 手ごとに何手目かを起きたことに並べ、
+ * 手が止まった・研ぎ終えたこともその後に並べる
  */
 export const sharpen = (
   state: GameState,
@@ -104,12 +105,21 @@ export const sharpen = (
     ...state,
     log: withLog(state.log, "砥石で研ぎはじめた。"),
   };
-  for (let turn = 1; turn <= WEAR.sharpenTurns; turn++) {
-    const next = pass(current);
+  const total = WEAR.sharpenTurns;
+  for (let count = 1; count <= total; count++) {
+    const next = pass(withEvents(current, { type: "sharpen", count, total }));
     if (next.status !== "playing") return next;
-    if (turn < WEAR.sharpenTurns && disturbed(current, next))
-      return { ...next, log: withLog(next.log, "研ぐ手が止まった。") };
+    if (count < total && disturbed(current, next))
+      return withEvents(
+        { ...next, log: withLog(next.log, "研ぐ手が止まった。") },
+        { type: "sharpen", count, total, result: "stopped" },
+      );
     current = next;
   }
-  return finish(current, whetstone);
+  return withEvents(finish(current, whetstone), {
+    type: "sharpen",
+    count: total,
+    total,
+    result: "done",
+  });
 };

@@ -9,17 +9,17 @@ export type BeatsView = BeatView[];
 
 /**
  * コマを見せておく長さ（ミリ秒）。プレイヤーの行動（first）は踏み込み・数字・倒れるのを見せ終えるまで、
- * 敵の攻撃（enemy）は 1 体ずつ少しずらす長さ。
+ * 敵の攻撃（enemy）は 1 体ずつ少しずらす長さ、研いでいる 1 手（sharpen）は敵が近づくのが分かる長さ。
  * 1 手の合計は total を超えないよう縮める
  */
-const HOLD = { first: 340, enemy: 260, total: 2600 } as const;
+const HOLD = { first: 340, enemy: 260, sharpen: 420, total: 2600 } as const;
 
 /** 2 コマ目からは、その手の行動（矢・杖が飛ぶ）をもう見せ終えているので、待ったとして渡す */
 const SHOWN: Action = { type: "wait" };
 
 /**
  * 最後の 1 手を、core が置いた区切り（pause）ごとのコマに分ける。プレイヤーの行動を見せてから、
- * 攻撃した敵を 1 体ずつ見せる。最後の区切りのあとに何も起きていなければ、
+ * 攻撃した敵を 1 体ずつ見せる（研ぐ手は 1 手ずつ）。最後の区切りのあとに何も起きていなければ、
  * 最後のコマを今の状態にする（敵が歩くだけの手は待たせない）。区切りがなければ今と同じ 1 コマ
  */
 export const transformBeats = (game: GameState, last: LastStep): BeatsView => {
@@ -37,6 +37,7 @@ export const transformBeats = (game: GameState, last: LastStep): BeatsView => {
   else cuts.push({ state: game, events });
   const holds = cuts.map((c, i): number => {
     if (i === cuts.length - 1) return 0;
+    if (c.events.some((e) => e.type === "sharpen")) return HOLD.sharpen;
     return i === 0 ? HOLD.first : HOLD.enemy;
   });
   const sum = holds.reduce((a, b) => a + b, 0);

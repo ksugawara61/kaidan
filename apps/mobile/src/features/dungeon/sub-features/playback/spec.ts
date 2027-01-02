@@ -26,4 +26,10 @@ export const spec = defineSpec("dungeon-playback", {
     when: "コマに分ける",
     yields: "1 手の待つ長さの合計を上限に収める",
   },
+  "beats.sharpen": {
+    given: "5 手かけて研いだ手",
+    when: "コマに分ける",
+    yields:
+      "研ぐ 1 手ずつのコマになり、それぞれ敵が近づくのが分かる長さだけ待つ",
+  },
 });
