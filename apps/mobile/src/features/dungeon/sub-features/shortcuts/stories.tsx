@@ -170,3 +170,33 @@ export const Staffs: Story = {
       }),
   ],
 };
+
+/** Mage の枠で「編集」を押した。枠の縁が金色になり、押すと使わずに登録の一覧を開く */
+export const Editing: Story = {
+  args: {
+    summary: summarizeGame(
+      withArrows(
+        {
+          ...newGame(SEED, "mage"),
+          hero: { ...newGame(SEED, "mage").hero, level: 8, fullness: 10 },
+        },
+        12,
+      ),
+    ),
+    onAction: () => undefined,
+  },
+  loaders: [
+    () =>
+      setShortcutsData({
+        mage: [
+          { type: "arrow", kind: "arrow" },
+          { type: "skill", skill: "fireball" },
+          { type: "skill", skill: "thunder" },
+        ],
+      }),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText("編集"));
+    await canvas.findByText("やめる");
+  },
+};

@@ -15,7 +15,8 @@ const PAYS = { fullness: "満腹度", hp: "体力" } as const;
 
 /**
  * ショートカットの 3 枠（左から）。icon は絵、badge は右下の数字（矢は残りの本数、杖は残りの回数、技は払う量）、pays は数字の色、
- * usable は今使えるか、label は読み上げ。actions は押したときの行動（使えない・空の枠は undefined）
+ * usable は今使えるか、label は読み上げ。opens は押すと登録の一覧を開くか（空の枠か編集中）、
+ * actions は押したときの行動（使えない・空の枠と、編集中は undefined）
  */
 export type ShortcutsView = {
   icons: ("plus" | "shot-arrow" | StaffLook | SkillKind)[];
@@ -24,6 +25,7 @@ export type ShortcutsView = {
   usable: boolean[];
   empty: boolean[];
   labels: string[];
+  opens: boolean[];
   actions: (Action | undefined)[];
 };
 
@@ -131,6 +133,8 @@ export const transformShortcuts = (
   summary: GameSummary,
   /** 枠の中身（左から）。空の枠は undefined */
   slots: readonly (Shortcut | undefined)[],
+  /** editing は編集中（押すと使わずに登録の一覧を開く） */
+  options: { editing: boolean } = { editing: false },
 ): ShortcutsView => {
   const views = Array.from({ length: SLOT_COUNT }, (_, i): ShortcutSlotView => {
     const slot = slots[i];
@@ -147,7 +151,8 @@ export const transformShortcuts = (
     usable: views.map((v) => v.usable),
     empty: views.map((_, i) => !slots[i]),
     labels: views.map((v) => v.label),
-    actions: views.map((v) => v.action),
+    opens: views.map((_, i) => options.editing || !slots[i]),
+    actions: views.map((v) => (options.editing ? undefined : v.action)),
   };
 };
 

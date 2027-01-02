@@ -2,13 +2,14 @@ import type { GameSummary, Shortcut } from "@kaidan/core";
 import { transformShortcutChoices } from "./transform";
 
 /**
- * 今の状態（summary）と、登録する枠（index・今入っている current）。
+ * 今の状態（summary）と、登録する枠（index・今入っている current・その読み上げ currentLabel）。
  * onChoose は一覧の物を枠に入れる、onClear は枠を空にする
  */
 export type Params = {
   summary: GameSummary;
   index: number;
   current: Shortcut | undefined;
+  currentLabel: string;
   onChoose: (shortcut: Shortcut) => void;
   onClear: () => void;
   onClose: () => void;
@@ -19,6 +20,7 @@ export const useService = ({
   summary,
   index,
   current,
+  currentLabel,
   onChoose,
   onClear,
   onClose,
@@ -31,7 +33,9 @@ export const useService = ({
     current: shortcuts.map(
       (c) => JSON.stringify(c) === JSON.stringify(current),
     ),
-    clearable: current !== undefined,
+    // 枠に何か入っていれば、一覧の上に「枠から外す」を出す
+    clearNote: current === undefined ? undefined : `今：${currentLabel}`,
+    tip: "「編集」を押してから枠を押すと、入れ替え・外すができる（長押しでも開く）。",
     /** 一覧の i 番目を枠に入れる */
     handleChoose: (i: number) => {
       const shortcut = shortcuts[i];

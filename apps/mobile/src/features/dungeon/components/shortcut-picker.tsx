@@ -34,8 +34,10 @@ type Props = {
   current: readonly boolean[];
   /** 一覧に何もないときの案内（並ぶ物があれば空） */
   hint: string;
-  /** 枠に何か入っている（「外す」を出す） */
-  clearable: boolean;
+  /** 枠に入っている物（「今：木の矢を撃つ（残り 7 本）」）。入っていれば一覧の上に「枠から外す」を出し、その下に添える */
+  clearNote: string | undefined;
+  /** 枠の入れ替え・外し方の案内（タイトルの下に出す） */
+  tip: string;
   /** i 番目の行を枠に入れる */
   onChoose: (index: number) => void;
   /** 枠を空にする */
@@ -54,7 +56,8 @@ export const ShortcutPicker: FC<Props> = ({
   notes,
   current,
   hint,
-  clearable,
+  clearNote,
+  tip,
   onChoose,
   onClear,
   onClose,
@@ -67,6 +70,17 @@ export const ShortcutPicker: FC<Props> = ({
           <Text style={styles.close}>閉じる</Text>
         </Pressable>
       </View>
+      <Text style={styles.tip}>{tip}</Text>
+      {clearNote !== undefined && (
+        <Pressable
+          accessibilityRole="button"
+          style={styles.clear}
+          onPress={onClear}
+        >
+          <Text style={styles.clearText}>枠から外す</Text>
+          <Text style={styles.note}>{clearNote}</Text>
+        </Pressable>
+      )}
       <ScrollView style={styles.list}>
         {hint !== "" && <Text style={styles.hint}>{hint}</Text>}
         {icons.map((icon, i) => (
@@ -83,15 +97,6 @@ export const ShortcutPicker: FC<Props> = ({
             </View>
           </Pressable>
         ))}
-        {clearable && (
-          <Pressable
-            accessibilityRole="button"
-            style={styles.row}
-            onPress={onClear}
-          >
-            <Text style={styles.clear}>枠を空にする</Text>
-          </Pressable>
-        )}
       </ScrollView>
     </View>
   </Modal>
@@ -148,5 +153,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 12,
   },
-  clear: { color: "#ff8a7a", fontFamily: "DotGothic16", fontSize: 15 },
+  tip: {
+    color: "#c8cad6",
+    fontFamily: "DotGothic16",
+    fontSize: 13,
+    marginBottom: 8,
+  },
+  // 枠から外すボタン。一覧の上に、赤い縁で目立たせる
+  clear: {
+    alignItems: "center",
+    backgroundColor: "rgba(255, 138, 122, 0.12)",
+    borderColor: "#ff8a7a",
+    borderRadius: 6,
+    borderWidth: 2,
+    gap: 4,
+    marginBottom: 8,
+    paddingVertical: 10,
+  },
+  clearText: { color: "#ff8a7a", fontFamily: "DotGothic16", fontSize: 16 },
 });

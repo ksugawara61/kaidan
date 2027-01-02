@@ -27,6 +27,8 @@ type Props = {
   empty: boolean;
   /** 冒険が終わった（押せなくする） */
   disabled: boolean;
+  /** 編集中（押すと使わずに登録の一覧を開く）。縁を金色にし、使えない枠も押せる */
+  editMode: boolean;
   accessibilityLabel: string;
   onPress: () => void;
   onLongPress: () => void;
@@ -43,7 +45,7 @@ const BADGE = {
 
 /**
  * ショートカットの 1 枠。丸いボタンの真ん中に矢・杖・技の絵、右下に残りの本数・回数か払う量を出す。
- * 押すと使い（空の枠なら登録の一覧を開く）、長押しで入れ替える
+ * 押すと使い（空の枠か編集中なら登録の一覧を開く）、長押しでも入れ替えられる
  */
 export const ShortcutSlot: FC<Props> = ({
   icon,
@@ -52,6 +54,7 @@ export const ShortcutSlot: FC<Props> = ({
   usable,
   empty,
   disabled,
+  editMode,
   accessibilityLabel,
   onPress,
   onLongPress,
@@ -59,12 +62,13 @@ export const ShortcutSlot: FC<Props> = ({
   <Pressable
     accessibilityLabel={accessibilityLabel}
     accessibilityRole="button"
-    accessibilityState={{ disabled: disabled || !usable }}
+    accessibilityState={{ disabled: disabled || (!usable && !editMode) }}
     disabled={disabled}
     style={({ pressed }) => [
       styles.root,
       empty && styles.empty,
-      pressed && usable && styles.pressed,
+      editMode && styles.editing,
+      pressed && (usable || editMode) && styles.pressed,
     ]}
     onPress={onPress}
     onLongPress={onLongPress}
@@ -93,6 +97,7 @@ const styles = StyleSheet.create({
     width: 48,
   },
   empty: { backgroundColor: "rgba(20, 22, 40, 0.5)", borderStyle: "dashed" },
+  editing: { borderColor: "#e0b84f" },
   pressed: { transform: [{ translateY: 2 }] },
   unusable: { opacity: 0.3 },
   badge: {

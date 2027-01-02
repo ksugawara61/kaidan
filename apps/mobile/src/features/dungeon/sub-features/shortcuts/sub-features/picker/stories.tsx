@@ -18,6 +18,7 @@ const SEED = 20261225;
 const handlers = {
   index: 0,
   current: undefined,
+  currentLabel: "",
   onChoose: () => undefined,
   onClear: () => undefined,
   onClose: () => undefined,
@@ -51,4 +52,17 @@ export const WithStaffs: Story = {
 /** 技のない剣士が矢も杖も持っていない。見つけると登録できると案内する */
 export const Nothing: Story = {
   args: { ...handlers, summary: summarizeGame(newGame(SEED, "swordsman")) },
+};
+
+/**
+ * 木の矢を登録した枠を開いた。一覧の上に「枠から外す」が出て、今入っている物を添える。
+ * タイトルの下に、編集から入れ替え・外すができる案内が出る
+ */
+export const Filled: Story = {
+  args: {
+    ...handlers,
+    summary: summarizeGame(mage),
+    current: { type: "arrow", kind: "arrow" },
+    currentLabel: "木の矢を撃つ（残り 8 本）",
+  },
 };

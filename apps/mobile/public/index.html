@@ -30,6 +30,25 @@
         height: 100%;
         flex: 1;
       }
+      /*
+       * iPhone の Safari では、ボタンの絵（react-native-web の Image は透明な img を重ねる）や文字を
+       * 長押しすると、画像の保存のメニューや文字の選択が先に出て、ショートカットの枠・十字キーの長押しが取り消される。
+       * ゲームの画面では出さない。名前を付ける入力欄だけは文字を選べるようにする
+       */
+      #root {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      #root img {
+        -webkit-user-drag: none;
+      }
+      #root input,
+      #root textarea {
+        -webkit-touch-callout: default;
+        -webkit-user-select: text;
+        user-select: text;
+      }
     </style>
   </head>
 
