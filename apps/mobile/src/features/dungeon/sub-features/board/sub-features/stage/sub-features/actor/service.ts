@@ -1,5 +1,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
+import { useReducedMotion } from "react-native-reanimated";
 import type { Group } from "three";
 import type { Params as BodyParams } from "./sub-features/body/service";
 
@@ -21,6 +22,8 @@ export type Params = {
   pitch: number;
   /** 床の上面の高さ */
   floor: number;
+  /** ボス階の登場シーンでボスが吠えている。攻撃のコマを繰り返す */
+  roar?: boolean;
 };
 
 /** 1 マス進むのにかかるおおよその時間を決める追従の速さ */
@@ -39,12 +42,18 @@ const IDLE = {
 };
 /** 被弾したときに点滅する長さ（秒） */
 const FLASH = 0.3;
+/**
+ * 吠えるときの攻撃のコマ。1 秒に beat 回、振りかぶりと振り下ろしを繰り返す。
+ * 視差効果を減らす設定なら、振り下ろしのコマ（hold の進み具合）で止める
+ */
+const ROAR = { beat: 3, hold: 0.6 };
 
 /**
- * マスの位置へ補間しながら進め、攻撃では相手のほうへ踏み込ませ、被弾すると点滅させる。
+ * マスの位置へ補間しながら進め、攻撃では相手のほうへ踏み込ませ、被弾すると点滅させる。登場シーンのボスは吠えさせる。
  * 動き（motion）は毎フレーム書き込み、Body・Figure が読んで跳ね・コマを選ぶ
  */
-export const useService = ({ actor, effects, floor }: Params) => {
+export const useService = ({ actor, effects, floor, roar }: Params) => {
+  const still = useReducedMotion();
   const group = useRef<Group>(null);
   const clock = useThree((s) => s.clock);
   const invalidate = useThree((s) => s.invalidate);
@@ -76,6 +85,7 @@ export const useService = ({ actor, effects, floor }: Params) => {
     const now = state.clock.elapsedTime;
     const lt = (now - m.lungeAt) / LUNGE.duration;
     m.lunge = lt;
+    if (roar) m.lunge = still ? ROAR.hold : (now * ROAR.beat) % 1;
     const lunge = lt < 1 ? Math.sin(lt * Math.PI) * LUNGE.depth : 0;
     group.current?.position.set(m.x + m.dx * lunge, floor, m.z + m.dz * lunge);
     const flashing = now - m.flashAt < FLASH;
