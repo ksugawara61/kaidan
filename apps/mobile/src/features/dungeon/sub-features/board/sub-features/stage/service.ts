@@ -24,13 +24,18 @@ export type Params = {
   };
   /** ボス階の登場シーンを流している（カメラをボスへ向け、ボスを吠えさせる） */
   intro: boolean;
+  /**
+   * 見せているコマの通し番号。1 手を区切りごとに分けて見せると同じターンのコマが続くので、
+   * 演出はこれが変わるたびに作り直す
+   */
+  beat: number;
 };
 
 /** 登場シーンでボスに掛ける色。眠っていても、吠えるあいだは青くしない */
 const ROAR_TINT = "#ffffff";
 
 /** 画像を読み込み、状態を 3D に並べる形と演出にする。画像がそろうまで sheets は undefined */
-export const useService = ({ state, last, textures, intro }: Params) => {
+export const useService = ({ state, last, textures, intro, beat }: Params) => {
   // 登場シーンでボスが吠えているか。登場シーンのカメラ（Entrance）が知らせ、ボスの板（Actor）が吠えたコマにする
   const [roar, setRoar] = useState(false);
   const [hero, enemies, bosses, items, digits] = useLoader(TextureLoader, [
@@ -55,7 +60,7 @@ export const useService = ({ state, last, textures, intro }: Params) => {
         a === boss ? { ...a, tint: ROAR_TINT } : a,
       ),
     },
-    effects,
+    effects: { ...effects, nonce: beat },
     /** 登場シーンのあいだだけ、ボスの位置（2 × 2 の真ん中）と、戻る先のいつもの視点 */
     intro: boss && {
       boss: { x: boss.x, y: boss.y },

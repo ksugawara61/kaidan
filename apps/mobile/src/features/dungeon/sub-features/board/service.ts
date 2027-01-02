@@ -1,5 +1,6 @@
 import type { GameState, LastStep } from "@kaidan/core";
 import { Asset } from "expo-asset";
+import { transformSharpen } from "./transform";
 
 /**
  * プレイヤー・敵・床に置く物の絵（scripts/{hero,enemy,item}-sprites.mjs で作る自作のドット絵）。
@@ -40,11 +41,15 @@ export type Params = {
   area: { width: number; height: number };
   /** ボス階に着いたときの登場シーンを流している */
   intro: boolean;
+  /** 見せているコマの通し番号。変わるたびに演出を最初から流す（なければターン） */
+  beat?: number | undefined;
 };
 
 /** 盤面を描く大きさと、盤面が読む画像を返す。状態はそのまま盤面の中へ渡す */
-export const useService = ({ state, last, area, intro }: Params) => ({
+export const useService = ({ state, last, area, intro, beat }: Params) => ({
   style: { width: area.width, height: area.height },
   textures: TEXTURES,
-  game: { state, last, intro },
+  game: { state, last, intro, beat: beat ?? state.turn },
+  /** 研いでいる途中は、何手目か（研いでいる 3 / 5）をプレイヤーの頭の上に出す */
+  sharpen: transformSharpen(last),
 });

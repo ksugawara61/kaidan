@@ -11,16 +11,17 @@ import type { Rng } from "#shared/rng/index.ts";
 import { computeFov } from "#systems/fov/fov.ts";
 import { enemyRounds, tickPlayer } from "../condition/index.ts";
 import { collectUnderfoot } from "../gather/index.ts";
-import { setPlayerHp, withLog } from "../shared/index.ts";
+import { setPlayerHp, withLog, withPause } from "../shared/index.ts";
 import { FOV_RADIUS, goDown, updateVision } from "./descend.ts";
 import { enemiesAct } from "./enemy-turn.ts";
 
 /** 落とし穴に落ちたときのダメージ */
 const PIT_DAMAGE = 3;
 
-/** 敵の手番、満腹度、自然回復、死亡判定 */
+/** 敵の手番、満腹度、自然回復、死亡判定。敵の手番の前に区切りを置く */
 export const endTurn = (before: GameState, rng: Rng): GameState => {
-  const state = watchShop(before);
+  // プレイヤーの行動を見せ終えてから、敵の手番を見せる
+  const state = watchShop(withPause(before));
   const visible = computeFov(
     state.floor.map,
     state.hero.player.pos,

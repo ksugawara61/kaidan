@@ -14,6 +14,15 @@ export const withEvents = (
   ...events: GameEvent[]
 ): GameState => ({ ...state, events: [...state.events, ...events] });
 
+/**
+ * 区切りを置く。前の区切り（なければ手の始め）から何も起きていなければ置かない。
+ * 区切りの盤面は events を空にした今の状態
+ */
+export const withPause = (state: GameState): GameState =>
+  state.events.length && state.events.at(-1)?.type !== "pause"
+    ? withEvents(state, { type: "pause", state: { ...state, events: [] } })
+    : state;
+
 /** プレイヤーの体力を hp にする。減ったなら、減った分を起きたこととして残す */
 export const setPlayerHp = (state: GameState, hp: number): GameState => {
   const { player } = state.hero;

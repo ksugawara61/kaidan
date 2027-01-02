@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 import type { Action } from "#game/action.ts";
 import { summarizeGame } from "#game/rules/summary/index.ts";
 import { advance, fixture, testItem } from "#game/rules/turn/fixture.ts";
+import { step } from "#game/rules/turn/index.ts";
 import type { GameState, Item } from "#game/types.ts";
 import { spec } from "./spec.ts";
 
@@ -10,6 +11,8 @@ const hitRight: Action = { type: "attack", dir: "right" };
 const swingUp: Action = { type: "attack", dir: "up" };
 const wait: Action = { type: "wait" };
 const use = (item: number): Action => ({ type: "use", item });
+/** 5 手研いだことの起きたこと（手が止まったときは count を変える） */
+const DONE = { type: "sharpen", count: 5, total: 5 } as const;
 
 const repeat = (state: GameState, action: Action, times: number) =>
   Array.from({ length: times }).reduce<GameState>(
@@ -174,6 +177,39 @@ describe("wear-rules", () => {
     ],
   });
 
+  specIt(spec, "sharpen.steps", {
+    given: {
+      desc: "傷んだ剣と盾、砥石を持ち、周りに敵がいない",
+      run: () => fixture(OPEN, kit({ plus: -1, wear: 4 }, { plus: -1 })),
+    },
+    when: {
+      desc: "砥石を使う",
+      run: (s) => ({ before: s, events: step(s, use(3)).events }),
+    },
+    yields: [
+      {
+        desc: "1 手ごとに何手目か（5 手のうち）が並び、それぞれの後に 1 手ずつターンの進んだ区切りが入る",
+        run: ({ before, events }) =>
+          expect(events.slice(0, -1)).toEqual(
+            [1, 2, 3, 4, 5].flatMap((count) => [
+              { type: "sharpen", count, total: 5 },
+              {
+                type: "pause",
+                state: expect.objectContaining({
+                  turn: before.turn + count - 1,
+                }),
+              },
+            ]),
+          ),
+      },
+      {
+        desc: "最後に研ぎ終えたことが並ぶ",
+        run: ({ events }) =>
+          expect(events.at(-1)).toEqual({ ...DONE, result: "done" }),
+      },
+    ],
+  });
+
   specIt(spec, "sharpen.near", {
     given: {
       desc: "傷んだ剣と砥石を持ち、隣に敵がいる",
@@ -222,7 +258,10 @@ describe("wear-rules", () => {
     },
     when: {
       desc: "砥石を使う",
-      run: (s) => ({ before: s, after: advance(s, use(3)) }),
+      run: (s) => {
+        const { state, events } = step(s, use(3));
+        return { before: s, after: state, events };
+      },
     },
     yields: [
       {
@@ -238,6 +277,15 @@ describe("wear-rules", () => {
           expect(itemOf(after, 1)?.plus).toBe(-1);
           expect(after.bag.inventory.map((i) => i.kind)).toEqual(["whetstone"]);
         },
+      },
+      {
+        desc: "手が止まったことが、止まった手の数つきで最後に並ぶ",
+        run: ({ events }) =>
+          expect(events.at(-1)).toEqual({
+            ...DONE,
+            count: events.filter((e) => e.type === "sharpen").length - 1,
+            result: "stopped",
+          }),
       },
     ],
   });
