@@ -41,6 +41,16 @@ export const BOSS_PARTS: Readonly<Partial<Record<EnemyKind, PartDef>>> = {
     bonus: { "toad-web": 1 },
     message: "苔の大蛙の後ろ脚をくじいた！",
   },
+  /** 突進を外して壁に牙を打ちつけた隙に殴る。突進は 200% → 130% */
+  "frost-wolf": {
+    name: "氷の牙",
+    brokenLabel: "牙折れ",
+    move: "charge",
+    toughness: 40,
+    weakened: 130,
+    bonus: { "ice-fang": 1 },
+    message: "霜の大狼の氷の牙が砕けた！",
+  },
   /** なぎ払いを外して尾が伸びきった隙に殴る。なぎ払いは 150% → 100% */
   "ash-dragon": {
     name: "尾",

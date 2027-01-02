@@ -63,6 +63,19 @@ export const BOSS_MOVES: Readonly<Record<BossMove, BossMoveDef>> = {
     miss: "{name}は着地でよろけた！",
     fair: true,
   },
+  /**
+   * プレイヤーのいるマスから 2 マス以内を市松模様に凍らせ、次の手で氷柱が落ちる。
+   * 縦か横に 1 歩動けばよけられ、斜めに動くと当たる。隙はできない
+   */
+  icicles: {
+    name: "氷柱落とし",
+    windup: 1,
+    power: 150,
+    stun: 0,
+    warn: "{name}が天井へ吠えた！ 頭上の氷柱がきしむ",
+    miss: "氷柱は床で砕けた。",
+    fair: true,
+  },
 };
 
 /** ボスごとに使う大技 */
@@ -71,6 +84,7 @@ export const BOSS_KITS: Readonly<
 > = {
   "horned-beast": ["charge"],
   "moss-toad": ["pounce"],
+  "frost-wolf": ["charge", "icicles"],
   "ash-dragon": ["sweep", "breath"],
 };
 
@@ -100,6 +114,7 @@ export const BOSS_MAGIC_PERCENT: Readonly<Partial<Record<EnemyKind, number>>> =
   {
     "horned-beast": 50,
     "moss-toad": 40,
+    "frost-wolf": 20,
     "ash-dragon": 30,
   };
 
@@ -110,6 +125,7 @@ export const BOSS_MAGIC_PERCENT: Readonly<Partial<Record<EnemyKind, number>>> =
 export const BOSS_PRAY_PERCENT: Readonly<Record<Dungeon, number>> = {
   shallow: 15,
   moss: 15,
+  frost: 25,
   deep: 40,
 };
 

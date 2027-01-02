@@ -12,6 +12,7 @@ import {
 import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
 import type { Dir, GameState, Pos } from "#game/types.ts";
 import type { BossMove } from "#shared/gear/types.ts";
+import { icicleCells } from "../icicles/index.ts";
 import { canEscape, pounceCells } from "../leap/index.ts";
 
 /** 突進で進む最大のマス数 */
@@ -109,7 +110,7 @@ const breathCells = (state: GameState, boss: Enemy, dir: Dir): Pos[] => {
 
 /**
  * 大技が届くマスと向き。突進はプレイヤーへの縦横の向き、火の息は 8 方向の向き、なぎ払いは周り 1 マス、
- * 飛びかかりはプレイヤーの周り 3 × 3（target に着地する）
+ * 飛びかかりはプレイヤーの周り 3 × 3（target に着地する）、氷柱落としはプレイヤーの周りの市松模様
  */
 export const moveArea = (
   state: GameState,
@@ -127,6 +128,11 @@ export const moveArea = (
     const dir = facingTo(boss, target, true);
     return { cells: chargeCells(state, boss, dir), dir };
   }
+  if (move === "icicles")
+    return {
+      cells: icicleCells(state, boss),
+      dir: facingTo(boss, target, false),
+    };
   if (move === "breath") {
     const dir = facingTo(boss, target, false);
     return { cells: breathCells(state, boss, dir), dir };

@@ -10,6 +10,8 @@ export const MATERIALS: readonly MaterialKind[] = [
   "ash-fang",
   "moss-hide",
   "toad-web",
+  "frost-pelt",
+  "ice-fang",
   "bone",
   "scrap",
 ];
@@ -21,6 +23,8 @@ export const MATERIAL_DEFS: Readonly<Record<MaterialKind, MaterialDef>> = {
   "ash-fang": { name: "灰竜の牙" },
   "moss-hide": { name: "苔むした皮" },
   "toad-web": { name: "大蛙の水かき" },
+  "frost-pelt": { name: "霜狼の毛皮" },
+  "ice-fang": { name: "氷の牙" },
   bone: { name: "獣の骨" },
   scrap: { name: "鉄くず" },
 };

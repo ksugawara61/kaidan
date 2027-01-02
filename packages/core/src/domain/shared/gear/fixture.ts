@@ -80,10 +80,10 @@ export const damages = (events: readonly GameEvent[]): number[] =>
 
 export const attackRight = { type: "attack", dir: "right" } as const;
 
-/** 飛びかかりの構えから放つまで、ボスに 3 回動かして受けた痛手 */
-export const pounceTaken = (state: GameState): number => {
+/** 大技を構えてから放つまで、ボスに turns 回動かして受けた痛手（飛びかかりは 3 回、氷柱落としは 2 回） */
+export const movesTaken = (state: GameState, turns: number): number => {
   const ctx = { rng: LOW, armor: 0 };
   let s = state;
-  for (let n = 0; n < 3; n++) s = bossTurn(s, ctx, boss(s)).state;
+  for (let n = 0; n < turns; n++) s = bossTurn(s, ctx, boss(s)).state;
   return state.hero.player.hp - s.hero.player.hp;
 };

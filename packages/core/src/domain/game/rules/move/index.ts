@@ -18,12 +18,22 @@ import { afflictEnemy } from "../condition/index.ts";
 import { stepOnItem } from "../inventory/index.ts";
 import { withEvents, withLog } from "../shared/index.ts";
 
-/** 岩角の剣のような、隙のできたボスに強い武器で殴ったときの痛手（ほかはそのまま） */
+/** 武器の効きを強める状態異常（霜狼の剣） */
+const AFFLICTIONS = ["sleep", "slow", "sealed"] as const;
+
+/**
+ * 岩角の剣のような隙のできたボスに強い武器、霜狼の剣のような眠り・鈍足・封印の相手に強い武器で
+ * 殴ったときの痛手（ほかはそのまま）
+ */
 const breakerBlow = (state: GameState, enemy: Enemy, dmg: number): number => {
-  const breaker =
-    equippedGear(state.bag.inventory, state.bag.equipment.weapon)?.breaker ?? 0;
+  const gear = equippedGear(state.bag.inventory, state.bag.equipment.weapon);
   const opened = isBig(enemy) && (state.floor.boss?.stunned ?? 0) > 0;
-  return opened ? Math.round((dmg * (100 + breaker)) / 100) : dmg;
+  const weak = AFFLICTIONS.some((c) => hasCondition(enemy, c));
+  const bonus = [
+    opened ? gear?.breaker : undefined,
+    weak ? gear?.afflicted : undefined,
+  ].reduce<number>((sum, n) => sum + (n ?? 0), 0);
+  return bonus > 0 ? Math.round((dmg * (100 + bonus)) / 100) : dmg;
 };
 
 /** 灰竜の剣のような、当たると炎で追い打ちする武器なら、生き残った敵を防御を無視して焼く */

@@ -181,6 +181,17 @@ export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
     speed: "normal",
     size: 2,
   },
+  /** 霜の坑道（地下 13 階）のボス */
+  "frost-wolf": {
+    name: "霜の大狼",
+    hp: 280,
+    atk: 16,
+    def: 6,
+    xp: 0,
+    minDepth: 999,
+    speed: "normal",
+    size: 2,
+  },
   /** 灰の深淵（地下 25 階）のボス */
   "ash-dragon": {
     name: "灰の竜",
