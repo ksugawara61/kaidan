@@ -48,9 +48,10 @@ export type DungeonView = {
   log: LogView;
   /** 足元。階段なら「降りる」、道具なら「拾う」を出す */
   spot: "stairs" | "item" | "none";
-  /** 冒険が終わった（パッドを押せなくする） */
+  /** 冒険が終わった（パッド・ボタンを押せなくする） */
   over: boolean;
-  facing: Dir;
+  /** パッドに渡す、押せなくするか（冒険が終わった）と、今の向き */
+  pad: { disabled: boolean; facing: Dir };
   /** 職業の技がある（「技」のボタンを出す） */
   hasSkills: boolean;
 };
@@ -104,7 +105,7 @@ export const transformDungeon = (summary: GameSummary): DungeonView => {
     log: { conditions, log: log.slice(-LOG_LINES) },
     spot: onStairs ? "stairs" : underfoot !== undefined ? "item" : "none",
     over: status !== "playing",
-    facing,
+    pad: { disabled: status !== "playing", facing },
     hasSkills: skills.length > 0,
   };
 };

@@ -234,3 +234,41 @@ export const FloorMaterials: Story = {
     },
   }),
 };
+
+/** 行動（step の 2 つ目の引数） */
+type Move = Parameters<typeof step>[1];
+
+/**
+ * state から action を 1 手進め、n 番目（0 から）の区切りまでを見せる盤面。画面が 1 手を順に見せるときのコマと同じで、
+ * 盤面は区切りの時点、起きたことは 1 つ前の区切りからの分（2 コマ目からは行動を待つとして渡す）
+ */
+const beatOf = (state: GameState, action: Move, n: number) => {
+  const { events } = step(state, action);
+  const cuts = events.flatMap((e) => (e.type === "pause" ? [e] : []));
+  const ends = events.flatMap((e, i) => (e.type === "pause" ? [i] : []));
+  return {
+    ...view(cuts[n]?.state ?? state),
+    last: {
+      action: n ? ({ type: "wait" } as const) : action,
+      previous: cuts[n - 1]?.state ?? state,
+      events: events.slice(n ? (ends[n - 1] ?? 0) + 1 : 0, ends[n]),
+    },
+    beat: n + 1,
+  };
+};
+
+/** 右にネズミ、下にオーク（どちらも体力が多い）がいて、右を向いている */
+const brawl: GameState = {
+  ...surrounded([
+    ["rat", 1, 0],
+    ["orc", 0, 1],
+  ]),
+  hero: { ...start.hero, facing: "right" },
+};
+const punch = { type: "attack", dir: "right" } as const;
+
+/** 1 手を順に見せる 1 コマ目。プレイヤーがネズミを殴り、ネズミの上に数字が出る（敵はまだ殴り返さない） */
+export const PlayerTurn: Story = { args: beatOf(brawl, punch, 0) };
+
+/** 2 コマ目。ネズミが殴り返し、プレイヤーの上に数字が出て画面が揺れる（オークは次のコマ） */
+export const EnemyTurn: Story = { args: beatOf(brawl, punch, 1) };
