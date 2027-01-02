@@ -23,7 +23,12 @@ import type {
 import type { Loadout } from "#shared/material/types.ts";
 import { createRng, type Rng } from "#shared/rng/index.ts";
 import { disturbAction } from "../condition/index.ts";
-import { dropItem, pickUp, pickUpHere } from "../inventory/index.ts";
+import {
+  dropItem,
+  pickUp,
+  pickUpHere,
+  sortInventory,
+} from "../inventory/index.ts";
 import { playerAttack, playerMove } from "../move/index.ts";
 import { withLog } from "../shared/index.ts";
 import { refuseSkill, useSkill } from "../skill/index.ts";
@@ -114,16 +119,18 @@ const cast = (state: GameState, rng: Rng, kind: SkillKind): GameState => {
   return endTurn(useSkill(state, kind), rng);
 };
 
-type FreeAction = Extract<Action, { type: "face" | "label" }>;
+type FreeAction = Extract<Action, { type: "face" | "label" | "sort" }>;
 
-/** 向きを変える・名前を付けるのは手番を使わない */
+/** 向きを変える・名前を付ける・持ち物を並べ替えるのは手番を使わない */
 const isFree = (action: Action): action is FreeAction =>
-  action.type === "face" || action.type === "label";
+  action.type === "face" || action.type === "label" || action.type === "sort";
 
-const freeAction = (state: GameState, action: FreeAction): GameState =>
-  action.type === "face"
-    ? { ...state, hero: { ...state.hero, facing: action.dir } }
-    : (labelItem(state, action.item, action.text) ?? state);
+const freeAction = (state: GameState, action: FreeAction): GameState => {
+  if (action.type === "face")
+    return { ...state, hero: { ...state.hero, facing: action.dir } };
+  if (action.type === "sort") return sortInventory(state);
+  return labelItem(state, action.item, action.text) ?? state;
+};
 
 /** 1 手進めた状態。起きたことは state.events にたまっている */
 const advance = (

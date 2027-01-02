@@ -94,6 +94,41 @@ export const displayName = (knowledge: Knowledge, item: Item): string => {
   return itemName(item);
 };
 
+/** 持ち物を並べ替えるときの分類の順。武器・盾は持ち物に入らないが最後に置く */
+const CATEGORY_ORDER: readonly ItemCategory[] = [
+  "food",
+  "potion",
+  "tablet",
+  "staff",
+  "arrow",
+  "tool",
+  "weapon",
+  "shield",
+];
+
+/** 見た目の候補をすべて並べた順。分からない道具は、種類ではなく見た目でこの順に並べる */
+const LOOK_ORDER: readonly string[] = [
+  ...POTION_LOOKS,
+  ...TABLET_LOOKS,
+  ...STAFF_LOOKS,
+].map((a) => a.name);
+
+const KIND_ORDER = Object.keys(ITEM_DEFS) as ItemKind[];
+
+/**
+ * 持ち物を並べ替えるときの順位（小さいほど前）。分類ごとにまとめ、同じ分類では
+ * 分かっている種類を表の順に、そのあとに分からない種類を見た目の名前の順に並べる。
+ * 分からない道具は見た目だけで決め、本当の種類・杖の残りの回数は使わない（並びから正体が分からないように）
+ */
+export const sortRank = (knowledge: Knowledge, item: Item): number => {
+  const category = CATEGORY_ORDER.indexOf(ITEM_DEFS[item.kind].category);
+  const within = isIdentified(knowledge, item.kind)
+    ? KIND_ORDER.indexOf(item.kind)
+    : KIND_ORDER.length +
+      LOOK_ORDER.indexOf(knowledge.appearances[item.kind]?.name ?? "");
+  return category * 1000 + within;
+};
+
 const VERBS: Readonly<Record<ItemCategory, string>> = {
   food: "食べる",
   potion: "飲む",

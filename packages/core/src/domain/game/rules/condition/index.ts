@@ -63,8 +63,11 @@ const afflictSmall = (
   ),
 });
 
-/** 手番を使う行動（向きを変える・名前を付ける以外） */
-export type TurnAction = Exclude<Action, { type: "face" | "label" | "answer" }>;
+/** 手番を使う行動（向きを変える・名前を付ける・並べ替える以外） */
+export type TurnAction = Exclude<
+  Action,
+  { type: "face" | "label" | "sort" | "answer" }
+>;
 
 /**
  * 状態異常で行動が変わる。眠っていれば何をしても待つだけ、

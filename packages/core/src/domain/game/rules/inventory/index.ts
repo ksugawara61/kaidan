@@ -7,7 +7,7 @@ import {
 } from "#game/shared/grid/index.ts";
 import { addItem, removeItem, spendOne } from "#game/sub-domains/bag/index.ts";
 import { shelve } from "#game/sub-domains/floor/sub-domains/shop/rules/index.ts";
-import { displayName } from "#game/sub-domains/knowledge/index.ts";
+import { displayName, sortRank } from "#game/sub-domains/knowledge/index.ts";
 import type { FloorItem, GameState, Item, Pos } from "#game/types.ts";
 import { withLog } from "../shared/index.ts";
 
@@ -119,4 +119,21 @@ export const dropItem = (
   );
   if (!item || occupied) return undefined;
   return shelve({ ...state, bag: removeItem(state.bag, id) }, item);
+};
+
+/**
+ * 持ち物を種類ごとに並べ替える（手番を使わない）。分類（食べ物・薬・石板・杖・矢・砥石）ごとにまとめ、
+ * 同じ種類は隣に並ぶ。同じ順位どうしは今の並びのまま。並べたあとに拾った物は今までどおり最後に付く
+ */
+export const sortInventory = (state: GameState): GameState => {
+  const ranked = state.bag.inventory.map((item, at) => ({
+    item,
+    at,
+    rank: sortRank(state.knowledge, item),
+  }));
+  ranked.sort((a, b) => a.rank - b.rank || a.at - b.at);
+  const inventory = ranked.map((r) => r.item);
+  if (inventory.every((item, i) => item === state.bag.inventory[i]))
+    return state;
+  return { ...state, bag: { ...state.bag, inventory } };
 };
