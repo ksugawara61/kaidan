@@ -8,11 +8,16 @@ import { Figure } from "./sub-features/figure";
  * 歩き・攻撃のコマがあれば Figure で、なければ 1 枚の絵（Sprite）で描く
  */
 export const Body: FC<Props> = ({ actor, sheets, motion, pitch }) => {
-  const { body, layer, size } = useService({ actor, sheets, motion, pitch });
+  const { body, tilt, rest, layer, size } = useService({
+    actor,
+    sheets,
+    motion,
+    pitch,
+  });
 
   return (
     <group ref={body}>
-      <group rotation-x={-pitch}>
+      <group ref={tilt} rotation-x={rest}>
         {actor.frames ? (
           <Figure
             texture={sheets[actor.frames.sheet]}

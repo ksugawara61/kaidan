@@ -1,6 +1,6 @@
 import { useFrame } from "@react-three/fiber";
 import { type RefObject, useRef } from "react";
-import type { Group, Texture } from "three";
+import { type Group, type Texture, Vector3 } from "three";
 import type { SpriteUvView } from "@/shared/features/sprite/transform";
 import type { Params as FigureParams } from "./sub-features/figure/service";
 
@@ -28,7 +28,7 @@ export type Params = {
   /** 絵の並んだ画像。UV の sheet で引く */
   sheets: Record<SpriteUvView["sheet"], Texture>;
   motion: RefObject<Motion>;
-  /** カメラの見下ろす角度。板をこの角度だけ後ろに倒してカメラに向ける */
+  /** カメラの見下ろす角度。板をこの角度だけ後ろに倒してカメラに向ける（登場シーンでカメラが低くなれば、そのときの角度に合わせる） */
   pitch: number;
 };
 
@@ -41,12 +41,19 @@ const FLASH = 0.3;
 /** 板の一辺（マス）。動きのある絵は 32px で描き込んでいるので少し大きく立てる */
 const SIZE = { sprite: 0.9, figure: 1.2 };
 
-/** マスを進むあいだ跳ねさせ、被弾すると点滅させる */
-export const useService = ({ actor, motion }: Params) => {
+/**
+ * マスを進むあいだ跳ねさせ、被弾すると点滅させる。板はそのときのカメラの見下ろす角度だけ後ろに倒す
+ * （いつもは pitch のまま。登場シーンでカメラが低くなると板も起こし、寝て見えないようにする）
+ */
+export const useService = ({ actor, motion, pitch }: Params) => {
   const body = useRef<Group>(null);
+  const tilt = useRef<Group>(null);
+  const look = useRef(new Vector3());
   useFrame((state) => {
     const m = motion.current;
     if (!body.current) return;
+    const dir = state.camera.getWorldDirection(look.current);
+    if (tilt.current) tilt.current.rotation.x = -Math.asin(-dir.y);
     const hop = actor.frames ? HOP.walking : HOP.still;
     const flashing = state.clock.elapsedTime - m.flashAt < FLASH;
     body.current.position.y = Math.sin(m.remaining * Math.PI) * hop;
@@ -56,6 +63,9 @@ export const useService = ({ actor, motion }: Params) => {
 
   return {
     body,
+    tilt,
+    /** 最初に描くまでの板の傾き（その後は毎フレーム、カメラに合わせる） */
+    rest: -pitch,
     layer: LAYER + actor.y * 0.001,
     size: {
       sprite: SIZE.sprite * actor.scale,

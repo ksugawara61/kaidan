@@ -1,5 +1,6 @@
 import type { GameState, LastStep } from "@kaidan/core";
 import { useLoader } from "@react-three/fiber";
+import { useState } from "react";
 import { TextureLoader } from "three";
 import { transformStage } from "./transform";
 
@@ -21,10 +22,17 @@ export type Params = {
     stoneNormal: string;
     furoshiki: string;
   };
+  /** ボス階の登場シーンを流している（カメラをボスへ向け、ボスを吠えさせる） */
+  intro: boolean;
 };
 
+/** 登場シーンでボスに掛ける色。眠っていても、吠えるあいだは青くしない */
+const ROAR_TINT = "#ffffff";
+
 /** 画像を読み込み、状態を 3D に並べる形と演出にする。画像がそろうまで sheets は undefined */
-export const useService = ({ state, last, textures }: Params) => {
+export const useService = ({ state, last, textures, intro }: Params) => {
+  // 登場シーンでボスが吠えているか。登場シーンのカメラ（Entrance）が知らせ、ボスの板（Actor）が吠えたコマにする
+  const [roar, setRoar] = useState(false);
   const [hero, enemies, bosses, items, digits] = useLoader(TextureLoader, [
     textures.hero,
     textures.enemies,
@@ -33,14 +41,30 @@ export const useService = ({ state, last, textures }: Params) => {
     textures.digits,
   ]);
   const { scene, effects } = transformStage(state, last);
+  // ボスは 2 × 2 のマスに 2 倍の大きさで立つ。登場シーンはこのボスを映す
+  const boss = intro ? scene.actors.find((a) => a.scale > 1) : undefined;
 
   return {
     sheets:
       hero && enemies && bosses && items && digits
         ? { hero, enemies, bosses, items, digits }
         : undefined,
-    scene,
+    scene: {
+      ...scene,
+      actors: scene.actors.map((a) =>
+        a === boss ? { ...a, tint: ROAR_TINT } : a,
+      ),
+    },
     effects,
+    /** 登場シーンのあいだだけ、ボスの位置（2 × 2 の真ん中）と、戻る先のいつもの視点 */
+    intro: boss && {
+      boss: { x: boss.x, y: boss.y },
+      focus: scene.focus,
+      camera: scene.camera,
+    },
+    /** 吠えているキャラクター（登場シーンのボス）の key */
+    roaring: roar ? boss?.key : undefined,
+    handleRoar: setRoar,
     state,
     textures,
     place: { pitch: scene.camera.pitch, floor: scene.floor },

@@ -9,6 +9,7 @@ import { LogOverlay } from "./components/log-overlay";
 import { type Params as Props, useService } from "./service";
 import { Board } from "./sub-features/board";
 import { Checkout } from "./sub-features/checkout";
+import { Intro } from "./sub-features/intro";
 import { Inventory } from "./sub-features/inventory";
 import { Minimap } from "./sub-features/minimap";
 import { Shortcuts } from "./sub-features/shortcuts";
@@ -17,7 +18,8 @@ import { Skills } from "./sub-features/skills";
 /**
  * ダンジョンの画面。8 方向パッドかスワイプで 1 マス移動（敵がいれば向くだけ）、攻撃は攻撃のボタンだけで向いている方向を攻撃、
  * 「向き」かパッドの長押しで向きだけ変え、中央で 1 ターン待つ。攻撃の上の 3 枠に登録した矢・技は 1 回押すだけで使う。ログ（左上）・ミニマップ（右上）と
- * パッド（左下）・ボタン（右下）は盤面に重ね、盤面を画面いっぱいに使う。店主が確かめているときは、その上に確認の窓を重ねる
+ * パッド（左下）・ボタン（右下）は盤面に重ね、盤面を画面いっぱいに使う。店主が確かめているときは、その上に確認の窓を重ねる。
+ * ボス階に着いたときは登場シーンを画面全体に重ね、流し終えるか触れて飛ばすまで手を進めない
  */
 export const Dungeon: FC<Props> = (props) => {
   const s = useService(props);
@@ -25,7 +27,7 @@ export const Dungeon: FC<Props> = (props) => {
   if ("loading" in s) return <ActivityIndicator style={styles.loading} />;
 
   return (
-    <View style={styles.root}>
+    <Intro summary={s.summary} last={s.board?.last} onPlay={s.handlePlay}>
       <Hud {...s.hud} />
       <Checkout summary={s.summary} onAction={s.handleAction}>
         <GestureDetector gesture={s.gesture}>
@@ -78,12 +80,11 @@ export const Dungeon: FC<Props> = (props) => {
           onAction={s.handleAction}
         />
       )}
-    </View>
+    </Intro>
   );
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
   board: { alignItems: "center", flex: 1, justifyContent: "center" },
   // ログ（左上）とミニマップ（右上）。盤面に重ね、触れてもスワイプを邪魔しない
   top: {

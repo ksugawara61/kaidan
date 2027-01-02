@@ -90,25 +90,27 @@ export const useService = ({ seed, job, dungeon, onFinish }: Params = {}) => {
     [store],
   );
   const snapshot = useSyncExternalStore(subscribe, () => store?.getState());
-  const game = snapshot?.game;
+  const { game, last } = snapshot ?? {};
   // 盤面に使える領域。測れるまでは盤面を描かない
   const [area, setArea] = useState<{ width: number; height: number }>();
-  const handleAction = (action: Action) => store?.dispatch(action);
+  // ボス階の登場シーン（sub-features/intro）を流しているか。流しているあいだは、パッド・ボタン・スワイプで手を進めない
+  const [intro, setIntro] = useState(false);
+  const handleAction = (a: Action) => (intro ? undefined : store?.dispatch(a));
 
   // 向きを変えるだけのモード。パッドで歩かず、その方向を向く
   const [turning, setTurning] = useState(false);
   // 持ち物か技の画面。閉じていれば undefined
   const [panel, setPanel] = useState<Panel>();
   // 持ち物の画面・盤面に重ねるミニマップ（sub-features）にも、HUD などと一緒に読み込めたら状態を渡す
-  const view = game && {
-    ...transformDungeon(summarizeGame(game)),
-    state: game,
-    summary: summarizeGame(game),
-  };
+  const summary = game && summarizeGame(game);
+  const view = game &&
+    summary && { ...transformDungeon(summary), state: game, summary };
 
   return {
-    // 盤面（sub-features/board）には、領域を測れてから今の状態と最後の 1 手を渡す
-    board: game && area && { state: game, last: snapshot?.last, area },
+    // 盤面（sub-features/board）には、領域を測れてから今の状態と最後の 1 手を渡す（登場シーンも最後の 1 手を見る）
+    board: game && area && { state: game, last, area, intro },
+    /** 登場シーンを流し始めた・閉じた */
+    handlePlay: setIntro,
     gesture: Gesture.Pan()
       .runOnJS(true)
       .onEnd((e) => {

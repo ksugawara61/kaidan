@@ -21,8 +21,11 @@ type Story = StoryObj<typeof meta>;
 const SEED = 20261225;
 const AREA = { width: 390, height: 560 };
 
+/** 最後の 1 手はなく、登場シーンも流さない */
+const IDLE = { last: undefined, intro: false } as const;
+
 /** 盤面に state を描く */
-const view = (state: GameState) => ({ state, last: undefined, area: AREA });
+const view = (state: GameState) => ({ state, area: AREA, ...IDLE });
 
 /** そのダンジョンの最下階へ降り、眠るボスの 3 マス下に立って起こした状態 */
 const lairOf = (dungeon: GameState["dungeon"], depth: number): GameState => {

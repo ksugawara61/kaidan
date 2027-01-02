@@ -38,11 +38,13 @@ export type Params = {
   state: GameState;
   last: LastStep | undefined;
   area: { width: number; height: number };
+  /** ボス階に着いたときの登場シーンを流している */
+  intro: boolean;
 };
 
 /** 盤面を描く大きさと、盤面が読む画像を返す。状態はそのまま盤面の中へ渡す */
-export const useService = ({ state, last, area }: Params) => ({
+export const useService = ({ state, last, area, intro }: Params) => ({
   style: { width: area.width, height: area.height },
   textures: TEXTURES,
-  game: { state, last },
+  game: { state, last, intro },
 });
