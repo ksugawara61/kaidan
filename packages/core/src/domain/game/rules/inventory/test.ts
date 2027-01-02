@@ -1,10 +1,41 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import type { GameState } from "#game/types.ts";
-import { fixture, testItem, advance } from "../turn/fixture.ts";
+import type { GameState, ItemKind, Knowledge } from "#game/types.ts";
+import { fixture, testItem, testKnowledge, advance } from "../turn/fixture.ts";
 import { spec } from "./spec.ts";
 
 const right = { type: "move", dir: "right" } as const;
+
+/**
+ * 分からない薬 2 種類と、分かっている薬（力の薬）。swap なら回復と毒の本当の種類を入れ替える。
+ * 入れ替えても、それぞれの id の見た目（プレイヤーに見えるもの）は同じになる
+ */
+const unknownPotions = (swap: boolean): GameState => {
+  const base = testKnowledge(false);
+  const [a, b]: [ItemKind, ItemKind] = swap
+    ? ["potion-heal", "potion-poison"]
+    : ["potion-poison", "potion-heal"];
+  const knowledge: Knowledge = {
+    ...base,
+    identified: ["potion-strength"],
+    appearances: {
+      ...base.appearances,
+      [a]: base.appearances["potion-poison"],
+      [b]: base.appearances["potion-heal"],
+    },
+  };
+  return fixture(["###", "#@#", "###"], {
+    knowledge,
+    inventory: [
+      testItem(a, { id: 1 }),
+      testItem(b, { id: 2 }),
+      testItem("potion-strength", { id: 3 }),
+      testItem(b, { id: 4 }),
+    ],
+  });
+};
+const sortedIds = (s: GameState): number[] =>
+  advance(s, { type: "sort" }).bag.inventory.map((i) => i.id);
 
 describe("inventory", () => {
   specIt(spec, "pickup.walk", {
@@ -130,6 +161,103 @@ describe("inventory", () => {
     yields: {
       desc: "置けず、ターンも進まない",
       run: (next, s) => expect(next).toBe(s),
+    },
+  });
+  specIt(spec, "sort.kinds", {
+    given: {
+      desc: "拾った順に、矢・パン・回復の薬・パン・砥石を持っている",
+      run: () =>
+        fixture(["###", "#@#", "###"], {
+          inventory: [
+            testItem("arrow", { id: 1, count: 5 }),
+            testItem("bread", { id: 2 }),
+            testItem("potion-heal", { id: 3 }),
+            testItem("whetstone", { id: 4 }),
+            testItem("big-bread", { id: 5 }),
+            testItem("bread", { id: 6 }),
+          ],
+        }),
+    },
+    when: { desc: "並べ替える", run: (s) => advance(s, { type: "sort" }) },
+    yields: [
+      {
+        desc: "食べ物・薬・矢・砥石の順にまとまり、同じ物は隣に並ぶ",
+        run: (next) =>
+          expect(next.bag.inventory.map((i) => i.id)).toEqual([
+            2, 6, 5, 3, 1, 4,
+          ]),
+      },
+      {
+        desc: "手番を使わない",
+        run: (next, s) => {
+          expect(next.turn).toBe(s.turn);
+          expect(next.floor).toBe(s.floor);
+        },
+      },
+    ],
+  });
+
+  specIt(spec, "sort.unknown", {
+    given: {
+      desc: "まだ分からない薬を 2 種類と、分かっている薬を持っている",
+      run: () => unknownPotions(false),
+    },
+    when: {
+      desc: "並べ替える",
+      run: (s) => ({ s, next: advance(s, { type: "sort" }) }),
+    },
+    yields: [
+      {
+        desc: "分かっている薬が先で、分からない薬は見た目の名前の順に並ぶ",
+        run: ({ s, next }) => {
+          const looks = next.bag.inventory.map(
+            (i) => s.knowledge.appearances[i.kind]?.name,
+          );
+          expect(next.bag.inventory[0]?.id).toBe(3);
+          const unknown = looks.slice(1);
+          // 同じ見た目は隣に並ぶ
+          expect(unknown[0] === unknown[1] || unknown[1] === unknown[2]).toBe(
+            true,
+          );
+        },
+      },
+      {
+        desc: "分からない薬の順は、本当の種類を入れ替えても変わらない",
+        run: () =>
+          expect(sortedIds(unknownPotions(true))).toEqual(
+            sortedIds(unknownPotions(false)),
+          ),
+      },
+    ],
+  });
+
+  specIt(spec, "sort.pickup-after", {
+    given: {
+      desc: "並べ替えたあと",
+      run: () => {
+        const s = fixture(["#####", "#@..#", "#####"], {
+          inventory: [
+            testItem("arrow", { id: 1, count: 5 }),
+            testItem("bread", { id: 2 }),
+          ],
+        });
+        const sorted = advance(s, { type: "sort" });
+        return {
+          ...sorted,
+          floor: {
+            ...sorted.floor,
+            items: [
+              { pos: { x: 2, y: 1 }, item: testItem("bread", { id: 3 }) },
+            ],
+          },
+        };
+      },
+    },
+    when: { desc: "道具を拾う", run: (s) => advance(s, right) },
+    yields: {
+      desc: "拾った物は持ち物の最後に付く",
+      run: (next: GameState) =>
+        expect(next.bag.inventory.map((i) => i.id)).toEqual([2, 1, 3]),
     },
   });
 });

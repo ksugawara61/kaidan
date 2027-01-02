@@ -23,6 +23,8 @@ export type Action =
   | { readonly type: "pickup" }
   /** 持ち物の種類に名前を付ける（空にすると消す）。手番を使わない */
   | { readonly type: "label"; readonly item: number; readonly text: string }
+  /** 持ち物を種類ごとに並べ替える。手番を使わない */
+  | { readonly type: "sort" }
   /** 周り 8 マスの罠を探す */
   | { readonly type: "search" }
   /** 職業の技を使う。覚えていない・満腹度か体力が足りないときは使えず、手番も使わない */

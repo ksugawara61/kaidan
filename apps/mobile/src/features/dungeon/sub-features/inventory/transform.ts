@@ -30,10 +30,11 @@ export type GearView = {
 
 /**
  * 持ち物の画面。上に装備の欄（gear）、下に道具の一覧。足元に道具があれば一覧の先頭に「足元：」の行として出す。
- * ids は行ごとの道具の id、selected は選んでいる行の位置
+ * ids は行ごとの道具の id、selected は選んでいる行の位置。sortable は並べ替えのボタンを出すか（持ち物が 2 つ以上）
  */
 export type InventoryView = ChosenView & {
   title: string;
+  sortable: boolean;
   gear: GearView[];
   ids: number[];
   names: string[];
@@ -99,6 +100,7 @@ export const transformInventory = (
   const place = !underfoot ? "drop" : chosen === underfoot ? "pickup" : "swap";
   return {
     title: `持ち物 ${inventory.length} / ${inventoryLimit}`,
+    sortable: inventory.length > 1,
     gear: equipment.map(transformGear),
     ids: rows.map((i) => i.id),
     names: rows.map((i) => (i === underfoot ? `足元：${i.name}` : i.name)),

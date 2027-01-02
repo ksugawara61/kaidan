@@ -1,5 +1,6 @@
 import type { FC, ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { InventoryHeading } from "./inventory-heading";
 import { InventoryRow } from "./inventory-row";
 import { ItemActions } from "./item-actions";
 import { LabelEditor } from "./label-editor";
@@ -9,6 +10,10 @@ type Props = {
   children?: ReactNode;
   /** 「持ち物 3 / 20」（装備は数えない） */
   title: string;
+  /** 見出しの横に「並べ替え」のボタンを出す */
+  sortable: boolean;
+  /** 持ち物を種類ごとに並べ替える */
+  onSort: () => void;
   /** 選んだ物の 3 つ目のボタン（置く・交換・拾う） */
   place: "drop" | "swap" | "pickup";
   /** 行の名前。足元の道具（あれば先頭）と、拾った順の持ち物 */
@@ -43,6 +48,8 @@ type Props = {
 export const Inventory: FC<Props> = ({
   children,
   title,
+  sortable,
+  onSort,
   place,
   names,
   selected,
@@ -54,14 +61,17 @@ export const Inventory: FC<Props> = ({
   onAction,
 }) => (
   <View style={styles.root}>
-    <View style={styles.header}>
-      <Text style={styles.title}>装備</Text>
-      <Pressable accessibilityRole="button" onPress={() => onAction("close")}>
-        <Text style={styles.close}>閉じる</Text>
-      </Pressable>
-    </View>
+    <InventoryHeading
+      title="装備"
+      link="閉じる"
+      onPress={() => onAction("close")}
+    />
     <View style={styles.gear}>{children}</View>
-    <Text style={[styles.title, styles.section]}>{title}</Text>
+    <InventoryHeading
+      title={title}
+      link={sortable ? "並べ替え" : undefined}
+      onPress={onSort}
+    />
     <ScrollView style={styles.list}>
       {names.length === 0 && <Text style={styles.empty}>何も持っていない</Text>}
       {names.map((name, i) => (
@@ -111,26 +121,12 @@ const styles = StyleSheet.create({
     right: 8,
     top: 8,
   },
-  header: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 8,
-  },
-  title: { color: "#e8e8f0", fontFamily: "DotGothic16", fontSize: 17 },
   // 装備の欄は持ち物の一覧と線で分ける
   gear: {
     borderBottomColor: "rgba(233, 226, 200, 0.35)",
     borderBottomWidth: 1,
     marginBottom: 8,
     paddingBottom: 6,
-  },
-  section: { marginBottom: 4 },
-  close: {
-    color: "#7fc8f8",
-    fontFamily: "DotGothic16",
-    fontSize: 15,
-    padding: 4,
   },
   list: { flex: 1 },
   empty: {
