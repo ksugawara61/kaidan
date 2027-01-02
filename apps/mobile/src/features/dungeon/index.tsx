@@ -53,14 +53,10 @@ export const Dungeon: FC<Props> = (props) => {
               turning={s.turning}
               onInventory={s.handleSelectItem}
               onTurn={s.handleTurn}
-            />
-            <Actions
-              over={s.over}
-              spot={s.spot}
-              onCommand={s.handleCommand}
               skills={s.hasSkills}
               onSkills={s.handleSkills}
             />
+            <Actions over={s.over} spot={s.spot} onCommand={s.handleCommand} />
           </Shortcuts>
         </View>
       </Checkout>

@@ -57,12 +57,12 @@ const saveActual = (testInfo: TestInfo, path: string): void => {
 };
 
 /**
- * 狭い iPhone の幅（320・375）でも撮るストーリー。画面の下のボタンが右へはみ出さないかを見る。
+ * 狭い端末の幅（320・360・375）でも撮るストーリー。画面の下のボタンが右へはみ出さないかを見る。
  * press があれば、その文字のボタンを押してから撮る。ベースラインは <story id>--w<幅>.png
  */
 const NARROW: readonly { id: string; widths: number[]; press?: string }[] = [
-  // 階段の上でショートカットの「編集」を押したところ（「やめる」に替わる）
-  { id: "dungeon--on-stairs", widths: [320, 375], press: "編集" },
+  // 技のある魔法使いが階段の上でショートカットの「編集」を押したところ（「やめる」に替わる）。右下のボタンが全部出る
+  { id: "dungeon--on-stairs", widths: [320, 360, 375], press: "編集" },
 ];
 
 /** ストーリーを開き、描き終わるのを待って撮り、ベースラインと比べる */
