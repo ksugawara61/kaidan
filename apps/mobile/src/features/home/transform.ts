@@ -8,20 +8,27 @@ import type {
   RunRecord,
 } from "@kaidan/core";
 
-/** ダンジョンを選ぶ画面。dungeons はダンジョン、names は名前、lines は深さと説明（同じ並び） */
+/**
+ * ダンジョンを選ぶ画面。dungeons はダンジョン、names は名前、lines は深さと説明、
+ * headings はその行の前に立てる級の見出し（級の最初の行だけ、ほかは空）。どれも同じ並び
+ */
 export type DungeonsView = {
   dungeons: Dungeon[];
   names: string[];
   lines: string[];
+  headings: string[];
 };
 
-/** ダンジョンの並びを、選ぶ画面のボタンにする */
+/** ダンジョンの並び（級の易しい順）を、級の見出しで区切った選ぶ画面のボタンにする */
 export const transformDungeons = (
   dungeons: readonly DungeonSummary[],
 ): DungeonsView => ({
   dungeons: dungeons.map((d) => d.dungeon),
   names: dungeons.map((d) => d.name),
   lines: dungeons.map((d) => `地下 ${d.depth} 階\n${d.description}`),
+  headings: dungeons.map((d, i) =>
+    d.tier === dungeons[i - 1]?.tier ? "" : d.tier,
+  ),
 });
 
 /** 記録のダンジョンと職業の名前（「灰の深淵・剣士」）。職業が入る前の記録は剣士、ダンジョンが入る前の記録は灰の深淵 */

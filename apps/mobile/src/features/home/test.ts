@@ -27,10 +27,21 @@ const JOBS: JobSummary[] = [
 ];
 
 /** ダンジョンを選ぶ画面の並び（core の summarizeDungeons と同じ形） */
-const DUNGEONS: DungeonSummary[] = [
-  { dungeon: "shallow", name: "岩角の洞", depth: 5, description: "最初の狩り" },
-  { dungeon: "deep", name: "灰の深淵", depth: 25, description: "長い旅" },
-];
+const SHALLOW: DungeonSummary = {
+  dungeon: "shallow",
+  name: "岩角の洞",
+  tier: "初級",
+  depth: 5,
+  description: "最初の狩り",
+};
+const DEEP: DungeonSummary = {
+  dungeon: "deep",
+  name: "灰の深淵",
+  tier: "上級",
+  depth: 25,
+  description: "長い旅",
+};
+const DUNGEONS = [SHALLOW, DEEP];
 
 /** 素材の名前（core の MATERIAL_DEFS と同じ形） */
 const MATERIALS: Catalog["materials"] = {
@@ -185,17 +196,31 @@ describe("home", () => {
   });
 
   specIt(spec, "dungeons", {
-    given: { desc: "岩角の洞と灰の深淵", run: () => DUNGEONS },
+    given: {
+      desc: "初級の岩角の洞ともう 1 つの初級、上級の灰の深淵",
+      run: () => [SHALLOW, { ...SHALLOW, name: "もう 1 つの初級" }, DEEP],
+    },
     when: {
       desc: "ダンジョンを選ぶ画面に出す形にする",
-      run: (dungeons) => transformDungeons(dungeons),
+      run: (dungeons: DungeonSummary[]) => transformDungeons(dungeons),
     },
-    yields: {
-      desc: "名前と、深さ・説明が同じ並びで並ぶ",
-      run: (view: DungeonsView) => {
-        expect(view.names).toEqual(["岩角の洞", "灰の深淵"]);
-        expect(view.lines[0]).toBe("地下 5 階\n最初の狩り");
+    yields: [
+      {
+        desc: "名前と、深さ・説明が同じ並びで並ぶ",
+        run: (view: DungeonsView) => {
+          expect(view.names).toEqual([
+            "岩角の洞",
+            "もう 1 つの初級",
+            "灰の深淵",
+          ]);
+          expect(view.lines[0]).toBe("地下 5 階\n最初の狩り");
+        },
       },
-    },
+      {
+        desc: "級の見出しは級の最初の行にだけ付く",
+        run: (view: DungeonsView) =>
+          expect(view.headings).toEqual(["初級", "", "上級"]),
+      },
+    ],
   });
 });
