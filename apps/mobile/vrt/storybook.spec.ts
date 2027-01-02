@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { expect, type Page, type TestInfo, test } from "@playwright/test";
-import { readStories, snapshotPath } from "./stories";
+import { readStories, type StoryEntry, snapshotPath } from "./stories";
 
 /**
  * 差分ありとみなすピクセルの割合。390x844 で約 66px。
@@ -56,21 +56,49 @@ const saveActual = (testInfo: TestInfo, path: string): void => {
   copyFileSync(actual.path, dest);
 };
 
+/**
+ * 狭い iPhone の幅（320・375）でも撮るストーリー。画面の下のボタンが右へはみ出さないかを見る。
+ * press があれば、その文字のボタンを押してから撮る。ベースラインは <story id>--w<幅>.png
+ */
+const NARROW: readonly { id: string; widths: number[]; press?: string }[] = [
+  // 階段の上でショートカットの「編集」を押したところ（「やめる」に替わる）
+  { id: "dungeon--on-stairs", widths: [320, 375], press: "編集" },
+];
+
+/** ストーリーを開き、描き終わるのを待って撮り、ベースラインと比べる */
+const shoot = async (
+  page: Page,
+  testInfo: TestInfo,
+  target: { story: StoryEntry; path: string; press?: string },
+): Promise<void> => {
+  const { story, path, press } = target;
+  await page.goto(`/iframe.html?id=${story.id}&viewMode=story`);
+  // 盤面のない画面（タイトルなど）には no-board タグを付ける
+  await waitForStory(page, !story.tags?.includes("no-board"));
+  if (press) await page.getByText(press, { exact: true }).click();
+  try {
+    // toHaveScreenshot は 2 回続けて同じ絵になるまで撮り直すので、three.js の描画（画像の読み込みとカメラ・キャラクターの補間）が止まるのも待てる
+    await expect(page).toHaveScreenshot(path.split("/"), {
+      animations: "disabled",
+      maxDiffPixelRatio: MAX_DIFF_PIXEL_RATIO,
+    });
+  } catch (error) {
+    saveActual(testInfo, path);
+    throw error;
+  }
+};
+
 for (const story of readStories()) {
-  test(`${story.title} - ${story.name}`, async ({ page }, testInfo) => {
-    await page.goto(`/iframe.html?id=${story.id}&viewMode=story`);
-    // 盤面のない画面（タイトルなど）には no-board タグを付ける
-    await waitForStory(page, !story.tags?.includes("no-board"));
-    const path = snapshotPath(story);
-    try {
-      // toHaveScreenshot は 2 回続けて同じ絵になるまで撮り直すので、three.js の描画（画像の読み込みとカメラ・キャラクターの補間）が止まるのも待てる
-      await expect(page).toHaveScreenshot(path.split("/"), {
-        animations: "disabled",
-        maxDiffPixelRatio: MAX_DIFF_PIXEL_RATIO,
-      });
-    } catch (error) {
-      saveActual(testInfo, path);
-      throw error;
-    }
-  });
+  test(`${story.title} - ${story.name}`, async ({ page }, testInfo) =>
+    shoot(page, testInfo, { story, path: snapshotPath(story) }));
+  const narrow = NARROW.find((n) => n.id === story.id);
+  for (const width of narrow?.widths ?? []) {
+    test(`${story.title} - ${story.name}（幅 ${width}）`, async ({
+      page,
+    }, testInfo) => {
+      await page.setViewportSize({ width, height: 844 });
+      const path = snapshotPath(story).replace(/\.png$/, `--w${width}.png`);
+      await shoot(page, testInfo, { story, path, press: narrow?.press });
+    });
+  }
 }
