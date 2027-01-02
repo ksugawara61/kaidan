@@ -9,15 +9,18 @@ type Props = {
   onRecords: () => void;
   /** 素材で装備を作り、持ち込む装備を選ぶ */
   onWorkshop: () => void;
+  /** 倒したボスの回数と大きさを見る */
+  onBestiary: () => void;
 };
 
-/** タイトル画面。新しく冒険に出るか、続きから遊ぶか、工房で装備を作るか、記録を見る */
+/** タイトル画面。新しく冒険に出るか、続きから遊ぶか、工房で装備を作るか、討伐図鑑か記録を見る */
 export const Title: FC<Props> = ({
   canContinue,
   onStart,
   onContinue,
   onRecords,
   onWorkshop,
+  onBestiary,
 }) => (
   <View style={styles.root}>
     <Text style={styles.title}>kaidan</Text>
@@ -33,6 +36,9 @@ export const Title: FC<Props> = ({
       )}
       <Pressable style={styles.secondary} onPress={onWorkshop}>
         <Text style={styles.label}>工房</Text>
+      </Pressable>
+      <Pressable style={styles.secondary} onPress={onBestiary}>
+        <Text style={styles.label}>討伐図鑑</Text>
       </Pressable>
       <Pressable style={styles.secondary} onPress={onRecords}>
         <Text style={styles.label}>記録</Text>

@@ -233,6 +233,7 @@ const roleOverrides = [
               "summarizeGame",
               "summarizeJobs",
               "summarizeWorkshop",
+              "summarizeBestiary",
               "toggleGear",
             ],
           },
@@ -269,6 +270,9 @@ const roleOverrides = [
           },
           // 端末の「視差効果を減らす」設定を見て、待機の揺れを止める
           { from: "react-native-reanimated", names: ["useReducedMotion"] },
+          // 討伐レポートの判・数字・印に合わせて震わせる。web では鳴らさないので、動いている環境を見る
+          { from: "expo-haptics" },
+          { from: "react-native", names: ["Platform"] },
           // three.js に渡す画像の URI を、同梱の画像から引く
           { from: "expo-asset", names: ["Asset"] },
           { from: "./transform", names: ["transform*"] },
@@ -324,6 +328,12 @@ const roleOverrides = [
               "parseStash",
               "Stash",
               "Loadout",
+              // 討伐図鑑（冒険の記録から作り、倒したボスを足す）
+              "Bestiary",
+              "HuntReport",
+              "loadBestiary",
+              "recordHunt",
+              "reportHunt",
             ],
           },
         ],

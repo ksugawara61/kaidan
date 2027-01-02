@@ -1,5 +1,6 @@
 import type { FC } from "react";
 import { StyleSheet, View } from "react-native";
+import { Bestiary } from "../bestiary";
 import { Dungeon } from "../dungeon";
 import { Workshop } from "../workshop";
 import { Dungeons } from "./components/dungeons";
@@ -8,63 +9,57 @@ import { Records } from "./components/records";
 import { Result } from "./components/result";
 import { Title } from "./components/title";
 import { useService } from "./service";
+import { Hunt } from "./sub-features/hunt";
 
-/** タイトル・ダンジョンを選ぶ・職業を選ぶ・冒険・記録・工房を切り替える。冒険の画面は入り直すたびに作り直し、終わったら結果を重ねる */
+/**
+ * タイトル・ダンジョンを選ぶ・職業を選ぶ・冒険・記録・工房・討伐図鑑を切り替える。冒険の画面は入り直すたびに作り直し、
+ * 終わったら結果を重ねる（ボスを倒したときは、結果の前に討伐レポートを出す）
+ */
 export const Home: FC = () => {
-  const {
-    screen,
-    canContinue,
-    entry,
-    dungeons,
-    jobs,
-    records,
-    handleStart,
-    handlePickDungeon,
-    handlePickJob,
-    handleContinue,
-    handleRecords,
-    handleWorkshop,
-    handleTitle,
-    result,
-    handleRetry,
-    handleRetryRecord,
-    handleFinish,
-  } = useService();
+  const s = useService();
 
   return (
     <View style={styles.root}>
-      {screen === "title" && (
+      {s.screen === "title" && (
         <Title
-          canContinue={canContinue}
-          onStart={handleStart}
-          onContinue={handleContinue}
-          onRecords={handleRecords}
-          onWorkshop={handleWorkshop}
+          canContinue={s.canContinue}
+          onStart={s.handleStart}
+          onContinue={s.handleContinue}
+          onRecords={s.handleRecords}
+          onWorkshop={s.handleWorkshop}
+          onBestiary={s.handleBestiary}
         />
       )}
-      {screen === "workshop" && <Workshop onBack={handleTitle} />}
-      {screen === "dungeons" && (
+      {s.screen === "workshop" && <Workshop onBack={s.handleTitle} />}
+      {s.screen === "bestiary" && <Bestiary onBack={s.handleTitle} />}
+      {s.screen === "dungeons" && (
         <Dungeons
-          {...dungeons}
-          onPick={handlePickDungeon}
-          onBack={handleTitle}
+          {...s.dungeons}
+          onPick={s.handlePickDungeon}
+          onBack={s.handleTitle}
         />
       )}
-      {screen === "jobs" && (
-        <Jobs {...jobs} onPick={handlePickJob} onBack={handleTitle} />
+      {s.screen === "jobs" && (
+        <Jobs {...s.jobs} onPick={s.handlePickJob} onBack={s.handleTitle} />
       )}
-      {screen === "records" && (
+      {s.screen === "records" && (
         <Records
-          lines={records.lines}
-          onRetry={handleRetryRecord}
-          onBack={handleTitle}
+          lines={s.records.lines}
+          onRetry={s.handleRetryRecord}
+          onBack={s.handleTitle}
         />
       )}
-      {screen === "play" && (
-        <Dungeon key={entry.nonce} {...entry} onFinish={handleFinish} />
+      {s.screen === "play" && (
+        <Dungeon key={s.entry.nonce} {...s.entry} onFinish={s.handleFinish} />
       )}
-      {screen === "play" && result && (
-        <Result {...result} onRetry={handleRetry} onTitle={handleTitle} />
+      {s.screen === "play" && s.result && (
+        <Hunt record={s.finished}>
+          <Result
+            {...s.result}
+            onRetry={s.handleRetry}
+            onTitle={s.handleTitle}
+          />
+        </Hunt>
       )}
     </View>
   );

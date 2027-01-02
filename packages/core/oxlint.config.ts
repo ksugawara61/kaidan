@@ -31,6 +31,7 @@ import { defineConfig } from "oxlint";
  *       sub-domains/   hero（level・hunger）・bag（wear）・knowledge・floor（enemy・boss・shop・trap）
  *     workshop/        冒険の外の工房
  *       sub-domains/   stash
+ *     bestiary/        冒険の外の討伐図鑑（倒したボスの回数と大きさ）。冒険の記録から図鑑に足す出来事は bestiary/rules/
  *
  * 依存の約束:
  * 1. 親は自分の子（./sub-domains/<子>/）を読める。孫は読まない（子が束ねて出す）
@@ -55,10 +56,12 @@ import { defineConfig } from "oxlint";
 const DOMAIN_SHARED = ["gear", "material", "rng"];
 const GAME_SHARED = ["actor", "condition", "dungeon", "grid", "item", "job"];
 
-/** 親子の領域の置き場所。game と workshop の下に、sub-domains/<子>/ を何段でもくり返せる */
-const NESTED_AREAS = ["domain/game/", "domain/workshop/"].map(
-  (top) => `${top}*(sub-domains/*/)`,
-);
+/** 親子の領域の置き場所。game・workshop・bestiary の下に、sub-domains/<子>/ を何段でもくり返せる */
+const NESTED_AREAS = [
+  "domain/game/",
+  "domain/workshop/",
+  "domain/bestiary/",
+].map((top) => `${top}*(sub-domains/*/)`);
 const SHARED_AREAS = [
   ...DOMAIN_SHARED.map((name) => `domain/shared/${name}/`),
   ...GAME_SHARED.map((name) => `domain/game/shared/${name}/`),
@@ -119,6 +122,7 @@ const DOMAIN_CONCEPTS = [
   "domain/game/save.ts",
   "domain/game/shared/item/defs.ts",
   "domain/game/sub-domains/floor/sub-domains/boss/parts.ts",
+  "domain/game/sub-domains/floor/sub-domains/boss/size.ts",
   "domain/game/sub-domains/floor/sub-domains/enemy/drops.ts",
   "domain/game/sub-domains/floor/sub-domains/enemy/footprint.ts",
   "domain/game/sub-domains/floor/sub-domains/enemy/stats.ts",
@@ -192,6 +196,11 @@ const nestedOverrides = [
     files: ["src/domain/workshop/**"],
     imports: nestedImports(["#shared/"]),
     role: "domain/workshop の親子の領域",
+  },
+  {
+    files: ["src/domain/bestiary/**"],
+    imports: nestedImports(["#shared/"]),
+    role: "domain/bestiary の親子の領域",
   },
 ].map(({ files, imports, role }) => ({
   excludeFiles: notLayerCode,

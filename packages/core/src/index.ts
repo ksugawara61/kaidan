@@ -1,3 +1,9 @@
+import {
+  loadBestiary as loadBestiaryOf,
+  recordHunt as recordHuntOf,
+  reportHunt as reportHuntOf,
+  summarizeBestiary as summarizeBestiaryOf,
+} from "./domain/bestiary/rules/index.ts";
 import { armed as armedOf } from "./domain/game/rules/combat/index.ts";
 import { recordRun as recordRunOf } from "./domain/game/rules/record/index.ts";
 import {
@@ -39,6 +45,10 @@ import {
   SKILL_DEFS as SKILL_DEFS_OF,
   summarizeJobs as summarizeJobsOf,
 } from "./domain/game/shared/job/index.ts";
+import {
+  BOSS_SIZES as BOSS_SIZES_OF,
+  bossSize as bossSizeOf,
+} from "./domain/game/sub-domains/floor/sub-domains/boss/size.ts";
 import {
   enemyAt as enemyAtOf,
   enemyCells as enemyCellsOf,
@@ -184,6 +194,24 @@ export const toggleGear = toggleGearOf;
 /** 倉庫を工房の画面に出す形（素材と、作れる装備の並び）にする */
 export const summarizeWorkshop = summarizeWorkshopOf;
 
+/** ボスのふつうの大きさ（身長 cm・体重 kg）の表 */
+export const BOSS_SIZES = BOSS_SIZES_OF;
+
+/** 冒険のシードで決まる、倒したボスの大きさ（ゲームの乱数を引かず、強さにも効かない） */
+export const bossSize = bossSizeOf;
+
+/** 保存した討伐図鑑を読む（まだなければ冒険の記録から作る） */
+export const loadBestiary = loadBestiaryOf;
+
+/** 倒したボスの大きさを討伐図鑑に足す（同じ冒険は二重に数えない） */
+export const recordHunt = recordHuntOf;
+
+/** 終わった冒険の討伐レポート（大きさ・回数・最大記録の更新） */
+export const reportHunt = reportHuntOf;
+
+/** 討伐図鑑を画面に出す並び（倒していないボスは回数 0） */
+export const summarizeBestiary = summarizeBestiaryOf;
+
 export type {
   Actor,
   Bag,
@@ -242,6 +270,15 @@ export type {
   Shortcut,
   SkillSummary,
 } from "./domain/game/rules/summary/index.ts";
+export type { Bestiary } from "./domain/bestiary/index.ts";
+export type {
+  BestiaryLine,
+  HuntReport,
+} from "./domain/bestiary/rules/index.ts";
+export type {
+  BossKind,
+  BossSize,
+} from "./domain/game/sub-domains/floor/sub-domains/boss/size.ts";
 export type { RunRecord } from "./domain/game/rules/record/index.ts";
 export type { StepResult } from "./domain/game/rules/turn/index.ts";
 export type {
