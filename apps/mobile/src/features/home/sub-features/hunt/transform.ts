@@ -1,4 +1,4 @@
-import type { BossSize, HuntReport } from "@kaidan/core";
+import type { BossSize, HuntReport, RunRecord } from "@kaidan/core";
 
 /**
  * 討伐レポートに出すもの。boss は絵を選ぶボスの種類、height・weight は「3.21 m」「6,412 kg」の形（回っている途中は
@@ -72,3 +72,12 @@ export const transformHunt = (
     ],
   };
 };
+
+/**
+ * 結果を隠して待つか。ボスを倒した冒険で、図鑑に足し終える（settled）までだけ待つ。
+ * 足し終えていれば、レポートがなくても（図鑑の読み書きに失敗した・ボスを倒していない）待たずに結果を出す
+ */
+export const transformWaiting = (
+  record: RunRecord | undefined,
+  { settled }: { settled: boolean },
+): boolean => record?.status === "cleared" && !settled;

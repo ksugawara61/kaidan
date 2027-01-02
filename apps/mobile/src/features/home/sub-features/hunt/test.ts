@@ -1,8 +1,8 @@
-import type { HuntReport } from "@kaidan/core";
+import type { HuntReport, RunRecord } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
-import { type HuntView, transformHunt } from "./transform";
+import { type HuntView, transformHunt, transformWaiting } from "./transform";
 
 const BEST: HuntReport = {
   boss: "frost-wolf",
@@ -117,6 +117,53 @@ describe("home.hunt", () => {
         desc: "金の印は段 5 まで出ない",
         run: (views: HuntView[]) =>
           expect(views.map((v) => v.badge)).toEqual(["", "", ""]),
+      },
+    ],
+  });
+
+  specIt(spec, "waiting", {
+    given: {
+      desc: "ボスを倒した冒険・倒れた冒険",
+      run: () => {
+        const base: RunRecord = {
+          seed: 6,
+          dungeon: "frost",
+          status: "cleared",
+          depth: 13,
+          turn: 900,
+          level: 9,
+          gold: 0,
+          items: [],
+          endedAt: 1,
+        };
+        return { cleared: base, dead: { ...base, status: "dead" as const } };
+      },
+    },
+    when: {
+      desc: "図鑑に足し終える前と、足し終えた（成功・読み書きの失敗・レポートなし）あとで、結果を隠して待つかを見る",
+      run: ({ cleared, dead }: { cleared: RunRecord; dead: RunRecord }) => ({
+        before: transformWaiting(cleared, { settled: false }),
+        // 成功しても失敗しても、service は足し終えたことだけを settled で渡す
+        after: transformWaiting(cleared, { settled: true }),
+        dead: transformWaiting(dead, { settled: false }),
+        none: transformWaiting(undefined, { settled: false }),
+      }),
+    },
+    yields: [
+      {
+        desc: "ボスを倒した冒険は、足し終えるまでだけ結果を隠す",
+        run: ({ before }) => expect(before).toBe(true),
+      },
+      {
+        desc: "足し終えたら、レポートがなくても（失敗したときも）結果を出す",
+        run: ({ after }) => expect(after).toBe(false),
+      },
+      {
+        desc: "倒れた冒険は待たずに結果を出す",
+        run: ({ dead, none }) => {
+          expect(dead).toBe(false);
+          expect(none).toBe(false);
+        },
       },
     ],
   });

@@ -9,7 +9,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { setHuntedRunData } from "./datasources/hunt";
-import { transformHunt } from "./transform";
+import { transformHunt, transformWaiting } from "./transform";
 
 /** record はいま終わった冒険。children は討伐レポートを閉じたあとに出す画面（いつもの結果） */
 export type Params = {
@@ -46,11 +46,17 @@ const buzz =
  */
 export const useService = ({ record, children }: Params) => {
   const still = useReducedMotion();
-  const [report, setReport] = useState<HuntReport>();
+  // 図鑑に足し終えたか（report はそのときの討伐レポート）。読み書きに失敗しても終わったことにして、結果を出す
+  const [settled, setSettled] = useState<{ report?: HuntReport }>();
   // 終わった冒険が届いたらすぐ図鑑に足す（同じ冒険は図鑑が覚えていて二重に数えない）
   useEffect(() => {
-    if (record) void setHuntedRunData(record).then(setReport);
+    if (!record) return;
+    void setHuntedRunData(record).then(
+      (report) => setSettled({ report }),
+      () => setSettled({}),
+    );
   }, [record]);
+  const report = settled?.report;
   // 視差効果を減らす設定では、回さずに最後の段から出す
   const [played, setStage] = useState(0);
   const stage = still ? LAST : played;
@@ -92,8 +98,8 @@ export const useService = ({ record, children }: Params) => {
     children,
     still,
     guarded,
-    // ボスを倒したが、図鑑を読み終えるまでは結果を隠して待つ
-    covered: record?.status === "cleared" && !shown,
+    // ボスを倒したが、図鑑に足し終えるまでは結果を隠して待つ
+    covered: transformWaiting(record, { settled: settled !== undefined }),
     /** 判を押した・数字を出した・最後の形まで出した */
     stamped: stage >= 1,
     measuring: stage >= 2,
@@ -101,10 +107,7 @@ export const useService = ({ record, children }: Params) => {
     view: report && !closed && transformHunt(report, { stage, tick }),
     /** 途中なら最後の形まで飛ばし、最後の形なら閉じる */
     handlePress: () => {
-      if (stage < LAST) {
-        setStage(LAST);
-        return;
-      }
+      if (stage < LAST) return setStage(LAST);
       setClosed(true);
       setGuarded(true);
     },
