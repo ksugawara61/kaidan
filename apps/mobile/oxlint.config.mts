@@ -367,6 +367,8 @@ const roleOverrides = [
           { from: "./datasources/*", names: ["set*Data"] },
           { from: "." },
         ],
+        // 決まった状態を組み立てる fixture が多いので、テスト（test.ts）と同じ 300 行まで
+        maxLines: { max: 300, skipBlankLines: true, skipComments: true },
         role: "feature の Storybook（stories.tsx）",
       }),
     },

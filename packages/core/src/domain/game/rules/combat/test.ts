@@ -84,6 +84,8 @@ describe("combat", () => {
             from: { x: 1, y: 1 },
             to: { x: 2, y: 1 },
           },
+          // 敵の手番に入る前の区切り
+          { type: "pause", state: expect.anything() },
         ]),
     },
   });
@@ -140,6 +142,49 @@ describe("combat", () => {
             pos: { x: 1, y: 1 },
             amount: 20 - state.hero.player.hp,
           }),
+      },
+    ],
+  });
+
+  specIt(spec, "events.pause", {
+    given: {
+      desc: "隣に体力の多い敵が 2 体いる",
+      run: () =>
+        fixture(["#####", "#@r.#", "#o..#", "#####"], {
+          enemyHp: 50,
+          playerHp: 999,
+        }),
+    },
+    when: { desc: "片方を攻撃する", run: (s) => step(s, attackRight).events },
+    yields: [
+      {
+        desc: "プレイヤーの攻撃と敵の攻撃のあいだに区切りが入り、その盤面ではまだ敵の攻撃を受けていない",
+        run: (events) => {
+          expect(events.map((e) => e.type)).toEqual(
+            Array.from({ length: 3 }).flatMap(() => [
+              "attack",
+              "damage",
+              "pause",
+            ]),
+          );
+          const first = events[2];
+          expect(first?.type === "pause" && first.state.hero.player.hp).toBe(
+            999,
+          );
+        },
+      },
+      {
+        desc: "敵が 1 体攻撃し終えるたびに区切りが入り、その盤面の体力は 1 体ずつ減っていく",
+        run: (events) => {
+          const hps = events.flatMap((e) =>
+            e.type === "pause" ? [e.state.hero.player.hp] : [],
+          );
+          expect(hps[0]).toBeGreaterThan(hps[1] ?? 0);
+          expect(hps[1]).toBeGreaterThan(hps[2] ?? 0);
+          expect(
+            events.every((e) => e.type !== "pause" || !e.state.events.length),
+          ).toBe(true);
+        },
       },
     ],
   });
