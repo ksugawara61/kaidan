@@ -26,7 +26,7 @@ const AFFLICTIONS = ["sleep", "slow", "sealed"] as const;
  * 殴ったときの痛手（ほかはそのまま）
  */
 const breakerBlow = (state: GameState, enemy: Enemy, dmg: number): number => {
-  const gear = equippedGear(state.bag.inventory, state.bag.equipment.weapon);
+  const gear = equippedGear(state.bag.equipment.weapon);
   const opened = isBig(enemy) && (state.floor.boss?.stunned ?? 0) > 0;
   const weak = AFFLICTIONS.some((c) => hasCondition(enemy, c));
   const bonus = [
@@ -38,10 +38,7 @@ const breakerBlow = (state: GameState, enemy: Enemy, dmg: number): number => {
 
 /** 灰竜の剣のような、当たると炎で追い打ちする武器なら、生き残った敵を防御を無視して焼く */
 const fireFollowUp = (state: GameState, id: number): GameState => {
-  const fire = equippedGear(
-    state.bag.inventory,
-    state.bag.equipment.weapon,
-  )?.fire;
+  const fire = equippedGear(state.bag.equipment.weapon)?.fire;
   const target = state.floor.enemies.find((e) => e.id === id);
   if (!fire || !target) return state;
   return hurtEnemy(
@@ -66,10 +63,7 @@ const gearRoll = (state: GameState, id: number): number =>
 
 /** 苔の剣のような、当てるとときどき相手を鈍足にする武器なら、生き残った鈍足でない敵を slows % で鈍足にする */
 const slowFollowUp = (state: GameState, id: number): GameState => {
-  const slows = equippedGear(
-    state.bag.inventory,
-    state.bag.equipment.weapon,
-  )?.slows;
+  const slows = equippedGear(state.bag.equipment.weapon)?.slows;
   const target = state.floor.enemies.find((e) => e.id === id);
   if (!slows || !target || hasCondition(target, "slow")) return state;
   return gearRoll(state, id) < slows

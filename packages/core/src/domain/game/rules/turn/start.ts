@@ -17,35 +17,24 @@ import { updateVision } from "./descend.ts";
 import { buildFloor } from "./floor.ts";
 
 /**
- * 職業の初期装備（工房の装備を持ち込んだ枠はそれに差し替える）を、id から順に振った持ち物と、
- * それを装備した状態にする。どれも傷んでいない
+ * 職業の初期装備（工房の装備を持ち込んだ枠はそれに差し替える）を、id から順に振って装備の枠に入れる。
+ * どれも傷んでいない
  */
-const carry = (
-  job: Job,
-  loadout: Loadout,
-  id: number,
-): { items: Item[]; equipment: Equipment } => {
+const carry = (job: Job, loadout: Loadout, id: number): Equipment => {
   const fitted = fitLoadout(loadout);
-  const slots = (["weapon", "shield"] as const).map((slot) => ({
-    slot,
+  const gear = (slot: "weapon" | "shield", n: number): Item => ({
+    id: id + n,
     kind: fitted[slot] ?? JOB_DEFS[job].starter[slot],
-  }));
-  const items = slots.map(({ kind }, i) => ({
-    id: id + i,
-    kind,
     count: 1,
     plus: 0,
-  }));
-  return {
-    items,
-    equipment: Object.fromEntries(slots.map(({ slot }, i) => [slot, id + i])),
-  };
+  });
+  return { weapon: gear("weapon", 0), shield: gear("shield", 1) };
 };
 
-/** 最初に持ち歩く物。パンと職業・工房の装備だけで、お金も素材もない */
-const startBag = (bread: Item, gear: ReturnType<typeof carry>): Bag => ({
-  inventory: [bread, ...gear.items],
-  equipment: gear.equipment,
+/** 最初に持ち歩く物。持ち物はパンだけで、装備は職業・工房の物。お金も素材もない */
+const startBag = (bread: Item, equipment: Equipment): Bag => ({
+  inventory: [bread],
+  equipment,
   gold: 0,
   materials: {},
 });
@@ -73,7 +62,7 @@ export const newGame = (
   const knowledge = createKnowledge(rng);
   const gear = carry(job, loadout, nextId + 1);
   return updateVision({
-    version: 21,
+    version: 22,
     seed,
     dungeon,
     job,
@@ -94,6 +83,6 @@ export const newGame = (
     log: ["地下 1 階に降り立った。"],
     events: [],
     status: "playing",
-    nextId: nextId + 1 + gear.items.length,
+    nextId: nextId + 3,
   });
 };

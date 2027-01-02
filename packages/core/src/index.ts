@@ -115,7 +115,7 @@ export const itemName = itemNameOf;
 
 export const INVENTORY_LIMIT = INVENTORY_LIMIT_OF;
 
-/** 持ち物の 1 つを、見える名前・使うときの動詞・装備しているかにまとめる */
+/** 持ち物の 1 つを、見える名前・使うときの動詞にまとめる */
 export const summarizeItem = summarizeItemOf;
 
 /** 薬・石板の種類の本当の名前が分かっているか（ほかの種類はいつも分かっている） */
@@ -267,6 +267,7 @@ export type {
   ArrowSummary,
   CheckoutSummary,
   GameSummary,
+  GearSummary,
   Shortcut,
   SkillSummary,
 } from "./domain/game/rules/summary/index.ts";

@@ -9,8 +9,9 @@ import {
   SKILL_DEFS,
   skillCost,
 } from "#game/shared/job/index.ts";
-import { isEquipped } from "#game/sub-domains/bag/index.ts";
-import type { Equipment } from "#game/sub-domains/bag/types.ts";
+import { equippedItems, slotOf } from "#game/sub-domains/bag/index.ts";
+import { wearLeft } from "#game/sub-domains/bag/sub-domains/wear/index.ts";
+import type { GearSlot } from "#game/sub-domains/bag/types.ts";
 import {
   type BossSummary,
   summarizeBoss,
@@ -79,6 +80,19 @@ export type ArrowSummary = {
   readonly usable: boolean;
 };
 
+/**
+ * 装備の欄の 1 つ（武器か盾）。name は元の名前、power は傷んで下がった分を引いた今の強さ、basePower は元の強さ。
+ * left は元の半分まで下がりきるまでに使える回数、total は傷んでいないときの回数（傷まない物はどちらも 0）
+ */
+export type GearSummary = {
+  readonly slot: GearSlot;
+  readonly name: string;
+  readonly power: number;
+  readonly basePower: number;
+  readonly left: number;
+  readonly total: number;
+};
+
 /** 画面（HUD・ボタン・持ち物）に出すための、状態から導いた値 */
 export type GameSummary = {
   readonly job: Job;
@@ -117,11 +131,14 @@ export type GameSummary = {
   readonly onStairs: boolean;
   /**
    * 足元の道具（「拾う」の出し分けと、持ち物の画面の足元の行）。店の売り物は値段を添え、
-   * 拾わないと使えない武器・盾・砥石は verb が空。名前は拾ってから付ける（nameable は false）
+   * 拾わないと使えない砥石（と、持ち物にならない武器・盾）は verb が空。名前は拾ってから付ける（nameable は false）
    */
   readonly underfoot: ItemSummary | undefined;
+  /** 持ち物（道具だけ）。装備は数に入らない */
   readonly inventory: readonly ItemSummary[];
   readonly inventoryLimit: number;
+  /** 装備している武器・盾（この並び）。持ち物とは別の枠 */
+  readonly equipment: readonly GearSummary[];
   /** 店主が確認しているところなら、その代金と買い取り値（答えるまで歩けない） */
   readonly checkout: CheckoutSummary | undefined;
 };
@@ -134,12 +151,22 @@ const summarizeCheckout = (state: GameState): CheckoutSummary | undefined => {
   return { owed, sales, canPay: state.bag.gold + sales >= owed };
 };
 
-/** 持ち物の 1 つを、見える名前・使うときの動詞・装備しているかにまとめる */
-export const summarizeItem = (
-  item: Item,
-  equipment: Equipment,
-  knowledge: Knowledge,
-): ItemSummary => describeItem(item, isEquipped(equipment, item.id), knowledge);
+/** 持ち物の 1 つを、見える名前・使うときの動詞にまとめる */
+export const summarizeItem = (item: Item, knowledge: Knowledge): ItemSummary =>
+  describeItem(item, knowledge);
+
+/** 装備している武器・盾を、今の強さと傷みの残りにまとめる（傷む速さは職業で決まる） */
+const summarizeEquipment = (state: GameState): GearSummary[] =>
+  equippedItems(state.bag.equipment).map((item) => {
+    const { name, power } = ITEM_DEFS[item.kind];
+    return {
+      slot: slotOf(item),
+      name,
+      power: power + item.plus,
+      basePower: power,
+      ...wearLeft(item, JOB_DEFS[state.job].wearEvery),
+    };
+  });
 
 /** 拾ってからでないと使えない分類（武器・盾は装備、砥石は研ぐ） */
 const HELD_ONLY: readonly ItemCategory[] = ["weapon", "shield", "tool"];
@@ -148,11 +175,7 @@ const HELD_ONLY: readonly ItemCategory[] = ["weapon", "shield", "tool"];
 const summarizeUnderfoot = (state: GameState): ItemSummary | undefined => {
   const here = underfoot(state);
   if (!here) return undefined;
-  const summary = summarizeItem(
-    here.item,
-    state.bag.equipment,
-    state.knowledge,
-  );
+  const summary = summarizeItem(here.item, state.knowledge);
   const { category } = ITEM_DEFS[here.item.kind];
   return {
     ...summary,
@@ -226,9 +249,10 @@ export const summarizeGame = (state: GameState): GameSummary => {
     onStairs: tileAt(state.floor.map, player.pos) === "stairs",
     underfoot: summarizeUnderfoot(state),
     inventory: state.bag.inventory.map((i) =>
-      summarizeItem(i, state.bag.equipment, state.knowledge),
+      summarizeItem(i, state.knowledge),
     ),
     inventoryLimit: INVENTORY_LIMIT,
+    equipment: summarizeEquipment(state),
     checkout: summarizeCheckout(state),
   };
 };

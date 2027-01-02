@@ -8,10 +8,10 @@ import {
   clearUnpaid,
   decrementItem,
   holdItem,
+  equipmentBonus,
   removeItem,
-  replaceItem,
+  replaceGear,
   spendOne,
-  toggleEquip,
 } from "./index.ts";
 import { spec } from "./spec.ts";
 import type { Bag } from "./types.ts";
@@ -24,30 +24,21 @@ const bread = testItem("bread", { id: 3 });
 const EMPTY = { gold: 0, materials: {} } as const;
 
 const armed: Bag = {
-  inventory: [sword, shield, bread],
-  equipment: { weapon: 1, shield: 2 },
+  inventory: [bread],
+  equipment: { weapon: sword, shield },
   ...EMPTY,
 };
 
 const ids = (bag: Bag): number[] => bag.inventory.map((i) => i.id);
 
 describe("bag", () => {
-  specIt(spec, "remove.equipped", {
-    given: { desc: "剣と木の盾を装備している", run: () => armed },
-    when: {
-      desc: "剣を持ち物からなくす",
-      run: (bag: Bag) => removeItem(bag, 1),
+  specIt(spec, "gear.apart", {
+    given: { desc: "剣と木の盾を装備し、パンを持っている", run: () => armed },
+    when: { desc: "持ち物を数える", run: (bag: Bag) => ids(bag) },
+    yields: {
+      desc: "装備は持ち物に入らず、パンの 1 つだけ",
+      run: (held: number[]) => expect(held).toEqual([3]),
     },
-    yields: [
-      {
-        desc: "持ち物から剣が消える",
-        run: (bag) => expect(ids(bag)).toEqual([2, 3]),
-      },
-      {
-        desc: "武器の枠は空き、盾は装備したまま",
-        run: (bag) => expect(bag.equipment).toEqual({ shield: 2 }),
-      },
-    ],
   });
 
   specIt(spec, "remove.loose", {
@@ -138,6 +129,27 @@ describe("bag", () => {
     ],
   });
 
+  specIt(spec, "add.last", {
+    given: {
+      desc: "剣と木の盾を装備し、道具を 19 個持っている",
+      run: (): Bag => ({
+        ...armed,
+        inventory: Array.from({ length: INVENTORY_LIMIT - 1 }, (_, i) =>
+          testItem("potion-heal", { id: 10 + i }),
+        ),
+      }),
+    },
+    when: {
+      desc: "パンを足す",
+      run: (bag: Bag) => addItem(bag, testItem("bread", { id: 99 })),
+    },
+    yields: {
+      desc: "装備は数えないので、20 個目として入る",
+      run: (bag: Bag | undefined) =>
+        expect(bag?.inventory.length).toBe(INVENTORY_LIMIT),
+    },
+  });
+
   specIt(spec, "add.full", {
     given: {
       desc: "持ち物がいっぱい",
@@ -171,42 +183,41 @@ describe("bag", () => {
     ],
   });
 
-  specIt(spec, "equip.toggle", {
-    given: {
-      desc: "剣を持っていて、何も装備していない",
-      run: (): Bag => ({ inventory: [sword], equipment: {}, ...EMPTY }),
-    },
+  specIt(spec, "replace.gear", {
+    given: { desc: "剣と木の盾を装備し、パンを持っている", run: () => armed },
     when: {
-      desc: "剣を 2 回装備する",
-      run: (bag: Bag) => {
-        const once = toggleEquip(bag, sword);
-        return { once, twice: toggleEquip(once, sword) };
-      },
-    },
-    yields: [
-      {
-        desc: "1 回目で武器の枠に入る",
-        run: ({ once }) => expect(once.equipment.weapon).toBe(1),
-      },
-      {
-        desc: "2 回目で外れる",
-        run: ({ twice }) => expect(twice.equipment.weapon).toBeUndefined(),
-      },
-    ],
-  });
-
-  specIt(spec, "replace.item", {
-    given: { desc: "剣を装備している", run: () => armed },
-    when: {
-      desc: "傷んだ剣に入れ替える",
-      run: (bag: Bag) => replaceItem(bag, { ...sword, plus: -1, wear: 3 }),
+      desc: "武器の枠を傷んだ剣に入れ替える",
+      run: (bag: Bag) =>
+        replaceGear(bag, "weapon", { ...sword, plus: -1, wear: 3 }),
     },
     yields: {
-      desc: "同じ場所の剣が入れ替わり、装備は変わらない",
+      desc: "武器の枠だけ入れ替わり、盾と持ち物は変わらない",
       run: (bag: Bag) => {
-        expect(bag.inventory[0]).toEqual({ ...sword, plus: -1, wear: 3 });
-        expect(bag.equipment).toEqual(armed.equipment);
+        expect(bag.equipment).toEqual({
+          weapon: { ...sword, plus: -1, wear: 3 },
+          shield,
+        });
+        expect(bag.inventory).toBe(armed.inventory);
       },
+    },
+  });
+
+  specIt(spec, "gear.bonus", {
+    given: {
+      desc: "傷んで 1 下がった剣と木の盾を装備している",
+      run: (): Bag => ({
+        ...armed,
+        equipment: { weapon: { ...sword, plus: -1 }, shield },
+      }),
+    },
+    when: {
+      desc: "装備の上乗せを出す",
+      run: (bag: Bag) => equipmentBonus(bag.equipment),
+    },
+    yields: {
+      desc: "下がった分を引いた強さが攻撃・防御に乗る",
+      // 剣 2・木の盾 1
+      run: (bonus) => expect(bonus).toEqual({ atk: 1, def: 1 }),
     },
   });
 
@@ -214,7 +225,7 @@ describe("bag", () => {
     given: {
       desc: "払っていない物と払い済みの物を持っている",
       run: (): Bag => ({
-        inventory: [testItem("bread", { id: 1, unpaid: 20 }), sword],
+        inventory: [testItem("bread", { id: 1, unpaid: 20 }), bread],
         equipment: {},
         ...EMPTY,
       }),
@@ -231,8 +242,8 @@ describe("bag", () => {
     given: {
       desc: "お金と素材も持っている",
       run: (): Bag => ({
-        inventory: [sword, testItem("arrow", { id: 4, count: 2, unpaid: 10 })],
-        equipment: { weapon: 1 },
+        inventory: [bread, testItem("arrow", { id: 4, count: 2, unpaid: 10 })],
+        equipment: { weapon: sword },
         gold: 30,
         materials: { bone: 2 },
       }),
@@ -240,13 +251,12 @@ describe("bag", () => {
     when: {
       desc: "bag のどの関数でも持ち物か装備を変える",
       run: (bag: Bag) => [
-        removeItem(bag, 1),
-        spendOne(bag, sword),
+        removeItem(bag, 3),
+        spendOne(bag, bread),
         decrementItem(bag, 4),
         addItem(bag, testItem("arrow", { id: 9 })),
         holdItem(bag, bread),
-        replaceItem(bag, { ...sword, plus: -1 }),
-        toggleEquip(bag, sword),
+        replaceGear(bag, "weapon", { ...sword, plus: -1 }),
         clearUnpaid(bag),
       ],
     },

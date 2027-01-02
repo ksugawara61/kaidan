@@ -3,31 +3,30 @@ import { withLog } from "#game/rules/shared/index.ts";
 import { chebyshev } from "#game/shared/grid/index.ts";
 import { ITEM_DEFS } from "#game/shared/item/defs.ts";
 import { JOB_DEFS } from "#game/shared/job/index.ts";
-import { replaceItem } from "#game/sub-domains/bag/index.ts";
+import {
+  equippedItems,
+  replaceGear,
+  slotOf,
+} from "#game/sub-domains/bag/index.ts";
+import type { GearSlot } from "#game/sub-domains/bag/types.ts";
 import { enemyCells } from "#game/sub-domains/floor/sub-domains/enemy/footprint.ts";
 import { isCalmKeeper } from "#game/sub-domains/floor/sub-domains/shop/rules/index.ts";
 import type { GameState, Item } from "#game/types.ts";
 import type { Rng } from "#shared/rng/index.ts";
 import { isDull, rustItem, sharpenItem, WEAR, wearOnce } from "../index.ts";
 
-type Slot = "weapon" | "shield";
-
 /** 装備している武器・盾 */
 const equipped = (state: GameState): Item[] =>
-  state.bag.inventory.filter(
-    (i) =>
-      i.id === state.bag.equipment.weapon ||
-      i.id === state.bag.equipment.shield,
-  );
+  equippedItems(state.bag.equipment);
 
-/** 持ち物の同じ id を item に入れ替えた状態 */
+/** item の枠（武器か盾）の装備を item に入れ替えた状態 */
 const withItem = (state: GameState, item: Item): GameState => ({
   ...state,
-  bag: replaceItem(state.bag, item),
+  bag: replaceGear(state.bag, slotOf(item), item),
 });
 
 /** 傷んで強さが下がったときの記録 */
-const DULL_LINES: Readonly<Record<Slot, string>> = {
+const DULL_LINES: Readonly<Record<GearSlot, string>> = {
   weapon: "{name}の刃がこぼれた。",
   shield: "{name}がへこんだ。",
 };
@@ -36,10 +35,8 @@ const DULL_LINES: Readonly<Record<Slot, string>> = {
  * 装備している slot を 1 回使った（武器は敵に当てた、盾は攻撃を受けた）。
  * 職業ごとの回数がたまると強さが 1 下がり、記録に出す。装備していなければそのまま
  */
-export const wearSlot = (state: GameState, slot: Slot): GameState => {
-  const item = state.bag.inventory.find(
-    (i) => i.id === state.bag.equipment[slot],
-  );
+export const wearSlot = (state: GameState, slot: GearSlot): GameState => {
+  const item = state.bag.equipment[slot];
   if (!item) return state;
   const worn = wearOnce(item, JOB_DEFS[state.job].wearEvery);
   const replaced = withItem(state, worn);

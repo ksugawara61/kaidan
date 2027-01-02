@@ -19,9 +19,4 @@ export const spec = defineSpec("items", {
     when: "矢と剣を作る",
     yields: ["矢は 5〜12 本の束になる", "剣は傷んでいない"],
   },
-  bonus: {
-    given: "1 傷んだ剣と、傷んでいない木の盾を装備している",
-    when: "装備の上乗せを求める",
-    yields: "攻撃に剣の強さ -1、防御に盾の強さが乗る",
-  },
 });

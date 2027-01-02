@@ -32,31 +32,6 @@ const find = (state: GameState, kinds: readonly ItemKind[]) =>
 const use = (item: Item | undefined): Action | undefined =>
   item && { type: "use", item: item.id };
 
-/** 装備したときの強さ（傷んで下がった分を引く） */
-const strength = (item: Item): number => ITEM_DEFS[item.kind].power + item.plus;
-
-/** 今の装備より強い武器・盾があれば、それを装備する */
-const betterGear = (state: GameState): Action | undefined => {
-  for (const slot of ["weapon", "shield"] as const) {
-    const current = state.bag.inventory.find(
-      (i) => i.id === state.bag.equipment[slot],
-    );
-    const best = state.bag.inventory
-      .filter((i) => ITEM_DEFS[i.kind].category === slot)
-      .reduce<Item | undefined>(
-        (a, b) => (a && strength(a) >= strength(b) ? a : b),
-        undefined,
-      );
-    if (
-      best &&
-      best.id !== current?.id &&
-      (!current || strength(best) > strength(current))
-    )
-      return use(best);
-  }
-  return undefined;
-};
-
 /** まっすぐ dir の方向に、壁にさえぎられずに見える敵がいるか */
 const enemyInLine = (state: GameState, dir: Dir): boolean => {
   const step = STEPS.find((s) => s.dir === dir);
@@ -97,9 +72,7 @@ const visibleEnemies = (state: GameState): number =>
 /** 装備している武器か盾が傷んでいて、見える所に敵がいなければ砥石で研ぐ */
 const sharpen = (state: GameState): Action | undefined => {
   const { weapon, shield } = state.bag.equipment;
-  const dull = state.bag.inventory.some(
-    (i) => (i.id === weapon || i.id === shield) && i.plus < 0,
-  );
+  const dull = [weapon, shield].some((i) => i !== undefined && i.plus < 0);
   if (!dull || visibleEnemies(state) > 0) return undefined;
   return use(find(state, ["whetstone"]));
 };
@@ -131,7 +104,7 @@ const urgent = (state: GameState): Action | undefined => {
 };
 
 /**
- * 持ち物を使う手。危ないときに回復・食事、敵のいないときの研ぎ、強い装備への持ち替え、
+ * 持ち物を使う手。危ないときに回復・食事、敵のいないときの研ぎ、
  * すぐ効く薬、敵が多いときの雷、離れた敵への矢、分からない道具を試す順に考える。
  * 使う物がなければ undefined
  */
@@ -146,28 +119,12 @@ const HARMFUL: readonly ItemKind[] = [
   "tablet-hunger",
 ];
 
-/** 装備している同じ分類の物の強さ（なければ -1） */
-const equippedStrength = (state: GameState, item: Item): number => {
-  const category = ITEM_DEFS[item.kind].category;
-  if (category !== "weapon" && category !== "shield") return -1;
-  const id = state.bag.equipment[category];
-  const current = state.bag.inventory.find((i) => i.id === id);
-  return current ? strength(current) : -1;
-};
-
 /**
- * 持っていても役に立たない物。損をすると分かっている薬・石板、使い切った杖、
- * 今の装備より強くない武器・盾（装備している物は除く）
+ * 持っていても役に立たない物。損をすると分かっている薬・石板、使い切った杖
+ * （武器・盾は装備の枠にあり、持ち物には入らない）
  */
 export const isJunk = (state: GameState, item: Item): boolean => {
   const { category } = ITEM_DEFS[item.kind];
-  if (
-    item.id === state.bag.equipment.weapon ||
-    item.id === state.bag.equipment.shield
-  )
-    return false;
-  if (category === "weapon" || category === "shield")
-    return strength(item) <= equippedStrength(state, item);
   if (!isIdentified(state.knowledge, item.kind)) return false;
   return (
     HARMFUL.includes(item.kind) || (category === "staff" && item.count === 0)
@@ -218,7 +175,6 @@ const paidOnly = (state: GameState): GameState => {
 const choosePaid = (state: GameState): Action | undefined =>
   urgent(state) ??
   sharpen(state) ??
-  betterGear(state) ??
   use(find(state, ["potion-life", "potion-strength"])) ??
   (visibleEnemies(state) >= 2
     ? use(find(state, ["tablet-blast"]))

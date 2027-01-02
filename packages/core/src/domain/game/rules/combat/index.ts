@@ -34,7 +34,7 @@ export const damage = (rng: Rng, attacker: Actor, defender: Actor): number =>
 /** 装備の上乗せを足したプレイヤーの攻撃力・防御力 */
 export const armed = (state: Pick<GameState, "hero" | "bag">): Actor => {
   const { player } = state.hero;
-  const bonus = equipmentBonus(state.bag.inventory, state.bag.equipment);
+  const bonus = equipmentBonus(state.bag.equipment);
   return {
     ...player,
     atk: player.atk + bonus.atk,

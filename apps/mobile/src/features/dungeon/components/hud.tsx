@@ -4,6 +4,7 @@ import { BossGauge } from "./boss-gauge";
 import { Frame } from "./frame";
 import { GameText } from "./game-text";
 import { GaugeRow } from "./gauge-row";
+import { HudStats } from "./hud-stats";
 
 type Props = {
   depth: number;
@@ -17,6 +18,13 @@ type Props = {
   nextXp: number;
   atk: number;
   def: number;
+  /** 武器・盾の傷みの残り（0〜1）と色。下がりきった（spent）ら数も赤くする */
+  atkWear: number;
+  atkTone: "good" | "warn" | "danger";
+  atkSpent: boolean;
+  defWear: number;
+  defTone: "good" | "warn" | "danger";
+  defSpent: boolean;
   fullness: number;
   maxFullness: number;
   /** 持っているお金（ゴールド） */
@@ -34,7 +42,7 @@ const WHITE = "#f4f1e6";
 const DIM = "#b9b6c8";
 
 /**
- * 画面の上のステータス。RPG のウィンドウ風の枠に、階・レベル・攻防・お金と、
+ * 画面の上のステータス。RPG のウィンドウ風の枠に、階・レベル・攻防（横に武器・盾の傷みの小さなバー）・お金と、
  * 体力・満腹度・経験値のバーを並べる。体力のバーは半分以下で黄、4 分の 1 以下で赤になる。最下階ではボスの体力のバーも出す。
  * ログは盤面に重ねる（LogOverlay）
  */
@@ -51,9 +59,7 @@ export const Hud: FC<Props> = (p) => (
         <GameText size={16} color={WHITE}>
           Lv {p.level}
         </GameText>
-        <GameText size={12} color={DIM}>
-          攻 {p.atk}　防 {p.def}
-        </GameText>
+        <HudStats {...p} />
         <GameText size={16} color="#f2c94c">
           {p.gold} G
         </GameText>

@@ -13,10 +13,10 @@ export const LOW: Rng = {
 };
 
 /** 装備している武器と盾の種類 */
-export const equippedKinds = (s: GameState) =>
-  [s.bag.equipment.weapon, s.bag.equipment.shield].map(
-    (id) => s.bag.inventory.find((i) => i.id === id)?.kind,
-  );
+export const equippedKinds = (s: GameState) => [
+  s.bag.equipment.weapon?.kind,
+  s.bag.equipment.shield?.kind,
+];
 
 /** kind を装備した状態にする（武器か盾かは slot） */
 export const wearing = (
@@ -27,8 +27,8 @@ export const wearing = (
   ...state,
   bag: {
     ...state.bag,
-    inventory: [testItem(kind, { id: 50 })],
-    equipment: { [slot]: 50 },
+    inventory: [],
+    equipment: { [slot]: testItem(kind, { id: 50 }) },
   },
 });
 

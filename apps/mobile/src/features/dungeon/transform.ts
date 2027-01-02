@@ -1,5 +1,9 @@
 import type { Dir, GameSummary } from "@kaidan/core";
 import type { PanGestureHandlerEventPayload } from "react-native-gesture-handler";
+import {
+  type GearView,
+  transformGear,
+} from "./sub-features/inventory/transform";
 
 /** これより短いスワイプは移動にしない（指のぶれをタップ扱いにする） */
 const SWIPE_THRESHOLD = 24;
@@ -9,12 +13,17 @@ const LOG_LINES = 3;
 
 /**
  * HUD に出す数値。bossHp・bossMaxHp は最下階のボスの体力（ボスがいなければどちらも 0）、
- * bossEnraged はボスが怒っている（体力が半分を切った）、bossBroken は壊した部位の印（「角折れ」。なければ空文字）
+ * bossEnraged はボスが怒っている（体力が半分を切った）、bossBroken は壊した部位の印（「角折れ」。なければ空文字）。
+ * atk・def の Wear・Tone・Spent は攻・防の横に出す武器・盾の傷みの印（残り 0〜1・色・下がりきったか。装備の欄と同じ値）
  */
-export type HudView = Record<"bossHp" | "bossMaxHp", number> & {
-  bossEnraged: boolean;
-  bossBroken: string;
-} & Pick<
+export type HudView = Record<
+  "bossHp" | "bossMaxHp" | "atkWear" | "defWear",
+  number
+> &
+  Record<"atkTone" | "defTone", GearView["tone"]> &
+  Record<"atkSpent" | "defSpent" | "bossEnraged", boolean> & {
+    bossBroken: string;
+  } & Pick<
     GameSummary,
     | "depth"
     | "goalDepth"
@@ -49,9 +58,23 @@ export type DungeonView = {
 /** ボスのいない階の HUD のボスの欄（バーを出さない） */
 const NO_BOSS = { hp: 0, maxHp: 0, enraged: false, broken: "" } as const;
 
+/** 枠に装備がないときの傷みの印（満タン） */
+const NO_WEAR = { ratio: 1, tone: "good", spent: false } as const;
+
 /** core がまとめた値（summarizeGame）を、HUD・ログ・ボタンに出す形に分ける。ログは直近の数行だけ */
 export const transformDungeon = (summary: GameSummary): DungeonView => {
-  const { inventory: _items, inventoryLimit: _limit, ...rest } = summary;
+  const {
+    inventory: _items,
+    inventoryLimit: _limit,
+    equipment,
+    ...rest
+  } = summary;
+  const wearOf = (slot: "weapon" | "shield") => {
+    const gear = equipment.find((g) => g.slot === slot);
+    return gear ? transformGear(gear) : NO_WEAR;
+  };
+  const weapon = wearOf("weapon");
+  const shield = wearOf("shield");
   const { job: _job, jobName: _name, skills, arrows: _arrows, ...shown } = rest;
   const { status, onStairs, underfoot, facing, conditions, log, ...rows } =
     shown;
@@ -63,6 +86,12 @@ export const transformDungeon = (summary: GameSummary): DungeonView => {
       bossMaxHp: (boss ?? NO_BOSS).maxHp,
       bossEnraged: (boss ?? NO_BOSS).enraged,
       bossBroken: (boss ?? NO_BOSS).broken,
+      atkWear: weapon.ratio,
+      atkTone: weapon.tone,
+      atkSpent: weapon.spent,
+      defWear: shield.ratio,
+      defTone: shield.tone,
+      defSpent: shield.spent,
     },
     log: { conditions, log: log.slice(-LOG_LINES) },
     spot: onStairs ? "stairs" : underfoot !== undefined ? "item" : "none",

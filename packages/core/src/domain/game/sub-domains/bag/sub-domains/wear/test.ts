@@ -1,7 +1,7 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import type { Item } from "#game/types.ts";
-import { isDull, rustItem, sharpenItem, wearOnce } from "./index.ts";
+import { isDull, rustItem, sharpenItem, wearLeft, wearOnce } from "./index.ts";
 import { spec } from "./spec.ts";
 
 const sword: Item = { id: 1, kind: "horn-sword", count: 1, plus: 0 };
@@ -86,6 +86,42 @@ describe("wear", () => {
           expect(isDull(item)).toBe(true);
           expect(isDull(sharp)).toBe(false);
         },
+      },
+    ],
+  });
+
+  specIt(spec, "left", {
+    given: {
+      desc: "強さ 4 の岩角の剣（下がる幅 2）と強さ 1 の木の盾（下がる幅 0）で、15 回使うと 1 下がる",
+      run: () => ({
+        shield: { id: 3, kind: "wood-shield", count: 1, plus: 0 } as Item,
+      }),
+    },
+    when: {
+      desc: "傷んでいない・1 下がって 5 回使った・下がりきったときの残りを出す",
+      run: ({ shield }) => ({
+        fresh: wearLeft(sword, 15),
+        midway: wearLeft({ ...sword, plus: -1, wear: 5 }, 15),
+        spent: wearLeft({ ...sword, plus: -2 }, 15),
+        shield: wearLeft(shield, 15),
+      }),
+    },
+    yields: [
+      {
+        desc: "傷んでいない剣は 30 回のうち 30 回残る",
+        run: ({ fresh }) => expect(fresh).toEqual({ left: 30, total: 30 }),
+      },
+      {
+        desc: "途中の剣は下がった段と使った回数の分だけ減る",
+        run: ({ midway }) => expect(midway).toEqual({ left: 10, total: 30 }),
+      },
+      {
+        desc: "下がりきった剣は 0 回",
+        run: ({ spent }) => expect(spent.left).toBe(0),
+      },
+      {
+        desc: "木の盾は傷まないので、残りも全体も 0",
+        run: ({ shield }) => expect(shield).toEqual({ left: 0, total: 0 }),
       },
     ],
   });

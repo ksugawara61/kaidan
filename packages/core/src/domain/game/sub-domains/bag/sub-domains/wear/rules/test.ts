@@ -17,17 +17,19 @@ const repeat = (state: GameState, action: Action, times: number) =>
     state,
   );
 
+/** 装備している id の武器か盾 */
 const itemOf = (state: GameState, id: number): Item | undefined =>
-  state.bag.inventory.find((i) => i.id === id);
+  [state.bag.equipment.weapon, state.bag.equipment.shield].find(
+    (i) => i?.id === id,
+  );
 
-/** 剣（1）と鉄の盾（2）と砥石（3）。剣と盾は装備している */
+/** 剣（1）と鉄の盾（2）を装備し、砥石（3）を持っている */
 const kit = (sword: Partial<Item> = {}, shield: Partial<Item> = {}) => ({
-  inventory: [
-    testItem("sword", { id: 1, ...sword }),
-    testItem("iron-shield", { id: 2, ...shield }),
-    testItem("whetstone", { id: 3 }),
-  ],
-  equipment: { weapon: 1, shield: 2 },
+  inventory: [testItem("whetstone", { id: 3 })],
+  equipment: {
+    weapon: testItem("sword", { id: 1, ...sword }),
+    shield: testItem("iron-shield", { id: 2, ...shield }),
+  },
 });
 
 const OPEN = ["#######", "#.....#", "#..@..#", "#.....#", "#######"];
@@ -127,8 +129,7 @@ describe("wear-rules", () => {
           playerHp: 999,
           enemyHp: 999,
           progress: { job: "priest" },
-          inventory: [testItem("dagger", { id: 1 })],
-          equipment: { weapon: 1 },
+          equipment: { weapon: testItem("dagger", { id: 1 }) },
         }),
     },
     when: { desc: "15 回殴る", run: (s) => repeat(s, hitRight, 15) },
@@ -155,11 +156,13 @@ describe("wear-rules", () => {
       },
       {
         desc: "剣と盾が元の強さに戻り、砥石はなくなる",
-        run: ({ after }) =>
-          expect(after.bag.inventory).toEqual([
-            testItem("sword", { id: 1, plus: 0, wear: 0 }),
-            testItem("iron-shield", { id: 2, plus: 0, wear: 0 }),
-          ]),
+        run: ({ after }) => {
+          expect(after.bag.equipment).toEqual({
+            weapon: testItem("sword", { id: 1, plus: 0, wear: 0 }),
+            shield: testItem("iron-shield", { id: 2, plus: 0, wear: 0 }),
+          });
+          expect(after.bag.inventory).toEqual([]);
+        },
       },
       {
         desc: "研ぎ終えたことを記録に出す",
@@ -233,7 +236,7 @@ describe("wear-rules", () => {
         desc: "剣は傷んだまま、砥石は残る",
         run: ({ after }) => {
           expect(itemOf(after, 1)?.plus).toBe(-1);
-          expect(itemOf(after, 3)?.kind).toBe("whetstone");
+          expect(after.bag.inventory.map((i) => i.kind)).toEqual(["whetstone"]);
         },
       },
     ],

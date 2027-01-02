@@ -36,3 +36,16 @@ export const sharpenItem = (item: Item): Item => ({
 
 /** 傷んで強さが下がっているか */
 export const isDull = (item: Item): boolean => item.plus < 0;
+
+/**
+ * 傷みの残り。left は元の強さの半分まで下がりきるまでに使える回数、total は傷んでいないときの回数
+ * （下がる幅 × 職業の every）。下がる幅が 0 の物は total も 0 で、傷まない
+ */
+export const wearLeft = (
+  item: Item,
+  every: number,
+): { left: number; total: number } => {
+  const total = wearLimit(item) * every;
+  const used = -item.plus * every + (item.wear ?? 0);
+  return { left: Math.max(0, total - used), total };
+};

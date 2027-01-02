@@ -26,7 +26,7 @@ export const endTurn = (before: GameState, rng: Rng): GameState => {
     state.hero.player.pos,
     FOV_RADIUS,
   );
-  const armor = equipmentBonus(state.bag.inventory, state.bag.equipment).def;
+  const armor = equipmentBonus(state.bag.equipment).def;
   let acted = state;
   for (let r = enemyRounds(state); r > 0 && acted.hero.player.hp > 0; r--)
     acted = enemiesAct(acted, { rng, visible, armor });

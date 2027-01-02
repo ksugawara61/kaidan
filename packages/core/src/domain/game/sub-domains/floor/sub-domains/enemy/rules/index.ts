@@ -54,16 +54,13 @@ export const randomFloor = (state: GameState, rng: Rng): Pos | undefined => {
   return free[rng.int(0, free.length - 1)];
 };
 
-/** 装備していない持ち物を 1 つ盗み、遠くの床へ逃げる。盗める物がなければ undefined */
+/** 持ち物を 1 つ盗み、遠くの床へ逃げる（装備は別の枠なので盗めない）。盗める物がなければ undefined */
 export const steal = (
   state: GameState,
   rng: Rng,
   enemy: Enemy,
 ): GameState | undefined => {
-  const { weapon, shield } = state.bag.equipment;
-  const loose = state.bag.inventory.filter(
-    (i) => i.id !== weapon && i.id !== shield,
-  );
+  const loose = state.bag.inventory;
   const item = loose[rng.int(0, loose.length - 1)];
   const to = randomFloor(state, rng);
   if (!item || !to) return undefined;
