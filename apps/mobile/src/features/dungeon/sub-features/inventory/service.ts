@@ -38,6 +38,11 @@ export const useService = ({
   return {
     ...view,
     handleSelect: (i: number, editing = false) => onSelect(i, editing),
+    /** 持ち物を並べ替える（手番を使わない）。並びが変わるので、選んでいた行は外す（別の道具に移らないように） */
+    handleSort: () => {
+      onSelect(undefined);
+      onAction({ type: "sort" });
+    },
     /** 使う・投げる・置く・交換・拾うと画面を閉じる。名前を付けた（label）ときは開いたまま */
     handleAction: (type: InventoryCommand, text = "") => {
       const id = view.ids[selected ?? -1];

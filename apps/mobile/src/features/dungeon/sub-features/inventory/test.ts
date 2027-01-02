@@ -261,4 +261,34 @@ describe("dungeon-inventory", () => {
       },
     ],
   });
+  specIt(spec, "inventory.sortable", {
+    given: {
+      desc: "パンを 1 つだけ持っているときと、パンと薬を持っているとき",
+      run: () => {
+        const bread = { ...row, id: 9, name: "パン", verb: "食べる" };
+        const potion = { ...row, id: 10, name: "回復の薬", verb: "飲む" };
+        return {
+          one: summary({ inventory: [bread] }),
+          two: summary({ inventory: [bread, potion] }),
+        };
+      },
+    },
+    when: {
+      desc: "持ち物の画面に出す形にする",
+      run: ({ one, two }) => ({
+        one: transformInventory(one, {}),
+        two: transformInventory(two, {}),
+      }),
+    },
+    yields: [
+      {
+        desc: "1 つだけなら並べ替えのボタンは出ない",
+        run: ({ one }) => expect(one.sortable).toBe(false),
+      },
+      {
+        desc: "2 つ以上なら並べ替えのボタンが出る",
+        run: ({ two }) => expect(two.sortable).toBe(true),
+      },
+    ],
+  });
 });

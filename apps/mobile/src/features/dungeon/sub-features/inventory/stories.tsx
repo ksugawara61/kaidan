@@ -3,6 +3,7 @@ import {
   type GameState,
   type Item,
   newGame,
+  step,
   summarizeGame,
 } from "@kaidan/core";
 import type { Meta, StoryObj } from "@storybook/react";
@@ -94,4 +95,35 @@ export const Full: Story = {
       })),
     ),
   ),
+};
+
+/**
+ * 拾った順のまま、食べ物・薬・杖・矢・砥石が混ざっている。まだ分からない薬・杖は見た目の名前で出る。
+ * 見出しの横の「並べ替え」で Sorted の並びになる
+ */
+const MIXED: readonly Item[] = [
+  { id: 921, kind: "arrow", count: 8, plus: 0 },
+  { id: 922, kind: "potion-sleep", count: 1, plus: 0 },
+  { id: 923, kind: "bread", count: 1, plus: 0 },
+  { id: 924, kind: "staff-bolt", count: 4, plus: 0 },
+  { id: 925, kind: "whetstone", count: 1, plus: 0 },
+  { id: 926, kind: "potion-heal", count: 1, plus: 0 },
+  { id: 927, kind: "big-bread", count: 1, plus: 0 },
+  { id: 928, kind: "tablet-map", count: 1, plus: 0 },
+  { id: 929, kind: "potion-sleep", count: 1, plus: 0 },
+  { id: 930, kind: "bread", count: 1, plus: 0 },
+  { id: 931, kind: "staff-sleep", count: 3, plus: 0 },
+];
+
+const mixed = carrying(start.bag.equipment, MIXED);
+
+/** 並べ替える前。拾った順に並ぶ */
+export const Unsorted: Story = { args: panel(mixed) };
+
+/**
+ * 並べ替えたあと。食べ物・薬・石板・杖・矢・砥石の順にまとまり、同じ物は隣に並ぶ。
+ * 分からない薬・杖は、本当の種類ではなく見た目の名前で並ぶ
+ */
+export const Sorted: Story = {
+  args: panel(step(mixed, { type: "sort" }).state),
 };

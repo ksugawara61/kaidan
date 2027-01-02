@@ -42,4 +42,12 @@ export const spec = defineSpec("dungeon-inventory", {
       "パンを選ぶと、置く代わりに交換のボタンになる",
     ],
   },
+  "inventory.sortable": {
+    given: "パンを 1 つだけ持っているときと、パンと薬を持っているとき",
+    when: "持ち物の画面に出す形にする",
+    yields: [
+      "1 つだけなら並べ替えのボタンは出ない",
+      "2 つ以上なら並べ替えのボタンが出る",
+    ],
+  },
 });
