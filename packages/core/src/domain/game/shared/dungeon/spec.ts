@@ -12,6 +12,10 @@ export const spec = defineSpec("dungeon", {
   },
   "summary.list": {
     when: "ダンジョンを選ぶ画面の並びを見る",
-    yields: "浅い岩角の洞、深い灰の深淵の順",
+    yields: [
+      "浅い岩角の洞、深い灰の深淵の順",
+      "岩角の洞は初級、灰の深淵は上級",
+      "級は初級・中級・上級の順に並ぶ",
+    ],
   },
 });

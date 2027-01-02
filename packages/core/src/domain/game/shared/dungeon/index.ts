@@ -2,10 +2,12 @@ import type { MaterialDef } from "#shared/material/index.ts";
 import type { MaterialKind } from "#shared/material/types.ts";
 import type { EnemyKind } from "../actor/types.ts";
 import type { JobSummary } from "../job/index.ts";
-import type { Dungeon } from "./types.ts";
+import type { Dungeon, DungeonTier } from "./types.ts";
 
 export type DungeonDef = {
   readonly name: string;
+  /** 級。選ぶ画面の見出し */
+  readonly tier: DungeonTier;
   /** 最下階の深さ。この階は大きな部屋が 1 つだけで、ボスがいる */
   readonly depth: number;
   /** 最下階で待つボス */
@@ -13,18 +15,27 @@ export type DungeonDef = {
   readonly description: string;
 };
 
-/** ダンジョンを選ぶ画面の並び */
+/** 級の名前。選ぶ画面はこの並びで見出しを立てる */
+export const DUNGEON_TIERS: Readonly<Record<DungeonTier, string>> = {
+  beginner: "初級",
+  intermediate: "中級",
+  advanced: "上級",
+};
+
+/** ダンジョンを選ぶ画面の並び（級の易しい順に並べる） */
 export const DUNGEONS: readonly Dungeon[] = ["shallow", "deep"];
 
 export const DUNGEON_DEFS: Readonly<Record<Dungeon, DungeonDef>> = {
   shallow: {
     name: "岩角の洞",
+    tier: "beginner",
     depth: 5,
     boss: "horned-beast",
     description: "岩角の獣が眠る。突進をよければ勝てる、最初の狩り",
   },
   deep: {
     name: "灰の深淵",
+    tier: "advanced",
     depth: 25,
     boss: "ash-dragon",
     description: "灰の竜が眠る。長い旅の果てに待つ大物",
@@ -45,6 +56,8 @@ export const atLair = (state: {
 export type DungeonSummary = {
   readonly dungeon: Dungeon;
   readonly name: string;
+  /** 級の名前（「初級」など） */
+  readonly tier: string;
   readonly depth: number;
   readonly description: string;
 };
@@ -52,8 +65,8 @@ export type DungeonSummary = {
 /** ダンジョンを選ぶ画面に出す並び */
 export const summarizeDungeons = (): DungeonSummary[] =>
   DUNGEONS.map((dungeon) => {
-    const { name, depth, description } = DUNGEON_DEFS[dungeon];
-    return { dungeon, name, depth, description };
+    const { name, tier, depth, description } = DUNGEON_DEFS[dungeon];
+    return { dungeon, name, tier: DUNGEON_TIERS[tier], depth, description };
   });
 
 /** 記録・結果の画面に名前を出すための、職業とダンジョンの並びと素材の名前 */

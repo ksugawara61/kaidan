@@ -1,6 +1,11 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { atLair, goalDepth, summarizeDungeons } from "./index.ts";
+import {
+  atLair,
+  DUNGEON_TIERS,
+  goalDepth,
+  summarizeDungeons,
+} from "./index.ts";
 import { spec } from "./spec.ts";
 
 describe("dungeon", () => {
@@ -36,13 +41,30 @@ describe("dungeon", () => {
 
   specIt(spec, "summary.list", {
     when: { desc: "ダンジョンを選ぶ画面の並びを見る", run: summarizeDungeons },
-    yields: {
-      desc: "浅い岩角の洞、深い灰の深淵の順",
-      run: (list) =>
-        expect(list.map((d) => [d.name, d.depth])).toEqual([
-          ["岩角の洞", 5],
-          ["灰の深淵", 25],
-        ]),
-    },
+    yields: [
+      {
+        desc: "浅い岩角の洞、深い灰の深淵の順",
+        run: (list) =>
+          expect(list.map((d) => [d.name, d.depth])).toEqual([
+            ["岩角の洞", 5],
+            ["灰の深淵", 25],
+          ]),
+      },
+      {
+        desc: "岩角の洞は初級、灰の深淵は上級",
+        run: (list) =>
+          expect(list.map((d) => d.tier)).toEqual(["初級", "上級"]),
+      },
+      {
+        desc: "級は初級・中級・上級の順に並ぶ",
+        run: (list) => {
+          const order = Object.values(DUNGEON_TIERS);
+          const ranks = list.map((d) => order.indexOf(d.tier));
+          expect(
+            ranks.every((r, i) => i === 0 || (ranks[i - 1] ?? r) <= r),
+          ).toBe(true);
+        },
+      },
+    ],
   });
 });
