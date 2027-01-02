@@ -12,6 +12,7 @@ import { Checkout } from "./sub-features/checkout";
 import { Intro } from "./sub-features/intro";
 import { Inventory } from "./sub-features/inventory";
 import { Minimap } from "./sub-features/minimap";
+import { Playback } from "./sub-features/playback";
 import { Shortcuts } from "./sub-features/shortcuts";
 import { Skills } from "./sub-features/skills";
 
@@ -28,6 +29,7 @@ export const Dungeon: FC<Props> = (props) => {
 
   return (
     <Intro summary={s.summary} last={s.board?.last} onPlay={s.handlePlay}>
+      {s.playback && <Playback {...s.playback} />}
       <Hud {...s.hud} />
       <Checkout summary={s.summary} onAction={s.handleAction}>
         <GestureDetector gesture={s.gesture}>
@@ -42,8 +44,7 @@ export const Dungeon: FC<Props> = (props) => {
         <View style={styles.pad}>
           <Shortcuts summary={s.summary} onAction={s.handleAction}>
             <DPad
-              disabled={s.over}
-              facing={s.facing}
+              {...s.pad}
               turning={s.turning}
               onMove={s.handleMove}
               onWait={s.handleWait}

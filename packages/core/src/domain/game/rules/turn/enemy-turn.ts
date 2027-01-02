@@ -39,7 +39,12 @@ import type { GameState } from "#game/types.ts";
 import type { Rng } from "#shared/rng/index.ts";
 import { nextStepToward } from "#systems/path/path.ts";
 import { damage } from "../combat/index.ts";
-import { setPlayerHp, withEvents, withLog } from "../shared/index.ts";
+import {
+  setPlayerHp,
+  withEvents,
+  withLog,
+  withPause,
+} from "../shared/index.ts";
 
 export type EnemyTurnContext = {
   readonly rng: Rng;
@@ -154,7 +159,10 @@ const actOnce = (
 const inPlay = (state: GameState, ctx: EnemyTurnContext, enemy: Enemy) =>
   isBig(enemy) || isVisible(state, ctx.visible, enemy);
 
-/** id の敵の手番。状態異常を 1 減らし、起きて見えていれば（ボスは見えていなくても）速さの分だけ動く */
+/**
+ * id の敵の手番。状態異常を 1 減らし、起きて見えていれば（ボスは見えていなくても）速さの分だけ動く。
+ * 何か起きた（攻撃した・魔法を撃った）なら、その後に区切りを置く
+ */
 const actEnemy = (
   start: GameState,
   ctx: EnemyTurnContext,
@@ -174,7 +182,8 @@ const actEnemy = (
     const current = state.floor.enemies.find((e) => e.id === id);
     if (current) state = actOnce(state, ctx, current);
   }
-  return state;
+  // 攻撃した敵は 1 体ずつ見せる
+  return withPause(state);
 };
 
 /**

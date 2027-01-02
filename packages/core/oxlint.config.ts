@@ -116,6 +116,7 @@ const RULES_SHARED_FUNCTIONS = [
   "withBoss",
   "withEvents",
   "withLog",
+  "withPause",
 ];
 const DOMAIN_CONCEPTS = [
   "domain/game/action.ts",
