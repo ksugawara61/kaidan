@@ -1,0 +1,91 @@
+{
+  "components": {
+    "workshop": {
+      "id": "workshop",
+      "name": "Workshop",
+      "path": "./src/features/workshop/stories.tsx",
+      "import": "import { Workshop } from '@kaidan/mobile';",
+      "stories": {
+        "workshop--empty": {
+          "id": "workshop--empty",
+          "name": "Empty",
+          "snippet": "const Empty = () => <Workshop onBack={() => undefined} />;",
+          "template": [
+            "const Empty = () => <Workshop",
+            {
+              "kind": "attr",
+              "arg": "onBack",
+              "text": " onBack={() => undefined}",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "onBack"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "まだ何も持ち帰っていない"
+        },
+        "workshop--hunted": {
+          "id": "workshop--hunted",
+          "name": "Hunted",
+          "snippet": "const Hunted = () => <Workshop onBack={() => undefined} />;",
+          "template": [
+            "const Hunted = () => <Workshop",
+            {
+              "kind": "attr",
+              "arg": "onBack",
+              "text": " onBack={() => undefined}",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "onBack"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "岩角の洞で 2 回狩った。岩角の盾を作って持ち込み中で、岩角の剣も作れる"
+        },
+        "workshop--crafted": {
+          "id": "workshop--crafted",
+          "name": "Crafted",
+          "snippet": "const Crafted = () => <Workshop onBack={() => undefined} />;",
+          "template": [
+            "const Crafted = () => <Workshop",
+            {
+              "kind": "attr",
+              "arg": "onBack",
+              "text": " onBack={() => undefined}",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "onBack"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "「作る」を押して岩角の剣を作った。素材が減り、空いていた武器の枠で持ち込む"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

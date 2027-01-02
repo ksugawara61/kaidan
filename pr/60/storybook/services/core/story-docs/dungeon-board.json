@@ -1,0 +1,94 @@
+{
+  "components": {
+    "dungeon-board": {
+      "id": "dungeon-board",
+      "name": "Board",
+      "path": "./src/features/dungeon/sub-features/board/stories.tsx",
+      "import": "import { Board } from '@kaidan/mobile';",
+      "stories": {
+        "dungeon-board--horned-beast": {
+          "id": "dungeon-board--horned-beast",
+          "name": "Horned Beast",
+          "snippet": "const HornedBeast = () => (\n  <Board\n    state={lairOf(\"shallow\", 4)}\n    last={undefined}\n    area={{ width: 390, height: 560 }}\n  />\n);",
+          "template": [
+            "const HornedBeast = () => (\n  <Board",
+            {
+              "kind": "attr",
+              "arg": "state",
+              "text": "\n    state={lairOf(\"shallow\", 4)}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "last",
+              "text": "\n    last={undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "area",
+              "text": "\n    area={{ width: 390, height: 560 }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "state",
+                "last",
+                "area"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "岩角の洞の最下階。岩角の獣が起きて、突進の構えに入る",
+          "warning": "Incomplete snippet: `lairOf` could not be resolved statically."
+        },
+        "dungeon-board--ash-dragon": {
+          "id": "dungeon-board--ash-dragon",
+          "name": "Ash Dragon",
+          "snippet": "const AshDragon = () => (\n  <Board\n    state={{\n      ...dragon,\n      boss: {\n        stunned: 0,\n        cooldown: 0,\n        enraged: false,\n        resisted: {},\n        telegraph: { move: \"breath\", wait: 2, dir: \"down\", cells: cone },\n      },\n    }}\n    last={undefined}\n    area={{ width: 390, height: 560 }}\n  />\n);",
+          "template": [
+            "const AshDragon = () => (\n  <Board",
+            {
+              "kind": "attr",
+              "arg": "state",
+              "text": "\n    state={{\n      ...dragon,\n      boss: {\n        stunned: 0,\n        cooldown: 0,\n        enraged: false,\n        resisted: {},\n        telegraph: { move: \"breath\", wait: 2, dir: \"down\", cells: cone },\n      },\n    }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "last",
+              "text": "\n    last={undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "area",
+              "text": "\n    area={{ width: 390, height: 560 }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "state",
+                "last",
+                "area"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "warning": "Incomplete snippet: `...dragon`, `dragon`, `cone` could not be resolved statically."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

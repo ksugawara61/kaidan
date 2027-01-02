@@ -1,0 +1,249 @@
+{
+  "components": {
+    "dungeon-shortcuts-picker": {
+      "id": "dungeon-shortcuts-picker",
+      "path": "./src/features/dungeon/sub-features/shortcuts/sub-features/picker/stories.tsx",
+      "name": "Picker",
+      "description": "ショートカットの登録の一覧。盤面は描かず、一覧だけを開く",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Picker",
+        "exportName": "Picker",
+        "filePath": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/index.tsx",
+        "props": {
+          "summary": {
+            "name": "summary",
+            "required": true,
+            "type": {
+              "name": "GameSummary"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+              }
+            ]
+          },
+          "index": {
+            "name": "index",
+            "required": true,
+            "type": {
+              "name": "number"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+              }
+            ]
+          },
+          "current": {
+            "name": "current",
+            "required": true,
+            "type": {
+              "name": "Shortcut | undefined"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+              }
+            ]
+          },
+          "currentLabel": {
+            "name": "currentLabel",
+            "required": true,
+            "type": {
+              "name": "string"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+              }
+            ]
+          },
+          "onChoose": {
+            "name": "onChoose",
+            "required": true,
+            "type": {
+              "name": "(shortcut: Shortcut) => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+              }
+            ]
+          },
+          "onClear": {
+            "name": "onClear",
+            "required": true,
+            "type": {
+              "name": "() => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+              }
+            ]
+          },
+          "onClose": {
+            "name": "onClose",
+            "required": true,
+            "type": {
+              "name": "() => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/shortcuts/sub-features/picker/service.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "summary": {
+          "name": "summary",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "GameSummary"
+          },
+          "table": {
+            "type": {
+              "summary": "GameSummary"
+            }
+          }
+        },
+        "index": {
+          "name": "index",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            }
+          }
+        },
+        "current": {
+          "name": "current",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "Shortcut | undefined"
+          },
+          "table": {
+            "type": {
+              "summary": "Shortcut | undefined"
+            }
+          }
+        },
+        "currentLabel": {
+          "name": "currentLabel",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            }
+          }
+        },
+        "onChoose": {
+          "name": "onChoose",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "(shortcut: Shortcut) => void"
+          },
+          "table": {
+            "type": {
+              "summary": "(shortcut: Shortcut) => void"
+            }
+          }
+        },
+        "onClear": {
+          "name": "onClear",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "() => void"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            }
+          }
+        },
+        "onClose": {
+          "name": "onClose",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "() => void"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            }
+          }
+        }
+      }
+    }
+  }
+}

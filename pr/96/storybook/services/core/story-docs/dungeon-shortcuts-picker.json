@@ -1,0 +1,220 @@
+{
+  "components": {
+    "dungeon-shortcuts-picker": {
+      "id": "dungeon-shortcuts-picker",
+      "name": "Picker",
+      "path": "./src/features/dungeon/sub-features/shortcuts/sub-features/picker/stories.tsx",
+      "import": "import { Picker } from '@kaidan/mobile';\nimport { summarizeGame, newGame } from '@kaidan/core';",
+      "stories": {
+        "dungeon-shortcuts-picker--with-staffs": {
+          "id": "dungeon-shortcuts-picker--with-staffs",
+          "name": "With Staffs",
+          "snippet": "const WithStaffs = () => (\n  <Picker\n    index={0}\n    current={undefined}\n    currentLabel=\"\"\n    onChoose={() => undefined}\n    onClear={() => undefined}\n    onClose={() => undefined}\n    summary={summarizeGame(mage)}\n  />\n);",
+          "template": [
+            "const WithStaffs = () => (\n  <Picker",
+            {
+              "kind": "attr",
+              "arg": "index",
+              "text": "\n    index={0}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "current",
+              "text": "\n    current={undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "currentLabel",
+              "text": "\n    currentLabel=\"\"",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onChoose",
+              "text": "\n    onChoose={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onClear",
+              "text": "\n    onClear={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onClose",
+              "text": "\n    onClose={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "summary",
+              "text": "\n    summary={summarizeGame(mage)}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "index",
+                "current",
+                "currentLabel",
+                "onChoose",
+                "onClear",
+                "onClose",
+                "summary"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "矢・杖・技が並ぶ",
+          "warning": "Incomplete snippet: `mage` could not be resolved statically."
+        },
+        "dungeon-shortcuts-picker--nothing": {
+          "id": "dungeon-shortcuts-picker--nothing",
+          "name": "Nothing",
+          "snippet": "const Nothing = () => (\n  <Picker\n    index={0}\n    current={undefined}\n    currentLabel=\"\"\n    onChoose={() => undefined}\n    onClear={() => undefined}\n    onClose={() => undefined}\n    summary={summarizeGame(newGame(SEED, \"swordsman\"))}\n  />\n);",
+          "template": [
+            "const Nothing = () => (\n  <Picker",
+            {
+              "kind": "attr",
+              "arg": "index",
+              "text": "\n    index={0}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "current",
+              "text": "\n    current={undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "currentLabel",
+              "text": "\n    currentLabel=\"\"",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onChoose",
+              "text": "\n    onChoose={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onClear",
+              "text": "\n    onClear={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onClose",
+              "text": "\n    onClose={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "summary",
+              "text": "\n    summary={summarizeGame(newGame(SEED, \"swordsman\"))}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "index",
+                "current",
+                "currentLabel",
+                "onChoose",
+                "onClear",
+                "onClose",
+                "summary"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "技のない剣士が矢も杖も持っていない。見つけると登録できると案内する",
+          "warning": "Incomplete snippet: `SEED` could not be resolved statically."
+        },
+        "dungeon-shortcuts-picker--filled": {
+          "id": "dungeon-shortcuts-picker--filled",
+          "name": "Filled",
+          "snippet": "const Filled = () => (\n  <Picker\n    index={0}\n    current={{ type: \"arrow\", kind: \"arrow\" }}\n    currentLabel=\"木の矢を撃つ（残り 8 本）\"\n    onChoose={() => undefined}\n    onClear={() => undefined}\n    onClose={() => undefined}\n    summary={summarizeGame(mage)}\n  />\n);",
+          "template": [
+            "const Filled = () => (\n  <Picker",
+            {
+              "kind": "attr",
+              "arg": "index",
+              "text": "\n    index={0}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "current",
+              "text": "\n    current={{ type: \"arrow\", kind: \"arrow\" }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "currentLabel",
+              "text": "\n    currentLabel=\"木の矢を撃つ（残り 8 本）\"",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onChoose",
+              "text": "\n    onChoose={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onClear",
+              "text": "\n    onClear={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onClose",
+              "text": "\n    onClose={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "summary",
+              "text": "\n    summary={summarizeGame(mage)}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "index",
+                "current",
+                "currentLabel",
+                "onChoose",
+                "onClear",
+                "onClose",
+                "summary"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "木の矢を登録した枠を開いた。一覧の上に「枠から外す」が出て、今入っている物を添える。\nタイトルの下に、編集から入れ替え・外すができる案内が出る",
+          "warning": "Incomplete snippet: `mage` could not be resolved statically."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

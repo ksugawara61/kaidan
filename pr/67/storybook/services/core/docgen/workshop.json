@@ -1,0 +1,53 @@
+{
+  "components": {
+    "workshop": {
+      "id": "workshop",
+      "path": "./src/features/workshop/stories.tsx",
+      "name": "Workshop",
+      "description": "工房の画面。倉庫を置いてから描く（web の AsyncStorage は localStorage）",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Workshop",
+        "exportName": "Workshop",
+        "filePath": "src/features/workshop/index.tsx",
+        "props": {
+          "onBack": {
+            "name": "onBack",
+            "required": true,
+            "type": {
+              "name": "() => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/workshop/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/workshop/service.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "onBack": {
+          "name": "onBack",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "() => void"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            }
+          }
+        }
+      }
+    }
+  }
+}

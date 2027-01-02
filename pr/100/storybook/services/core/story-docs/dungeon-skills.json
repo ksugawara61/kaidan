@@ -1,0 +1,136 @@
+{
+  "components": {
+    "dungeon-skills": {
+      "id": "dungeon-skills",
+      "name": "Skills",
+      "path": "./src/features/dungeon/sub-features/skills/stories.tsx",
+      "import": "import { Skills } from '@kaidan/mobile';\nimport { summarizeGame, newGame } from '@kaidan/core';",
+      "stories": {
+        "dungeon-skills--mage": {
+          "id": "dungeon-skills--mage",
+          "name": "Mage",
+          "snippet": "const Mage = () => (\n  <Skills\n    summary={summarizeGame({\n      ...newGame(SEED, \"mage\"),\n      hero: { ...newGame(SEED, \"mage\").hero, level: 8, fullness: 10 },\n    })}\n    onClose={() => undefined}\n    onAction={() => undefined}\n  />\n);",
+          "template": [
+            "const Mage = () => (\n  <Skills",
+            {
+              "kind": "attr",
+              "arg": "summary",
+              "text": "\n    summary={summarizeGame({\n      ...newGame(SEED, \"mage\"),\n      hero: { ...newGame(SEED, \"mage\").hero, level: 8, fullness: 10 },\n    })}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onClose",
+              "text": "\n    onClose={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onAction",
+              "text": "\n    onAction={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "summary",
+                "onClose",
+                "onAction"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "Lv 8 の魔法使いで満腹度 10。満腹度の足りない雷は押せない",
+          "warning": "Incomplete snippet: `SEED` could not be resolved statically."
+        },
+        "dungeon-skills--priest": {
+          "id": "dungeon-skills--priest",
+          "name": "Priest",
+          "snippet": "const Priest = () => (\n  <Skills\n    summary={summarizeGame(newGame(SEED, \"priest\"))}\n    onClose={() => undefined}\n    onAction={() => undefined}\n  />\n);",
+          "template": [
+            "const Priest = () => (\n  <Skills",
+            {
+              "kind": "attr",
+              "arg": "summary",
+              "text": "\n    summary={summarizeGame(newGame(SEED, \"priest\"))}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onClose",
+              "text": "\n    onClose={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onAction",
+              "text": "\n    onAction={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "summary",
+                "onClose",
+                "onAction"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "僧侶。技は「祈る」だけ",
+          "warning": "Incomplete snippet: `SEED` could not be resolved statically."
+        },
+        "dungeon-skills--warrior": {
+          "id": "dungeon-skills--warrior",
+          "name": "Warrior",
+          "snippet": "const Warrior = () => (\n  <Skills\n    summary={summarizeGame({\n      ...newGame(SEED, \"warrior\"),\n      hero: { ...newGame(SEED, \"warrior\").hero, level: 7 },\n    })}\n    onClose={() => undefined}\n    onAction={() => undefined}\n  />\n);",
+          "template": [
+            "const Warrior = () => (\n  <Skills",
+            {
+              "kind": "attr",
+              "arg": "summary",
+              "text": "\n    summary={summarizeGame({\n      ...newGame(SEED, \"warrior\"),\n      hero: { ...newGame(SEED, \"warrior\").hero, level: 7 },\n    })}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onClose",
+              "text": "\n    onClose={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onAction",
+              "text": "\n    onAction={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "summary",
+                "onClose",
+                "onAction"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "Lv 7 の戦士。技は最大体力の 15% を体力で払い、今払う量と見出しに体力が出る",
+          "warning": "Incomplete snippet: `SEED` could not be resolved statically."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

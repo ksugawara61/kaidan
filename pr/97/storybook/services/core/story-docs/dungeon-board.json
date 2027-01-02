@@ -1,0 +1,217 @@
+{
+  "components": {
+    "dungeon-board": {
+      "id": "dungeon-board",
+      "name": "Board",
+      "path": "./src/features/dungeon/sub-features/board/stories.tsx",
+      "import": "import { Board } from '@kaidan/mobile';",
+      "stories": {
+        "dungeon-board--horned-beast": {
+          "id": "dungeon-board--horned-beast",
+          "name": "Horned Beast",
+          "snippet": "const HornedBeast = () => <Board />;",
+          "template": [
+            "const HornedBeast = () => <Board",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "岩角の洞の最下階。岩角の獣が起きて、突進の構えに入る",
+          "warning": "Incomplete snippet: `args: view(lairOf(\"shallow\", 4))` could not be resolved statically."
+        },
+        "dungeon-board--horned-beast-charge": {
+          "id": "dungeon-board--horned-beast-charge",
+          "name": "Horned Beast Charge",
+          "snippet": "const HornedBeastCharge = () => <Board />;",
+          "template": [
+            "const HornedBeastCharge = () => <Board",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "warning": "Incomplete snippet: `args: warning( { ...beast, hero: { ...beast.hero, player: { ...beast.hero.player, pos: { x: lair.x - 2, y: lair.y + 3 }, }, }, }, { move: \"charge\", wait: 1, dir: \"down\", cells: [2, 3, 4, 5].flatMap((dy) => [ { x: lair.x, y: lair.y + dy }, { x: lair.x + 1, y: lair.y + dy }, ]), }, )` could not be resolved statically."
+        },
+        "dungeon-board--ash-dragon": {
+          "id": "dungeon-board--ash-dragon",
+          "name": "Ash Dragon",
+          "snippet": "const AshDragon = () => <Board />;",
+          "template": [
+            "const AshDragon = () => <Board",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "warning": "Incomplete snippet: `args: warning(dragon, { move: \"breath\", wait: 2, dir: \"down\", cells: cone, })` could not be resolved statically."
+        },
+        "dungeon-board--moss-toad": {
+          "id": "dungeon-board--moss-toad",
+          "name": "Moss Toad",
+          "snippet": "const MossToad = () => <Board />;",
+          "template": [
+            "const MossToad = () => <Board",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "warning": "Incomplete snippet: `args: warning(toad, { move: \"pounce\", wait: 2, dir: \"down\", target: me, cells: [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => ({ x: me.x + dx, y: me.y + dy })), ), })` could not be resolved statically."
+        },
+        "dungeon-board--frost-wolf": {
+          "id": "dungeon-board--frost-wolf",
+          "name": "Frost Wolf",
+          "snippet": "const FrostWolf = () => <Board />;",
+          "template": [
+            "const FrostWolf = () => <Board",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "warning": "Incomplete snippet: `args: warning(wolf, { move: \"icicles\", wait: 1, dir: \"down\", cells: RING.flatMap((dy) => RING.filter((dx) => (dx + dy) % 2 === 0).map((dx) => ({ x: at.x + dx, y: at.y + dy, })), ), })` could not be resolved statically."
+        },
+        "dungeon-board--enemy-facings": {
+          "id": "dungeon-board--enemy-facings",
+          "name": "Enemy Facings",
+          "snippet": "const EnemyFacings = () => <Board />;",
+          "template": [
+            "const EnemyFacings = () => <Board",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "プレイヤーを人型の敵が囲む。同じ列の上の敵（黒騎士）は正面、下の敵（蛮族）は後ろ姿、\n横と斜めの敵は横向きでプレイヤーのほうを向く",
+          "warning": "Incomplete snippet: `args: view( surrounded([ [\"knight\", 0, -2], [\"brute\", 0, 2], [\"thief\", -2, 0], [\"mage\", 2, 0], [\"goblin\", -2, -2], [\"orc\", 2, -2], [\"berserker\", -2, 2], [\"sorcerer\", 2, 2], [\"shopkeeper\", 1, -3], ]), )` could not be resolved statically."
+        },
+        "dungeon-board--beast-facings": {
+          "id": "dungeon-board--beast-facings",
+          "name": "Beast Facings",
+          "snippet": "const BeastFacings = () => <Board />;",
+          "template": [
+            "const BeastFacings = () => <Board",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "人型でない 6 種の正面と後ろ姿。上の列は正面、下の列は後ろ姿、左右は横向き",
+          "warning": "Incomplete snippet: `args: view( surrounded([ [\"rat\", 0, -4], [\"bat\", 0, -2], [\"jelly\", 0, 1], [\"wraith\", 0, 3], [\"rustbug\", -2, 0], [\"sleeper\", 2, 0], [\"sleeper\", -1, -3], [\"rustbug\", 1, 3], ]), )` could not be resolved statically."
+        },
+        "dungeon-board--floor-materials": {
+          "id": "dungeon-board--floor-materials",
+          "name": "Floor Materials",
+          "snippet": "const FloorMaterials = () => <Board />;",
+          "template": [
+            "const FloorMaterials = () => <Board",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "地下 1 階の最初の部屋の床に、獣の骨と鉄くずが落ちている（踏むと拾う）",
+          "warning": "Incomplete snippet: `args: view({ ...surrounded([[\"rat\", 3, -2]]), floor: { ...surrounded([[\"rat\", 3, -2]]).floor, materialPiles: [ { pos: { x: here.x + 1, y: here.y }, kind: \"bone\" }, { pos: { x: here.x - 1, y: here.y + 1 }, kind: \"scrap\" }, ], }, })` could not be resolved statically."
+        },
+        "dungeon-board--player-turn": {
+          "id": "dungeon-board--player-turn",
+          "name": "Player Turn",
+          "snippet": "const PlayerTurn = () => <Board />;",
+          "template": [
+            "const PlayerTurn = () => <Board",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "1 手を順に見せる 1 コマ目。プレイヤーがネズミを殴り、ネズミの上に数字が出る（敵はまだ殴り返さない）",
+          "warning": "Incomplete snippet: `args: beatOf(brawl, punch, 0)` could not be resolved statically."
+        },
+        "dungeon-board--enemy-turn": {
+          "id": "dungeon-board--enemy-turn",
+          "name": "Enemy Turn",
+          "snippet": "const EnemyTurn = () => <Board />;",
+          "template": [
+            "const EnemyTurn = () => <Board",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "2 コマ目。ネズミが殴り返し、プレイヤーの上に数字が出て画面が揺れる（オークは次のコマ）",
+          "warning": "Incomplete snippet: `args: beatOf(brawl, punch, 1)` could not be resolved statically."
+        },
+        "dungeon-board--sharpening": {
+          "id": "dungeon-board--sharpening",
+          "name": "Sharpening",
+          "snippet": "const Sharpening = () => <Board />;",
+          "template": [
+            "const Sharpening = () => <Board",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "warning": "Incomplete snippet: `args: beatOf( { ...whet, bag: { ...whet.bag, inventory: [{ id: 900, kind: \"whetstone\", count: 1, plus: 0 }], ...(blade && { equipment: { ...whet.bag.equipment, weapon: { ...blade, plus: -1 } }, }), }, }, { type: \"use\", item: 900 }, 2, )` could not be resolved statically."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,217 @@
+{
+  "components": {
+    "dungeon-inventory": {
+      "id": "dungeon-inventory",
+      "path": "./src/features/dungeon/sub-features/inventory/stories.tsx",
+      "name": "Inventory",
+      "description": "持ち物の画面。盤面は描かず、上の装備の欄（武器・盾の強さと傷みのバー）と、下の道具の一覧だけを描く。\n傷む速さは職業で決まり、ここではどれも剣士（15 回使うと 1 下がる）",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Inventory",
+        "exportName": "Inventory",
+        "filePath": "src/features/dungeon/sub-features/inventory/index.tsx",
+        "props": {
+          "summary": {
+            "name": "summary",
+            "required": true,
+            "type": {
+              "name": "GameSummary"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/inventory/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/inventory/service.ts"
+              }
+            ]
+          },
+          "selected": {
+            "name": "selected",
+            "required": true,
+            "type": {
+              "name": "number | undefined"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/inventory/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/inventory/service.ts"
+              }
+            ]
+          },
+          "labeling": {
+            "name": "labeling",
+            "required": true,
+            "type": {
+              "name": "boolean"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/inventory/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/inventory/service.ts"
+              }
+            ]
+          },
+          "onSelect": {
+            "name": "onSelect",
+            "required": true,
+            "type": {
+              "name": "(index: number | undefined, labeling?: boolean | undefined) => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/inventory/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/inventory/service.ts"
+              }
+            ]
+          },
+          "onClose": {
+            "name": "onClose",
+            "required": true,
+            "type": {
+              "name": "() => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/inventory/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/inventory/service.ts"
+              }
+            ]
+          },
+          "onAction": {
+            "name": "onAction",
+            "required": true,
+            "type": {
+              "name": "(action: Action) => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/inventory/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/inventory/service.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "summary": {
+          "name": "summary",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "GameSummary"
+          },
+          "table": {
+            "type": {
+              "summary": "GameSummary"
+            }
+          }
+        },
+        "selected": {
+          "name": "selected",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "number | undefined"
+          },
+          "table": {
+            "type": {
+              "summary": "number | undefined"
+            }
+          }
+        },
+        "labeling": {
+          "name": "labeling",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            }
+          }
+        },
+        "onSelect": {
+          "name": "onSelect",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "(index: number | undefined, labeling?: boolean | undefined) => void"
+          },
+          "table": {
+            "type": {
+              "summary": "(index: number | undefined, labeling?: boolean | undefined) => void"
+            }
+          }
+        },
+        "onClose": {
+          "name": "onClose",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "() => void"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            }
+          }
+        },
+        "onAction": {
+          "name": "onAction",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "(action: Action) => void"
+          },
+          "table": {
+            "type": {
+              "summary": "(action: Action) => void"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "components": {
+    "dungeon-shortcuts": {
+      "id": "dungeon-shortcuts",
+      "path": "./src/features/dungeon/sub-features/shortcuts/stories.tsx",
+      "name": "Shortcuts",
+      "description": "攻撃のボタンの上の 3 枠。盤面は描かず、枠の中身を保存してから並びだけを描く",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Shortcuts",
+        "exportName": "Shortcuts",
+        "filePath": "src/features/dungeon/sub-features/shortcuts/index.tsx",
+        "props": {
+          "summary": {
+            "name": "summary",
+            "required": true,
+            "type": {
+              "name": "GameSummary"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/shortcuts/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/shortcuts/service.ts"
+              }
+            ]
+          },
+          "onAction": {
+            "name": "onAction",
+            "required": true,
+            "type": {
+              "name": "(action: Action) => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/shortcuts/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/shortcuts/service.ts"
+              }
+            ]
+          },
+          "children": {
+            "name": "children",
+            "required": false,
+            "type": {
+              "name": "ReactNode"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/shortcuts/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/shortcuts/service.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "summary": {
+          "name": "summary",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "GameSummary"
+          },
+          "table": {
+            "type": {
+              "summary": "GameSummary"
+            }
+          }
+        },
+        "onAction": {
+          "name": "onAction",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "(action: Action) => void"
+          },
+          "table": {
+            "type": {
+              "summary": "(action: Action) => void"
+            }
+          }
+        },
+        "children": {
+          "name": "children",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "other",
+            "value": "ReactNode"
+          },
+          "table": {
+            "type": {
+              "summary": "ReactNode"
+            }
+          }
+        }
+      }
+    }
+  }
+}

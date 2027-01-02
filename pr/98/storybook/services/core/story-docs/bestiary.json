@@ -1,0 +1,65 @@
+{
+  "components": {
+    "bestiary": {
+      "id": "bestiary",
+      "name": "Bestiary",
+      "path": "./src/features/bestiary/stories.tsx",
+      "import": "import { Bestiary } from '@kaidan/mobile';",
+      "stories": {
+        "bestiary--empty": {
+          "id": "bestiary--empty",
+          "name": "Empty",
+          "snippet": "const Empty = () => <Bestiary onBack={() => undefined} />;",
+          "template": [
+            "const Empty = () => <Bestiary",
+            {
+              "kind": "attr",
+              "arg": "onBack",
+              "text": " onBack={() => undefined}",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "onBack"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "まだどのボスも倒していない（4 体とも影）"
+        },
+        "bestiary--hunted": {
+          "id": "bestiary--hunted",
+          "name": "Hunted",
+          "snippet": "const Hunted = () => <Bestiary onBack={() => undefined} />;",
+          "template": [
+            "const Hunted = () => <Bestiary",
+            {
+              "kind": "attr",
+              "arg": "onBack",
+              "text": " onBack={() => undefined}",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "onBack"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "岩角の獣と霜の大狼を倒した。苔の大蛙と灰の竜は影"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

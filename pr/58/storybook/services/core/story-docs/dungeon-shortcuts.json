@@ -1,0 +1,149 @@
+{
+  "components": {
+    "dungeon-shortcuts": {
+      "id": "dungeon-shortcuts",
+      "name": "Shortcuts",
+      "path": "./src/features/dungeon/sub-features/shortcuts/stories.tsx",
+      "import": "import { Shortcuts } from '@kaidan/mobile';\nimport { summarizeGame, newGame } from '@kaidan/core';",
+      "stories": {
+        "dungeon-shortcuts--empty": {
+          "id": "dungeon-shortcuts--empty",
+          "name": "Empty",
+          "snippet": "const Empty = () => (\n  <Shortcuts\n    summary={summarizeGame(newGame(SEED, \"swordsman\"))}\n    onAction={() => undefined}\n  />\n);",
+          "template": [
+            "const Empty = () => (\n  <Shortcuts",
+            {
+              "kind": "attr",
+              "arg": "summary",
+              "text": "\n    summary={summarizeGame(newGame(SEED, \"swordsman\"))}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onAction",
+              "text": "\n    onAction={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "summary",
+                "onAction"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "まだ何も登録していない剣士。3 枠とも空",
+          "warning": "Incomplete snippet: `SEED` could not be resolved statically."
+        },
+        "dungeon-shortcuts--mage": {
+          "id": "dungeon-shortcuts--mage",
+          "name": "Mage",
+          "snippet": "const Mage = () => (\n  <Shortcuts\n    summary={summarizeGame(\n      withArrows({ ...newGame(SEED, \"mage\"), level: 8, fullness: 10 }, 12),\n    )}\n    onAction={() => undefined}\n  />\n);",
+          "template": [
+            "const Mage = () => (\n  <Shortcuts",
+            {
+              "kind": "attr",
+              "arg": "summary",
+              "text": "\n    summary={summarizeGame(\n      withArrows({ ...newGame(SEED, \"mage\"), level: 8, fullness: 10 }, 12),\n    )}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onAction",
+              "text": "\n    onAction={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "summary",
+                "onAction"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "Lv 8・満腹度 10 の魔法使い。矢 12 本・火の玉（満腹度 4）・雷（満腹度 12 で足りず暗い）",
+          "warning": "Incomplete snippet: `withArrows`, `SEED` could not be resolved statically."
+        },
+        "dungeon-shortcuts--next-run": {
+          "id": "dungeon-shortcuts--next-run",
+          "name": "Next Run",
+          "snippet": "const NextRun = () => (\n  <Shortcuts\n    summary={summarizeGame(newGame(SEED, \"mage\"))}\n    onAction={() => undefined}\n  />\n);",
+          "template": [
+            "const NextRun = () => (\n  <Shortcuts",
+            {
+              "kind": "attr",
+              "arg": "summary",
+              "text": "\n    summary={summarizeGame(newGame(SEED, \"mage\"))}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onAction",
+              "text": "\n    onAction={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "summary",
+                "onAction"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "次の冒険の Lv 1 の魔法使い。矢は持っておらず 0 本、雷はまだ覚えていないので絵だけ暗く残る",
+          "warning": "Incomplete snippet: `SEED` could not be resolved statically."
+        },
+        "dungeon-shortcuts--warrior": {
+          "id": "dungeon-shortcuts--warrior",
+          "name": "Warrior",
+          "snippet": "const Warrior = () => (\n  <Shortcuts\n    summary={summarizeGame(\n      withArrows({ ...newGame(SEED, \"warrior\"), level: 7 }, 5),\n    )}\n    onAction={() => undefined}\n  />\n);",
+          "template": [
+            "const Warrior = () => (\n  <Shortcuts",
+            {
+              "kind": "attr",
+              "arg": "summary",
+              "text": "\n    summary={summarizeGame(\n      withArrows({ ...newGame(SEED, \"warrior\"), level: 7 }, 5),\n    )}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onAction",
+              "text": "\n    onAction={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "summary",
+                "onAction"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "Lv 7 の戦士。技は体力で払うので数字が赤い。真ん中の枠は空",
+          "warning": "Incomplete snippet: `withArrows`, `SEED` could not be resolved statically."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

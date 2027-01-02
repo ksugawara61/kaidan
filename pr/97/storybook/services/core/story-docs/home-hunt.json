@@ -1,0 +1,64 @@
+{
+  "components": {
+    "home-hunt": {
+      "id": "home-hunt",
+      "name": "Hunt",
+      "path": "./src/features/home/sub-features/hunt/stories.tsx",
+      "import": "import { Hunt } from '@kaidan/mobile';",
+      "stories": {
+        "home-hunt--horned-beast": {
+          "id": "home-hunt--horned-beast",
+          "name": "Horned Beast",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/home/sub-features/hunt/stories.tsx: (47:34)\n> 47 | export const HornedBeast: Story = hunt(cleared(11, \"shallow\"));\n     |                                   ^"
+          }
+        },
+        "home-hunt--moss-toad": {
+          "id": "home-hunt--moss-toad",
+          "name": "Moss Toad",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/home/sub-features/hunt/stories.tsx: (50:31)\n> 50 | export const MossToad: Story = hunt(cleared(12, \"moss\"), [\n     |                                ^"
+          }
+        },
+        "home-hunt--frost-wolf": {
+          "id": "home-hunt--frost-wolf",
+          "name": "Frost Wolf",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/home/sub-features/hunt/stories.tsx: (56:32)\n> 56 | export const FrostWolf: Story = hunt(cleared(6, \"frost\"), [\n     |                                 ^"
+          }
+        },
+        "home-hunt--ash-dragon": {
+          "id": "home-hunt--ash-dragon",
+          "name": "Ash Dragon",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/home/sub-features/hunt/stories.tsx: (61:32)\n> 61 | export const AshDragon: Story = hunt(cleared(2, \"deep\"), [cleared(9, \"deep\")]);\n     |                                 ^"
+          }
+        },
+        "home-hunt--closed": {
+          "id": "home-hunt--closed",
+          "name": "Closed",
+          "snippet": "const Closed = () => <Hunt />;",
+          "template": [
+            "const Closed = () => <Hunt",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "触れて閉じた。レポートは消え、下の結果（ここでは何もない）に進む",
+          "warning": "Incomplete snippet: `...HornedBeast` could not be resolved statically."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

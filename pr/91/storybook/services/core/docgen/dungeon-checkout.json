@@ -1,0 +1,119 @@
+{
+  "components": {
+    "dungeon-checkout": {
+      "id": "dungeon-checkout",
+      "path": "./src/features/dungeon/sub-features/checkout/stories.tsx",
+      "name": "Checkout",
+      "description": "店主の確認の窓。盤面は描かず、確認の中身（代金・買い取り値・払えるか）から窓だけを描く",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Checkout",
+        "exportName": "Checkout",
+        "filePath": "src/features/dungeon/sub-features/checkout/index.tsx",
+        "props": {
+          "summary": {
+            "name": "summary",
+            "required": true,
+            "type": {
+              "name": "GameSummary"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/checkout/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/checkout/service.ts"
+              }
+            ]
+          },
+          "onAction": {
+            "name": "onAction",
+            "required": true,
+            "type": {
+              "name": "(action: Action) => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/checkout/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/checkout/service.ts"
+              }
+            ]
+          },
+          "children": {
+            "name": "children",
+            "required": false,
+            "type": {
+              "name": "ReactNode"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/checkout/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/checkout/service.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "summary": {
+          "name": "summary",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "GameSummary"
+          },
+          "table": {
+            "type": {
+              "summary": "GameSummary"
+            }
+          }
+        },
+        "onAction": {
+          "name": "onAction",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "(action: Action) => void"
+          },
+          "table": {
+            "type": {
+              "summary": "(action: Action) => void"
+            }
+          }
+        },
+        "children": {
+          "name": "children",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "other",
+            "value": "ReactNode"
+          },
+          "table": {
+            "type": {
+              "summary": "ReactNode"
+            }
+          }
+        }
+      }
+    }
+  }
+}

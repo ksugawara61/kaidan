@@ -1,0 +1,176 @@
+{
+  "components": {
+    "dungeon-board": {
+      "id": "dungeon-board",
+      "name": "Board",
+      "path": "./src/features/dungeon/sub-features/board/stories.tsx",
+      "import": "import { Board } from '@kaidan/mobile';",
+      "stories": {
+        "dungeon-board--horned-beast": {
+          "id": "dungeon-board--horned-beast",
+          "name": "Horned Beast",
+          "snippet": "const HornedBeast = () => (\n  <Board\n    state={lairOf(\"shallow\", 4)}\n    last={undefined}\n    area={{ width: 390, height: 560 }}\n  />\n);",
+          "template": [
+            "const HornedBeast = () => (\n  <Board",
+            {
+              "kind": "attr",
+              "arg": "state",
+              "text": "\n    state={lairOf(\"shallow\", 4)}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "last",
+              "text": "\n    last={undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "area",
+              "text": "\n    area={{ width: 390, height: 560 }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "state",
+                "last",
+                "area"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "岩角の洞の最下階。岩角の獣が起きて、突進の構えに入る",
+          "warning": "Incomplete snippet: `lairOf` could not be resolved statically."
+        },
+        "dungeon-board--ash-dragon": {
+          "id": "dungeon-board--ash-dragon",
+          "name": "Ash Dragon",
+          "snippet": "const AshDragon = () => (\n  <Board\n    state={{\n      ...dragon,\n      boss: {\n        stunned: 0,\n        cooldown: 0,\n        enraged: false,\n        resisted: {},\n        telegraph: { move: \"breath\", wait: 2, dir: \"down\", cells: cone },\n      },\n    }}\n    last={undefined}\n    area={{ width: 390, height: 560 }}\n  />\n);",
+          "template": [
+            "const AshDragon = () => (\n  <Board",
+            {
+              "kind": "attr",
+              "arg": "state",
+              "text": "\n    state={{\n      ...dragon,\n      boss: {\n        stunned: 0,\n        cooldown: 0,\n        enraged: false,\n        resisted: {},\n        telegraph: { move: \"breath\", wait: 2, dir: \"down\", cells: cone },\n      },\n    }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "last",
+              "text": "\n    last={undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "area",
+              "text": "\n    area={{ width: 390, height: 560 }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "state",
+                "last",
+                "area"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "warning": "Incomplete snippet: `...dragon`, `dragon`, `cone` could not be resolved statically."
+        },
+        "dungeon-board--enemy-facings": {
+          "id": "dungeon-board--enemy-facings",
+          "name": "Enemy Facings",
+          "snippet": "const EnemyFacings = () => (\n  <Board\n    state={surrounded([\n      [\"knight\", 0, -2],\n      [\"brute\", 0, 2],\n      [\"thief\", -2, 0],\n      [\"mage\", 2, 0],\n      [\"goblin\", -2, -2],\n      [\"orc\", 2, -2],\n      [\"berserker\", -2, 2],\n      [\"sorcerer\", 2, 2],\n      [\"shopkeeper\", 1, -3],\n    ])}\n    last={undefined}\n    area={{ width: 390, height: 560 }}\n  />\n);",
+          "template": [
+            "const EnemyFacings = () => (\n  <Board",
+            {
+              "kind": "attr",
+              "arg": "state",
+              "text": "\n    state={surrounded([\n      [\"knight\", 0, -2],\n      [\"brute\", 0, 2],\n      [\"thief\", -2, 0],\n      [\"mage\", 2, 0],\n      [\"goblin\", -2, -2],\n      [\"orc\", 2, -2],\n      [\"berserker\", -2, 2],\n      [\"sorcerer\", 2, 2],\n      [\"shopkeeper\", 1, -3],\n    ])}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "last",
+              "text": "\n    last={undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "area",
+              "text": "\n    area={{ width: 390, height: 560 }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "state",
+                "last",
+                "area"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "プレイヤーを人型の敵が囲む。同じ列の上の敵（黒騎士）は正面、下の敵（蛮族）は後ろ姿、\n横と斜めの敵は横向きでプレイヤーのほうを向く",
+          "warning": "Incomplete snippet: `surrounded` could not be resolved statically."
+        },
+        "dungeon-board--beast-facings": {
+          "id": "dungeon-board--beast-facings",
+          "name": "Beast Facings",
+          "snippet": "const BeastFacings = () => (\n  <Board\n    state={surrounded([\n      [\"rat\", 0, -4],\n      [\"bat\", 0, -2],\n      [\"jelly\", 0, 1],\n      [\"wraith\", 0, 3],\n      [\"rustbug\", -2, 0],\n      [\"sleeper\", 2, 0],\n      [\"sleeper\", -1, -3],\n      [\"rustbug\", 1, 3],\n    ])}\n    last={undefined}\n    area={{ width: 390, height: 560 }}\n  />\n);",
+          "template": [
+            "const BeastFacings = () => (\n  <Board",
+            {
+              "kind": "attr",
+              "arg": "state",
+              "text": "\n    state={surrounded([\n      [\"rat\", 0, -4],\n      [\"bat\", 0, -2],\n      [\"jelly\", 0, 1],\n      [\"wraith\", 0, 3],\n      [\"rustbug\", -2, 0],\n      [\"sleeper\", 2, 0],\n      [\"sleeper\", -1, -3],\n      [\"rustbug\", 1, 3],\n    ])}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "last",
+              "text": "\n    last={undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "area",
+              "text": "\n    area={{ width: 390, height: 560 }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "state",
+                "last",
+                "area"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "人型でない 6 種の正面と後ろ姿。上の列は正面、下の列は後ろ姿、左右は横向き",
+          "warning": "Incomplete snippet: `surrounded` could not be resolved statically."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

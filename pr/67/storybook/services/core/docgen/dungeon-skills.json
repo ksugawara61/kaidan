@@ -1,0 +1,119 @@
+{
+  "components": {
+    "dungeon-skills": {
+      "id": "dungeon-skills",
+      "path": "./src/features/dungeon/sub-features/skills/stories.tsx",
+      "name": "Skills",
+      "description": "技の画面。盤面は描かず、職業と満腹度から技の並びだけを描く",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Skills",
+        "exportName": "Skills",
+        "filePath": "src/features/dungeon/sub-features/skills/index.tsx",
+        "props": {
+          "summary": {
+            "name": "summary",
+            "required": true,
+            "type": {
+              "name": "GameSummary"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/skills/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/skills/service.ts"
+              }
+            ]
+          },
+          "onClose": {
+            "name": "onClose",
+            "required": true,
+            "type": {
+              "name": "() => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/skills/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/skills/service.ts"
+              }
+            ]
+          },
+          "onAction": {
+            "name": "onAction",
+            "required": true,
+            "type": {
+              "name": "(action: Action) => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/skills/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/skills/service.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "summary": {
+          "name": "summary",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "GameSummary"
+          },
+          "table": {
+            "type": {
+              "summary": "GameSummary"
+            }
+          }
+        },
+        "onClose": {
+          "name": "onClose",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "() => void"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            }
+          }
+        },
+        "onAction": {
+          "name": "onAction",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "(action: Action) => void"
+          },
+          "table": {
+            "type": {
+              "summary": "(action: Action) => void"
+            }
+          }
+        }
+      }
+    }
+  }
+}

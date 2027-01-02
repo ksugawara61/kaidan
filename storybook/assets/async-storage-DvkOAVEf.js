@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-tkvu1Uhr.js";var t,e;function r(){return(r=n((()=>{t=new Map,e={clear:async()=>{t.clear()},getAllKeys:async()=>[...t.keys()],getItem:async n=>t.get(n)??null,removeItem:async n=>{t.delete(n)},setItem:async(n,e)=>{t.set(n,e)}}})))()}export{r as n,e as t};

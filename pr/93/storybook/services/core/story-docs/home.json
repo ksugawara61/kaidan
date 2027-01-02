@@ -1,0 +1,135 @@
+{
+  "components": {
+    "home": {
+      "id": "home",
+      "name": "Home",
+      "path": "./src/features/home/stories.tsx",
+      "import": "import { Home } from '@kaidan/mobile';",
+      "stories": {
+        "home--title": {
+          "id": "home--title",
+          "name": "Title",
+          "snippet": "const Title = () => <Home />;",
+          "template": [
+            "const Title = () => <Home",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "タイトル画面（続きのセーブがないとき）"
+        },
+        "home--bestiary": {
+          "id": "home--bestiary",
+          "name": "Bestiary",
+          "snippet": "const Bestiary = () => <Home />;",
+          "template": [
+            "const Bestiary = () => <Home",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "タイトルから「討伐図鑑」を開いたところ（図鑑を保存していないので、記録の岩角の獣の 1 回から作る）"
+        },
+        "home--records": {
+          "id": "home--records",
+          "name": "Records",
+          "snippet": "const Records = () => <Home />;",
+          "template": [
+            "const Records = () => <Home",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "タイトルから「記録」を開いたところ"
+        },
+        "home--dungeons": {
+          "id": "home--dungeons",
+          "name": "Dungeons",
+          "snippet": "const Dungeons = () => <Home />;",
+          "template": [
+            "const Dungeons = () => <Home",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "タイトルから「冒険に出る」を押し、ダンジョンを選ぶ画面を開いたところ"
+        },
+        "home--jobs": {
+          "id": "home--jobs",
+          "name": "Jobs",
+          "snippet": "const Jobs = () => <Home />;",
+          "template": [
+            "const Jobs = () => <Home",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "ダンジョンを選び、職業を選ぶ画面を開いたところ"
+        },
+        "home--pick-swordsman": {
+          "id": "home--pick-swordsman",
+          "name": "Pick Swordsman",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/home/stories.tsx: (112:36)\n> 112 | export const PickSwordsman: Story = pickJob(\"剣士\", \"20/20\", false);\n      |                                     ^"
+          }
+        },
+        "home--pick-warrior": {
+          "id": "home--pick-warrior",
+          "name": "Pick Warrior",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/home/stories.tsx: (115:34)\n> 115 | export const PickWarrior: Story = pickJob(\"戦士\", \"24/24\", true);\n      |                                   ^"
+          }
+        },
+        "home--pick-mage": {
+          "id": "home--pick-mage",
+          "name": "Pick Mage",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/home/stories.tsx: (118:31)\n> 118 | export const PickMage: Story = pickJob(\"魔法使い\", \"14/14\", true);\n      |                                ^"
+          }
+        },
+        "home--pick-priest": {
+          "id": "home--pick-priest",
+          "name": "Pick Priest",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nsrc/features/home/stories.tsx: (121:33)\n> 121 | export const PickPriest: Story = pickJob(\"僧侶\", \"20/20\", true);\n      |                                  ^"
+          }
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

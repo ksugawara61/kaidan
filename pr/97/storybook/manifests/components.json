@@ -1,0 +1,130 @@
+{
+  "v": 1,
+  "components": {
+    "bestiary": {
+      "id": "bestiary",
+      "name": "Bestiary",
+      "description": "討伐図鑑。図鑑を保存しておいてから描く（Storybook の AsyncStorage は iframe ごとのメモリー）",
+      "docgen": {
+        "$ref": "../services/core/docgen/bestiary.json#/components/bestiary"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/bestiary.json#/components/bestiary"
+      }
+    },
+    "dungeon": {
+      "id": "dungeon",
+      "name": "Dungeon",
+      "description": "ダンジョンの画面を、セーブを置いてから描く。\n画面は useService がセーブを読んで始めるので、決まった状態を保存しておけば毎回同じ画面になる\n（Storybook の AsyncStorage はストーリーの iframe ごとのメモリー。.storybook/async-storage.ts）。",
+      "docgen": {
+        "$ref": "../services/core/docgen/dungeon.json#/components/dungeon"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/dungeon.json#/components/dungeon"
+      }
+    },
+    "dungeon-board": {
+      "id": "dungeon-board",
+      "name": "Board",
+      "description": "盤面だけを、決まった状態から描く。ボスの絵（2×2 のマスに 64px の絵）や、敵の向きを大きく見る",
+      "docgen": {
+        "$ref": "../services/core/docgen/dungeon-board.json#/components/dungeon-board"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/dungeon-board.json#/components/dungeon-board"
+      }
+    },
+    "dungeon-checkout": {
+      "id": "dungeon-checkout",
+      "name": "Checkout",
+      "description": "店主の確認の窓。盤面は描かず、確認の中身（代金・買い取り値・払えるか）から窓だけを描く",
+      "docgen": {
+        "$ref": "../services/core/docgen/dungeon-checkout.json#/components/dungeon-checkout"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/dungeon-checkout.json#/components/dungeon-checkout"
+      }
+    },
+    "dungeon-inventory": {
+      "id": "dungeon-inventory",
+      "name": "Inventory",
+      "description": "持ち物の画面。盤面は描かず、上の装備の欄（武器・盾の強さと傷みのバー）と、下の道具の一覧だけを描く。\n傷む速さは職業で決まり、ここではどれも剣士（15 回使うと 1 下がる）",
+      "docgen": {
+        "$ref": "../services/core/docgen/dungeon-inventory.json#/components/dungeon-inventory"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/dungeon-inventory.json#/components/dungeon-inventory"
+      }
+    },
+    "dungeon-shortcuts": {
+      "id": "dungeon-shortcuts",
+      "name": "Shortcuts",
+      "description": "攻撃のボタンの上の 3 枠。盤面は描かず、枠の中身を保存してから並びだけを描く",
+      "docgen": {
+        "$ref": "../services/core/docgen/dungeon-shortcuts.json#/components/dungeon-shortcuts"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/dungeon-shortcuts.json#/components/dungeon-shortcuts"
+      }
+    },
+    "dungeon-shortcuts-picker": {
+      "id": "dungeon-shortcuts-picker",
+      "name": "Picker",
+      "description": "ショートカットの登録の一覧。盤面は描かず、一覧だけを開く",
+      "docgen": {
+        "$ref": "../services/core/docgen/dungeon-shortcuts-picker.json#/components/dungeon-shortcuts-picker"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/dungeon-shortcuts-picker.json#/components/dungeon-shortcuts-picker"
+      }
+    },
+    "dungeon-skills": {
+      "id": "dungeon-skills",
+      "name": "Skills",
+      "description": "技の画面。盤面は描かず、職業と満腹度から技の並びだけを描く",
+      "docgen": {
+        "$ref": "../services/core/docgen/dungeon-skills.json#/components/dungeon-skills"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/dungeon-skills.json#/components/dungeon-skills"
+      }
+    },
+    "home": {
+      "id": "home",
+      "name": "Home",
+      "description": "タイトルと記録の画面。記録は保存しておいたものを読む",
+      "docgen": {
+        "$ref": "../services/core/docgen/home.json#/components/home"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/home.json#/components/home"
+      }
+    },
+    "home-hunt": {
+      "id": "home-hunt",
+      "name": "Hunt",
+      "description": "ボスを倒したときの討伐レポート。前に倒した冒険を図鑑に足しておき、いま終わった冒険（record）を渡して描く。\n大きさはシードで決まる（岩角の獣 11: 2.71 m、苔の大蛙 1: 1.50 m・4: 1.41 m・12: 1.76 m、\n霜の大狼 3: 2.84 m・6: 3.17 m、灰の竜 2: 8.88 m・9: 9.54 m）",
+      "docgen": {
+        "$ref": "../services/core/docgen/home-hunt.json#/components/home-hunt"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/home-hunt.json#/components/home-hunt"
+      }
+    },
+    "workshop": {
+      "id": "workshop",
+      "name": "Workshop",
+      "description": "工房の画面。倉庫を置いてから描く（Storybook の AsyncStorage は iframe ごとのメモリー）",
+      "docgen": {
+        "$ref": "../services/core/docgen/workshop.json#/components/workshop"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/workshop.json#/components/workshop"
+      }
+    }
+  },
+  "meta": {
+    "docgen": "react-component-meta",
+    "durationMs": 0
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "components": {
+    "dungeon-board": {
+      "id": "dungeon-board",
+      "path": "./src/features/dungeon/sub-features/board/stories.tsx",
+      "name": "Board",
+      "description": "盤面だけを、決まった状態から描く。ボスの絵（2×2 のマスに 64px の絵）や、敵の向きを大きく見る",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Board",
+        "exportName": "Board",
+        "filePath": "src/features/dungeon/sub-features/board/index.tsx",
+        "props": {
+          "state": {
+            "name": "state",
+            "required": true,
+            "type": {
+              "name": "GameState"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/board/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/board/service.ts"
+              }
+            ]
+          },
+          "last": {
+            "name": "last",
+            "required": true,
+            "type": {
+              "name": "LastStep | undefined"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/board/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/board/service.ts"
+              }
+            ]
+          },
+          "area": {
+            "name": "area",
+            "required": true,
+            "type": {
+              "name": "{ width: number; height: number; }"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/board/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/board/service.ts"
+              }
+            ]
+          },
+          "intro": {
+            "name": "intro",
+            "required": true,
+            "type": {
+              "name": "boolean"
+            },
+            "description": "ボス階に着いたときの登場シーンを流している",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/board/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/board/service.ts"
+              }
+            ]
+          },
+          "beat": {
+            "name": "beat",
+            "required": false,
+            "type": {
+              "name": "number"
+            },
+            "description": "見せているコマの通し番号。変わるたびに演出を最初から流す（なければターン）",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/sub-features/board/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/sub-features/board/service.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "state": {
+          "name": "state",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "GameState"
+          },
+          "table": {
+            "type": {
+              "summary": "GameState"
+            }
+          }
+        },
+        "last": {
+          "name": "last",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "LastStep | undefined"
+          },
+          "table": {
+            "type": {
+              "summary": "LastStep | undefined"
+            }
+          }
+        },
+        "area": {
+          "name": "area",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "{ width: number; height: number; }"
+          },
+          "table": {
+            "type": {
+              "summary": "{ width: number; height: number; }"
+            }
+          }
+        },
+        "intro": {
+          "name": "intro",
+          "description": "ボス階に着いたときの登場シーンを流している",
+          "type": {
+            "required": true,
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            }
+          }
+        },
+        "beat": {
+          "name": "beat",
+          "description": "見せているコマの通し番号。変わるたびに演出を最初から流す（なければターン）",
+          "type": {
+            "required": false,
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "v": 1,
+  "components": {
+    "dungeon": {
+      "id": "dungeon",
+      "name": "Dungeon",
+      "description": "ダンジョンの画面を、セーブを置いてから描く。\n画面は useService がセーブを読んで始めるので、決まった状態を保存しておけば毎回同じ画面になる\n（Storybook の AsyncStorage はストーリーの iframe ごとのメモリー。.storybook/async-storage.ts）。",
+      "docgen": {
+        "$ref": "../services/core/docgen/dungeon.json#/components/dungeon"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/dungeon.json#/components/dungeon"
+      }
+    },
+    "dungeon-board": {
+      "id": "dungeon-board",
+      "name": "Board",
+      "description": "盤面だけを、決まった状態から描く。ボスの絵（2×2 のマスに 64px の絵）や、敵の向きを大きく見る",
+      "docgen": {
+        "$ref": "../services/core/docgen/dungeon-board.json#/components/dungeon-board"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/dungeon-board.json#/components/dungeon-board"
+      }
+    },
+    "dungeon-checkout": {
+      "id": "dungeon-checkout",
+      "name": "Checkout",
+      "description": "店主の確認の窓。盤面は描かず、確認の中身（代金・買い取り値・払えるか）から窓だけを描く",
+      "docgen": {
+        "$ref": "../services/core/docgen/dungeon-checkout.json#/components/dungeon-checkout"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/dungeon-checkout.json#/components/dungeon-checkout"
+      }
+    },
+    "dungeon-shortcuts": {
+      "id": "dungeon-shortcuts",
+      "name": "Shortcuts",
+      "description": "攻撃のボタンの上の 3 枠。盤面は描かず、枠の中身を保存してから並びだけを描く",
+      "docgen": {
+        "$ref": "../services/core/docgen/dungeon-shortcuts.json#/components/dungeon-shortcuts"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/dungeon-shortcuts.json#/components/dungeon-shortcuts"
+      }
+    },
+    "dungeon-skills": {
+      "id": "dungeon-skills",
+      "name": "Skills",
+      "description": "技の画面。盤面は描かず、職業と満腹度から技の並びだけを描く",
+      "docgen": {
+        "$ref": "../services/core/docgen/dungeon-skills.json#/components/dungeon-skills"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/dungeon-skills.json#/components/dungeon-skills"
+      }
+    },
+    "home": {
+      "id": "home",
+      "name": "Home",
+      "description": "タイトルと記録の画面。記録は保存しておいたものを読む",
+      "docgen": {
+        "$ref": "../services/core/docgen/home.json#/components/home"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/home.json#/components/home"
+      }
+    },
+    "workshop": {
+      "id": "workshop",
+      "name": "Workshop",
+      "description": "工房の画面。倉庫を置いてから描く（Storybook の AsyncStorage は iframe ごとのメモリー）",
+      "docgen": {
+        "$ref": "../services/core/docgen/workshop.json#/components/workshop"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/workshop.json#/components/workshop"
+      }
+    }
+  },
+  "meta": {
+    "docgen": "react-component-meta",
+    "durationMs": 0
+  }
+}

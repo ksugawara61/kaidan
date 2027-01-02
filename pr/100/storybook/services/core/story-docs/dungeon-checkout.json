@@ -1,0 +1,115 @@
+{
+  "components": {
+    "dungeon-checkout": {
+      "id": "dungeon-checkout",
+      "name": "Checkout",
+      "path": "./src/features/dungeon/sub-features/checkout/stories.tsx",
+      "import": "import { Checkout } from '@kaidan/mobile';",
+      "stories": {
+        "dungeon-checkout--pay": {
+          "id": "dungeon-checkout--pay",
+          "name": "Pay",
+          "snippet": "const Pay = () => (\n  <Checkout\n    summary={{ ...start, checkout: { owed: 50, sales: 0, canPay: true } }}\n    onAction={() => undefined}\n  />\n);",
+          "template": [
+            "const Pay = () => (\n  <Checkout",
+            {
+              "kind": "attr",
+              "arg": "summary",
+              "text": "\n    summary={{ ...start, checkout: { owed: 50, sales: 0, canPay: true } }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onAction",
+              "text": "\n    onAction={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "summary",
+                "onAction"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "50 ゴールドの代金。お金は足りる",
+          "warning": "Incomplete snippet: `...start`, `start` could not be resolved statically."
+        },
+        "dungeon-checkout--short": {
+          "id": "dungeon-checkout--short",
+          "name": "Short",
+          "snippet": "const Short = () => (\n  <Checkout\n    summary={{ ...start, checkout: { owed: 50, sales: 0, canPay: false } }}\n    onAction={() => undefined}\n  />\n);",
+          "template": [
+            "const Short = () => (\n  <Checkout",
+            {
+              "kind": "attr",
+              "arg": "summary",
+              "text": "\n    summary={{ ...start, checkout: { owed: 50, sales: 0, canPay: false } }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onAction",
+              "text": "\n    onAction={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "summary",
+                "onAction"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "50 ゴールドの代金。お金が足りず「払う」を押せない",
+          "warning": "Incomplete snippet: `...start`, `start` could not be resolved statically."
+        },
+        "dungeon-checkout--sell": {
+          "id": "dungeon-checkout--sell",
+          "name": "Sell",
+          "snippet": "const Sell = () => (\n  <Checkout\n    summary={{ ...start, checkout: { owed: 0, sales: 25, canPay: true } }}\n    onAction={() => undefined}\n  />\n);",
+          "template": [
+            "const Sell = () => (\n  <Checkout",
+            {
+              "kind": "attr",
+              "arg": "summary",
+              "text": "\n    summary={{ ...start, checkout: { owed: 0, sales: 25, canPay: true } }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "onAction",
+              "text": "\n    onAction={() => undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "summary",
+                "onAction"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "払う物はなく、置いた物を 25 ゴールドで買い取る",
+          "warning": "Incomplete snippet: `...start`, `start` could not be resolved statically."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

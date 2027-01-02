@@ -1,0 +1,18 @@
+{
+  "components": {
+    "dungeon": {
+      "id": "dungeon",
+      "path": "./src/features/dungeon/stories.tsx",
+      "name": "Dungeon",
+      "description": "ダンジョンの画面を、セーブを置いてから描く。\n画面は useService がセーブを読んで始めるので、決まった状態を保存しておけば毎回同じ画面になる\n（web の AsyncStorage は localStorage）。",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Dungeon",
+        "exportName": "Dungeon",
+        "filePath": "src/features/dungeon/index.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

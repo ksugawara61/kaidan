@@ -1,0 +1,134 @@
+{
+  "components": {
+    "dungeon-board": {
+      "id": "dungeon-board",
+      "name": "Board",
+      "path": "./src/features/dungeon/sub-features/board/stories.tsx",
+      "import": "import { Board } from '@kaidan/mobile';",
+      "stories": {
+        "dungeon-board--horned-beast": {
+          "id": "dungeon-board--horned-beast",
+          "name": "Horned Beast",
+          "snippet": "const HornedBeast = () => (\n  <Board\n    state={lairOf(\"shallow\", 4)}\n    last={undefined}\n    area={{ width: 390, height: 560 }}\n  />\n);",
+          "template": [
+            "const HornedBeast = () => (\n  <Board",
+            {
+              "kind": "attr",
+              "arg": "state",
+              "text": "\n    state={lairOf(\"shallow\", 4)}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "last",
+              "text": "\n    last={undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "area",
+              "text": "\n    area={{ width: 390, height: 560 }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "state",
+                "last",
+                "area"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "description": "岩角の洞の最下階。岩角の獣が起きて、突進の構えに入る",
+          "warning": "Incomplete snippet: `lairOf` could not be resolved statically."
+        },
+        "dungeon-board--ash-dragon": {
+          "id": "dungeon-board--ash-dragon",
+          "name": "Ash Dragon",
+          "snippet": "const AshDragon = () => (\n  <Board\n    state={{\n      ...dragon,\n      boss: {\n        stunned: 0,\n        cooldown: 0,\n        enraged: false,\n        resisted: {},\n        telegraph: { move: \"breath\", wait: 2, dir: \"down\", cells: cone },\n      },\n    }}\n    last={undefined}\n    area={{ width: 390, height: 560 }}\n  />\n);",
+          "template": [
+            "const AshDragon = () => (\n  <Board",
+            {
+              "kind": "attr",
+              "arg": "state",
+              "text": "\n    state={{\n      ...dragon,\n      boss: {\n        stunned: 0,\n        cooldown: 0,\n        enraged: false,\n        resisted: {},\n        telegraph: { move: \"breath\", wait: 2, dir: \"down\", cells: cone },\n      },\n    }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "last",
+              "text": "\n    last={undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "area",
+              "text": "\n    area={{ width: 390, height: 560 }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "state",
+                "last",
+                "area"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "warning": "Incomplete snippet: `...dragon`, `dragon`, `cone` could not be resolved statically."
+        },
+        "dungeon-board--enemy-facings": {
+          "id": "dungeon-board--enemy-facings",
+          "name": "Enemy Facings",
+          "snippet": "const EnemyFacings = () => (\n  <Board\n    state={{\n      ...start,\n      enemies: around.map(([kind, dx, dy], id) => ({\n        id: 100 + id,\n        kind,\n        pos: { x: start.player.pos.x + dx, y: start.player.pos.y + dy },\n        hp: 10,\n        maxHp: 10,\n        atk: 1,\n        def: 0,\n        energy: 0,\n      })),\n    }}\n    last={undefined}\n    area={{ width: 390, height: 560 }}\n  />\n);",
+          "template": [
+            "const EnemyFacings = () => (\n  <Board",
+            {
+              "kind": "attr",
+              "arg": "state",
+              "text": "\n    state={{\n      ...start,\n      enemies: around.map(([kind, dx, dy], id) => ({\n        id: 100 + id,\n        kind,\n        pos: { x: start.player.pos.x + dx, y: start.player.pos.y + dy },\n        hp: 10,\n        maxHp: 10,\n        atk: 1,\n        def: 0,\n        energy: 0,\n      })),\n    }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "last",
+              "text": "\n    last={undefined}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "area",
+              "text": "\n    area={{ width: 390, height: 560 }}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "state",
+                "last",
+                "area"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ],
+          "warning": "Incomplete snippet: `...start`, `start`, `around` could not be resolved statically."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

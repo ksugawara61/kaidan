@@ -1,0 +1,189 @@
+{
+  "components": {
+    "dungeon": {
+      "id": "dungeon",
+      "path": "./src/features/dungeon/stories.tsx",
+      "name": "Dungeon",
+      "description": "ダンジョンの画面を、セーブを置いてから描く。\n画面は useService がセーブを読んで始めるので、決まった状態を保存しておけば毎回同じ画面になる\n（Storybook の AsyncStorage はストーリーの iframe ごとのメモリー。.storybook/async-storage.ts）。",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Dungeon",
+        "exportName": "Dungeon",
+        "filePath": "src/features/dungeon/index.tsx",
+        "props": {
+          "seed": {
+            "name": "seed",
+            "required": false,
+            "type": {
+              "name": "number"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/service.ts"
+              }
+            ]
+          },
+          "job": {
+            "name": "job",
+            "required": false,
+            "type": {
+              "name": "enum",
+              "raw": "\"swordsman\" | \"warrior\" | \"mage\" | \"priest\"",
+              "value": [
+                {
+                  "value": "\"swordsman\""
+                },
+                {
+                  "value": "\"warrior\""
+                },
+                {
+                  "value": "\"mage\""
+                },
+                {
+                  "value": "\"priest\""
+                }
+              ]
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/service.ts"
+              }
+            ]
+          },
+          "dungeon": {
+            "name": "dungeon",
+            "required": false,
+            "type": {
+              "name": "enum",
+              "raw": "\"shallow\" | \"moss\" | \"deep\"",
+              "value": [
+                {
+                  "value": "\"shallow\""
+                },
+                {
+                  "value": "\"moss\""
+                },
+                {
+                  "value": "\"deep\""
+                }
+              ]
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/service.ts"
+              }
+            ]
+          },
+          "onFinish": {
+            "name": "onFinish",
+            "required": false,
+            "type": {
+              "name": "(record: RunRecord) => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/dungeon/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/dungeon/service.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "seed": {
+          "name": "seed",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            }
+          }
+        },
+        "job": {
+          "name": "job",
+          "description": "",
+          "type": {
+            "required": false,
+            "raw": "\"swordsman\" | \"warrior\" | \"mage\" | \"priest\"",
+            "name": "enum",
+            "value": [
+              "swordsman",
+              "warrior",
+              "mage",
+              "priest"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "\"swordsman\" | \"warrior\" | \"mage\" | \"priest\""
+            }
+          }
+        },
+        "dungeon": {
+          "name": "dungeon",
+          "description": "",
+          "type": {
+            "required": false,
+            "raw": "\"shallow\" | \"moss\" | \"deep\"",
+            "name": "enum",
+            "value": [
+              "shallow",
+              "moss",
+              "deep"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "\"shallow\" | \"moss\" | \"deep\""
+            }
+          }
+        },
+        "onFinish": {
+          "name": "onFinish",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "function",
+            "value": "(record: RunRecord) => void"
+          },
+          "table": {
+            "type": {
+              "summary": "(record: RunRecord) => void"
+            }
+          }
+        }
+      }
+    }
+  }
+}

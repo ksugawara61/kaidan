@@ -1,0 +1,89 @@
+{
+  "components": {
+    "dungeon-inventory": {
+      "id": "dungeon-inventory",
+      "name": "Inventory",
+      "path": "./src/features/dungeon/sub-features/inventory/stories.tsx",
+      "import": "import { Inventory } from '@kaidan/mobile';",
+      "stories": {
+        "dungeon-inventory--fresh": {
+          "id": "dungeon-inventory--fresh",
+          "name": "Fresh",
+          "snippet": "const Fresh = () => <Inventory />;",
+          "template": [
+            "const Fresh = () => <Inventory",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "工房から持ち込んだ岩角の剣と、傷まない木の盾（下がる幅が 0）。どちらもバーが満タン",
+          "warning": "Incomplete snippet: `args: panel( carrying({ weapon: { id: 1, kind: \"horn-sword\", count: 1, plus: 0 }, shield: { id: 2, kind: \"wood-shield\", count: 1, plus: 0 }, }), )` could not be resolved statically."
+        },
+        "dungeon-inventory--midway": {
+          "id": "dungeon-inventory--midway",
+          "name": "Midway",
+          "snippet": "const Midway = () => <Inventory />;",
+          "template": [
+            "const Midway = () => <Inventory",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "岩角の剣が 1 下がって（攻 3 / 4）さらに 5 回使い、鉄の盾はまだ下がらずに 10 回使った。\nバーは下がる段の途中でも使った回数の分だけ減り、どちらも残りが半分を切って黄色になる",
+          "warning": "Incomplete snippet: `args: panel( carrying({ weapon: { id: 1, kind: \"horn-sword\", count: 1, plus: -1, wear: 5 }, shield: { id: 2, kind: \"iron-shield\", count: 1, plus: 0, wear: 10 }, }), )` could not be resolved statically."
+        },
+        "dungeon-inventory--worn": {
+          "id": "dungeon-inventory--worn",
+          "name": "Worn",
+          "snippet": "const Worn = () => <Inventory />;",
+          "template": [
+            "const Worn = () => <Inventory",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "剣も鉄の盾も元の半分まで下がりきった。バーは空で、強さと「下がりきった」が赤く出る",
+          "warning": "Incomplete snippet: `args: panel( carrying({ weapon: { id: 1, kind: \"sword\", count: 1, plus: -1 }, shield: { id: 2, kind: \"iron-shield\", count: 1, plus: -1 }, }), )` could not be resolved statically."
+        },
+        "dungeon-inventory--full": {
+          "id": "dungeon-inventory--full",
+          "name": "Full",
+          "snippet": "const Full = () => <Inventory />;",
+          "template": [
+            "const Full = () => <Inventory",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ],
+          "description": "道具を 20 個持っていっぱい。装備は数えないので「持ち物 20 / 20」のまま、装備の欄は上に残る",
+          "warning": "Incomplete snippet: `args: panel( carrying( start.bag.equipment, Array.from({ length: 20 }, (_, i) => ({ id: 900 + i, kind: i % 2 === 0 ? \"bread\" : \"potion-heal\", count: 1, plus: 0, })), ), )` could not be resolved statically."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

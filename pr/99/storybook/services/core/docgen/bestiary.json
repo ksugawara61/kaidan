@@ -1,0 +1,53 @@
+{
+  "components": {
+    "bestiary": {
+      "id": "bestiary",
+      "path": "./src/features/bestiary/stories.tsx",
+      "name": "Bestiary",
+      "description": "討伐図鑑。図鑑を保存しておいてから描く（Storybook の AsyncStorage は iframe ごとのメモリー）",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Bestiary",
+        "exportName": "Bestiary",
+        "filePath": "src/features/bestiary/index.tsx",
+        "props": {
+          "onBack": {
+            "name": "onBack",
+            "required": true,
+            "type": {
+              "name": "() => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/bestiary/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/bestiary/service.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "onBack": {
+          "name": "onBack",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "() => void"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            }
+          }
+        }
+      }
+    }
+  }
+}

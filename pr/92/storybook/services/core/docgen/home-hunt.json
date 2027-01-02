@@ -1,0 +1,86 @@
+{
+  "components": {
+    "home-hunt": {
+      "id": "home-hunt",
+      "path": "./src/features/home/sub-features/hunt/stories.tsx",
+      "name": "Hunt",
+      "description": "ボスを倒したときの討伐レポート。前に倒した冒険を図鑑に足しておき、いま終わった冒険（record）を渡して描く。\n大きさはシードで決まる（岩角の獣 11: 2.71 m、苔の大蛙 1: 1.50 m・4: 1.41 m・12: 1.76 m、\n霜の大狼 3: 2.84 m・6: 3.17 m、灰の竜 2: 8.88 m・9: 9.54 m）",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Hunt",
+        "exportName": "Hunt",
+        "filePath": "src/features/home/sub-features/hunt/index.tsx",
+        "props": {
+          "record": {
+            "name": "record",
+            "required": true,
+            "type": {
+              "name": "RunRecord | undefined"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/home/sub-features/hunt/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/home/sub-features/hunt/service.ts"
+              }
+            ]
+          },
+          "children": {
+            "name": "children",
+            "required": false,
+            "type": {
+              "name": "ReactNode"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "Params",
+              "fileName": "src/features/home/sub-features/hunt/service.ts"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/home/sub-features/hunt/service.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "record": {
+          "name": "record",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "RunRecord | undefined"
+          },
+          "table": {
+            "type": {
+              "summary": "RunRecord | undefined"
+            }
+          }
+        },
+        "children": {
+          "name": "children",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "other",
+            "value": "ReactNode"
+          },
+          "table": {
+            "type": {
+              "summary": "ReactNode"
+            }
+          }
+        }
+      }
+    }
+  }
+}
