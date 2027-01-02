@@ -55,17 +55,24 @@ const lairOf = (dungeon: GameState["dungeon"], depth: number): GameState => {
   ).state;
 };
 
-/** ボスが telegraph の大技を予告している状態 */
+/** ボスが telegraph の大技を予告している盤面 */
 const warning = (
   state: GameState,
   telegraph: NonNullable<NonNullable<GameState["floor"]["boss"]>["telegraph"]>,
-): GameState => ({
-  ...state,
-  floor: {
-    ...state.floor,
-    boss: { stunned: 0, cooldown: 0, enraged: false, resisted: {}, telegraph },
-  },
-});
+) =>
+  view({
+    ...state,
+    floor: {
+      ...state.floor,
+      boss: {
+        stunned: 0,
+        cooldown: 0,
+        enraged: false,
+        resisted: {},
+        telegraph,
+      },
+    },
+  });
 
 /** 岩角の洞の最下階。岩角の獣が起きて、突進の構えに入る */
 export const HornedBeast: Story = {
@@ -78,28 +85,26 @@ export const HornedBeast: Story = {
 const beast = lairOf("shallow", 4);
 const lair = beast.floor.enemies[0]?.pos ?? beast.hero.player.pos;
 export const HornedBeastCharge: Story = {
-  args: view(
-    warning(
-      {
-        ...beast,
-        hero: {
-          ...beast.hero,
-          player: {
-            ...beast.hero.player,
-            pos: { x: lair.x - 2, y: lair.y + 3 },
-          },
+  args: warning(
+    {
+      ...beast,
+      hero: {
+        ...beast.hero,
+        player: {
+          ...beast.hero.player,
+          pos: { x: lair.x - 2, y: lair.y + 3 },
         },
       },
-      {
-        move: "charge",
-        wait: 1,
-        dir: "down",
-        cells: [2, 3, 4, 5].flatMap((dy) => [
-          { x: lair.x, y: lair.y + dy },
-          { x: lair.x + 1, y: lair.y + dy },
-        ]),
-      },
-    ),
+    },
+    {
+      move: "charge",
+      wait: 1,
+      dir: "down",
+      cells: [2, 3, 4, 5].flatMap((dy) => [
+        { x: lair.x, y: lair.y + dy },
+        { x: lair.x + 1, y: lair.y + dy },
+      ]),
+    },
   ),
 };
 
@@ -113,31 +118,45 @@ const cone = [2, 3, 4].flatMap((dy) =>
   })),
 );
 export const AshDragon: Story = {
-  args: view(
-    warning(dragon, {
-      move: "breath",
-      wait: 2,
-      dir: "down",
-      cells: cone,
-    }),
-  ),
+  args: warning(dragon, {
+    move: "breath",
+    wait: 2,
+    dir: "down",
+    cells: cone,
+  }),
 };
 
 /** 水苔の岩屋の最下階。苔の大蛙が後ろ脚をたわめ、プレイヤーの周り 3 × 3 が赤くなる（2 手後に跳んでくる） */
 const toad = lairOf("moss", 6);
 const me = toad.hero.player.pos;
 export const MossToad: Story = {
-  args: view(
-    warning(toad, {
-      move: "pounce",
-      wait: 2,
-      dir: "down",
-      target: me,
-      cells: [-1, 0, 1].flatMap((dy) =>
-        [-1, 0, 1].map((dx) => ({ x: me.x + dx, y: me.y + dy })),
-      ),
-    }),
-  ),
+  args: warning(toad, {
+    move: "pounce",
+    wait: 2,
+    dir: "down",
+    target: me,
+    cells: [-1, 0, 1].flatMap((dy) =>
+      [-1, 0, 1].map((dx) => ({ x: me.x + dx, y: me.y + dy })),
+    ),
+  }),
+};
+
+/** 霜の坑道の最下階。霜の大狼が天井へ吠え、プレイヤーの周りに市松の赤い床が出る（次の手で氷柱が落ちる） */
+const wolf = lairOf("frost", 12);
+const at = wolf.hero.player.pos;
+const RING = [-2, -1, 0, 1, 2];
+export const FrostWolf: Story = {
+  args: warning(wolf, {
+    move: "icicles",
+    wait: 1,
+    dir: "down",
+    cells: RING.flatMap((dy) =>
+      RING.filter((dx) => (dx + dy) % 2 === 0).map((dx) => ({
+        x: at.x + dx,
+        y: at.y + dy,
+      })),
+    ),
+  }),
 };
 
 /** 敵の種類と、プレイヤーから見た位置（dx, dy）の並び */
@@ -145,6 +164,7 @@ type Around = readonly (readonly [EnemyKind, number, number])[];
 
 /** 地下 1 階の最初の部屋で、プレイヤーを around の敵が囲む */
 const start = newGame(SEED, "swordsman");
+const here = start.hero.player.pos;
 const surrounded = (around: Around): GameState => ({
   ...start,
   floor: {
@@ -152,7 +172,7 @@ const surrounded = (around: Around): GameState => ({
     enemies: around.map(([kind, dx, dy], id) => ({
       id: 100 + id,
       kind,
-      pos: { x: start.hero.player.pos.x + dx, y: start.hero.player.pos.y + dy },
+      pos: { x: here.x + dx, y: here.y + dy },
       hp: 10,
       maxHp: 10,
       atk: 1,
@@ -205,17 +225,8 @@ export const FloorMaterials: Story = {
     floor: {
       ...surrounded([["rat", 3, -2]]).floor,
       materialPiles: [
-        {
-          pos: { x: start.hero.player.pos.x + 1, y: start.hero.player.pos.y },
-          kind: "bone",
-        },
-        {
-          pos: {
-            x: start.hero.player.pos.x - 1,
-            y: start.hero.player.pos.y + 1,
-          },
-          kind: "scrap",
-        },
+        { pos: { x: here.x + 1, y: here.y }, kind: "bone" },
+        { pos: { x: here.x - 1, y: here.y + 1 }, kind: "scrap" },
       ],
     },
   }),

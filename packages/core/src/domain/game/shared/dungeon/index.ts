@@ -25,7 +25,12 @@ export const DUNGEON_TIERS: Readonly<Record<DungeonTier, string>> = {
 };
 
 /** ダンジョンを選ぶ画面の並び（級の易しい順に並べる） */
-export const DUNGEONS: readonly Dungeon[] = ["shallow", "moss", "deep"];
+export const DUNGEONS: readonly Dungeon[] = [
+  "shallow",
+  "moss",
+  "frost",
+  "deep",
+];
 
 /** 道中で出やすい敵が、ほかの敵の何倍出るか */
 export const FAVORED_WEIGHT = 2;
@@ -45,6 +50,14 @@ export const DUNGEON_DEFS: Readonly<Record<Dungeon, DungeonDef>> = {
     boss: "moss-toad",
     favored: ["jelly", "bat", "rat"],
     description: "苔の大蛙が眠る。跳んでくる赤い床から離れれば勝てる、次の狩り",
+  },
+  frost: {
+    name: "霜の坑道",
+    tier: "intermediate",
+    depth: 13,
+    boss: "frost-wolf",
+    favored: ["bat", "sleeper", "wraith"],
+    description: "霜の大狼が眠る。突進と氷柱。岩角の盾が役に立つ",
   },
   deep: {
     name: "灰の深淵",

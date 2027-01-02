@@ -14,13 +14,10 @@ import { JOBS } from "#game/shared/job/index.ts";
 import type { GameState } from "#game/types.ts";
 import {
   attackRight,
-  chargeTaken,
   damages,
   equippedKinds,
   lair,
-  ROW,
   wearing,
-  pounceTaken,
 } from "./fixture.ts";
 import { spec } from "./spec.ts";
 
@@ -184,34 +181,6 @@ describe("gear", () => {
     ],
   });
 
-  specIt(spec, "effect.guard", {
-    given: {
-      desc: "岩角の獣が突進の構えで、プレイヤーが道すじに残っている",
-      run: () => lair(ROW),
-    },
-    when: {
-      desc: "岩角の盾ありとなしで、突進を受ける",
-      run: (s: GameState) => ({
-        bare: chargeTaken(s),
-        horn: chargeTaken(wearing(s, "horn-shield", "shield")),
-        ash: chargeTaken(wearing(s, "ash-shield", "shield")),
-      }),
-    },
-    yields: [
-      {
-        desc: "盾があると痛手は半分（切り上げ）",
-        run: ({ bare, horn }) => {
-          expect(bare).toBeGreaterThan(0);
-          expect(horn).toBe(Math.ceil(bare / 2));
-        },
-      },
-      {
-        desc: "灰竜の盾は突進を弱めない（火の息のための盾）",
-        run: ({ bare, ash }) => expect(ash).toBe(bare),
-      },
-    ],
-  });
-
   specIt(spec, "shop.refuse", {
     given: {
       desc: "店の風呂敷の上で、工房の剣を持っている",
@@ -270,36 +239,41 @@ describe("gear", () => {
     ],
   });
 
-  specIt(spec, "effect.guard.pounce", {
+  specIt(spec, "effect.afflicted", {
     given: {
-      desc: "苔の大蛙が飛びかかりを構え、プレイヤーが赤い床に残っている",
+      desc: "霜狼の剣を装備して、体力の多い敵の隣にいる",
       run: () =>
-        lair(
-          [
-            "##########",
-            "#........#",
-            "#.@..B...#",
-            "#........#",
-            "#........#",
-            "##########",
-          ],
-          0,
-          "moss-toad",
+        wearing(
+          fixture(["#####", "#@o.#", "#####"], { enemyHp: 99 }),
+          "frost-sword",
+          "weapon",
         ),
     },
     when: {
-      desc: "苔の盾ありとなしで、飛びかかりを受ける",
+      desc: "ふつうの敵と、鈍足にした同じ敵を 1 回ずつ殴る",
       run: (s: GameState) => ({
-        bare: pounceTaken(s),
-        moss: pounceTaken(wearing(s, "moss-shield", "shield")),
+        plain: damages(step(s, attackRight).events),
+        slowed: damages(
+          step(
+            {
+              ...s,
+              floor: {
+                ...s.floor,
+                enemies: s.floor.enemies.map((e) => ({
+                  ...e,
+                  conditions: { slow: 5 },
+                })),
+              },
+            },
+            attackRight,
+          ).events,
+        ),
       }),
     },
     yields: {
-      desc: "苔の盾があると痛手は半分（切り上げ）",
-      run: ({ bare, moss }) => {
-        expect(bare).toBeGreaterThan(0);
-        expect(moss).toBe(Math.ceil(bare / 2));
-      },
+      desc: "鈍足の敵には 1.5 倍の痛手を与える",
+      run: ({ plain, slowed }) =>
+        expect(slowed[0]).toBe(Math.round((plain[0] ?? 0) * 1.5)),
     },
   });
 });

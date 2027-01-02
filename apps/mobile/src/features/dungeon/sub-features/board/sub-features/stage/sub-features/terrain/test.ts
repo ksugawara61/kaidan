@@ -82,6 +82,7 @@ describe("dungeon-terrain", () => {
       run: () => ({
         shallow: transformTerrainLook("shallow"),
         moss: transformTerrainLook("moss"),
+        frost: transformTerrainLook("frost"),
         deep: transformTerrainLook("deep"),
       }),
     },
@@ -91,11 +92,16 @@ describe("dungeon-terrain", () => {
         run: ({ shallow, deep }) => expect(deep).toEqual(shallow),
       },
       {
-        desc: "水苔の岩屋は緑に寄り、明るさは石と同じくらい",
-        run: ({ shallow, moss }) => {
+        desc: "水苔の岩屋は緑に、霜の坑道は青白く寄り、明るさは石と同じくらい",
+        run: ({ shallow, moss, frost }) => {
           const [r = 0, g = 0, b = 0] = rgb(moss.floor.color);
           expect(g).toBeGreaterThan(r);
           expect(g).toBeGreaterThan(b);
+          const [fr = 0, , fb = 0] = rgb(frost.floor.color);
+          expect(fb).toBeGreaterThan(fr);
+          expect(
+            Math.abs(luma(frost.floor.color) - luma(shallow.floor.color)),
+          ).toBeLessThan(24);
           expect(
             Math.abs(luma(moss.floor.color) - luma(shallow.floor.color)),
           ).toBeLessThan(24);

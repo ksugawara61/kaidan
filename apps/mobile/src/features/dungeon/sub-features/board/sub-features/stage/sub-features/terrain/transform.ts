@@ -62,7 +62,7 @@ const STONE: TerrainLookView = {
 };
 
 /**
- * ダンジョンごとの床と壁の色合い。石の質感はそのままに、少しだけ色を寄せる（水苔は緑）。
+ * ダンジョンごとの床と壁の色合い。石の質感はそのままに、少しだけ色を寄せる（水苔は緑、霜は青白）。
  * キャラクターや赤い予告の床が見分けにくくならないよう、明るさは石と同じくらいに保つ
  */
 const LOOKS: Readonly<Record<Dungeon, TerrainLookView>> = {
@@ -71,6 +71,10 @@ const LOOKS: Readonly<Record<Dungeon, TerrainLookView>> = {
   moss: {
     floor: { color: "#b0f49c", remembered: "#243024" },
     wall: { height: 0.7, color: "#c4ffb4", remembered: "#2a3c2c" },
+  },
+  frost: {
+    floor: { color: "#d4e8ff", remembered: "#2a303c" },
+    wall: { height: 0.7, color: "#e4f4ff", remembered: "#343c4a" },
   },
 };
 
