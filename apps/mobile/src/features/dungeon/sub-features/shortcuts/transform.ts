@@ -3,6 +3,7 @@ import type {
   GameSummary,
   ItemKind,
   Shortcut,
+  StaffLook,
   SkillKind,
 } from "@kaidan/core";
 
@@ -13,25 +14,17 @@ const SLOT_COUNT = 3;
 const PAYS = { fullness: "満腹度", hp: "体力" } as const;
 
 /**
- * ショートカットの 3 枠（左から）。icon は絵、badge は右下の数字（矢は残りの本数、技は払う量）、pays は数字の色、
+ * ショートカットの 3 枠（左から）。icon は絵、badge は右下の数字（矢は残りの本数、杖は残りの回数、技は払う量）、pays は数字の色、
  * usable は今使えるか、label は読み上げ。actions は押したときの行動（使えない・空の枠は undefined）
  */
 export type ShortcutsView = {
-  icons: ("plus" | "shot-arrow" | SkillKind)[];
+  icons: ("plus" | "shot-arrow" | StaffLook | SkillKind)[];
   badges: string[];
-  pays: ("arrow" | "fullness" | "hp" | "none")[];
+  pays: ("arrow" | "staff" | "fullness" | "hp" | "none")[];
   usable: boolean[];
   empty: boolean[];
   labels: string[];
   actions: (Action | undefined)[];
-};
-
-/** 登録の一覧。矢の種類（持っていなくても出す）と覚えた技の順。shortcuts は行ごとに枠へ入れる中身 */
-export type ShortcutChoicesView = {
-  shortcuts: Shortcut[];
-  icons: ("shot-arrow" | SkillKind)[];
-  names: string[];
-  notes: string[];
 };
 
 /** 1 枠を画面に出す形（ShortcutsView の 1 列） */
@@ -74,6 +67,41 @@ export const transformArrowSlot = (
   };
 };
 
+/**
+ * 杖の枠。見た目で覚えているので、種類が分からない間は見た目の名前と「?」を出し、振って分かれば種類の名前と回数になる。
+ * 使い切った・手放した・払っていない杖は暗くし、押しても振らない（手番を使わない）
+ */
+export const transformStaffSlot = (
+  summary: GameSummary,
+  /** 枠に覚えている見た目の名前と絵 */
+  options: { appearance: string; look: "violet-staff" | "crooked-staff" },
+): ShortcutSlotView => {
+  const { appearance, look } = options;
+  const staff = summary.staffs.find((s) => s.appearance === appearance);
+  if (!staff)
+    return {
+      icon: look,
+      badge: "",
+      pays: "staff",
+      usable: false,
+      label: `${appearance}（持っていない）`,
+      action: undefined,
+    };
+  const { name, charges, item } = staff;
+  const usable = staff.usable && summary.status === "playing";
+  return {
+    icon: staff.look,
+    badge: charges === undefined ? "?" : `${charges}`,
+    pays: "staff",
+    usable,
+    label:
+      charges === undefined
+        ? `${name}を振る（残りの回数は分からない）`
+        : `${name}を振る（残り ${charges} 回）`,
+    action: usable && item !== undefined ? { type: "use", item } : undefined,
+  };
+};
+
 /** 技の枠。まだ覚えていない技（次の冒険で Lv 1 から始めたときなど）は暗く出す */
 export const transformSkillSlot = (
   summary: GameSummary,
@@ -107,6 +135,7 @@ export const transformShortcuts = (
   const views = Array.from({ length: SLOT_COUNT }, (_, i): ShortcutSlotView => {
     const slot = slots[i];
     if (!slot) return EMPTY;
+    if (slot.type === "staff") return transformStaffSlot(summary, slot);
     return slot.type === "arrow"
       ? transformArrowSlot(summary, slot.kind)
       : transformSkillSlot(summary, slot.skill);
@@ -122,33 +151,21 @@ export const transformShortcuts = (
   };
 };
 
-/** 登録の一覧に、矢の種類と覚えた技を並べる */
-export const transformShortcutChoices = (
-  summary: GameSummary,
-): ShortcutChoicesView => {
-  const arrows = summary.arrows.map((a) => ({
-    shortcut: { type: "arrow", kind: a.kind } as const,
-    icon: "shot-arrow" as const,
-    name: a.name,
-    note: `残り ${a.count} 本`,
-  }));
-  const skills = summary.skills.map((k) => ({
-    shortcut: { type: "skill", skill: k.kind } as const,
-    icon: k.kind,
-    name: k.name,
-    note: `${PAYS[k.pays]} ${k.cost}・${k.description}`,
-  }));
-  const rows = [...arrows, ...skills];
-  return {
-    shortcuts: rows.map((r) => r.shortcut),
-    icons: rows.map((r) => r.icon),
-    names: rows.map((r) => r.name),
-    notes: rows.map((r) => r.note),
-  };
-};
-
 /** 枠に入れ替えたあとの並び（空の枠は undefined） */
 export type SlotsView = (Shortcut | undefined)[];
+
+/**
+ * 保存した枠のうち、ほかの冒険（シードの違う冒険）で登録した杖の枠を空にした並び。
+ * 杖の見た目は冒険ごとに入れ替わるので、次の冒険に残すと枠から正体が分かってしまう。「続きから」は同じシードなので残る
+ */
+export const transformLiveSlots = (
+  slots: readonly (Shortcut | undefined)[],
+  /** 今の冒険のシード */
+  options: { seed: number },
+): SlotsView =>
+  slots.map((slot) =>
+    slot?.type === "staff" && slot.run !== options.seed ? undefined : slot,
+  );
 
 /**
  * index 番目の枠に shortcut を入れた（undefined なら空にした）並びを返す。

@@ -1,4 +1,10 @@
-import { type GameState, newGame, summarizeGame } from "@kaidan/core";
+import {
+  type GameState,
+  type ItemKind,
+  newGame,
+  type Shortcut,
+  summarizeGame,
+} from "@kaidan/core";
 import type { Meta, StoryObj } from "@storybook/react";
 import { Shortcuts } from ".";
 import { setShortcutsData } from "./datasources/shortcuts";
@@ -102,6 +108,64 @@ export const Warrior: Story = {
           { type: "skill", skill: "smash" },
           undefined,
           { type: "skill", skill: "roar" },
+        ],
+      }),
+  ],
+};
+
+/** 杖 1 本 */
+const staff = (id: number, kind: ItemKind, count: number) => ({
+  id,
+  kind,
+  count,
+  plus: 0,
+});
+
+/**
+ * 杖を持つ魔法使い。眠りの杖（振って分かった・残り 3 回）、分からない雷の杖、使い切った鈍足の杖。
+ * 鈍足の杖の前に拾った雷の杖は種類が分からないので、見た目の名前と「?」で出る
+ */
+const staffs: GameState = (() => {
+  const state = newGame(SEED, "mage");
+  return {
+    ...state,
+    knowledge: {
+      ...state.knowledge,
+      identified: ["staff-sleep", "staff-slow"],
+    },
+    bag: {
+      ...state.bag,
+      inventory: [
+        ...state.bag.inventory,
+        staff(901, "staff-bolt", 5),
+        staff(902, "staff-sleep", 3),
+        staff(903, "staff-slow", 0),
+      ],
+    },
+  };
+})();
+
+/** その冒険の杖の枠（見た目の名前と絵・シード） */
+const staffSlot = (kind: ItemKind): Shortcut => {
+  const look = staffs.knowledge.appearances[kind];
+  return {
+    type: "staff",
+    appearance: look?.name ?? "",
+    look: look?.look === "crooked-staff" ? "crooked-staff" : "violet-staff",
+    run: staffs.seed,
+  };
+};
+
+/** 分からない杖（?）・分かった杖（残り 3 回）・使い切った杖（0 回で暗い） */
+export const Staffs: Story = {
+  args: { summary: summarizeGame(staffs), onAction: () => undefined },
+  loaders: [
+    () =>
+      setShortcutsData({
+        mage: [
+          staffSlot("staff-bolt"),
+          staffSlot("staff-sleep"),
+          staffSlot("staff-slow"),
         ],
       }),
   ],

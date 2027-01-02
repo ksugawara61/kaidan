@@ -30,6 +30,7 @@ export type { Job, SkillKind } from "./shared/job/types.ts";
 export type {
   Appearance,
   ItemLook,
+  StaffLook,
   Knowledge,
 } from "./sub-domains/knowledge/types.ts";
 

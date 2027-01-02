@@ -13,8 +13,10 @@ export type ItemLook =
   | "gray-vial"
   | "tablet"
   | "tomb"
-  | "violet-staff"
-  | "crooked-staff";
+  | StaffLook;
+
+/** 杖の見た目の絵 */
+export type StaffLook = "violet-staff" | "crooked-staff";
 
 export type Appearance = { readonly name: string; readonly look: ItemLook };
 

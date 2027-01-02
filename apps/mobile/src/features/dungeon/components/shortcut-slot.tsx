@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Icon } from "./icon";
 
 type Props = {
-  /** 空の枠は plus、矢は shot-arrow、技は技の種類と同じ名前の絵 */
+  /** 空の枠は plus、矢は shot-arrow、杖は見た目の絵、技は技の種類と同じ名前の絵 */
   icon:
     | "plus"
     | "shot-arrow"
@@ -14,11 +14,13 @@ type Props = {
     | "pray"
     | "smash"
     | "sweep"
-    | "roar";
-  /** 右下の数字。矢は残りの本数、技は払う量。空の枠・まだ覚えていない技は空 */
+    | "roar"
+    | "violet-staff"
+    | "crooked-staff";
+  /** 右下の数字。矢は残りの本数、杖は残りの回数（種類が分からなければ ?）、技は払う量。空の枠・まだ覚えていない技・持っていない杖は空 */
   badge: string;
-  /** 数字の色。arrow は白、fullness は満腹度の橙、hp は体力の赤 */
-  pays: "arrow" | "fullness" | "hp" | "none";
+  /** 数字の色。arrow・staff は白、fullness は満腹度の橙、hp は体力の赤 */
+  pays: "arrow" | "staff" | "fullness" | "hp" | "none";
   /** 今使える。使えないときは暗くし、押しても何もしない（長押しで入れ替えはできる） */
   usable: boolean;
   /** 空の枠（点線の縁） */
@@ -33,13 +35,14 @@ type Props = {
 /** 数字の色 */
 const BADGE = {
   arrow: "#fbf8ee",
+  staff: "#fbf8ee",
   fullness: "#ffc46b",
   hp: "#ff8a7a",
   none: "#fbf8ee",
 } as const;
 
 /**
- * ショートカットの 1 枠。丸いボタンの真ん中に矢か技の絵、右下に残りの本数か払う量を出す。
+ * ショートカットの 1 枠。丸いボタンの真ん中に矢・杖・技の絵、右下に残りの本数・回数か払う量を出す。
  * 押すと使い（空の枠なら登録の一覧を開く）、長押しで入れ替える
  */
 export const ShortcutSlot: FC<Props> = ({

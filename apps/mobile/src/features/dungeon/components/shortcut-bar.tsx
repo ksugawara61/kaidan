@@ -15,11 +15,13 @@ type Props = {
     | "smash"
     | "sweep"
     | "roar"
+    | "violet-staff"
+    | "crooked-staff"
   )[];
   /** 枠ごとの右下の数字（icons と同じ並び） */
   badges: readonly string[];
   /** 枠ごとの数字の色（icons と同じ並び） */
-  pays: readonly ("arrow" | "fullness" | "hp" | "none")[];
+  pays: readonly ("arrow" | "staff" | "fullness" | "hp" | "none")[];
   /** 枠ごとに今使えるか（icons と同じ並び） */
   usable: readonly boolean[];
   /** 枠ごとに空か（icons と同じ並び） */

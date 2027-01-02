@@ -10,6 +10,8 @@ const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
   jobName: "剣士",
   skills: [],
   arrows: [],
+  staffs: [],
+  seed: 1,
   dungeonName: "灰の深淵",
   depth: 4,
   goalDepth: 25,

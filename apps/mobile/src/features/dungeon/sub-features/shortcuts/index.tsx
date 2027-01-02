@@ -1,8 +1,8 @@
 import type { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { ShortcutBar } from "../../components/shortcut-bar";
-import { ShortcutPicker } from "../../components/shortcut-picker";
 import { type Params as Props, useService } from "./service";
+import { Picker } from "./sub-features/picker";
 
 /**
  * 攻撃のボタンの上の 3 つのショートカット（矢と技）と、枠に登録する一覧。
@@ -25,8 +25,9 @@ export const Shortcuts: FC<Props> = (props) => {
         onLongPress={s.handleLongPress}
       />
       {s.picker && (
-        <ShortcutPicker
+        <Picker
           {...s.picker}
+          summary={s.summary}
           onChoose={s.handleChoose}
           onClear={s.handleClear}
           onClose={s.handleClose}
