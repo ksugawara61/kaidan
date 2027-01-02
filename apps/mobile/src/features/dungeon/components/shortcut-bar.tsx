@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ShortcutSlot } from "./shortcut-slot";
 
 type Props = {
@@ -30,13 +30,20 @@ type Props = {
   labels: readonly string[];
   /** 冒険が終わった（押せなくする） */
   disabled: boolean;
+  /** 編集中（枠を押すと使わずに登録の一覧を開く）。枠の縁を金色にし、「編集」を「やめる」にする */
+  editMode: boolean;
   /** i 番目の枠を押した */
   onPress: (index: number) => void;
+  /** 「編集」を押した（編集中を始める・終える） */
+  onEdit: () => void;
   /** i 番目の枠を長押しした（入れ替える） */
   onLongPress: (index: number) => void;
 };
 
-/** 攻撃のボタンの上、降りる・拾うの枠のさらに上に並べる 3 つのショートカット */
+/**
+ * 攻撃のボタンの上、降りる・拾うの枠のさらに上に並べる 3 つのショートカット。
+ * 左端の「編集」を押すと、枠を押して入れ替え・外すができる（長押しの効かない環境でも）
+ */
 export const ShortcutBar: FC<Props> = ({
   icons,
   badges,
@@ -45,10 +52,26 @@ export const ShortcutBar: FC<Props> = ({
   empty,
   labels,
   disabled,
+  editMode,
   onPress,
+  onEdit,
   onLongPress,
 }) => (
   <View style={[styles.root, disabled && styles.disabled]}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={
+        editMode ? "編集をやめる" : "ショートカットを編集する"
+      }
+      accessibilityState={{ selected: editMode }}
+      disabled={disabled}
+      style={[styles.edit, editMode && styles.editing]}
+      onPress={onEdit}
+    >
+      <Text style={[styles.editText, editMode && styles.editingText]}>
+        {editMode ? "やめる" : "編集"}
+      </Text>
+    </Pressable>
     {icons.map((icon, i) => (
       <ShortcutSlot
         // 枠は増えも並べ替えもしないので位置で区別する
@@ -59,6 +82,7 @@ export const ShortcutBar: FC<Props> = ({
         usable={usable[i] ?? false}
         empty={empty[i] ?? true}
         disabled={disabled}
+        editMode={editMode}
         accessibilityLabel={labels[i] ?? ""}
         onPress={() => onPress(i)}
         onLongPress={() => onLongPress(i)}
@@ -68,6 +92,21 @@ export const ShortcutBar: FC<Props> = ({
 );
 
 const styles = StyleSheet.create({
-  root: { flexDirection: "row", gap: 8 },
+  root: { alignItems: "center", flexDirection: "row", gap: 8 },
   disabled: { opacity: 0.4 },
+  // 枠より小さい文字のボタン。編集中は枠と同じ金色にする
+  edit: {
+    backgroundColor: "rgba(20, 22, 40, 0.72)",
+    borderColor: "#8d92b8",
+    borderRadius: 6,
+    borderWidth: 1,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+  },
+  editing: {
+    backgroundColor: "rgba(224, 184, 79, 0.9)",
+    borderColor: "#e0b84f",
+  },
+  editText: { color: "#e8e8f0", fontFamily: "DotGothic16", fontSize: 13 },
+  editingText: { color: "#1a1a2e" },
 });

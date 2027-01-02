@@ -5,7 +5,7 @@ import { type Params as Props, useService } from "./service";
 import { Picker } from "./sub-features/picker";
 
 /**
- * 攻撃のボタンの上の 3 つのショートカット（矢と技）と、枠に登録する一覧。
+ * 攻撃のボタンの上の 3 つのショートカット（矢・杖・技）と、枠の左の「編集」、枠に登録する一覧。
  * 右下のボタン（持ち物・向き・攻撃・降りる・拾う。children）をその下に置き、階段・足元の道具で出るボタンと重ならないようにする
  */
 export const Shortcuts: FC<Props> = (props) => {
@@ -21,7 +21,9 @@ export const Shortcuts: FC<Props> = (props) => {
         empty={s.empty}
         labels={s.labels}
         disabled={s.disabled}
+        editMode={s.editMode}
         onPress={s.handlePress}
+        onEdit={s.handleToggleEdit}
         onLongPress={s.handleLongPress}
       />
       {s.picker && (

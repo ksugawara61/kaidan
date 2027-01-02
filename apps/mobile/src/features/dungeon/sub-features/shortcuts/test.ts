@@ -285,4 +285,33 @@ describe("dungeon-shortcuts", () => {
         expect(next).toEqual([undefined, FIREBALL, ARROW]),
     },
   });
+
+  specIt(spec, "shortcuts.edit", {
+    given: {
+      desc: "1 枠目に矢、2 枠目に火の玉を登録し、3 枠目は空",
+      run: () => [ARROW, FIREBALL, undefined],
+    },
+    when: {
+      desc: "編集中でないときと、編集中のときに 3 枠を画面に出す形にする",
+      run: (slots: (Shortcut | undefined)[]) =>
+        [false, true].map((editing) =>
+          transformShortcuts(summary() as GameSummary, slots, { editing }),
+        ),
+    },
+    yields: [
+      {
+        desc: "編集中でなければ、空の 3 枠目だけが押すと登録の一覧を開く",
+        run: ([playing]) =>
+          expect(playing?.opens).toEqual([false, false, true]),
+      },
+      {
+        desc: "編集中は、どの枠も押すと登録の一覧を開き、矢も火の玉も使わない",
+        run: ([, editing]) =>
+          expect([editing?.opens, editing?.actions]).toEqual([
+            [true, true, true],
+            [undefined, undefined, undefined],
+          ]),
+      },
+    ],
+  });
 });

@@ -14,7 +14,8 @@ export const Picker: FC<Props> = (props) => {
       notes={s.notes}
       hint={s.hint}
       current={s.current}
-      clearable={s.clearable}
+      clearNote={s.clearNote}
+      tip={s.tip}
       onChoose={s.handleChoose}
       onClear={s.handleClear}
       onClose={s.handleClose}
