@@ -27,7 +27,10 @@ describe("gather", () => {
       desc: "たくさんのシードで道中の階を作る",
       run: () =>
         SEEDS.map((seed) =>
-          buildFloor(createRng(seed), 1 + (seed % 10), PLAYER, 1),
+          buildFloor(createRng(seed), 1 + (seed % 10), PLAYER, {
+            firstId: 1,
+            dungeon: "deep",
+          }),
         ),
     },
     yields: [

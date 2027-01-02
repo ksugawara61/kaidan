@@ -2,8 +2,8 @@
  * ボットに何回も冒険させ、結果を Markdown で出す。
  * pnpm --filter @kaidan/sim sim -- --runs 1000 --from 1 --job mage
  * job は swordsman（剣士・既定）・warrior（戦士）・mage（魔法使い）・priest（僧侶）。
- * dungeon は deep（灰の深淵・地下 25 階・既定）・shallow（岩角の洞・地下 5 階）。
- * weapon（horn-sword・ash-sword）と shield（horn-shield・ash-shield）で工房の装備を持ち込む
+ * dungeon は deep（灰の深淵・地下 25 階・既定）・shallow（岩角の洞・地下 5 階）・moss（水苔の岩屋・地下 7 階）・frost（霜の坑道・地下 13 階）。
+ * weapon（horn-sword・moss-sword・frost-sword・ash-sword）と shield（horn-shield・moss-shield・frost-shield・ash-shield）で工房の装備を持ち込む
  */
 import { parseArgs } from "node:util";
 import { summarize, toMarkdown } from "./report/report.ts";

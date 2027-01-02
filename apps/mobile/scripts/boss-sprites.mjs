@@ -9,6 +9,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { POSES } from "./enemies/poses.mjs";
 import { ashDragon, hornedBeast } from "./enemies/rigs/boss.mjs";
+import { mossToad } from "./enemies/rigs/toad.mjs";
+import { frostWolf } from "./enemies/rigs/wolf.mjs";
 import { paint, writeSheet } from "./pixel-art.mjs";
 
 const SIZE = 64;
@@ -19,7 +21,12 @@ const OUT = resolve(
 );
 
 /** 種類の順。アプリの BOSS_ROWS と同じ順に並べる */
-const BOSSES = { "horned-beast": hornedBeast, "ash-dragon": ashDragon };
+const BOSSES = {
+  "horned-beast": hornedBeast,
+  "ash-dragon": ashDragon,
+  "moss-toad": mossToad,
+  "frost-wolf": frostWolf,
+};
 
 /** 1 体の 3 段の向き。横向きは関数そのもの、正面・背面は .front・.back */
 const VIEWS = [(f) => f, (f) => f.front, (f) => f.back];

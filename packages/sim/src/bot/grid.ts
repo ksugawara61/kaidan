@@ -43,14 +43,21 @@ const calmKeeperAt = (state: GameState, p: Pos): boolean =>
   !state.floor.shop.angry &&
   enemyAt(state.floor.enemies, p)?.id === state.floor.shop.keeper;
 
-/** 探索済みで、p から角をまたがずに 1 歩で行けるマス（怒っていない店主のマスは除く）と、その向き */
-const neighbors = (state: GameState, p: Pos) =>
+/**
+ * 探索済みで、p から角をまたがずに 1 歩で行けるマス（怒っていない店主のマスと、blocked のマスは除く）と、その向き
+ */
+const neighbors = (
+  state: GameState,
+  p: Pos,
+  blocked: (p: Pos) => boolean = () => false,
+) =>
   STEPS.flatMap((s) => {
     const n = { x: p.x + s.x, y: p.y + s.y };
     const ok =
       state.floor.explored[tileIndex(state.floor.map, n)] === true &&
       canStep(state, p, s) &&
-      !calmKeeperAt(state, n);
+      !calmKeeperAt(state, n) &&
+      !blocked(n);
     return ok ? [{ pos: n, dir: s.dir }] : [];
   });
 
@@ -61,31 +68,34 @@ const expandLevel = (
   state: GameState,
   frontier: readonly Step[],
   seen: Set<number>,
-  goal: (p: Pos) => boolean,
+  search: { goal: (p: Pos) => boolean; blocked?: (p: Pos) => boolean },
 ): Dir | Step[] => {
+  const { goal, blocked } = search;
   const next: Step[] = [];
   for (const { pos, dir } of frontier) {
     const key = tileIndex(state.floor.map, pos);
     if (seen.has(key)) continue;
     seen.add(key);
     if (goal(pos)) return dir;
-    for (const n of neighbors(state, pos)) next.push({ pos: n.pos, dir });
+    for (const n of neighbors(state, pos, blocked))
+      next.push({ pos: n.pos, dir });
   }
   return next;
 };
 
 /**
  * プレイヤーから、探索済みのマスだけを通って goal を満たすマスへの最短経路の 1 歩目の向き。
- * 敵のいるマスも通れるとみなす（そこへ向かうと殴って道をあける）。見つからなければ undefined
+ * 敵のいるマスも通れるとみなす（そこへ向かうと殴って道をあける）。blocked のマスは通らない。見つからなければ undefined
  */
 export const firstStepTo = (
   state: GameState,
   goal: (p: Pos) => boolean,
+  blocked?: (p: Pos) => boolean,
 ): Dir | undefined => {
   const seen = new Set([tileIndex(state.floor.map, state.hero.player.pos)]);
-  let frontier: Step[] = neighbors(state, state.hero.player.pos);
+  let frontier: Step[] = neighbors(state, state.hero.player.pos, blocked);
   while (frontier.length > 0 && seen.size < MAX_SEARCH) {
-    const expanded = expandLevel(state, frontier, seen, goal);
+    const expanded = expandLevel(state, frontier, seen, { goal, blocked });
     if (typeof expanded === "string") return expanded;
     frontier = expanded;
   }

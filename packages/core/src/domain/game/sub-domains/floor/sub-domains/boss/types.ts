@@ -3,13 +3,14 @@ import type { BossMove } from "#shared/gear/types.ts";
 
 /**
  * 大技の予告。cells の床が赤くなり、ボスが wait 回動くと放つ（その前にプレイヤーはよけられる）。
- * dir は放つ向き（突進・火の息）
+ * dir は放つ向き（突進・火の息）、target は飛びかかりで着地する所（予告したときのプレイヤーの位置）
  */
 export type Telegraph = {
   readonly move: BossMove;
   readonly cells: readonly Pos[];
   readonly wait: number;
   readonly dir: Dir;
+  readonly target?: Pos;
 };
 
 /** 眠り・鈍足のように、ボスに効く時間が短く、かけるたびに効きにくくなる状態異常 */

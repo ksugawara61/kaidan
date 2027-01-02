@@ -53,7 +53,12 @@ export const goDown = (
     ...built
   } = lair
     ? buildLair(state.dungeon, { ...player, hp }, state.nextId)
-    : buildFloor(rng, depth, { ...player, hp }, state.nextId);
+    : buildFloor(
+        rng,
+        depth,
+        { ...player, hp },
+        { firstId: state.nextId, dungeon: state.dungeon },
+      );
   const line = how.line.replace("{depth}", String(depth));
   return updateVision({
     ...state,

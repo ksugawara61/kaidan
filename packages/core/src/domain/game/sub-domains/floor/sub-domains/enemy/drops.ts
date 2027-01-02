@@ -25,6 +25,8 @@ export const ENEMY_DROPS: Readonly<Partial<Record<EnemyKind, MaterialDrop>>> = {
   berserker: { rare: "scrap" },
   knight: { rare: "scrap" },
   "horned-beast": { sure: { "rock-horn": 2, "beast-hide": 2 } },
+  "moss-toad": { sure: { "moss-hide": 3, "toad-web": 1 } },
+  "frost-wolf": { sure: { "frost-pelt": 3, "ice-fang": 1 } },
   "ash-dragon": { sure: { "ash-scale": 3, "ash-fang": 1 } },
 };
 

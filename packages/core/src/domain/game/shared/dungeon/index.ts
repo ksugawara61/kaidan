@@ -12,6 +12,8 @@ export type DungeonDef = {
   readonly depth: number;
   /** 最下階で待つボス */
   readonly boss: EnemyKind;
+  /** 道中で出やすい敵（その深さに出る敵のうち、この敵が FAVORED_WEIGHT 倍出る） */
+  readonly favored?: readonly EnemyKind[];
   readonly description: string;
 };
 
@@ -23,7 +25,15 @@ export const DUNGEON_TIERS: Readonly<Record<DungeonTier, string>> = {
 };
 
 /** ダンジョンを選ぶ画面の並び（級の易しい順に並べる） */
-export const DUNGEONS: readonly Dungeon[] = ["shallow", "deep"];
+export const DUNGEONS: readonly Dungeon[] = [
+  "shallow",
+  "moss",
+  "frost",
+  "deep",
+];
+
+/** 道中で出やすい敵が、ほかの敵の何倍出るか */
+export const FAVORED_WEIGHT = 2;
 
 export const DUNGEON_DEFS: Readonly<Record<Dungeon, DungeonDef>> = {
   shallow: {
@@ -33,6 +43,22 @@ export const DUNGEON_DEFS: Readonly<Record<Dungeon, DungeonDef>> = {
     boss: "horned-beast",
     description: "岩角の獣が眠る。突進をよければ勝てる、最初の狩り",
   },
+  moss: {
+    name: "水苔の岩屋",
+    tier: "beginner",
+    depth: 7,
+    boss: "moss-toad",
+    favored: ["jelly", "bat", "rat"],
+    description: "苔の大蛙が眠る。跳んでくる赤い床から離れれば勝てる、次の狩り",
+  },
+  frost: {
+    name: "霜の坑道",
+    tier: "intermediate",
+    depth: 13,
+    boss: "frost-wolf",
+    favored: ["bat", "sleeper", "wraith"],
+    description: "霜の大狼が眠る。突進と氷柱。岩角の盾が役に立つ",
+  },
   deep: {
     name: "灰の深淵",
     tier: "advanced",
@@ -41,6 +67,10 @@ export const DUNGEON_DEFS: Readonly<Record<Dungeon, DungeonDef>> = {
     description: "灰の竜が眠る。長い旅の果てに待つ大物",
   },
 };
+
+/** 道中で出やすい敵 */
+export const favoredEnemies = (dungeon: Dungeon): readonly EnemyKind[] =>
+  DUNGEON_DEFS[dungeon].favored ?? [];
 
 /** 最下階（ボスのいる大部屋）の深さ */
 export const goalDepth = (dungeon: Dungeon): number =>

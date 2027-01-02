@@ -262,4 +262,43 @@ describe("enemy", () => {
         expect(Math.abs(rate * 100 - RARE_DROP_PERCENT)).toBeLessThan(2),
     },
   });
+
+  specIt(spec, "kinds.favored", {
+    given: {
+      desc: "水苔の岩屋（ゼリー・コウモリ・ネズミが出やすい）",
+      run: () => ({ kinds: ["jelly", "bat", "rat"] as const, weight: 2 }),
+    },
+    when: {
+      desc: "地下 3 階に出る敵の並びを見る",
+      run: (favored: {
+        kinds: readonly ("jelly" | "bat" | "rat")[];
+        weight: number;
+      }) => ({
+        plain: enemyKindsAt(3),
+        moss: enemyKindsAt(3, favored),
+      }),
+    },
+    yields: [
+      {
+        desc: "出やすい敵は 2 つずつ、ほかの敵は 1 つずつ並ぶ",
+        run: ({ plain, moss }) => {
+          const count = (k: string) => moss.filter((m) => m === k).length;
+          expect(["jelly", "bat", "rat"].map(count)).toEqual([2, 2, 2]);
+          expect(count("orc")).toBe(1);
+          expect(moss).toHaveLength(plain.length + 3);
+        },
+      },
+      {
+        desc: "出やすい敵がなければ、出る敵を 1 つずつ並べた今までの並び",
+        run: ({ plain }) =>
+          expect(plain).toEqual(
+            (Object.keys(ENEMY_STATS) as (keyof typeof ENEMY_STATS)[]).filter(
+              (k) =>
+                ENEMY_STATS[k].minDepth <= 3 &&
+                3 <= (ENEMY_STATS[k].maxDepth ?? Number.POSITIVE_INFINITY),
+            ),
+          ),
+      },
+    ],
+  });
 });

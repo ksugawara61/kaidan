@@ -6,6 +6,8 @@ import type { Actor, Dir, Enemy, EnemyKind, Floor, Pos } from "@kaidan/core";
  */
 const BIG_KINDS: ReadonlySet<EnemyKind> = new Set([
   "horned-beast",
+  "moss-toad",
+  "frost-wolf",
   "ash-dragon",
 ]);
 

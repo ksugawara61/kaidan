@@ -64,7 +64,7 @@ export const newGame = (
   const rng = createRng(seedToState(seed));
   const { base } = JOB_DEFS[job];
   const player = { id: 0, ...base, maxHp: base.hp };
-  const floor = buildFloor(rng, 1, player, 1);
+  const floor = buildFloor(rng, 1, player, { firstId: 1, dungeon });
   // 乱数を引く順は職業が入る前と同じにする（同じシードなら剣士は同じ冒険になる）
   const rngState = rng.state();
   // パンを 1 つ持って始める

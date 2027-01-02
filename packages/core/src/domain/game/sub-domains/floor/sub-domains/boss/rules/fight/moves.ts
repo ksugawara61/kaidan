@@ -1,5 +1,8 @@
 import { add, DIRS, isWalkable, samePos } from "#game/shared/grid/index.ts";
-import { BOSS_KITS } from "#game/sub-domains/floor/sub-domains/boss/index.ts";
+import {
+  BOSS_KITS,
+  BOSS_MOVES,
+} from "#game/sub-domains/floor/sub-domains/boss/index.ts";
 import {
   cellsAt,
   enemyCenter,
@@ -9,6 +12,8 @@ import {
 import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
 import type { Dir, GameState, Pos } from "#game/types.ts";
 import type { BossMove } from "#shared/gear/types.ts";
+import { icicleCells } from "../icicles/index.ts";
+import { canEscape, pounceCells } from "../leap/index.ts";
 
 /** 突進で進む最大のマス数 */
 export const CHARGE_RANGE = 10;
@@ -104,18 +109,30 @@ const breathCells = (state: GameState, boss: Enemy, dir: Dir): Pos[] => {
 };
 
 /**
- * 大技が届くマスと向き。突進はプレイヤーへの縦横の向き、火の息は 8 方向の向き、なぎ払いは周り 1 マス
+ * 大技が届くマスと向き。突進はプレイヤーへの縦横の向き、火の息は 8 方向の向き、なぎ払いは周り 1 マス、
+ * 飛びかかりはプレイヤーの周り 3 × 3（target に着地する）、氷柱落としはプレイヤーの周りの市松模様
  */
 export const moveArea = (
   state: GameState,
   boss: Enemy,
   move: BossMove,
-): { cells: Pos[]; dir: Dir } => {
+): { cells: Pos[]; dir: Dir; target?: Pos } => {
   const target = state.hero.player.pos;
+  if (move === "pounce")
+    return {
+      cells: pounceCells(state, boss),
+      dir: facingTo(boss, target, false),
+      target,
+    };
   if (move === "charge") {
     const dir = facingTo(boss, target, true);
     return { cells: chargeCells(state, boss, dir), dir };
   }
+  if (move === "icicles")
+    return {
+      cells: icicleCells(state, boss),
+      dir: facingTo(boss, target, false),
+    };
   if (move === "breath") {
     const dir = facingTo(boss, target, false);
     return { cells: breathCells(state, boss, dir), dir };
@@ -123,11 +140,19 @@ export const moveArea = (
   return { cells: around(state, boss, 1), dir: facingTo(boss, target, false) };
 };
 
-/** ボスの持ち技のうち、届くところにプレイヤーがいる大技（届くマスと向きつき） */
+/**
+ * ボスの持ち技のうち、届くところにプレイヤーがいる大技（届くマスと向きつき）。
+ * fair の大技は、溜めのあいだに歩いて赤い床の外へ出られるときだけ
+ */
 export const movesInReach = (
   state: GameState,
   boss: Enemy,
 ): ({ move: BossMove } & ReturnType<typeof moveArea>)[] =>
   (BOSS_KITS[boss.kind] ?? [])
     .map((move) => ({ move, ...moveArea(state, boss, move) }))
-    .filter((m) => m.cells.some((c) => samePos(c, state.hero.player.pos)));
+    .filter((m) => m.cells.some((c) => samePos(c, state.hero.player.pos)))
+    .filter(
+      (m) =>
+        !BOSS_MOVES[m.move].fair ||
+        canEscape(state, m.cells, BOSS_MOVES[m.move].windup),
+    );

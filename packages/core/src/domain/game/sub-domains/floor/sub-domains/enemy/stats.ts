@@ -1,37 +1,5 @@
-import type { EnemyKind, Speed } from "#game/shared/actor/types.ts";
-
-/**
- * 特技。split: 傷つくと分裂する。steal: 殴る代わりに道具を盗んで遠くへ逃げる。
- * rust: 殴ると装備が錆びる。magic: 離れた一直線上から魔法を撃つ。
- * drain: 殴るとレベルを下げることがある。dormant: 眠っていて、隣に来ると起きる。
- * shop: 店主。怒らせるまで動かない（shop/rules）。
- * 封印されると使えない
- */
-export type Ability =
-  | "split"
-  | "steal"
-  | "rust"
-  | "magic"
-  | "drain"
-  | "dormant"
-  | "shop";
-
-export type EnemyStats = {
-  readonly name: string;
-  readonly hp: number;
-  readonly atk: number;
-  readonly def: number;
-  /** 地下 1 階で倒したときの経験値 */
-  readonly xp: number;
-  /** この深さから出る */
-  readonly minDepth: number;
-  /** この階より深くには出ない（浅い階の弱い敵）。ないなら底まで出る */
-  readonly maxDepth?: number;
-  readonly speed: Speed;
-  readonly ability?: Ability;
-  /** 占めるマスの一辺。ボスは 2（2 × 2 マス）、ほかは 1（省く）。pos は左上のマス（domain/enemy/footprint） */
-  readonly size?: number;
-};
+import type { EnemyKind } from "#game/shared/actor/types.ts";
+import type { EnemyStats } from "./types.ts";
 
 export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
   rat: {
@@ -197,6 +165,28 @@ export const ENEMY_STATS: Readonly<Record<EnemyKind, EnemyStats>> = {
     hp: 120,
     atk: 7,
     def: 2,
+    xp: 0,
+    minDepth: 999,
+    speed: "normal",
+    size: 2,
+  },
+  /** 水苔の岩屋（地下 7 階）のボス */
+  "moss-toad": {
+    name: "苔の大蛙",
+    hp: 160,
+    atk: 10,
+    def: 3,
+    xp: 0,
+    minDepth: 999,
+    speed: "normal",
+    size: 2,
+  },
+  /** 霜の坑道（地下 13 階）のボス */
+  "frost-wolf": {
+    name: "霜の大狼",
+    hp: 280,
+    atk: 16,
+    def: 6,
     xp: 0,
     minDepth: 999,
     speed: "normal",

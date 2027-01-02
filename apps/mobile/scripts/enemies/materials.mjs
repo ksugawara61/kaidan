@@ -48,9 +48,19 @@ export const C = {
   belly: ramp("#4e4034", "#80705a", "#ae9c7e", "#dccca6"),
   wing: ramp("#2a1a1a", "#4a2e2c", "#6e4840", "#9a6c5e"),
   wingDark: ramp("#1a1010", "#2e1e1e", "#46302e", "#62463e"),
+  // 苔の大蛙
+  toad: ramp("#24301e", "#485a34", "#6e844a", "#a2b270"),
+  toadDark: ramp("#18201a", "#30402a", "#4a5e3a", "#6e8454"),
+  toadBelly: ramp("#5a5a3a", "#8e8c5e", "#bab68a", "#e2dcb4"),
+  moss: ramp("#143a1c", "#2a6a30", "#4a9a44", "#8ad070"),
+  // 霜の大狼
+  frost: ramp("#3e4a5e", "#7a8ca6", "#b4c6dc", "#eaf4ff"),
+  frostDark: ramp("#263040", "#4a5a72", "#72849e", "#a2b4cc"),
+  ice: ramp("#4a7ea8", "#8cc4ea", "#c8ecff", "#ffffff"),
   // 光るもの（flat で塗る）
   eye: ramp("#ffe070", "#ffe070", "#ffe070", "#ffffff"),
   glow: ramp("#ff4030", "#ff5040", "#ff7060", "#ffd0b0"),
+  iceGlow: ramp("#60d0ff", "#80dcff", "#b0ecff", "#ffffff"),
   orb: ramp("#3a68c8", "#6aa0ff", "#b0d4ff", "#ffffff"),
   dark: ramp("#0c0a0e", "#16121a", "#221c26", "#30283a"),
   flame: ramp("#a02810", "#e05a1c", "#ff9a30", "#fff0a0"),

@@ -17,7 +17,8 @@ import { nameOf } from "#game/sub-domains/knowledge/rules/index.ts";
 import type { GameState, Pos } from "#game/types.ts";
 import type { Rng } from "#shared/rng/index.ts";
 import { enemyAt, enemyCells } from "../footprint.ts";
-import { type Ability, ENEMY_STATS } from "../stats.ts";
+import { ENEMY_STATS } from "../stats.ts";
+import type { Ability } from "../types.ts";
 import type { Enemy } from "../types.ts";
 
 /** 影の術師の魔法が届くマス数 */

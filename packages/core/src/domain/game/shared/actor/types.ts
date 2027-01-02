@@ -31,6 +31,8 @@ export type EnemyKind =
   | "knight"
   | "shopkeeper"
   | "horned-beast"
+  | "moss-toad"
+  | "frost-wolf"
   | "ash-dragon";
 
 /** 速さ。ふつうは 1 ターンに 1 回、速いと 2 回、遅いと 2 ターンに 1 回動く */

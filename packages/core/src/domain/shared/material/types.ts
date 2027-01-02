@@ -4,6 +4,10 @@ export type MaterialKind =
   | "beast-hide"
   | "ash-scale"
   | "ash-fang"
+  | "moss-hide"
+  | "toad-web"
+  | "frost-pelt"
+  | "ice-fang"
   | "bone"
   | "scrap";
 
@@ -15,7 +19,11 @@ export type GearKind =
   | "horn-sword"
   | "horn-shield"
   | "ash-sword"
-  | "ash-shield";
+  | "ash-shield"
+  | "moss-sword"
+  | "moss-shield"
+  | "frost-sword"
+  | "frost-shield";
 
 /** 冒険に持ち込む工房の装備。武器と盾を 1 つずつまで */
 export type Loadout = Readonly<Partial<Record<"weapon" | "shield", GearKind>>>;

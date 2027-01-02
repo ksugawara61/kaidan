@@ -37,11 +37,15 @@ const freeCells = (room: RoomRect, taken: readonly Pos[]): Pos[] => {
 export const houseSpawns = (
   rng: Rng,
   room: RoomRect,
-  options: { depth: number; taken: readonly Pos[] },
+  options: {
+    depth: number;
+    taken: readonly Pos[];
+    favored?: Parameters<typeof enemyKindsAt>[1];
+  },
 ): { kind: EnemyKind; pos: Pos }[] => {
   const cells = freeCells(room, options.taken);
   const count = Math.min(HOUSE_MAX_ENEMIES, Math.floor((room.w * room.h) / 4));
-  const kinds = enemyKindsAt(options.depth);
+  const kinds = enemyKindsAt(options.depth, options.favored);
   const spawns: { kind: EnemyKind; pos: Pos }[] = [];
   for (let i = 0; i < count && cells.length > 0; i++) {
     const [pos] = cells.splice(rng.int(0, cells.length - 1), 1);
