@@ -19,8 +19,15 @@ import {
 
 export type Params = Record<string, never>;
 
-/** タイトル・ダンジョンを選ぶ・職業を選ぶ・冒険・記録・工房のどれを出しているか */
-type Screen = "title" | "dungeons" | "jobs" | "play" | "records" | "workshop";
+/** タイトル・ダンジョンを選ぶ・職業を選ぶ・冒険・記録・工房・討伐図鑑のどれを出しているか */
+type Screen =
+  | "title"
+  | "dungeons"
+  | "jobs"
+  | "play"
+  | "records"
+  | "workshop"
+  | "bestiary";
 
 /**
  * 新しく入るダンジョンとそのシード・職業。seed が undefined なら続きから（職業とダンジョンはセーブのもの）。
@@ -101,6 +108,8 @@ export const useService = (_params: Params = {}) => {
     jobs: transformJobs(JOBS),
     records: transformRecords(records, CATALOG),
     result: finished && transformResult(finished, CATALOG),
+    /** いま終わった冒険（ボスを倒していれば、結果の前に討伐レポートを出し、討伐図鑑に足す） */
+    finished,
     /** 冒険に出る前にダンジョンを選ぶ */
     handleStart: () => setScreen("dungeons"),
     /** 選んだダンジョン（並びの i 番目）に入る職業を選ぶ */
@@ -113,6 +122,7 @@ export const useService = (_params: Params = {}) => {
     handleContinue: () => enter(undefined),
     handleRecords: () => setScreen("records"),
     handleWorkshop: () => setScreen("workshop"),
+    handleBestiary: () => setScreen("bestiary"),
     handleTitle: () => setScreen("title"),
     /** 記録の i 番目と同じダンジョンに、同じ職業でもう一度入る */
     handleRetryRecord: (i: number) =>

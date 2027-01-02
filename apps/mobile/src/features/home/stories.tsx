@@ -46,6 +46,15 @@ export const Title: Story = {
   loaders: [() => setRecordsData(RECORDS)],
 };
 
+/** タイトルから「討伐図鑑」を開いたところ（図鑑を保存していないので、記録の岩角の獣の 1 回から作る） */
+export const Bestiary: Story = {
+  loaders: [() => setRecordsData(RECORDS)],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText("討伐図鑑"));
+    await canvas.findByText("討伐 1 回");
+  },
+};
+
 /** タイトルから「記録」を開いたところ */
 export const Records: Story = {
   loaders: [() => setRecordsData(RECORDS)],

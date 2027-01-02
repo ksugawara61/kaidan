@@ -9,6 +9,7 @@ import { freshBoss } from "./index.ts";
 import { BOSS_PARTS, movePower, wearPart } from "./parts.ts";
 import { bossTurn } from "./rules/fight/index.ts";
 import { summarizeBoss } from "./rules/index.ts";
+import { BOSS_SIZES, bossSize, SIZE_PERCENT, sizeFactor } from "./size.ts";
 import { spec } from "./spec.ts";
 import type { BossState } from "./types.ts";
 
@@ -166,6 +167,72 @@ describe("boss.part", () => {
         desc: "なぎ払いの強さが 150% から 100% に下がる",
         run: (s) =>
           expect(movePower(s.floor.boss, "ash-dragon", "sweep", 150)).toBe(100),
+      },
+    ],
+  });
+
+  specIt(spec, "size", {
+    given: {
+      desc: "同じシードの冒険 2 つと、違うシードの冒険",
+      run: () => [7, 7, 8],
+    },
+    when: {
+      desc: "倒した岩角の獣の大きさを測る",
+      run: (seeds: number[]) => seeds.map((s) => bossSize("horned-beast", s)),
+    },
+    yields: [
+      {
+        desc: "同じシードなら同じ大きさ",
+        run: (sizes) => expect(sizes[0]).toEqual(sizes[1]),
+      },
+      {
+        desc: "シードが違えば大きさも違う",
+        run: (sizes) => expect(sizes[0]).not.toEqual(sizes[2]),
+      },
+      {
+        desc: "ボスでない敵には大きさがない",
+        run: () => expect(bossSize("rat", 7)).toBeUndefined(),
+      },
+    ],
+  });
+
+  specIt(spec, "size.range", {
+    given: {
+      desc: "シード 0〜1999 の冒険",
+      run: () => Array.from({ length: 2000 }, (_, i) => i),
+    },
+    when: {
+      desc: "4 種類のボスの大きさを測る",
+      run: (seeds: number[]) =>
+        (["horned-beast", "moss-toad", "frost-wolf", "ash-dragon"] as const)
+          .flatMap((kind) => seeds.map((s) => ({ kind, s })))
+          .map(({ kind, s }) => ({ kind, f: sizeFactor(s, kind) / 10000 })),
+    },
+    yields: [
+      {
+        desc: "身長はふつうの 85〜120% に収まり、両端近くはまれ",
+        run: (xs: { f: number }[]) => {
+          const fs = xs.map((x) => x.f);
+          expect(Math.min(...fs)).toBeGreaterThanOrEqual(
+            SIZE_PERCENT.min / 100,
+          );
+          expect(Math.max(...fs)).toBeLessThanOrEqual(SIZE_PERCENT.max / 100);
+          // 上の 5%（116.5% より上）に入るのは 1% ほど
+          const top = fs.filter((f) => f > 1.165).length / fs.length;
+          expect(top).toBeLessThan(0.02);
+        },
+      },
+      {
+        desc: "体重は身長の倍率の 3 乗で決まる",
+        run: () => {
+          const f = sizeFactor(0, "frost-wolf") / 10000;
+          expect(bossSize("frost-wolf", 0)).toEqual({
+            height: Math.round((BOSS_SIZES["frost-wolf"]?.height ?? 0) * f),
+            weight: Math.round(
+              (BOSS_SIZES["frost-wolf"]?.weight ?? 0) * f ** 3,
+            ),
+          });
+        },
       },
     ],
   });
