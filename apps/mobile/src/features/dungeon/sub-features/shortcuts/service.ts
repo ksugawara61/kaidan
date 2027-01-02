@@ -1,5 +1,5 @@
 import type { Action, GameSummary, Job, Shortcut } from "@kaidan/core";
-import { type ReactNode, useEffect, useState } from "react";
+import { Children, type ReactNode, useEffect, useState } from "react";
 import { getShortcutsData, setShortcutsData } from "./datasources/shortcuts";
 import {
   transformAssign,
@@ -7,7 +7,10 @@ import {
   transformShortcuts,
 } from "./transform";
 
-/** 今の状態（summary）。onAction は枠を押したときの行動、children は枠の下に置くボタン（攻撃など） */
+/**
+ * 今の状態（summary）。onAction は枠を押したときの行動。
+ * children は枠の段の下に並べるもので、先頭がパッド（左下に置く）、残りが右下のボタン（持ち物・攻撃など）
+ */
 export type Params = {
   summary: GameSummary;
   onAction: (action: Action) => void;
@@ -51,9 +54,13 @@ export const useService = ({ summary, onAction, children }: Params) => {
     setEditMode(false);
   };
 
+  // 先頭（パッド）は左下、残りは右下に並べる
+  const [pad, ...buttons] = Children.toArray(children);
+
   return {
     ...view,
-    children,
+    pad,
+    buttons,
     // 冒険が終わったら押せなくする
     disabled: summary.status !== "playing",
     editMode,

@@ -94,14 +94,15 @@ export const ShortcutBar: FC<Props> = ({
 const styles = StyleSheet.create({
   root: { alignItems: "center", flexDirection: "row", gap: 8 },
   disabled: { opacity: 0.4 },
-  // 枠より小さい文字のボタン。編集中は枠と同じ金色にする
+  // 枠より小さい文字のボタン。「編集」と「やめる」で幅が変わらないよう幅を決めておく
   edit: {
+    alignItems: "center",
     backgroundColor: "rgba(20, 22, 40, 0.72)",
     borderColor: "#8d92b8",
     borderRadius: 6,
     borderWidth: 1,
-    paddingHorizontal: 6,
     paddingVertical: 4,
+    width: 56,
   },
   editing: {
     backgroundColor: "rgba(224, 184, 79, 0.9)",

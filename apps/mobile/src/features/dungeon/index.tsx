@@ -42,13 +42,13 @@ export const Dungeon: FC<Props> = (props) => {
           <Minimap state={s.state} />
         </View>
         <View style={styles.pad}>
-          <DPad
-            {...s.pad}
-            turning={s.turning}
-            onMove={s.handleMove}
-            onWait={s.handleWait}
-          />
           <Shortcuts summary={s.summary} onAction={s.handleAction}>
+            <DPad
+              {...s.pad}
+              turning={s.turning}
+              onMove={s.handleMove}
+              onWait={s.handleWait}
+            />
             <Controls
               over={s.over}
               turning={s.turning}
@@ -98,12 +98,9 @@ const styles = StyleSheet.create({
     right: 8,
     top: 6,
   },
-  // パッド（左下）と、持ち物・向き・攻撃（右下）。盤面に重ね、ボタンのないところは下の盤面にスワイプが届く
+  // ショートカットの段と、その下のパッド（左下）と持ち物・向き・攻撃（右下）。盤面に重ね、ボタンのないところは下の盤面にスワイプが届く
   pad: {
-    alignItems: "flex-end",
     bottom: 10,
-    flexDirection: "row",
-    justifyContent: "space-between",
     left: 8,
     pointerEvents: "box-none",
     position: "absolute",

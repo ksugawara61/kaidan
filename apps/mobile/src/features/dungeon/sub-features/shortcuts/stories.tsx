@@ -12,6 +12,8 @@ import { setShortcutsData } from "./datasources/shortcuts";
 /** 攻撃のボタンの上の 3 枠。盤面は描かず、枠の中身を保存してから並びだけを描く */
 const meta = {
   component: Shortcuts,
+  // 枠の縁と右下の数字は枠の外へ少しはみ出すので、画面の端で切れないよう余白を取る
+  parameters: { layout: "padded" },
   tags: ["no-board"],
   title: "dungeon/shortcuts",
 } satisfies Meta<typeof Shortcuts>;
