@@ -230,7 +230,7 @@ export const Conditions: Story = withSave({
 
 /**
  * 魔法使いで「向き」を押し、パッドで向きだけ変えるモードにしたところ。パッドの色が変わる。
- * 技のある職業なので、攻撃のボタンの左に「技」が出る
+ * 技のある職業なので、持ち物のボタンの上に「技」が出る
  */
 export const Turning: Story = {
   ...withSave(withMonsters(newGame(SEED, "mage"), ["rat", "goblin"])),
@@ -239,8 +239,11 @@ export const Turning: Story = {
   },
 };
 
-/** 階段の上。攻撃のボタンの上に「降りる」が出る（攻撃のボタンの位置は変わらない） */
-export const OnStairs: Story = withSave(onStairs(start));
+/**
+ * 魔法使いが階段の上にいる。攻撃のボタンの上に「降りる」、持ち物の上に「技」が出る（攻撃のボタンの位置は変わらない）。
+ * 右下のボタンが全部出るので、VRT は狭い幅（vrt/storybook.spec.ts の NARROW）でも撮る
+ */
+export const OnStairs: Story = withSave(onStairs(newGame(SEED, "mage")));
 
 const deeper = withGear(step(onStairs(start), { type: "descend" }).state);
 /** 地下 2 階へ。レベルが上がり、剣は残りわずか（赤）・盾は下がりきった（空で防の数も赤）。攻・防の横の印で砥石の使い時がわかる */

@@ -8,7 +8,7 @@ type Props = {
   onPress: () => void;
 };
 
-/** 攻撃のボタンの左に出す「技」（きらめき）。技のある職業（魔法使い・僧侶）だけが使う */
+/** 持ち物のボタンの上に出す「技」（きらめき）。技のある職業（魔法使い・僧侶）だけが使う */
 export const SkillButton: FC<Props> = ({ disabled, onPress }) => (
   <GameButton
     icon="skill"
