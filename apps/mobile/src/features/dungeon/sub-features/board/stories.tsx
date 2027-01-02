@@ -272,3 +272,23 @@ export const PlayerTurn: Story = { args: beatOf(brawl, punch, 0) };
 
 /** 2 コマ目。ネズミが殴り返し、プレイヤーの上に数字が出て画面が揺れる（オークは次のコマ） */
 export const EnemyTurn: Story = { args: beatOf(brawl, punch, 1) };
+
+/** 剣が傷み、砥石を持ち、4 マス左にネズミがいる。研いでいる 3 手目のコマで、頭の上に「研いでいる 3 / 5」が出て、ネズミが近づいてきている */
+const whet = surrounded([["rat", -4, 0]]);
+const blade = whet.bag.equipment.weapon;
+export const Sharpening: Story = {
+  args: beatOf(
+    {
+      ...whet,
+      bag: {
+        ...whet.bag,
+        inventory: [{ id: 900, kind: "whetstone", count: 1, plus: 0 }],
+        ...(blade && {
+          equipment: { ...whet.bag.equipment, weapon: { ...blade, plus: -1 } },
+        }),
+      },
+    },
+    { type: "use", item: 900 },
+    2,
+  ),
+};

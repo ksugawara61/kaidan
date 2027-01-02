@@ -119,4 +119,26 @@ describe("dungeon-playback", () => {
       },
     },
   });
+
+  specIt(spec, "beats.sharpen", {
+    given: {
+      desc: "5 手かけて研いだ手",
+      run: () =>
+        step([
+          ...[1, 2, 3, 4, 5].flatMap((count): GameEvent[] => [
+            { type: "sharpen", count, total: 5 },
+            pause(count - 1),
+          ]),
+          { type: "sharpen", count: 5, total: 5, result: "done" },
+        ]),
+    },
+    when: { desc: "コマに分ける", run: (last) => transformBeats(at(5), last) },
+    yields: {
+      desc: "研ぐ 1 手ずつのコマになり、それぞれ敵が近づくのが分かる長さだけ待つ",
+      run: (beats: BeatsView) => {
+        expect(beats.map((b) => b.game.turn)).toEqual([0, 1, 2, 3, 4, 5]);
+        expect(beats.slice(0, -1).every((b) => b.hold >= 400)).toBe(true);
+      },
+    },
+  });
 });
