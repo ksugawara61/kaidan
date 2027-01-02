@@ -31,11 +31,6 @@ export const spec = defineSpec("bot", {
     when: "ボットが手を選ぶ",
     yields: "回復の薬を飲む",
   },
-  "item.gear": {
-    given: "短剣を装備していて、岩角の剣も持っている",
-    when: "ボットが手を選ぶ",
-    yields: "強い岩角の剣に持ち替える",
-  },
   "item.sharpen": {
     given: "傷んだ剣を装備し、砥石を持っている",
     when: "敵が見えないときと見えるときにボットが手を選ぶ",

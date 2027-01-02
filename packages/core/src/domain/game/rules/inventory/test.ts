@@ -76,30 +76,33 @@ describe("inventory", () => {
     },
   });
 
-  specIt(spec, "drop.floor", {
+  specIt(spec, "drop.gear", {
     given: {
-      desc: "装備している盾がある",
+      desc: "盾を装備している",
       run: () =>
         fixture(["###", "#@#", "###"], {
-          inventory: [testItem("wood-shield")],
-          equipment: { shield: 100 },
+          equipment: { shield: testItem("wood-shield") },
         }),
     },
     when: {
-      desc: "盾を足元に置く",
-      run: (s) => advance(s, { type: "drop", item: 100 }),
+      desc: "盾を足元に置こうとする",
+      run: (s) => ({
+        before: s,
+        after: advance(s, { type: "drop", item: 100 }),
+      }),
     },
     yields: [
       {
-        desc: "盾が床に落ちる",
-        run: (next) =>
-          expect(next.floor.items.map((f) => f.item.kind)).toEqual([
-            "wood-shield",
-          ]),
+        desc: "装備は持ち物にないので置けず、手番も使わない",
+        run: ({ before, after }) => {
+          expect(after.floor.items).toEqual([]);
+          expect(after.turn).toBe(before.turn);
+        },
       },
       {
-        desc: "装備も外れる",
-        run: (next) => expect(next.bag.equipment.shield).toBeUndefined(),
+        desc: "盾は装備したまま",
+        run: ({ before, after }) =>
+          expect(after.bag.equipment).toEqual(before.bag.equipment),
       },
     ],
   });

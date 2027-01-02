@@ -33,7 +33,7 @@ export const strike = (
   const guard = { ...player, def: player.def + ctx.armor };
   const raw = damage(ctx.rng, { ...boss, atk }, guard);
   // 岩角の盾は突進を、灰竜の盾は火の息を半分（切り上げ）に抑える
-  const shield = equippedGear(state.bag.inventory, state.bag.equipment.shield);
+  const shield = equippedGear(state.bag.equipment.shield);
   const dmg = shield?.guards === telegraph.move ? Math.ceil(raw / 2) : raw;
   const hit = withEvents(state, {
     type: "attack",

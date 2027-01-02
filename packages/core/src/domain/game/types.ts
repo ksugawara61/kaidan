@@ -38,8 +38,8 @@ export type Status = "playing" | "dead" | "cleared";
 
 /** ゲームの状態。子の領域の状態は、その領域の型のまま項目に入れて持つ（bag は domain/bag、hero は domain/hero、floor は domain/floor） */
 export type GameState = {
-  /** 21 で今いる階を floor の中に入れた（19 で bag、20 で hero）。開発中は古い版のセーブを読まない（domain/game/save.ts） */
-  readonly version: 21;
+  /** 22 で武器・盾を持ち物から装備の枠に移した（21 で floor、19 で bag、20 で hero）。開発中は古い版のセーブを読まない（domain/game/save.ts） */
+  readonly version: 22;
   readonly seed: number;
   /** 入ったダンジョン。最下階の大部屋でボスを倒すと冒険をやり遂げる */
   readonly dungeon: Dungeon;

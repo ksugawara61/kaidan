@@ -95,38 +95,39 @@ describe("knowledge", () => {
 
   specIt(spec, "summary", {
     given: {
-      desc: "剣を装備し、パンを持っている",
+      desc: "パンと、払っていない矢の束を持っている",
       run: () => ({
-        bag: {
-          inventory: [item("sword", { id: 1 }), item("bread", { id: 2 })],
-          equipment: { weapon: 1 },
-        },
+        inventory: [
+          item("bread", { id: 2 }),
+          item("arrow", { id: 3, count: 5, unpaid: 40 }),
+        ],
         knowledge: createKnowledge(createRng(1)),
       }),
     },
     when: {
       desc: "持ち物の画面に出す形にまとめる",
       run: (state) =>
-        state.bag.inventory.map((i) =>
-          describeItem(i, i.id === state.bag.equipment.weapon, state.knowledge),
-        ),
+        state.inventory.map((i) => describeItem(i, state.knowledge)),
     },
     yields: [
       {
-        desc: "装備中の剣は「外す」になる",
-        run: ([sword]) =>
-          expect(sword).toEqual({
-            id: 1,
-            name: "剣",
-            verb: "外す",
-            equipped: true,
+        desc: "パンは「食べる」になる",
+        run: ([bread]) =>
+          expect(bread).toEqual({
+            id: 2,
+            name: "パン",
+            verb: "食べる",
             nameable: false,
             note: "",
           }),
       },
       {
-        desc: "パンは「食べる」になる",
-        run: ([, bread]) => expect(bread?.verb).toBe("食べる"),
+        desc: "矢は「撃つ」で、名前に未払いの代金を添える",
+        run: ([, arrow]) =>
+          expect(arrow).toMatchObject({
+            verb: "撃つ",
+            name: "木の矢 5 本（未払い 40 G）",
+          }),
       },
     ],
   });

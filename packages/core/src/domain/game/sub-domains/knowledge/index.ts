@@ -100,8 +100,9 @@ const VERBS: Readonly<Record<ItemCategory, string>> = {
   tablet: "読む",
   staff: "振る",
   arrow: "撃つ",
-  weapon: "装備する",
-  shield: "装備する",
+  // 武器・盾は装備の枠にあり、持ち物としては使わない
+  weapon: "",
+  shield: "",
   tool: "研ぐ",
 };
 
@@ -113,21 +114,13 @@ export type ItemSummary = {
   readonly id: number;
   readonly name: string;
   readonly verb: string;
-  readonly equipped: boolean;
   readonly nameable: boolean;
   readonly note: string;
 };
 
-/**
- * 持ち物の 1 つを、見える名前・使うときの動詞・装備しているかにまとめる。
- * 装備しているかは持ち物と装備（bag）が決めるので、呼ぶ側（rules）が調べて渡す
- */
-export const describeItem = (
-  item: Item,
-  equipped: boolean,
-  knowledge: Knowledge,
-): ItemSummary => {
-  const verb = equipped ? "外す" : VERBS[ITEM_DEFS[item.kind].category];
+/** 持ち物の 1 つを、見える名前・使うときの動詞にまとめる */
+export const describeItem = (item: Item, knowledge: Knowledge): ItemSummary => {
+  const verb = VERBS[ITEM_DEFS[item.kind].category];
   return {
     id: item.id,
     // 店で拾ってまだ払っていない物は値段を添える
@@ -136,7 +129,6 @@ export const describeItem = (
         ? displayName(knowledge, item)
         : `${displayName(knowledge, item)}（未払い ${item.unpaid} G）`,
     verb,
-    equipped,
     nameable: !isIdentified(knowledge, item.kind),
     note: knowledge.notes[item.kind] ?? "",
   };

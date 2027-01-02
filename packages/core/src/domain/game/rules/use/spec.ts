@@ -22,13 +22,13 @@ export const spec = defineSpec("use", {
     yields: "階全体を見たことになる",
   },
   "equip.weapon": {
-    given: "岩角の剣を持ち、隣に敵がいる",
-    when: "岩角の剣を装備してから殴る",
-    yields: ["装備したことがログに出る", "素手より大きなダメージを与える"],
+    given: "隣に敵がいる",
+    when: "素手と、岩角の剣を装備したときに殴る",
+    yields: "岩角の剣は素手より大きなダメージを与える",
   },
-  "equip.toggle": {
+  "equip.fixed": {
     given: "盾を装備している",
-    when: "その盾を使う",
-    yields: "盾を外す",
+    when: "その盾を使う・投げる",
+    yields: "どちらもできず、盾は装備したままで手番も使わない",
   },
 });

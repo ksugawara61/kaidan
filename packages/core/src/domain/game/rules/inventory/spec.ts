@@ -16,10 +16,13 @@ export const spec = defineSpec("inventory", {
     when: "その床へ歩く",
     yields: "持っている束に本数がまとまる",
   },
-  "drop.floor": {
-    given: "装備している盾がある",
-    when: "盾を足元に置く",
-    yields: ["盾が床に落ちる", "装備も外れる"],
+  "drop.gear": {
+    given: "盾を装備している",
+    when: "盾を足元に置こうとする",
+    yields: [
+      "装備は持ち物にないので置けず、手番も使わない",
+      "盾は装備したまま",
+    ],
   },
   "drop.occupied": {
     given: "足元にもう道具が落ちている",

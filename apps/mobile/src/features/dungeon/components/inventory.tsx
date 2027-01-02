@@ -1,21 +1,21 @@
-import type { FC } from "react";
+import type { FC, ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { InventoryRow } from "./inventory-row";
 import { ItemActions } from "./item-actions";
 import { LabelEditor } from "./label-editor";
 
 type Props = {
-  /** 「持ち物 3 / 20」 */
+  /** 上の装備の欄（武器・盾の GearSlot）。持ち物の一覧とは別の枠 */
+  children?: ReactNode;
+  /** 「持ち物 3 / 20」（装備は数えない） */
   title: string;
   /** 選んだ物の 3 つ目のボタン（置く・交換・拾う） */
   place: "drop" | "swap" | "pickup";
   /** 行の名前。足元の道具（あれば先頭）と、拾った順の持ち物 */
   names: readonly string[];
-  /** 装備している武器・盾か（names と同じ並び） */
-  equipped: readonly boolean[];
   /** 選んでいる行の位置。選んでいなければ undefined */
   selected: number | undefined;
-  /** 選んでいる持ち物を使うときの動詞（食べる・飲む・装備する・外す など） */
+  /** 選んでいる持ち物を使うときの動詞（食べる・飲む・読む など） */
   verb: string | undefined;
   /** 選んでいる持ち物に名前を付けられる（種類がまだ分からない） */
   nameable: boolean;
@@ -36,15 +36,15 @@ type Props = {
 };
 
 /**
- * 持ち物の画面。1 つ選ぶと、使う・投げる・置くのボタンが出る。足元に道具があれば一覧の先頭の行に出し、
+ * 持ち物の画面。上に装備の欄（武器・盾。選べず、外す・置く・投げることはできない）、その下に道具の一覧を出す。1 つ選ぶと、使う・投げる・置くのボタンが出る。足元に道具があれば一覧の先頭の行に出し、
  * 選ぶと拾わずに使う・投げる・拾うができる。足元に道具があるときの持ち物は「置く」の代わりに「交換」。
  * まだ分からない道具には「名前」も出て、押すと付ける名前の入力欄に替わる
  */
 export const Inventory: FC<Props> = ({
+  children,
   title,
   place,
   names,
-  equipped,
   selected,
   verb,
   nameable,
@@ -55,18 +55,19 @@ export const Inventory: FC<Props> = ({
 }) => (
   <View style={styles.root}>
     <View style={styles.header}>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title}>装備</Text>
       <Pressable accessibilityRole="button" onPress={() => onAction("close")}>
         <Text style={styles.close}>閉じる</Text>
       </Pressable>
     </View>
+    <View style={styles.gear}>{children}</View>
+    <Text style={[styles.title, styles.section]}>{title}</Text>
     <ScrollView style={styles.list}>
       {names.length === 0 && <Text style={styles.empty}>何も持っていない</Text>}
       {names.map((name, i) => (
         <InventoryRow
           key={`${i}:${name}`}
           name={name}
-          equipped={equipped[i] ?? false}
           selected={i === selected}
           onPress={() => onSelect(i)}
         />
@@ -117,6 +118,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   title: { color: "#e8e8f0", fontFamily: "DotGothic16", fontSize: 17 },
+  // 装備の欄は持ち物の一覧と線で分ける
+  gear: {
+    borderBottomColor: "rgba(233, 226, 200, 0.35)",
+    borderBottomWidth: 1,
+    marginBottom: 8,
+    paddingBottom: 6,
+  },
+  section: { marginBottom: 4 },
   close: {
     color: "#7fc8f8",
     fontFamily: "DotGothic16",

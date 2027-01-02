@@ -33,6 +33,7 @@ const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
   underfoot: undefined,
   inventory: [],
   inventoryLimit: 20,
+  equipment: [],
   checkout: undefined,
   ...overrides,
 });
@@ -108,6 +109,57 @@ describe("dungeon", () => {
           bossBroken: "角折れ",
         }),
     },
+  });
+
+  specIt(spec, "hud.wear", {
+    given: {
+      desc: "剣が下がりきり、鉄の盾は半分より少し傷んでいる",
+      run: () =>
+        summary({
+          equipment: [
+            {
+              slot: "weapon",
+              name: "剣",
+              power: 1,
+              basePower: 2,
+              left: 0,
+              total: 15,
+            },
+            {
+              slot: "shield",
+              name: "鉄の盾",
+              power: 2,
+              basePower: 2,
+              left: 6,
+              total: 15,
+            },
+          ],
+        }),
+    },
+    when: {
+      desc: "HUD に出す数値を取り出す",
+      run: (s) => transformDungeon(s).hud,
+    },
+    yields: [
+      {
+        desc: "攻の印は空で赤く、下がりきったことが分かる",
+        run: (hud) =>
+          expect(hud).toMatchObject({
+            atkWear: 0,
+            atkTone: "danger",
+            atkSpent: true,
+          }),
+      },
+      {
+        desc: "防の印は残りの割合で、黄色になる",
+        run: (hud) =>
+          expect(hud).toMatchObject({
+            defWear: 0.4,
+            defTone: "warn",
+            defSpent: false,
+          }),
+      },
+    ],
   });
 
   specIt(spec, "log.recent", {

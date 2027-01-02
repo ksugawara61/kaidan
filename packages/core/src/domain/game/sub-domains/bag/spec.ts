@@ -1,10 +1,10 @@
 import { defineSpec } from "spec-contract";
 
 export const spec = defineSpec("bag", {
-  "remove.equipped": {
-    given: "剣と木の盾を装備している",
-    when: "剣を持ち物からなくす",
-    yields: ["持ち物から剣が消える", "武器の枠は空き、盾は装備したまま"],
+  "gear.apart": {
+    given: "剣と木の盾を装備し、パンを持っている",
+    when: "持ち物を数える",
+    yields: "装備は持ち物に入らず、パンの 1 つだけ",
   },
   "remove.loose": {
     given: "剣を装備し、パンを持っている",
@@ -26,20 +26,25 @@ export const spec = defineSpec("bag", {
     when: "2 本の矢（払い済み）を足す",
     yields: ["同じ束の 5 本になる", "払っていない代金はそのまま残る"],
   },
+  "add.last": {
+    given: "剣と木の盾を装備し、道具を 19 個持っている",
+    when: "パンを足す",
+    yields: "装備は数えないので、20 個目として入る",
+  },
   "add.full": {
     given: "持ち物がいっぱい",
     when: "パンを足す・上限を見ずにパンを持つ",
     yields: ["足すときは undefined", "上限を見ずに持つときは最後に入る"],
   },
-  "equip.toggle": {
-    given: "剣を持っていて、何も装備していない",
-    when: "剣を 2 回装備する",
-    yields: ["1 回目で武器の枠に入る", "2 回目で外れる"],
+  "replace.gear": {
+    given: "剣と木の盾を装備し、パンを持っている",
+    when: "武器の枠を傷んだ剣に入れ替える",
+    yields: "武器の枠だけ入れ替わり、盾と持ち物は変わらない",
   },
-  "replace.item": {
-    given: "剣を装備している",
-    when: "傷んだ剣に入れ替える",
-    yields: "同じ場所の剣が入れ替わり、装備は変わらない",
+  "gear.bonus": {
+    given: "傷んで 1 下がった剣と木の盾を装備している",
+    when: "装備の上乗せを出す",
+    yields: "下がった分を引いた強さが攻撃・防御に乗る",
   },
   "keep.purse": {
     given: "お金と素材も持っている",

@@ -112,15 +112,14 @@ describe("ability", () => {
       run: () =>
         fixture(["#####", "#@u.#", "#####"], {
           playerHp: 999,
-          inventory: [testItem("horn-sword")],
-          equipment: { weapon: 100 },
+          equipment: { weapon: testItem("horn-sword") },
         }),
     },
     when: { desc: "何度も待つ", run: (s) => waits(s, 40) },
     yields: {
       desc: "岩角の剣が錆びて、一気に元の半分（-2）まで下がる",
       run: (next: GameState) => {
-        expect(next.bag.inventory[0]?.plus).toBe(-2);
+        expect(next.bag.equipment.weapon?.plus).toBe(-2);
         expect(next.log).toContain("岩角の剣が錆びた。");
       },
     },

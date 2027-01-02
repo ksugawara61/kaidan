@@ -1,8 +1,8 @@
-import type { GameSummary } from "@kaidan/core";
+import type { GameSummary, GearSummary } from "@kaidan/core";
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
 import { spec } from "./spec";
-import { transformInventory } from "./transform";
+import { transformGear, transformInventory } from "./transform";
 
 /** 地下 4 階・Lv 3 の、画面に出す値 */
 const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
@@ -33,45 +33,69 @@ const summary = (overrides: Partial<GameSummary> = {}): GameSummary => ({
   underfoot: undefined,
   inventory: [],
   inventoryLimit: 20,
+  equipment: [],
   checkout: undefined,
   ...overrides,
 });
 
 /** 持ち物の 1 行の既定値 */
-const row = { equipped: false, nameable: false, note: "" } as const;
+const row = { nameable: false, note: "" } as const;
+
+/** 剣士が装備している剣（強さ 2。15 回で 1 下がり、1 まで下がる） */
+const sword = (left: number, power = 2): GearSummary => ({
+  slot: "weapon",
+  name: "剣",
+  power,
+  basePower: 2,
+  left,
+  total: 15,
+});
 
 describe("dungeon-inventory", () => {
   specIt(spec, "inventory.selected", {
     given: {
-      desc: "剣を装備し、パンを持っている",
+      desc: "剣を装備し、パンと薬を持っている",
       run: () =>
         summary({
           inventory: [
-            { ...row, id: 7, name: "剣", verb: "外す", equipped: true },
             { ...row, id: 9, name: "パン", verb: "食べる" },
+            { ...row, id: 10, name: "回復の薬", verb: "飲む" },
           ],
+          equipment: [sword(15)],
         }),
     },
     when: {
       desc: "パンを選んで持ち物の画面に出す形にする",
-      run: (s) => transformInventory(s, { selected: 1, labeling: false }),
+      run: (s) => transformInventory(s, { selected: 0, labeling: false }),
     },
     yields: [
       {
-        desc: "見出しに数と上限が出る",
+        desc: "見出しの数は装備を数えず、上限と並ぶ",
         run: (inv) => expect(inv.title).toBe("持ち物 2 / 20"),
       },
       {
-        desc: "名前と装備中かが並ぶ",
-        run: (inv) => {
-          expect(inv.names).toEqual(["剣", "パン"]);
-          expect(inv.equipped).toEqual([true, false]);
-        },
+        desc: "一覧は道具の名前だけが並ぶ",
+        run: (inv) => expect(inv.names).toEqual(["パン", "回復の薬"]),
+      },
+      {
+        desc: "装備の欄に剣が出る",
+        run: (inv) =>
+          expect(inv.gear).toEqual([
+            {
+              label: "武器",
+              name: "剣",
+              power: "攻 2 / 2",
+              ratio: 1,
+              tone: "good",
+              note: "あと 15 / 15 回",
+              spent: false,
+            },
+          ]),
       },
       {
         desc: "選んだパンの動詞が出る",
         run: (inv) =>
-          expect(inv).toMatchObject({ selected: 1, verb: "食べる" }),
+          expect(inv).toMatchObject({ selected: 0, verb: "食べる" }),
       },
     ],
   });
@@ -167,6 +191,71 @@ describe("dungeon-inventory", () => {
         desc: "パンを選ぶと、置く代わりに交換のボタンになる",
         run: ([, bread]) =>
           expect(bread).toMatchObject({ verb: "食べる", place: "swap" }),
+      },
+    ],
+  });
+
+  specIt(spec, "gear.wear", {
+    given: {
+      desc: "傷んでいない・途中まで傷んだ・下がりきった剣と、傷まない木の盾",
+      run: (): GearSummary[] => [
+        sword(15),
+        sword(3),
+        sword(0, 1),
+        {
+          slot: "shield",
+          name: "木の盾",
+          power: 1,
+          basePower: 1,
+          left: 0,
+          total: 0,
+        },
+      ],
+    },
+    when: {
+      desc: "装備の欄に出す形にする",
+      run: (gear) => gear.map(transformGear),
+    },
+    yields: [
+      {
+        desc: "傷んでいない剣はバーが満タンで緑、残りの回数が出る",
+        run: ([fresh]) =>
+          expect(fresh).toMatchObject({
+            ratio: 1,
+            tone: "good",
+            note: "あと 15 / 15 回",
+          }),
+      },
+      {
+        desc: "途中まで傷んだ剣は残りの割合で、4 分の 1 以下なら赤になる",
+        run: ([, low]) =>
+          expect(low).toMatchObject({
+            ratio: 0.2,
+            tone: "danger",
+            spent: false,
+          }),
+      },
+      {
+        desc: "下がりきった剣はバーが空で、「下がりきった」の字が出る",
+        run: ([, , spent]) =>
+          expect(spent).toMatchObject({
+            power: "攻 1 / 2",
+            ratio: 0,
+            note: "下がりきった",
+            spent: true,
+          }),
+      },
+      {
+        desc: "傷まない木の盾は満タンのまま「傷まない」と出る",
+        run: ([, , , shield]) =>
+          expect(shield).toMatchObject({
+            label: "盾",
+            power: "防 1 / 1",
+            ratio: 1,
+            tone: "good",
+            note: "傷まない",
+            spent: false,
+          }),
       },
     ],
   });

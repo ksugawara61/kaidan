@@ -101,50 +101,58 @@ describe("use", () => {
 
   specIt(spec, "equip.weapon", {
     given: {
-      desc: "岩角の剣を持ち、隣に敵がいる",
-      run: () =>
-        fixture(["#####", "#@o.#", "#####"], {
-          enemyHp: 50,
-          inventory: [testItem("horn-sword")],
-        }),
+      desc: "隣に敵がいる",
+      run: () => fixture(["#####", "#@o.#", "#####"], { enemyHp: 50 }),
     },
     when: {
-      desc: "岩角の剣を装備してから殴る",
+      desc: "素手と、岩角の剣を装備したときに殴る",
       run: (s) =>
-        [advance(s, hit), advance(advance(s, use(100)), hit)] as const,
+        [
+          advance(s, hit),
+          advance(
+            {
+              ...s,
+              bag: { ...s.bag, equipment: { weapon: testItem("horn-sword") } },
+            },
+            hit,
+          ),
+        ] as const,
     },
-    yields: [
-      {
-        desc: "装備したことがログに出る",
-        run: ([, armed]) => expect(armed.log).toContain("岩角の剣を装備した。"),
+    yields: {
+      desc: "岩角の剣は素手より大きなダメージを与える",
+      // 素手は攻撃 4 − 防御 2 ± 1、岩角の剣は 4 + 4 − 2 ± 1
+      run: ([bare, armed]: readonly [GameState, GameState]) => {
+        expect(50 - (bare.floor.enemies[0]?.hp ?? 0)).toBeLessThanOrEqual(3);
+        expect(50 - (armed.floor.enemies[0]?.hp ?? 0)).toBeGreaterThanOrEqual(
+          5,
+        );
       },
-      {
-        desc: "素手より大きなダメージを与える",
-        // 素手は攻撃 4 − 防御 2 ± 1、岩角の剣は 4 + 4 − 2 ± 1
-        run: ([bare, armed]) => {
-          expect(50 - (bare.floor.enemies[0]?.hp ?? 0)).toBeLessThanOrEqual(3);
-          expect(50 - (armed.floor.enemies[0]?.hp ?? 0)).toBeGreaterThanOrEqual(
-            5,
-          );
-        },
-      },
-    ],
+    },
   });
 
-  specIt(spec, "equip.toggle", {
+  specIt(spec, "equip.fixed", {
     given: {
       desc: "盾を装備している",
       run: () =>
         fixture(["###", "#@#", "###"], {
-          inventory: [testItem("wood-shield")],
-          equipment: { shield: 100 },
+          equipment: { shield: testItem("wood-shield") },
         }),
     },
-    when: { desc: "その盾を使う", run: (s) => advance(s, use(100)) },
+    when: {
+      desc: "その盾を使う・投げる",
+      run: (s) => ({
+        before: s,
+        after: [advance(s, use(100)), advance(s, { type: "throw", item: 100 })],
+      }),
+    },
     yields: {
-      desc: "盾を外す",
-      run: (next: GameState) =>
-        expect(next.bag.equipment.shield).toBeUndefined(),
+      desc: "どちらもできず、盾は装備したままで手番も使わない",
+      run: ({ before, after }) => {
+        for (const next of after) {
+          expect(next.bag.equipment).toEqual(before.bag.equipment);
+          expect(next.turn).toBe(before.turn);
+        }
+      },
     },
   });
 });

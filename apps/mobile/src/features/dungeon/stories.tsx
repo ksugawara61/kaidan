@@ -185,22 +185,19 @@ export const DeepMonsters: Story = withSave({
 /** 足元と周りに道具が落ちている（足元のパンで「拾う」が出る） */
 export const Items: Story = withSave(withItems(start));
 
-/**
- * 1 傷んだ剣（剣-1）と木の盾を装備し、パン・まだ分からない薬・矢・まだ分からない杖・砥石を持っている。
- * 分からない薬・杖は冒険ごとの見た目の名前で出る
- */
+/** 残りわずかの剣・下がりきった鉄の盾を装備し、パン・分からない薬（見た目の名前）・矢・砥石を持つ */
 const withGear = (state: GameState): GameState =>
   withBag(state, {
     inventory: [
-      { id: 910, kind: "sword", count: 1, plus: -1, wear: 6 },
       { id: 911, kind: "bread", count: 1, plus: 0 },
       { id: 912, kind: "potion-heal", count: 1, plus: 0 },
       { id: 913, kind: "arrow", count: 8, plus: 0 },
-      { id: 914, kind: "wood-shield", count: 1, plus: 0 },
-      { id: 915, kind: "staff-knock", count: 3, plus: 0 },
       { id: 916, kind: "whetstone", count: 1, plus: 0 },
     ],
-    equipment: { weapon: 910, shield: 914 },
+    equipment: {
+      weapon: { id: 910, kind: "sword", count: 1, plus: 0, wear: 12 },
+      shield: { id: 914, kind: "iron-shield", count: 1, plus: -1 },
+    },
   });
 
 /** 持ち物の画面を開き、パンを選んだところ。足元にもパンがあり、先頭に足元の行が出て「置く」の代わりに「交換」が出る */
@@ -245,8 +242,8 @@ export const Turning: Story = {
 /** 階段の上。攻撃のボタンの上に「降りる」が出る（攻撃のボタンの位置は変わらない） */
 export const OnStairs: Story = withSave(onStairs(start));
 
-const deeper = step(onStairs(start), { type: "descend" }).state;
-/** 階段を降りて地下 2 階へ。レベルも上がっている */
+const deeper = withGear(step(onStairs(start), { type: "descend" }).state);
+/** 地下 2 階へ。レベルが上がり、剣は残りわずか（赤）・盾は下がりきった（空で防の数も赤）。攻・防の横の印で砥石の使い時がわかる */
 export const Deeper: Story = withSave(withHero(deeper, { level: 4, xp: 17 }));
 
 /** 岩角の洞の地下 4 階から最下階へ降り、眠るボスの 2 マス下まで来て起こした。ボスは 2 × 2 の大きさで、HUD にボスの体力のバーが出る */

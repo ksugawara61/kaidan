@@ -130,7 +130,7 @@ export const fixture = (
   };
   const visible = computeFov(map, player, 8);
   return {
-    version: 21,
+    version: 22,
     seed: 1,
     dungeon: "deep",
     rngState: 1,

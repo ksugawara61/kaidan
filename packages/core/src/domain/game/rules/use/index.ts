@@ -1,5 +1,4 @@
 import { ITEM_DEFS } from "#game/shared/item/defs.ts";
-import { slotOf, toggleEquip } from "#game/sub-domains/bag/index.ts";
 import { eat } from "#game/sub-domains/hero/sub-domains/hunger/index.ts";
 import {
   identifyOne,
@@ -88,20 +87,10 @@ const read = (state: GameState, rng: Rng, item: Item): GameState => {
   }
 };
 
-/** 武器・盾を装備する。装備していれば外す */
-const equip = (state: GameState, item: Item): GameState => {
-  const off = state.bag.equipment[slotOf(item)] === item.id;
-  const name = nameOf(state, item);
-  return {
-    ...state,
-    bag: toggleEquip(state.bag, item),
-    log: withLog(state.log, off ? `${name}を外した。` : `${name}を装備した。`),
-  };
-};
-
 /**
- * 持ち物を使う。食べ物は食べ、薬は飲み、石板は読み、武器・盾は装備し（外し）、
+ * 持ち物を使う。食べ物は食べ、薬は飲み、石板は読み、
  * 矢は向いている方向へ撃ち、杖は向いている方向へ振る。持っていなければ undefined。
+ * 武器・盾は持ち物でなく装備の枠にあり、付け外しはしない
  * 砥石は何手もかけて研ぐので、ここでは扱わない（wear/rules の sharpen。足元の砥石も使えない）
  */
 export const useItem = (
@@ -121,13 +110,12 @@ export const useItem = (
       return drink(state, item);
     case "tablet":
       return read(state, rng, item);
-    case "weapon":
-    case "shield":
-      return equip(state, item);
     case "arrow":
       return throwItem(state, rng, id);
     case "staff":
       return zapStaff(state, item);
+    case "weapon":
+    case "shield":
     case "tool":
       return undefined;
   }

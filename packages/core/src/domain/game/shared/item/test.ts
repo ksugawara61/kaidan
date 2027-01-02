@@ -1,6 +1,5 @@
 import { specIt } from "spec-contract/vitest";
 import { describe, expect } from "vitest";
-import { equipmentBonus } from "#game/sub-domains/bag/index.ts";
 import type { Item } from "#game/types.ts";
 import { createRng } from "#shared/rng/index.ts";
 import { ITEM_DEFS } from "./defs.ts";
@@ -92,26 +91,5 @@ describe("items", () => {
           expect(pairs.every(([, w]) => w?.plus === 0)).toBe(true),
       },
     ],
-  });
-
-  specIt(spec, "bonus", {
-    given: {
-      desc: "1 傷んだ剣と、傷んでいない木の盾を装備している",
-      run: () => ({
-        inventory: [
-          item("sword", { id: 1, plus: -1 }),
-          item("wood-shield", { id: 2 }),
-        ],
-        equipment: { weapon: 1, shield: 2 },
-      }),
-    },
-    when: {
-      desc: "装備の上乗せを求める",
-      run: ({ inventory, equipment }) => equipmentBonus(inventory, equipment),
-    },
-    yields: {
-      desc: "攻撃に剣の強さ -1、防御に盾の強さが乗る",
-      run: (bonus) => expect(bonus).toEqual({ atk: 1, def: 1 }),
-    },
   });
 });

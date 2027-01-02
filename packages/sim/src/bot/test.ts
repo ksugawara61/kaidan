@@ -90,31 +90,13 @@ describe("bot", () => {
     },
   });
 
-  specIt(spec, "item.gear", {
-    given: {
-      desc: "短剣を装備していて、岩角の剣も持っている",
-      run: () =>
-        fixture(["####", "#@.#", "####"], {
-          bag: {
-            inventory: [item(1, "dagger"), item(2, "horn-sword")],
-            equipment: { weapon: 1 },
-          },
-        }),
-    },
-    when: { desc: "ボットが手を選ぶ", run: (s) => chooseAction(s) },
-    yields: {
-      desc: "強い岩角の剣に持ち替える",
-      run: (action) => expect(action).toEqual({ type: "use", item: 2 }),
-    },
-  });
-
   specIt(spec, "item.sharpen", {
     given: {
       desc: "傷んだ剣を装備し、砥石を持っている",
       run: () => ({
         bag: {
-          inventory: [item(1, "sword", -1), item(2, "whetstone")],
-          equipment: { weapon: 1 },
+          inventory: [item(2, "whetstone")],
+          equipment: { weapon: item(1, "sword", -1) },
         },
       }),
     },

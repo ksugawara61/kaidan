@@ -36,17 +36,14 @@ describe("gear", () => {
     },
     yields: [
       {
-        desc: "2 つとも持ち物にあり、装備していて、傷んでいない",
+        desc: "2 つとも装備の枠にあって傷んでおらず、持ち物はパンだけ",
         run: ({ armed: s }) => {
-          const gear = s.bag.inventory.filter((i) => i.kind !== "bread");
-          expect(gear.map((i) => [i.kind, i.plus])).toEqual([
+          const { weapon, shield } = s.bag.equipment;
+          expect([weapon, shield].map((i) => [i?.kind, i?.plus])).toEqual([
             ["horn-sword", 0],
             ["horn-shield", 0],
           ]);
-          expect(s.bag.equipment).toEqual({
-            weapon: gear[0]?.id,
-            shield: gear[1]?.id,
-          });
+          expect(s.bag.inventory.map((i) => i.kind)).toEqual(["bread"]);
         },
       },
       {
@@ -79,11 +76,7 @@ describe("gear", () => {
     yields: {
       desc: "合わない枠の装備は持ち込まず、その枠は初期装備になる",
       run: (s: GameState) =>
-        expect(s.bag.inventory.map((i) => i.kind)).toEqual([
-          "bread",
-          "sword",
-          "wood-shield",
-        ]),
+        expect(equippedKinds(s)).toEqual(["sword", "wood-shield"]),
     },
   });
 
