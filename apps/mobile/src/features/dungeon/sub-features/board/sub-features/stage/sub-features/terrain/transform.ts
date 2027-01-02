@@ -1,4 +1,4 @@
-import type { Floor, Tile } from "@kaidan/core";
+import type { Dungeon, Floor, Tile } from "@kaidan/core";
 
 /** マスごとの明るさのゆらぎの幅（shade は 1 ± この半分） */
 const SHADE_JITTER = 0.12;
@@ -45,3 +45,35 @@ export const transformTiles = (
   });
   return tiles;
 };
+
+/**
+ * 床・壁の質感の画像に掛け合わせる色。color は見えているマス、remembered は探索済みで今は見えていないマス。
+ * 壁は手前のキャラクターを隠しすぎない高さ（height）にする
+ */
+export type TerrainLookView = {
+  floor: { color: string; remembered: string };
+  wall: { height: number; color: string; remembered: string };
+};
+
+/** 石の色（岩角の洞・灰の深淵） */
+const STONE: TerrainLookView = {
+  floor: { color: "#d8d0cc", remembered: "#2e2a2c" },
+  wall: { height: 0.7, color: "#ffffff", remembered: "#38343f" },
+};
+
+/**
+ * ダンジョンごとの床と壁の色合い。石の質感はそのままに、少しだけ色を寄せる（水苔は緑）。
+ * キャラクターや赤い予告の床が見分けにくくならないよう、明るさは石と同じくらいに保つ
+ */
+const LOOKS: Readonly<Record<Dungeon, TerrainLookView>> = {
+  shallow: STONE,
+  deep: STONE,
+  moss: {
+    floor: { color: "#b0f49c", remembered: "#243024" },
+    wall: { height: 0.7, color: "#c4ffb4", remembered: "#2a3c2c" },
+  },
+};
+
+/** ダンジョンの床と壁の色合い */
+export const transformTerrainLook = (dungeon: Dungeon): TerrainLookView =>
+  LOOKS[dungeon];

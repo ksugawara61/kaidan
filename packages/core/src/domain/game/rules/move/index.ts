@@ -1,3 +1,4 @@
+import { hasCondition } from "#game/shared/condition/index.ts";
 import { add, canStep, DIRS, reaches } from "#game/shared/grid/index.ts";
 import { equippedGear } from "#game/sub-domains/bag/index.ts";
 import { wearSlot } from "#game/sub-domains/bag/sub-domains/wear/rules/index.ts";
@@ -11,8 +12,9 @@ import {
   isCalmKeeper,
 } from "#game/sub-domains/floor/sub-domains/shop/rules/index.ts";
 import type { Dir, GameState } from "#game/types.ts";
-import type { Rng } from "#shared/rng/index.ts";
+import { createRng, type Rng, seedToState } from "#shared/rng/index.ts";
 import { armed, damage, hurtEnemy } from "../combat/index.ts";
+import { afflictEnemy } from "../condition/index.ts";
 import { stepOnItem } from "../inventory/index.ts";
 import { withEvents, withLog } from "../shared/index.ts";
 
@@ -39,10 +41,39 @@ const fireFollowUp = (state: GameState, id: number): GameState => {
   );
 };
 
+/**
+ * 武器の効果のための 0〜99 の数。冒険のシードと手数と相手から決め、ゲームの乱数は引かない
+ * （効果のある武器を持たなければ、冒険の流れは変わらない）
+ */
+const gearRoll = (state: GameState, id: number): number =>
+  createRng(
+    seedToState(
+      state.seed ^
+        Math.imul(state.turn + 1, 0x85ebca6b) ^
+        Math.imul(id + 1, 0x9e3779b1),
+    ),
+  ).int(0, 99);
+
+/** 苔の剣のような、当てるとときどき相手を鈍足にする武器なら、生き残った鈍足でない敵を slows % で鈍足にする */
+const slowFollowUp = (state: GameState, id: number): GameState => {
+  const slows = equippedGear(
+    state.bag.inventory,
+    state.bag.equipment.weapon,
+  )?.slows;
+  const target = state.floor.enemies.find((e) => e.id === id);
+  if (!slows || !target || hasCondition(target, "slow")) return state;
+  return gearRoll(state, id) < slows
+    ? afflictEnemy(state, target, "slow")
+    : state;
+};
+
 /** 敵を攻撃する。装備の上乗せと、工房の武器の効果も効き、当てた武器は傷む */
 const attack = (state: GameState, rng: Rng, enemy: Enemy): GameState => {
   const dmg = breakerBlow(state, enemy, damage(rng, armed(state), enemy));
-  const hit = fireFollowUp(hurtEnemy(state, enemy, dmg), enemy.id);
+  const hit = slowFollowUp(
+    fireFollowUp(hurtEnemy(state, enemy, dmg), enemy.id),
+    enemy.id,
+  );
   return wearSlot(hit, "weapon");
 };
 

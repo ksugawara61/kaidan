@@ -31,6 +31,16 @@ export const BOSS_PARTS: Readonly<Partial<Record<EnemyKind, PartDef>>> = {
     bonus: { "rock-horn": 2 },
     message: "岩角の獣の角が折れた！",
   },
+  /** 飛びかかりを外してよろけた隙に殴る。飛びかかりは 180% → 110% */
+  "moss-toad": {
+    name: "後ろ脚",
+    brokenLabel: "脚折れ",
+    move: "pounce",
+    toughness: 24,
+    weakened: 110,
+    bonus: { "toad-web": 1 },
+    message: "苔の大蛙の後ろ脚をくじいた！",
+  },
   /** なぎ払いを外して尾が伸びきった隙に殴る。なぎ払いは 150% → 100% */
   "ash-dragon": {
     name: "尾",

@@ -49,6 +49,8 @@ const MATERIALS: Catalog["materials"] = {
   "beast-hide": { name: "獣の毛皮" },
   "ash-scale": { name: "灰竜の鱗" },
   "ash-fang": { name: "灰竜の牙" },
+  "moss-hide": { name: "苔むした皮" },
+  "toad-web": { name: "大蛙の水かき" },
   bone: { name: "獣の骨" },
   scrap: { name: "鉄くず" },
 };

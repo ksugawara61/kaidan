@@ -21,6 +21,9 @@ type Story = StoryObj<typeof meta>;
 const SEED = 20261225;
 const AREA = { width: 390, height: 560 };
 
+/** 盤面に state を描く */
+const view = (state: GameState) => ({ state, last: undefined, area: AREA });
+
 /** そのダンジョンの最下階へ降り、眠るボスの 3 マス下に立って起こした状態 */
 const lairOf = (dungeon: GameState["dungeon"], depth: number): GameState => {
   const start = newGame(SEED, "swordsman", dungeon);
@@ -52,9 +55,21 @@ const lairOf = (dungeon: GameState["dungeon"], depth: number): GameState => {
   ).state;
 };
 
+/** ボスが telegraph の大技を予告している状態 */
+const warning = (
+  state: GameState,
+  telegraph: NonNullable<NonNullable<GameState["floor"]["boss"]>["telegraph"]>,
+): GameState => ({
+  ...state,
+  floor: {
+    ...state.floor,
+    boss: { stunned: 0, cooldown: 0, enraged: false, resisted: {}, telegraph },
+  },
+});
+
 /** 岩角の洞の最下階。岩角の獣が起きて、突進の構えに入る */
 export const HornedBeast: Story = {
-  args: { state: lairOf("shallow", 4), last: undefined, area: AREA },
+  args: view(lairOf("shallow", 4)),
 };
 
 /**
@@ -63,35 +78,29 @@ export const HornedBeast: Story = {
 const beast = lairOf("shallow", 4);
 const lair = beast.floor.enemies[0]?.pos ?? beast.hero.player.pos;
 export const HornedBeastCharge: Story = {
-  args: {
-    state: {
-      ...beast,
-      hero: {
-        ...beast.hero,
-        player: { ...beast.hero.player, pos: { x: lair.x - 2, y: lair.y + 3 } },
-      },
-      floor: {
-        ...beast.floor,
-        boss: {
-          stunned: 0,
-          cooldown: 0,
-          enraged: false,
-          resisted: {},
-          telegraph: {
-            move: "charge",
-            wait: 1,
-            dir: "down",
-            cells: [2, 3, 4, 5].flatMap((dy) => [
-              { x: lair.x, y: lair.y + dy },
-              { x: lair.x + 1, y: lair.y + dy },
-            ]),
+  args: view(
+    warning(
+      {
+        ...beast,
+        hero: {
+          ...beast.hero,
+          player: {
+            ...beast.hero.player,
+            pos: { x: lair.x - 2, y: lair.y + 3 },
           },
         },
       },
-    },
-    last: undefined,
-    area: AREA,
-  },
+      {
+        move: "charge",
+        wait: 1,
+        dir: "down",
+        cells: [2, 3, 4, 5].flatMap((dy) => [
+          { x: lair.x, y: lair.y + dy },
+          { x: lair.x + 1, y: lair.y + dy },
+        ]),
+      },
+    ),
+  ),
 };
 
 /** 灰の深淵の最下階。灰の竜が起きて、火の息を吸い込む。前に扇形の赤い床が出る */
@@ -104,23 +113,31 @@ const cone = [2, 3, 4].flatMap((dy) =>
   })),
 );
 export const AshDragon: Story = {
-  args: {
-    state: {
-      ...dragon,
-      floor: {
-        ...dragon.floor,
-        boss: {
-          stunned: 0,
-          cooldown: 0,
-          enraged: false,
-          resisted: {},
-          telegraph: { move: "breath", wait: 2, dir: "down", cells: cone },
-        },
-      },
-    },
-    last: undefined,
-    area: AREA,
-  },
+  args: view(
+    warning(dragon, {
+      move: "breath",
+      wait: 2,
+      dir: "down",
+      cells: cone,
+    }),
+  ),
+};
+
+/** 水苔の岩屋の最下階。苔の大蛙が後ろ脚をたわめ、プレイヤーの周り 3 × 3 が赤くなる（2 手後に跳んでくる） */
+const toad = lairOf("moss", 6);
+const me = toad.hero.player.pos;
+export const MossToad: Story = {
+  args: view(
+    warning(toad, {
+      move: "pounce",
+      wait: 2,
+      dir: "down",
+      target: me,
+      cells: [-1, 0, 1].flatMap((dy) =>
+        [-1, 0, 1].map((dx) => ({ x: me.x + dx, y: me.y + dy })),
+      ),
+    }),
+  ),
 };
 
 /** 敵の種類と、プレイヤーから見た位置（dx, dy）の並び */
@@ -150,8 +167,8 @@ const surrounded = (around: Around): GameState => ({
  * 横と斜めの敵は横向きでプレイヤーのほうを向く
  */
 export const EnemyFacings: Story = {
-  args: {
-    state: surrounded([
+  args: view(
+    surrounded([
       ["knight", 0, -2],
       ["brute", 0, 2],
       ["thief", -2, 0],
@@ -162,15 +179,13 @@ export const EnemyFacings: Story = {
       ["sorcerer", 2, 2],
       ["shopkeeper", 1, -3],
     ]),
-    last: undefined,
-    area: AREA,
-  },
+  ),
 };
 
 /** 人型でない 6 種の正面と後ろ姿。上の列は正面、下の列は後ろ姿、左右は横向き */
 export const BeastFacings: Story = {
-  args: {
-    state: surrounded([
+  args: view(
+    surrounded([
       ["rat", 0, -4],
       ["bat", 0, -2],
       ["jelly", 0, 1],
@@ -180,34 +195,28 @@ export const BeastFacings: Story = {
       ["sleeper", -1, -3],
       ["rustbug", 1, 3],
     ]),
-    last: undefined,
-    area: AREA,
-  },
+  ),
 };
 
 /** 地下 1 階の最初の部屋の床に、獣の骨と鉄くずが落ちている（踏むと拾う） */
 export const FloorMaterials: Story = {
-  args: {
-    state: {
-      ...surrounded([["rat", 3, -2]]),
-      floor: {
-        ...surrounded([["rat", 3, -2]]).floor,
-        materialPiles: [
-          {
-            pos: { x: start.hero.player.pos.x + 1, y: start.hero.player.pos.y },
-            kind: "bone",
+  args: view({
+    ...surrounded([["rat", 3, -2]]),
+    floor: {
+      ...surrounded([["rat", 3, -2]]).floor,
+      materialPiles: [
+        {
+          pos: { x: start.hero.player.pos.x + 1, y: start.hero.player.pos.y },
+          kind: "bone",
+        },
+        {
+          pos: {
+            x: start.hero.player.pos.x - 1,
+            y: start.hero.player.pos.y + 1,
           },
-          {
-            pos: {
-              x: start.hero.player.pos.x - 1,
-              y: start.hero.player.pos.y + 1,
-            },
-            kind: "scrap",
-          },
-        ],
-      },
+          kind: "scrap",
+        },
+      ],
     },
-    last: undefined,
-    area: AREA,
-  },
+  }),
 };

@@ -1,5 +1,6 @@
 import type { Speed, EnemyKind } from "#game/shared/actor/types.ts";
-import { ENEMY_STATS, type EnemyStats } from "./stats.ts";
+import { ENEMY_STATS } from "./stats.ts";
+import type { EnemyStats } from "./types.ts";
 
 /** 1 ターンにたまる力。ACTION_COST たまるごとに 1 回動く */
 export const SPEED_POINTS: Readonly<Record<Speed, number>> = {
@@ -23,12 +24,28 @@ export const DEPTH_SCALING = {
 /** 1 部屋に出る敵の数の上限。2 階ごとに 1 体増え、3 体で止まる */
 export const MAX_ENEMIES_PER_ROOM = 3;
 
-export const enemyKindsAt = (depth: number): EnemyKind[] =>
-  (Object.keys(ENEMY_STATS) as EnemyKind[]).filter(
+/**
+ * 深さ depth に出る敵の並び（この中から 1 つ選ぶ）。favored の敵はそのぶん多く並べ、weight 倍出やすくする。
+ * favored がなければ、並びは出る敵を 1 つずつ並べたもの（乱数の引き方はどのダンジョンでも同じ）
+ */
+export const enemyKindsAt = (
+  depth: number,
+  favored: { kinds: readonly EnemyKind[]; weight: number } = {
+    kinds: [],
+    weight: 1,
+  },
+): EnemyKind[] => {
+  const kinds = (Object.keys(ENEMY_STATS) as EnemyKind[]).filter(
     (kind) =>
       ENEMY_STATS[kind].minDepth <= depth &&
       depth <= (ENEMY_STATS[kind].maxDepth ?? Number.POSITIVE_INFINITY),
   );
+  const extra = kinds.filter((k) => favored.kinds.includes(k));
+  return [
+    ...kinds,
+    ...Array.from({ length: favored.weight - 1 }, () => extra).flat(),
+  ];
+};
 
 /** 深さ depth に出る kind の能力と、倒したときの経験値 */
 export const enemyStatsAt = (kind: EnemyKind, depth: number): EnemyStats => {

@@ -11,79 +11,18 @@ import {
 import { step } from "#game/rules/turn/index.ts";
 import { newGame } from "#game/rules/turn/start.ts";
 import { JOBS } from "#game/shared/job/index.ts";
-import { freshBoss } from "#game/sub-domains/floor/sub-domains/boss/index.ts";
-import { bossTurn } from "#game/sub-domains/floor/sub-domains/boss/rules/fight/index.ts";
-import type { GameEvent, GameState, ItemKind } from "#game/types.ts";
-import type { Rng } from "../rng/index.ts";
+import type { GameState } from "#game/types.ts";
+import {
+  attackRight,
+  chargeTaken,
+  damages,
+  equippedKinds,
+  lair,
+  ROW,
+  wearing,
+  pounceTaken,
+} from "./fixture.ts";
 import { spec } from "./spec.ts";
-
-/** いつも小さいほうを返す乱数（大技はいつも出す） */
-const LOW: Rng = {
-  next: () => 0,
-  int: (min) => min,
-  pick: (xs) => xs[0] as never,
-  state: () => 1,
-};
-
-/** 装備している武器と盾の種類 */
-const equippedKinds = (s: GameState) =>
-  [s.bag.equipment.weapon, s.bag.equipment.shield].map(
-    (id) => s.bag.inventory.find((i) => i.id === id)?.kind,
-  );
-
-/** kind を装備した状態にする（武器か盾かは slot） */
-const wearing = (
-  state: GameState,
-  kind: ItemKind,
-  slot: "weapon" | "shield",
-): GameState => ({
-  ...state,
-  bag: {
-    ...state.bag,
-    inventory: [testItem(kind, { id: 50 })],
-    equipment: { [slot]: 50 },
-  },
-});
-
-/** 岩角の洞の最下階で、ボス（"B"）が fight の状態 */
-const lair = (rows: readonly string[], stunned = 0): GameState => {
-  const base = fixture(rows, { playerHp: 200 });
-  return {
-    ...base,
-    hero: { ...base.hero, player: { ...base.hero.player, maxHp: 200 } },
-    dungeon: "shallow",
-    depth: 5,
-    floor: { ...base.floor, boss: { ...freshBoss(), stunned } },
-  };
-};
-
-const ROW = [
-  "##############",
-  "#............#",
-  "#.@.......B..#",
-  "#............#",
-  "#............#",
-  "##############",
-];
-
-const boss = (s: GameState) => {
-  const found = s.floor.enemies[0];
-  if (!found) throw new Error("ボスがいない");
-  return found;
-};
-
-/** 突進の構えから放つまで、ボスに 2 回動かして受けた痛手 */
-const chargeTaken = (state: GameState): number => {
-  const ctx = { rng: LOW, armor: 0 };
-  const warned = bossTurn(state, ctx, boss(state)).state;
-  const hit = bossTurn(warned, ctx, boss(warned)).state;
-  return state.hero.player.hp - hit.hero.player.hp;
-};
-
-const damages = (events: readonly GameEvent[]): number[] =>
-  events.flatMap((e) => (e.type === "damage" ? [e.amount] : []));
-
-const attackRight = { type: "attack", dir: "right" } as const;
 
 describe("gear", () => {
   specIt(spec, "start.carry", {
@@ -292,6 +231,74 @@ describe("gear", () => {
       run: (s) => {
         expect(s.floor.items[0]?.selling).toBeUndefined();
         expect(s.log.at(-1)).toContain("店主は工房の品を買い取らない。");
+      },
+    },
+  });
+
+  specIt(spec, "effect.slow", {
+    given: {
+      desc: "体力の多い敵の隣にいる冒険を、シードを変えて 200 回",
+      run: () =>
+        Array.from({ length: 200 }, (_, i) => ({
+          ...fixture(["#####", "#@o.#", "#####"], { enemyHp: 99 }),
+          seed: i + 1,
+        })),
+    },
+    when: {
+      desc: "苔の剣と、ふつうの剣で 1 回ずつ殴る",
+      run: (states: GameState[]) => {
+        const slowed = (kind: "moss-sword" | "sword") =>
+          states.filter((s) => {
+            const next = step(wearing(s, kind, "weapon"), attackRight).state;
+            return next.floor.enemies[0]?.conditions?.slow !== undefined;
+          }).length;
+        return { moss: slowed("moss-sword"), plain: slowed("sword") };
+      },
+    },
+    yields: [
+      {
+        desc: "苔の剣はおよそ 4 回に 1 回、相手を鈍足にする",
+        run: ({ moss }) => {
+          expect(moss).toBeGreaterThan(30);
+          expect(moss).toBeLessThan(70);
+        },
+      },
+      {
+        desc: "ふつうの剣では鈍足にならない",
+        run: ({ plain }) => expect(plain).toBe(0),
+      },
+    ],
+  });
+
+  specIt(spec, "effect.guard.pounce", {
+    given: {
+      desc: "苔の大蛙が飛びかかりを構え、プレイヤーが赤い床に残っている",
+      run: () =>
+        lair(
+          [
+            "##########",
+            "#........#",
+            "#.@..B...#",
+            "#........#",
+            "#........#",
+            "##########",
+          ],
+          0,
+          "moss-toad",
+        ),
+    },
+    when: {
+      desc: "苔の盾ありとなしで、飛びかかりを受ける",
+      run: (s: GameState) => ({
+        bare: pounceTaken(s),
+        moss: pounceTaken(wearing(s, "moss-shield", "shield")),
+      }),
+    },
+    yields: {
+      desc: "苔の盾があると痛手は半分（切り上げ）",
+      run: ({ bare, moss }) => {
+        expect(bare).toBeGreaterThan(0);
+        expect(moss).toBe(Math.ceil(bare / 2));
       },
     },
   });

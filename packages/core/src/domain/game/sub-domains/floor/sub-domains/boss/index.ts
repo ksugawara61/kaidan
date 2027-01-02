@@ -15,6 +15,11 @@ export type BossMoveDef = {
   readonly warn: string;
   /** 外したときの記録の 1 行 */
   readonly miss: string;
+  /**
+   * 予告を見てすぐ動けばよけられるときだけ予告する（壁ぎわや隅、ボスの体でふさがれて
+   * 赤い床の外へ出られないなら出さない）
+   */
+  readonly fair?: boolean;
 };
 
 export const BOSS_MOVES: Readonly<Record<BossMove, BossMoveDef>> = {
@@ -45,6 +50,19 @@ export const BOSS_MOVES: Readonly<Record<BossMove, BossMoveDef>> = {
     warn: "{name}が大きく息を吸い込んだ！",
     miss: "{name}の炎は届かなかった。",
   },
+  /**
+   * 予告したときのプレイヤーの周り 3 × 3 へ跳んで着地する。溜めは 2 手で、2 歩離れればよけられる。
+   * 外すと着地でよろけて隙ができる
+   */
+  pounce: {
+    name: "飛びかかり",
+    windup: 2,
+    power: 180,
+    stun: 2,
+    warn: "{name}が後ろ脚をたわめた！",
+    miss: "{name}は着地でよろけた！",
+    fair: true,
+  },
 };
 
 /** ボスごとに使う大技 */
@@ -52,6 +70,7 @@ export const BOSS_KITS: Readonly<
   Partial<Record<EnemyKind, readonly BossMove[]>>
 > = {
   "horned-beast": ["charge"],
+  "moss-toad": ["pounce"],
   "ash-dragon": ["sweep", "breath"],
 };
 
@@ -80,6 +99,7 @@ export const BOSS_SEAL_TURNS = 6;
 export const BOSS_MAGIC_PERCENT: Readonly<Partial<Record<EnemyKind, number>>> =
   {
     "horned-beast": 50,
+    "moss-toad": 40,
     "ash-dragon": 30,
   };
 
@@ -89,6 +109,7 @@ export const BOSS_MAGIC_PERCENT: Readonly<Partial<Record<EnemyKind, number>>> =
  */
 export const BOSS_PRAY_PERCENT: Readonly<Record<Dungeon, number>> = {
   shallow: 15,
+  moss: 15,
   deep: 40,
 };
 

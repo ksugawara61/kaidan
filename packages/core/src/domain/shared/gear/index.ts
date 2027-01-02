@@ -4,7 +4,7 @@ import type { BossMove } from "./types.ts";
 /**
  * 工房の装備。slot は武器か盾、power は攻撃・防御の上乗せ、recipe は作るのに使う素材、effect は画面に出す効果の説明。
  * 効果の中身: breaker は隙のできたボスへの攻撃が breaker % 増える、fire は攻撃が当たると fire の炎で追い打ちする、
- * guards はその大技の痛手を半分にする
+ * slows は当てると slows % で相手を鈍足にする、guards はその大技の痛手を半分にする
  */
 export type GearDef = {
   readonly name: string;
@@ -14,6 +14,7 @@ export type GearDef = {
   readonly effect: string;
   readonly breaker?: number;
   readonly fire?: number;
+  readonly slows?: number;
   readonly guards?: BossMove;
 };
 
@@ -21,6 +22,8 @@ export type GearDef = {
 export const GEARS: readonly GearKind[] = [
   "horn-sword",
   "horn-shield",
+  "moss-sword",
+  "moss-shield",
   "ash-sword",
   "ash-shield",
 ];
@@ -41,6 +44,22 @@ export const GEAR_DEFS: Readonly<Record<GearKind, GearDef>> = {
     recipe: { "beast-hide": 2, scrap: 2 },
     effect: "突進の痛手を半分に",
     guards: "charge",
+  },
+  "moss-sword": {
+    name: "苔の剣",
+    slot: "weapon",
+    power: 4,
+    recipe: { "toad-web": 1, "moss-hide": 1, scrap: 2 },
+    effect: "当てるとときどき相手を鈍足に",
+    slows: 25,
+  },
+  "moss-shield": {
+    name: "苔の盾",
+    slot: "shield",
+    power: 4,
+    recipe: { "moss-hide": 2, bone: 1 },
+    effect: "飛びかかりの痛手を半分に",
+    guards: "pounce",
   },
   "ash-sword": {
     name: "灰竜の剣",

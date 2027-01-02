@@ -1,3 +1,5 @@
+import { FAVORED_WEIGHT, favoredEnemies } from "#game/shared/dungeon/index.ts";
+import type { Dungeon } from "#game/shared/dungeon/types.ts";
 import { ITEMS_PER_FLOOR } from "#game/shared/item/index.ts";
 import { HOUSE_ITEMS } from "#game/sub-domains/floor/rules/index.ts";
 import type { Enemy } from "#game/sub-domains/floor/sub-domains/enemy/types.ts";
@@ -28,7 +30,7 @@ import {
 } from "#systems/map/mapgen.ts";
 import { scatterMaterials } from "../gather/index.ts";
 import { scatterItems, scatterTraps } from "./scatter.ts";
-import { populate } from "./spawn.ts";
+import { type Favored, populate } from "./spawn.ts";
 
 export type BuiltFloor = {
   readonly map: FloorMap;
@@ -82,7 +84,7 @@ type Contents = {
 const furnish = (
   rng: Rng,
   floor: GeneratedFloor,
-  options: { depth: number; firstId: number },
+  options: { depth: number; firstId: number; favored: Favored },
 ): Contents => {
   const { depth } = options;
   const { enemies, nextId, house } = populate(rng, floor, options);
@@ -115,20 +117,23 @@ const furnish = (
 };
 
 /**
- * 深さ depth のフロアを作り、プレイヤーを開始地点に置く。開始の部屋には敵を置かない。
- * 道具はどの部屋にも落ちていて、店が開いていることもある
+ * ダンジョン dungeon の深さ depth のフロアを作り、プレイヤーを開始地点に置く。開始の部屋には敵を置かない。
+ * 道具はどの部屋にも落ちていて、店が開いていることもある。ダンジョンの出やすい敵が多めに出る
  */
 export const buildFloor = (
   rng: Rng,
   depth: number,
   player: Omit<Actor, "pos">,
-  firstId: number,
+  at: { firstId: number; dungeon: Dungeon },
 ): BuiltFloor => {
+  const { firstId } = at;
+  const favored = { kinds: favoredEnemies(at.dungeon), weight: FAVORED_WEIGHT };
   const startState = rng.state();
   const floor = generateFloor(rng, DEFAULT_MAPGEN);
   const { openRooms, house, shop, ...contents } = furnish(rng, floor, {
     depth,
     firstId,
+    favored,
   });
   const taken = [
     floor.stairs,

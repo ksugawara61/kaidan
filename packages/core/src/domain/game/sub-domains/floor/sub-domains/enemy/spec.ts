@@ -67,4 +67,12 @@ export const spec = defineSpec("enemy", {
     when: "たくさんのシードで道中の敵が落とすかを数える",
     yields: "おおよそ RARE_DROP_PERCENT の割合で落とす",
   },
+  "kinds.favored": {
+    given: "水苔の岩屋（ゼリー・コウモリ・ネズミが出やすい）",
+    when: "地下 3 階に出る敵の並びを見る",
+    yields: [
+      "出やすい敵は 2 つずつ、ほかの敵は 1 つずつ並ぶ",
+      "出やすい敵がなければ、出る敵を 1 つずつ並べた今までの並び",
+    ],
+  },
 });

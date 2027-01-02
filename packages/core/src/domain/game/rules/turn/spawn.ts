@@ -47,14 +47,18 @@ const createEnemy = (
   };
 };
 
+/** 道中で出やすい敵と、その出やすさ（ダンジョンごと。domain/dungeon の favored） */
+export type Favored = Parameters<typeof enemyKindsAt>[1];
+
 /** 部屋の中のランダムなマスに敵を置く。深い階ほど数が増える。階段・部屋の中心・ほかの敵とは重ねない */
 const spawnInRoom = (
   rng: Rng,
   room: Room,
-  depth: number,
+  at: { depth: number; favored: Favored },
   occupied: readonly Pos[],
 ): { pos: Pos; kind: EnemyKind }[] => {
-  const kinds = enemyKindsAt(depth);
+  const { depth } = at;
+  const kinds = enemyKindsAt(depth, at.favored);
   const count = rng.int(0, enemiesPerRoomAt(depth));
   const spawned: { pos: Pos; kind: EnemyKind }[] = [];
   for (let i = 0; i < count; i++) {
@@ -73,14 +77,14 @@ const spawnInRoom = (
 export const populate = (
   rng: Rng,
   floor: GeneratedFloor,
-  options: { depth: number; firstId: number },
+  options: { depth: number; firstId: number; favored: Favored },
 ): { enemies: Enemy[]; nextId: number; house?: number } => {
-  const { depth } = options;
+  const { depth, favored } = options;
   const enemies: Enemy[] = [];
   let nextId = options.firstId;
   for (const room of floor.rooms.slice(1)) {
     const occupied = [floor.stairs, ...enemies.map((e) => e.pos)];
-    for (const spawn of spawnInRoom(rng, room, depth, occupied)) {
+    for (const spawn of spawnInRoom(rng, room, { depth, favored }, occupied)) {
       enemies.push(createEnemy(nextId++, spawn, depth));
     }
   }
@@ -88,7 +92,7 @@ export const populate = (
   const houseRoom = house === undefined ? undefined : floor.rooms[house];
   if (!houseRoom) return { enemies, nextId };
   const taken = [floor.stairs, ...enemies.map((e) => e.pos)];
-  for (const spawn of houseSpawns(rng, houseRoom, { depth, taken }))
+  for (const spawn of houseSpawns(rng, houseRoom, { depth, taken, favored }))
     enemies.push(asleep(createEnemy(nextId++, spawn, depth)));
   return { enemies, nextId, house };
 };

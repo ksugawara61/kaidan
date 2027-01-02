@@ -31,7 +31,7 @@ const ENEMY_ROWS: Readonly<Record<Exclude<EnemyKind, BossKind>, number>> = {
 /** 敵・ボス 1 種類あたりの段の数（横・正面・背面） */
 const ENEMY_VIEWS = 3;
 /** ボス（2×2 のマスを占める敵） */
-type BossKind = "horned-beast" | "ash-dragon";
+type BossKind = "horned-beast" | "ash-dragon" | "moss-toad";
 /**
  * ボスの絵（assets/sprites/bosses.png、scripts/boss-sprites.mjs が作る）で、何番目の種類か。
  * 1 コマ 64px（ふつうの敵の 4 倍の広さ）で、並び（横・正面・背面の 3 段ずつ）は敵の絵と同じ
@@ -39,6 +39,7 @@ type BossKind = "horned-beast" | "ash-dragon";
 const BOSS_ROWS: Readonly<Record<BossKind, number>> = {
   "horned-beast": 0,
   "ash-dragon": 1,
+  "moss-toad": 2,
 };
 /**
  * 床に置く物の絵（assets/sprites/items.png、scripts/item-sprites.mjs が作る）の、左上から右へ数えた番号。
@@ -88,8 +89,10 @@ const ITEM_CELLS: Readonly<Record<ItemKind, number>> = {
   whetstone: 22,
   // 工房の装備は、今は同じ形の剣と盾の絵を使う
   "horn-sword": 16,
+  "moss-sword": 16,
   "ash-sword": 16,
   "horn-shield": 19,
+  "moss-shield": 19,
   "ash-shield": 19,
 };
 /** 道中の床に落ちている素材の絵。ボスの素材は床に落ちないので絵がない */
@@ -113,7 +116,7 @@ const TRAP_KINDS: readonly TrapKind[] = [
 const SHEETS = {
   hero: { cols: 8, rows: 16 },
   enemies: { cols: 8, rows: 15 * ENEMY_VIEWS },
-  bosses: { cols: 8, rows: 2 * ENEMY_VIEWS },
+  bosses: { cols: 8, rows: 3 * ENEMY_VIEWS },
   items: { cols: 8, rows: 4 },
   digits: { cols: 10, rows: 1 },
 } as const;

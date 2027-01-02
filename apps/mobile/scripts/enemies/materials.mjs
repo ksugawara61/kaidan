@@ -48,6 +48,11 @@ export const C = {
   belly: ramp("#4e4034", "#80705a", "#ae9c7e", "#dccca6"),
   wing: ramp("#2a1a1a", "#4a2e2c", "#6e4840", "#9a6c5e"),
   wingDark: ramp("#1a1010", "#2e1e1e", "#46302e", "#62463e"),
+  // 苔の大蛙
+  toad: ramp("#24301e", "#485a34", "#6e844a", "#a2b270"),
+  toadDark: ramp("#18201a", "#30402a", "#4a5e3a", "#6e8454"),
+  toadBelly: ramp("#5a5a3a", "#8e8c5e", "#bab68a", "#e2dcb4"),
+  moss: ramp("#143a1c", "#2a6a30", "#4a9a44", "#8ad070"),
   // 光るもの（flat で塗る）
   eye: ramp("#ffe070", "#ffe070", "#ffe070", "#ffffff"),
   glow: ramp("#ff4030", "#ff5040", "#ff7060", "#ffd0b0"),

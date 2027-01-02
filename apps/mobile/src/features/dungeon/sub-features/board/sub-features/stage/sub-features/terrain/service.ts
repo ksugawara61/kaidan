@@ -1,4 +1,4 @@
-import type { Floor } from "@kaidan/core";
+import type { Dungeon, Floor } from "@kaidan/core";
 import { useLoader } from "@react-three/fiber";
 import { useMemo } from "react";
 import {
@@ -8,13 +8,15 @@ import {
   SRGBColorSpace,
   TextureLoader,
 } from "three";
-import { transformTiles } from "./transform";
+import { transformTerrainLook, transformTiles } from "./transform";
 
 export type Params = {
   /** マップと、見えているマス・探索済みのマス */
   state: Pick<Floor, "map" | "visible" | "explored">;
   /** 床の上面の高さ */
   floor: number;
+  /** ダンジョン（床と壁の色合いが変わる） */
+  dungeon: Dungeon;
   /** 石の質感の画像（assets/terrain/stone*.png）の URI。色と凹凸 */
   textures: { stone: string; stoneNormal: string };
 };
@@ -35,17 +37,10 @@ const FACES = {
 };
 
 /**
- * 床・壁の箱の高さと、質感の画像に掛け合わせる色。壁は手前のキャラクターを隠しすぎない高さにする。
- * 探索済みで今は見えていないマスは暗く沈める
- */
-const WALL = { height: 0.7, color: "#ffffff", remembered: "#38343f" };
-const FLOOR = { color: "#d8d0cc", remembered: "#2e2a2c" };
-
-/**
  * 石の質感の画像を読み込み、探索済みのマスを床・壁・階段に分ける。
  * 箱はマップのマスの数（capacity）だけ用意して使い回す。画像がそろうまで maps は undefined
  */
-export const useService = ({ state, floor, textures }: Params) => {
+export const useService = ({ state, floor, dungeon, textures }: Params) => {
   const loaded = useLoader(TextureLoader, [
     textures.stone,
     textures.stoneNormal,
@@ -67,6 +62,7 @@ export const useService = ({ state, floor, textures }: Params) => {
     return color && normal ? { color, normal } : undefined;
   }, [loaded]);
   const tiles = transformTiles(state);
+  const look = transformTerrainLook(dungeon);
 
   return {
     maps,
@@ -76,7 +72,7 @@ export const useService = ({ state, floor, textures }: Params) => {
     capacity: state.map.width * state.map.height,
     floor,
     faces: FACES,
-    floorLook: FLOOR,
-    wallLook: WALL,
+    floorLook: look.floor,
+    wallLook: look.wall,
   };
 };

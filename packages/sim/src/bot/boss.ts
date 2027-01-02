@@ -13,8 +13,8 @@ const inDanger = (state: GameState, p: Pos): boolean =>
   false;
 
 /**
- * ボスの大技が来る床にいれば、来ない床へ歩く（大技の予告を見てよける）。
- * 危なくなければ undefined
+ * ボスの大技が来る床にいれば、来ない床へ歩く（大技の予告を見てよける）。敵のマスは通らない
+ * （殴って道をあける暇はない）。危なくなければ undefined
  */
 export const dodge = (state: GameState): Action | undefined => {
   if (!inDanger(state, state.hero.player.pos)) return undefined;
@@ -22,6 +22,7 @@ export const dodge = (state: GameState): Action | undefined => {
     firstStepTo(
       state,
       (p) => walkable(state, p) && !occupied(state, p) && !inDanger(state, p),
+      (p) => occupied(state, p),
     ),
   );
 };
